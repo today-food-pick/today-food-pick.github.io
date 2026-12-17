@@ -364,6 +364,7 @@ button { font: inherit; color: inherit; }
 /* ---------- 앱 껍데기 ---------- */
 .app {
   position: relative;
+  overflow-x: clip;   /* 결과 카드 색종이 장식이 가로 스크롤을 만들지 않도록 */
   padding: 16px 14px 18px;
   border: 1.5px solid var(--accent-line);
   border-radius: 30px;
@@ -1472,6 +1473,7 @@ button { font: inherit; color: inherit; }
   gap: 4px;
   padding-left: .4rem;
   padding-right: .4rem;
+  word-break: keep-all;
 }
 
 .btn--naver { border-color: #b9e8cc; background: #f1fcf6; }
