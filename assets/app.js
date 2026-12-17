@@ -1669,18 +1669,20 @@
     ctx.fill();
     drawCardText(ctx, badgeText, cx, py + 56 + bh / 2, { size: badgeSize, weight: 800, color: "#c3385a" });
 
-    /* 카테고리 라벨 */
-    drawCardText(ctx, d.kicker, cx, py + 196, { size: Math.round(W * 0.034), weight: 700, color: "#7e6369" });
-
-    /* 메뉴 사진(있으면 둥근 모서리) 또는 이모지 */
+    /* 메뉴 사진이 있으면 라벨을 살짝 올리고, 사진은 라벨 아래에 둡니다 */
     var photoImg = d.photoImg;
     var drawPhoto = photoImg && typeof ctx.drawImage === "function" && typeof ctx.clip === "function" &&
       (photoImg.naturalWidth || photoImg.width);
+
+    /* 카테고리 라벨 */
+    drawCardText(ctx, d.kicker, cx, py + (drawPhoto ? 182 : 196), { size: Math.round(W * 0.034), weight: 700, color: "#7e6369" });
+
+    /* 메뉴 사진(있으면 둥근 모서리) 또는 이모지 */
     if (drawPhoto) {
-      var pw2 = Math.round(268 * 640 / 420);
-      var ph2 = 268;
+      var ph2 = 252;
+      var pw2 = Math.round(ph2 * 640 / 420);
       var pxx = Math.round(cx - pw2 / 2);
-      var pyy = py + 202;
+      var pyy = py + 212;
       if (typeof ctx.save === "function") ctx.save();
       roundRectPath(ctx, pxx, pyy, pw2, ph2, 28);
       ctx.clip();
