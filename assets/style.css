@@ -1648,6 +1648,11 @@ button { font: inherit; color: inherit; }
 .result-facts > div:first-child { background: var(--mint-soft); }
 .result-facts > div:last-child { background: var(--lav-soft); }
 
+/* 항목 수가 홀수면 마지막 항목이 두 칸을 차지해 빈 칸이 생기지 않게 합니다. */
+@media (min-width: 520px) {
+  .result-facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
 .result-facts dt {
   font-size: .7rem;
   font-weight: 800;
@@ -1751,8 +1756,11 @@ button { font: inherit; color: inherit; }
 
 .result-card__actions .btn--primary { flex: 1 1 150px; }
 .result-card__actions .btn--ghost { flex: 1 1 120px; }
-.result-card__actions .btn--card { flex: 1 1 120px; }
+.result-card__actions .btn--card { flex: 1 1 140px; }
 .result-card__actions .btn--share { flex-basis: 100%; }
+
+/* 버튼 글자가 ‘결과 카드 저/장’처럼 중간에서 끊기지 않게 */
+.result-card__actions .btn { word-break: keep-all; }
 
 /* 결과 카드 이미지 저장 */
 .btn--card {
