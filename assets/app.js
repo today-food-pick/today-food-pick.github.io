@@ -15,6 +15,26 @@
   var LS_FAVORITES = "menuPicker.favorites.v1";
   var MAX_HISTORY = 12;
   var MAX_FAVORITES = 60;
+  var photoCache = {};      /* 사진 경로 → 로드된 Image (결과 카드 PNG 저장시 재사용) */
+
+  function preloadPhoto(item) {
+    if (!item || !item.photo) return null;
+    var cached = photoCache[item.photo];
+    if (cached) return cached;
+    if (!window.Image) return null;
+    var img = new window.Image();
+    img.decoding = "async";
+    img.src = item.photo;
+    photoCache[item.photo] = img;
+    return img;
+  }
+
+  function loadedPhoto(item) {
+    var img = item && item.photo ? photoCache[item.photo] : null;
+    if (!img || img.complete === false) return null;
+    if (!(img.width || img.naturalWidth)) return null;
+    return img;
+  }
 
   var state = {
     categoryId: "lunch",
@@ -368,8 +388,12 @@
     var form = Core.formLabel(item);
     var ingr = Core.ingredientsLine(item);
     var fav = Core.isFavorite(state.favorites, cat.id, item.id);
+    var photo = item.photo
+      ? '<figure class="result-card__photo"><img src="' + esc(item.photo) + '" alt="' + esc(item.name) + ' 실제 음식 사진" width="640" height="420" loading="eager" decoding="async"></figure>'
+      : "";
     return '' +
-      '<article class="result-card" data-item="' + esc(item.id) + '">' +
+      '<article class="result-card' + (item.photo ? " result-card--photo" : "") + '" data-item="' + esc(item.id) + '">' +
+        photo +
         '<div class="result-card__top">' +
           '<div class="result-card__emoji" aria-hidden="true">' + item.emoji + "</div>" +
           '<div class="result-card__title">' +
@@ -422,6 +446,7 @@
       (state.confirmedKey === cat.id + ":" + item.id);
     state.lastResult = item;
     state.lastResultCategory = cat.id;
+    preloadPhoto(item);
     html($("result-slot"), resultMarkup(cat, item, confirmed));
     renderRoller(item);
     var drawBtn = $("draw-btn");
@@ -1647,8 +1672,27 @@
     /* 카테고리 라벨 */
     drawCardText(ctx, d.kicker, cx, py + 196, { size: Math.round(W * 0.034), weight: 700, color: "#7e6369" });
 
-    /* 메뉴 이모지 */
-    drawCardText(ctx, d.emoji, cx, py + 360, { size: Math.round(W * 0.176), weight: 400, color: "#3b282c" });
+    /* 메뉴 사진(있으면 둥근 모서리) 또는 이모지 */
+    var photoImg = d.photoImg;
+    var drawPhoto = photoImg && typeof ctx.drawImage === "function" && typeof ctx.clip === "function" &&
+      (photoImg.naturalWidth || photoImg.width);
+    if (drawPhoto) {
+      var pw2 = Math.round(268 * 640 / 420);
+      var ph2 = 268;
+      var pxx = Math.round(cx - pw2 / 2);
+      var pyy = py + 202;
+      if (typeof ctx.save === "function") ctx.save();
+      roundRectPath(ctx, pxx, pyy, pw2, ph2, 28);
+      ctx.clip();
+      ctx.drawImage(photoImg, pxx, pyy, pw2, ph2);
+      if (typeof ctx.restore === "function") ctx.restore();
+      roundRectPath(ctx, pxx, pyy, pw2, ph2, 28);
+      ctx.strokeStyle = "#ffe0e8";
+      ctx.lineWidth = 3;
+      if (typeof ctx.stroke === "function") ctx.stroke();
+    } else {
+      drawCardText(ctx, d.emoji, cx, py + 360, { size: Math.round(W * 0.176), weight: 400, color: "#3b282c" });
+    }
 
     /* 메뉴 이름 (길면 폭에 맞게 줄임) */
     var nameSize = Math.round(W * 0.096);
@@ -1744,6 +1788,7 @@
     var cat = Core.categoryById(state.lastResultCategory) || category();
     var item = state.lastResult;
     var data = Core.resultCardData(cat, item);
+    data.photoImg = loadedPhoto(item);
     var canvas = resultCardCanvas(data);
     if (!canvas) {
       toast("이 브라우저에서는 이미지 저장이 안 돼요. 화면을 캡처해 주세요 📷");

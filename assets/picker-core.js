@@ -1289,6 +1289,7 @@
       badges: [formLabel(it), ingredientsLine(it)].filter(Boolean).join(" · "),
       meta: meta.join(" · "),
       note: it.note || "",
+      photo: it.photo || "",
       pairingText: pairingSentence(cat, it),
       tagline: "눈 감고 눌러도 3초 만에 정해지는 메뉴 뽑기",
       footer: CARD_FOOTER
