@@ -28,7 +28,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=8">
+<link rel="stylesheet" href="assets/style.css?v=9">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -42,6 +42,7 @@
   "mainEntity": {
     "@type": "Organization",
     "name": "머니랩(MoneyLab)",
+    "alternateName": "푸드픽(FoodPick)",
     "email": "ksakist4@gmail.com",
     "url": "https://today-food-pick.github.io/"
   }
@@ -60,6 +61,7 @@
     <nav class="nav" aria-label="주요 메뉴">
       <a href="index.html#app">메뉴 뽑기</a>
       <a href="index.html#how">사용법</a>
+      <a href="guide.html">메뉴 가이드</a>
       <a href="index.html#faq">자주 묻는 질문</a>
       <a href="about.html" aria-current="page">사이트 소개</a>
     </nav>
@@ -82,11 +84,13 @@
       <p>
         오늘 뭐 먹지는 점심·음료·저녁 메뉴를 <strong>조건으로 좁히고, 남은 후보 중 하나를 뽑아 주는</strong> 무료 웹 앱입니다.
         회원가입도 로그인도 없고, 설치할 것도 없습니다. 휴대폰 브라우저에서 열면 바로 쓸 수 있습니다.
+        사이트 이름은 ‘오늘 뭐 먹지?’이고, <strong>푸드픽(FoodPick)</strong>이라는 애칭으로도 부릅니다. 운영은 머니랩(MoneyLab)이 맡고 있습니다.
       </p>
       <p>
         후보는 점심 92가지, 음료·카페 64가지, 저녁·야식 79가지로 모두 235가지입니다.
         한식·중식·일식·양식·분식·아시안 같은 분류와 혼밥, 해장, 다이어트/가벼운, 비 오는 날, 매운 거, 든든한, 달달한 같은 상황·기분 태그, 1인 예산 필터로 걸러낼 수 있습니다.
         점심·저녁 결과 카드에는 그 메뉴와 어울리는 음료·디저트 페어링을 함께 추천하고, 단톡방 투표용 후보 3종을 버튼 한 번으로 뽑아 문구를 복사할 수 있습니다.
+        상황별 메뉴 고르는 법과 카페 음료·디저트 페어링 팁은 <a href="guide.html">메뉴 선택 가이드</a>에 정리해 두었습니다.
       </p>
 
       <h2>메뉴를 고르는 방식</h2>
@@ -110,7 +114,7 @@
         <li>가격은 2026년 서울·수도권의 일반적인 1인분·1잔 기준 <strong>대략적인 범위</strong>입니다. 배달 앱, 프랜차이즈, 지역, 매장에 따라 실제 가격은 다릅니다.</li>
         <li>‘기분 낼 때’ 예산은 평균 가격 2만 원을 넘는 메뉴를 묶은 것입니다. 정확한 가격이 아니라 선택의 기준으로만 봐 주세요.</li>
         <li>영업시간·휴무·재고는 안내하지 않습니다. 결과 카드의 ‘네이버 지도 근처 검색’ · ‘카카오맵 근처 검색’에서 확인해 주세요.</li>
-        <li>특정 식당이나 브랜드를 추천·보증하지 않으며, 제휴 관계도 없습니다.</li>
+        <li>특정 식당이나 브랜드를 추천·보증하지 않으며, 특정 음식점·브랜드와의 제휴 관계도 없습니다.</li>
       </ul>
 
       <h2>기록과 개인정보</h2>
@@ -120,12 +124,27 @@
         자세한 내용은 <a href="privacy.html">개인정보처리방침</a>에 있습니다.
       </p>
 
-      <h2>광고</h2>
+      <h2>운영 원칙</h2>
+      <ul class="assumptions">
+        <li>광고와 콘텐츠를 구분해 표시하고, 광고·제휴가 메뉴 추천 결과에 영향을 주지 않습니다.</li>
+        <li>특정 식당·브랜드·상품을 보증하거나 유료로 추천하지 않습니다.</li>
+        <li>가격과 메뉴 정보가 바뀌면 가능한 한 빨리 반영하고, 오류 신고는 이메일로 받습니다.</li>
+        <li>개인정보는 최소한만 다루며, 메뉴 결정 기록은 이용자 브라우저에만 저장합니다.</li>
+      </ul>
+
+      <h2>광고와 제휴 고지</h2>
       <p>
-        사이트 운영을 위해 Google AdSense 광고를 게재할 수 있습니다. 광고 영역은 본문 흐름을 방해하지 않는 위치에 두고,
-        광고와 메뉴 추천을 구분해 표시합니다. 광고 수익은 사이트 유지와 데이터 갱신에 사용됩니다.
-        광고 쿠키와 맞춤 광고 설정은 <a href="privacy.html">개인정보처리방침</a>에서 안내합니다.
+        사이트는 무료로 운영되며, 운영 비용은 아래 광고와 제휴를 통해 충당합니다.
+        광고와 제휴는 메뉴 추천 로직과 별개이며, 어떤 메뉴가 더 자주 뽑히게 하거나 특정 업체를 우선 노출하지 않습니다.
       </p>
+      <ul class="assumptions">
+        <li><strong>Google AdSense</strong>: 사이트 운영을 위해 Google AdSense 광고를 게재할 수 있습니다. Google을 포함한 제3자 광고 사업자는 이용자의 이전 방문 기록을 바탕으로 맞춤형 광고를 표시하기 위해 쿠키를 사용할 수 있습니다. 맞춤형 광고는 <a href="https://www.google.com/settings/ads" rel="nofollow noopener" target="_blank">Google 광고 설정</a>에서 사용 중지할 수 있으며, 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>에 안내하고 있습니다.</li>
+        <li><strong>쿠팡 파트너스</strong>: 사이트 하단의 쿠팡 파트너스 배너와 결과 카드의 ‘집에서 밀키트·재료 보기’ 검색 링크를 통해 상품을 구매하시면, 쿠팡 파트너스 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다. 수수료는 이용자에게 추가 비용을 발생시키지 않으며, 메뉴 추천에는 영향을 주지 않습니다.</li>
+      </ul>
+      <div class="callout">
+        <span class="callout__title">쿠팡 파트너스 고지</span>
+        이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+      </div>
 
       <h2>운영자와 문의</h2>
       <ul class="assumptions">
@@ -156,6 +175,7 @@
       <a href="index.html#app">메뉴 뽑기</a>
       <a href="index.html#how">사용법</a>
       <a href="index.html#faq">자주 묻는 질문</a>
+      <a href="guide.html">메뉴 가이드</a>
       <a href="about.html">사이트 소개</a>
       <a href="privacy.html">개인정보처리방침</a>
     </nav>

@@ -12,13 +12,14 @@
 
 ```
 menu-picker-site/
-├── index.html                 # 메뉴 뽑기 앱 + 사용법 + FAQ
-├── about.html                 # 사이트 소개·데이터 기준·운영자
-├── privacy.html               # 개인정보처리방침(localStorage·AdSense)
+├── index.html                 # 메뉴 뽑기 앱 + 사용법 + 상황별·결정 기준·카페 가이드 + FAQ
+├── guide.html                 # 오늘 뭐 먹지? 상황·예산별 메뉴 선택 가이드(결정 기준·상황별 추천·카페 페어링·5일 순환표)
+├── about.html                 # 사이트 소개·푸드픽 운영·수익 구조·데이터 기준·운영자
+├── privacy.html               # 개인정보처리방침(localStorage·AdSense 맞춤형 광고·쿠팡 파트너스)
 ├── 404.html                   # 오류 페이지(noindex)
 ├── ads.txt                    # Google AdSense 게시자 확인 파일(pub-2802554156227715)
 ├── robots.txt                 # 사이트맵 안내
-├── sitemap.xml                # 배포 URL 기준 3개 페이지
+├── sitemap.xml                # 배포 URL 기준 4개 페이지
 ├── site.webmanifest           # 홈 화면 추가용 매니페스트
 ├── assets/
 │   ├── style.css              # 전체 스타일(파스텔 테마 고정, 다크 모드 미지원, 모바일 우선)
@@ -101,6 +102,10 @@ pip install quickjs
 
 ## 최근 추가 기능
 
+- **애드센스 심사 대비 콘텐츠 보강**: `guide.html`(오늘 뭐 먹지? 상황·예산별 메뉴 선택 가이드)을 신설해
+  점심 결정 피로를 줄이는 4가지 기준, 해장·비 오는 날·매운맛·가벼운 한 끼·1만 원 이하 가성비 점심, 카페 음료·디저트
+  페어링, 5일 순환표를 정리했습니다. `index.html` 하단에도 4가지 기준·카페 가이드 섹션을 추가하고, `about.html`·`privacy.html`
+  에는 푸드픽 소개·맞춤형 광고·쿠팡 파트너스 고지·외부 서비스 안내를 보강했습니다.
 - **오늘의 음료·디저트 페어링 추천**: 점심·저녁 결과 카드에 메뉴의 분류·태그를 바탕으로 어울리는 음료·디저트 1가지
   (예: “이 메뉴엔 🧋 아이스 아메리카노 추천!”)를 보여 줍니다. 같은 메뉴에는 항상 같은 추천이 나오며,
   공유 문구와 결과 카드 이미지에도 함께 담깁니다. 로직은 `picker-core.js`의 `drinkPairing`·`pairingSentence`에 있습니다.
@@ -144,7 +149,7 @@ python3 tools/make_images.py   # og.png의 도메인 표기 갱신
 기기(아이폰·맥)가 다크 모드여도 이 사이트는 **항상 밝은 파스텔 테마**로 보입니다.
 `prefers-color-scheme` 분기를 두지 않고, `:root`에 `color-scheme: light`,
 모든 HTML에 `<meta name="color-scheme" content="light">`를 둡니다.
-따라서 스타일을 바꾸면 4개 HTML의 `assets/style.css?v=N` 쿼리 숫자를 함께 올려
+따라서 스타일을 바꾸면 5개 HTML의 `assets/style.css?v=N` 쿼리 숫자를 함께 올려
 Safari 캐시를 갱신하세요.
 
 | 역할 | 값 |
