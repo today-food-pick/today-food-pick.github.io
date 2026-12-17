@@ -37,7 +37,7 @@ window.MENU_DATA = {
       description: "한식부터 아시안까지 92가지 점심 후보. 상황·기분 칩으로 오늘에 딱 맞게 좁히세요.",
       filters: [
         { key: "type", label: "종류", kind: "group" },
-        { key: "exclude", label: "빼고 싶어요", kind: "exclude", hint: "고르면 그 재료가 든 메뉴는 후보에서 빠져요", options: [
+        { key: "exclude", label: "빼고 싶어요", kind: "exclude", options: [
           { value: "seafood", label: "해산물 빼고" },
           { value: "meat", label: "고기 빼고" },
           { value: "spicy", label: "매운 거 빼고" },
@@ -175,7 +175,7 @@ window.MENU_DATA = {
       description: "커피부터 논커피·라떼·티·에이드·스무디까지 64잔. 상황·기분 칩과 온도까지 골라 드세요.",
       filters: [
         { key: "type", label: "종류", kind: "group" },
-        { key: "exclude", label: "빼고 싶어요", kind: "exclude", hint: "고르면 그 재료가 든 메뉴는 후보에서 빠져요", options: [
+        { key: "exclude", label: "빼고 싶어요", kind: "exclude", options: [
           { value: "dairy", label: "우유 빼고" },
           { value: "caffeine", label: "카페인 빼고" }
         ] },
@@ -281,7 +281,7 @@ window.MENU_DATA = {
       description: "고기·찌개·배달·안주·간편 야식까지 79가지 저녁 후보. 상황·기분 칩으로 골라 보세요.",
       filters: [
         { key: "type", label: "종류", kind: "group" },
-        { key: "exclude", label: "빼고 싶어요", kind: "exclude", hint: "고르면 그 재료가 든 메뉴는 후보에서 빠져요", options: [
+        { key: "exclude", label: "빼고 싶어요", kind: "exclude", options: [
           { value: "seafood", label: "해산물 빼고" },
           { value: "meat", label: "고기 빼고" },
           { value: "spicy", label: "매운 거 빼고" },
@@ -414,7 +414,7 @@ window.MENU_DATA = {
       description: "치킨·곱창·족발부터 감바스·골뱅이소면·파전까지 38가지 야식·술안주. 술 한잔 곁들이는 밤에 딱 맞게 골라 보세요.",
       filters: [
         { key: "type", label: "종류", kind: "group" },
-        { key: "exclude", label: "빼고 싶어요", kind: "exclude", hint: "고르면 그 재료가 든 메뉴는 후보에서 빠져요", options: [
+        { key: "exclude", label: "빼고 싶어요", kind: "exclude", options: [
           { value: "seafood", label: "해산물 빼고" },
           { value: "meat", label: "고기 빼고" },
           { value: "spicy", label: "매운 거 빼고" },
