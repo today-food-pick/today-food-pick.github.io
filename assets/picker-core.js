@@ -445,11 +445,18 @@
   }
 
   /* ---------- 공유 / 지도 ---------- */
+  /* 내 근처 검색: 메뉴 검색어에 '맛집'(음료는 '카페')을 붙여
+     지도 앱이 현재 위치 기준 주변 결과를 보여 주도록 합니다. */
+  function mapSearchQuery(category, item) {
+    var base = (item && (item.search || item.name)) || "";
+    var suffix = category && category.id === "drinks" ? " 카페" : " 맛집";
+    return base + suffix;
+  }
+
   function mapUrls(category, item) {
-    var query = item.search || item.name;
-    var q = encodeURIComponent(query);
+    var q = encodeURIComponent(mapSearchQuery(category, item));
     return {
-      naver: "https://map.naver.com/v5/search/" + q,
+      naver: "https://map.naver.com/p/search/" + q,
       kakao: "https://map.kakao.com/link/search/" + q
     };
   }
@@ -562,6 +569,7 @@
     addHistory: addHistory,
     historyLabel: historyLabel,
     mapUrls: mapUrls,
+    mapSearchQuery: mapSearchQuery,
     coupangSearchUrl: coupangSearchUrl,
     CARD_FOOTER: CARD_FOOTER,
     resultCardData: resultCardData,

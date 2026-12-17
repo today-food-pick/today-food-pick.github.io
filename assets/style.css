@@ -1319,16 +1319,30 @@ button { font: inherit; color: inherit; }
 }
 
 .btn--map {
-  min-height: 44px;
+  min-height: 46px;
   border: 1.5px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink-2);
-  font-size: .85rem;
-  font-weight: 750;
+  font-size: .8rem;
+  font-weight: 800;
+  line-height: 1.25;
+  gap: 4px;
+  padding-left: .4rem;
+  padding-right: .4rem;
 }
 
+.btn--naver { border-color: #b9e8cc; background: #f1fcf6; }
 .btn--naver:hover { border-color: #03c75a; background: #eafbf1; color: #0a7a3c; }
+.btn--kakao { border-color: var(--butter-line); background: #fffbe8; }
 .btn--kakao:hover { border-color: var(--butter-line); background: var(--butter); color: var(--butter-ink); }
+
+.result-card__mapnote {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.45;
+  text-align: center;
+}
 
 /* 집에서 해먹기 · 쿠팡 검색 */
 .btn--coupang {

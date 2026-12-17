@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘 뭐 먹지? 점심·카페·야식 메뉴 뽑기 | 머니랩</title>
-<meta name="description" content="점심·음료·저녁 메뉴 고민을 3초에 끝내세요. 조건 필터로 후보를 좁히고 랜덤 뽑기나 16강 메뉴 월드컵으로 오늘의 메뉴를 정합니다. 주변 맛집·카페 검색과 공유까지 무료.">
+<meta name="description" content="점심·음료·저녁 235가지 메뉴 고민을 3초에 끝내세요. 상황·기분 필터로 후보를 좁히고 랜덤 뽑기나 16강 메뉴 월드컵으로 오늘의 메뉴를 정합니다. 내 근처 식당·카페 검색과 공유까지 무료.">
 <link rel="canonical" href="https://today-food-pick.github.io/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=4">
+<link rel="stylesheet" href="assets/style.css?v=5">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -43,7 +43,7 @@
       "applicationCategory": "LifestyleApplication",
       "operatingSystem": "Web",
       "inLanguage": "ko-KR",
-      "description": "점심·음료·저녁 메뉴를 조건 필터와 랜덤 뽑기, 16강 토너먼트로 정하는 무료 웹 앱",
+      "description": "점심·음료·저녁 235가지 메뉴를 상황·기분 필터와 랜덤 뽑기, 16강 토너먼트로 정하는 무료 웹 앱",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
       "publisher": {
         "@type": "Organization",
@@ -51,11 +51,11 @@
         "url": "https://today-food-pick.github.io/about.html"
       },
       "featureList": [
-        "점심·음료·저녁 3개 카테고리",
-        "태그·상황 필터와 실시간 후보 수",
+        "점심·음료·저녁 3개 카테고리 235종 메뉴",
+        "상황·기분 필터(해장·혼밥·다이어트/가벼운·비 오는 날·매운 거·든든한·달달한)와 실시간 후보 수",
         "랜덤 뽑기 애니메이션",
         "16강 메뉴 월드컵 토너먼트",
-        "네이버 지도·카카오맵 맛집 검색",
+        "네이버 지도·카카오맵 내 근처 식당 검색",
         "결과 카드 이미지(PNG) 저장과 공유",
         "쿠팡에서 밀키트·재료 검색",
         "최근 결정 기록 저장"
@@ -87,6 +87,22 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "같은 줄에서 고른 조건은 OR로 묶이고, 줄과 줄 사이는 AND로 적용됩니다. 예를 들어 종류에서 한식과 일식을 고르고 상황에서 혼밥을 고르면, 혼밥이 가능한 한식 또는 일식 메뉴가 후보가 됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "상황·기분 태그에는 어떤 것이 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "해장, 혼밥, 다이어트/가벼운, 비 오는 날, 매운 거, 든든한 같은 상황 태그와 음료의 달달한 태그를 버튼으로 골라 예산 필터·어제 뽑은 메뉴 제외와 함께 적용할 수 있습니다. 랜덤 뽑기와 16강 메뉴 월드컵 모두 같은 후보를 사용합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "내 근처 식당은 어떻게 찾나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "결과 카드의 ‘네이버 지도 근처 검색’, ‘카카오맵 근처 검색’ 버튼을 누르면 고른 메뉴 이름과 맛집(음료는 카페) 검색어로 새 창이 열리고, 지도 서비스가 내 위치 기준 주변 결과를 보여 줍니다."
           }
         },
         {
@@ -194,26 +210,26 @@
                 data-act="cat" data-cat="lunch">
           <span class="cat-tab__emoji" aria-hidden="true">🍚</span>
           <span class="cat-tab__label">점심 메뉴</span>
-          <span class="cat-tab__count" id="count-lunch">37</span>
+          <span class="cat-tab__count" id="count-lunch">92</span>
         </button>
         <button class="cat-tab" id="tab-drinks" type="button" role="tab"
                 aria-selected="false" aria-controls="category-panel" tabindex="-1"
                 data-act="cat" data-cat="drinks">
           <span class="cat-tab__emoji" aria-hidden="true">☕</span>
           <span class="cat-tab__label">음료·카페</span>
-          <span class="cat-tab__count" id="count-drinks">27</span>
+          <span class="cat-tab__count" id="count-drinks">64</span>
         </button>
         <button class="cat-tab" id="tab-dinner" type="button" role="tab"
                 aria-selected="false" aria-controls="category-panel" tabindex="-1"
                 data-act="cat" data-cat="dinner">
           <span class="cat-tab__emoji" aria-hidden="true">🌙</span>
           <span class="cat-tab__label">저녁·야식</span>
-          <span class="cat-tab__count" id="count-dinner">34</span>
+          <span class="cat-tab__count" id="count-dinner">79</span>
         </button>
       </div>
 
       <div id="category-panel" role="tabpanel" aria-labelledby="tab-lunch">
-        <p class="cat-desc" id="category-desc">한식부터 아시안까지, 37가지 점심 후보.</p>
+        <p class="cat-desc" id="category-desc">한식부터 아시안까지 92가지 점심 후보. 상황·기분 칩으로 오늘에 딱 맞게 좁히세요.</p>
 
         <div class="filters" id="filter-groups"><!-- 필터 칩은 app.js가 그립니다 --></div>
 
@@ -226,7 +242,7 @@
             <input type="checkbox" id="exclude-recent" checked>
           </label>
           <div class="pool-info">
-            <span class="pool-count" id="pool-count" role="status">후보 37개</span>
+            <span class="pool-count" id="pool-count" role="status">후보 92개</span>
             <button type="button" class="linkbtn" id="reset-filters" data-act="reset">필터 초기화</button>
           </div>
         </div>
@@ -254,7 +270,7 @@
         <button type="button" class="btn btn--primary btn--draw" id="draw-btn" data-act="draw">
           <span class="btn__emoji" aria-hidden="true">🎰</span> 뽑기 시작
         </button>
-        <p class="stage__note" id="random-note">조건에 맞는 후보 <b>37개</b>에서 같은 확률로 뽑아요.</p>
+        <p class="stage__note" id="random-note">조건에 맞는 후보 <b>92개</b>에서 같은 확률로 뽑아요.</p>
       </div>
 
       <!-- 메뉴 월드컵 -->
@@ -262,7 +278,7 @@
         <div id="cup-intro">
           <div class="cup-intro">
             <span class="cup-intro__emoji" aria-hidden="true">🏆</span>
-            <p id="cup-plan" class="cup-plan">후보 37개 중 무작위로 16개만 16강에 올라갑니다.</p>
+            <p id="cup-plan" class="cup-plan">후보 92개 중 무작위로 16개만 16강에 올라갑니다.</p>
             <button type="button" class="btn btn--primary" id="cup-start" data-act="cup-start">월드컵 시작</button>
           </div>
         </div>
@@ -312,7 +328,7 @@
         <li class="step">
           <span class="step__num">1</span>
           <h3>카테고리와 조건을 고르세요</h3>
-          <p>점심·음료·저녁 중 하나를 누르고, 오늘 기분에 맞는 칩을 골라 후보를 좁힙니다. 후보 수는 실시간으로 줄어듭니다.</p>
+          <p>점심·음료·저녁 중 하나를 누르고, 오늘 기분에 맞는 상황·기분 칩(해장·혼밥·다이어트/가벼운·비 오는 날·매운 거·든든한·달달한)과 예산 칩을 골라 후보를 좁힙니다. 후보 수는 실시간으로 줄어듭니다.</p>
         </li>
         <li class="step">
           <span class="step__num">2</span>
@@ -322,7 +338,7 @@
         <li class="step">
           <span class="step__num">3</span>
           <h3>지도에서 찾고, 오늘의 메뉴를 자랑하세요</h3>
-          <p>결과 카드에서 주변 맛집·카페를 바로 검색하고, ‘📸 결과 카드 저장’으로 오늘의 메뉴를 이미지로 남겨 단톡방에 보낼 수 있습니다. 집에서 해먹고 싶은 날은 ‘🛒 집에서 밀키트·재료 보기’로 재료를 찾아보세요.</p>
+          <p>결과 카드의 ‘📍 내 근처 식당 바로 열기’에서 ‘네이버 지도 근처 검색’이나 ‘카카오맵 근처 검색’을 한 번 누르면 내 위치 기준 주변 식당·카페가 바로 열립니다. ‘📸 결과 카드 저장’으로 오늘의 메뉴를 이미지로 남겨 단톡방에 보낼 수도 있습니다. 집에서 해먹고 싶은 날은 ‘🛒 집에서 밀키트·재료 보기’로 재료를 찾아보세요.</p>
         </li>
       </ol>
     </section>
@@ -424,6 +440,14 @@
           <p class="faq-a">같은 줄에서 고른 조건은 OR로 묶이고, 줄과 줄 사이는 AND로 적용됩니다. 예를 들어 종류에서 한식과 일식을 고르고 상황에서 혼밥을 고르면, 혼밥이 가능한 한식 또는 일식 메뉴가 후보가 됩니다.</p>
         </details>
         <details>
+          <summary>상황·기분 태그에는 어떤 것이 있나요?</summary>
+          <p class="faq-a">해장, 혼밥, 다이어트/가벼운, 비 오는 날, 매운 거, 든든한 같은 상황 태그와 음료의 달달한 태그를 버튼으로 골라 예산 필터·어제 뽑은 메뉴 제외와 함께 적용할 수 있습니다. 랜덤 뽑기와 16강 메뉴 월드컵 모두 같은 후보를 사용합니다.</p>
+        </details>
+        <details>
+          <summary>내 근처 식당은 어떻게 찾나요?</summary>
+          <p class="faq-a">결과 카드의 ‘네이버 지도 근처 검색’, ‘카카오맵 근처 검색’ 버튼을 누르면 고른 메뉴 이름과 맛집(음료는 카페) 검색어로 새 창이 열리고, 지도 서비스가 내 위치 기준 주변 결과를 보여 줍니다.</p>
+        </details>
+        <details>
           <summary>‘어제 뽑은 메뉴 제외’는 어떻게 동작하나요?</summary>
           <p class="faq-a">이 브라우저에 저장된 최근 결정 기록을 읽어, 어제와 오늘 뽑은 메뉴를 후보에서 뺍니다. 자정을 기준으로 계산하며, 기록은 서버가 아니라 브라우저 저장소(localStorage)에만 남습니다.</p>
         </details>
@@ -499,9 +523,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/menu-data.js?v=2"></script>
-<script src="assets/picker-core.js?v=2"></script>
-<script src="assets/app.js?v=2"></script>
+<script src="assets/menu-data.js?v=3"></script>
+<script src="assets/picker-core.js?v=3"></script>
+<script src="assets/app.js?v=3"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');

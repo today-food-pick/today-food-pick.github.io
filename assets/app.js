@@ -318,9 +318,10 @@
         '<div class="result-card__maps">' +
           '<p class="result-card__maplabel">📍 ' + esc(cat.mapLabel) + "</p>" +
           '<div class="result-card__mapbtns">' +
-            '<a class="btn btn--map btn--naver" href="' + esc(urls.naver) + '" target="_blank" rel="noopener noreferrer">네이버 지도</a>' +
-            '<a class="btn btn--map btn--kakao" href="' + esc(urls.kakao) + '" target="_blank" rel="noopener noreferrer">카카오맵</a>' +
+            '<a class="btn btn--map btn--naver" href="' + esc(urls.naver) + '" target="_blank" rel="noopener noreferrer">🧭 네이버 지도 근처 검색</a>' +
+            '<a class="btn btn--map btn--kakao" href="' + esc(urls.kakao) + '" target="_blank" rel="noopener noreferrer">🧭 카카오맵 근처 검색</a>' +
           "</div>" +
+          '<p class="result-card__mapnote">한 번 누르면 내 위치 기준으로 근처 ' + (cat.id === "drinks" ? "카페" : "식당") + "을 바로 찾아줘요.</p>" +
           '<a class="btn btn--coupang" data-coupang="1" href="' + esc(coupang) + '" target="_blank" rel="noopener noreferrer sponsored">' +
             '<span class="btn__emoji" aria-hidden="true">🛒</span> 집에서 밀키트·재료 보기</a>' +
           '<p class="result-card__coupangnote">집에서 해먹고 싶은 날, 쿠팡에서 재료를 찾아보세요.</p>' +
