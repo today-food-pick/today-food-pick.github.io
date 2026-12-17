@@ -3557,6 +3557,82 @@ button { font: inherit; color: inherit; }
   word-break: keep-all;
 }
 
+/* 전구 가랜드 — 전구는 CSS, 줄은 인라인 SVG (이미지·스크립트 없음) */
+.xmas-lights { position: relative; height: 52px; }
+.xmas-lights__wire { position: absolute; top: 0; left: 0; width: 100%; height: 24px; }
+.xmas-lights__bulb {
+  position: absolute;
+  top: 18px;
+  width: 14px;
+  height: 19px;
+  border-radius: 50% 50% 46% 46% / 42% 42% 58% 58%;
+  background: var(--xmas-bulb, #e0455c);
+  box-shadow: 0 0 9px 1px var(--xmas-bulb-glow, rgba(224, 69, 92, .5));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.xmas-lights__bulb::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 7px;
+  height: 6px;
+  margin-left: -3.5px;
+  border-radius: 2px;
+  background: #2f6b4f;
+}
+.xmas-lights__bulb::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 1.5px;
+  height: 6px;
+  margin-left: -.75px;
+  background: rgba(47, 107, 79, .5);
+}
+.xmas-lights__bulb--1 { left: calc((0.5) / 10 * 100%); }
+.xmas-lights__bulb--2 { left: calc((1.5) / 10 * 100%); --xmas-bulb: #f6c453; --xmas-bulb-glow: rgba(246, 196, 83, .5); }
+.xmas-lights__bulb--3 { left: calc((2.5) / 10 * 100%); --xmas-bulb: #3f9d6f; --xmas-bulb-glow: rgba(63, 157, 111, .45); }
+.xmas-lights__bulb--4 { left: calc((3.5) / 10 * 100%); --xmas-bulb: #4a90c2; --xmas-bulb-glow: rgba(74, 144, 194, .45); }
+.xmas-lights__bulb--5 { left: calc((4.5) / 10 * 100%); }
+.xmas-lights__bulb--6 { left: calc((5.5) / 10 * 100%); --xmas-bulb: #f6c453; --xmas-bulb-glow: rgba(246, 196, 83, .5); }
+.xmas-lights__bulb--7 { left: calc((6.5) / 10 * 100%); --xmas-bulb: #3f9d6f; --xmas-bulb-glow: rgba(63, 157, 111, .45); }
+.xmas-lights__bulb--8 { left: calc((7.5) / 10 * 100%); --xmas-bulb: #4a90c2; --xmas-bulb-glow: rgba(74, 144, 194, .45); }
+.xmas-lights__bulb--9 { left: calc((8.5) / 10 * 100%); }
+.xmas-lights__bulb--10 { left: calc((9.5) / 10 * 100%); --xmas-bulb: #f6c453; --xmas-bulb-glow: rgba(246, 196, 83, .5); }
+@media (max-width: 560px) {
+  .xmas-lights { height: 44px; }
+  .xmas-lights__bulb { top: 16px; width: 11px; height: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-lights__bulb { box-shadow: none; }
+}
+
+/* 히어로 하단 시즌 장면: 루돌프 · 산타 셰프 · 선물상자 */
+.hero__xmas-scene {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  margin: 12px 0 -8px;
+  pointer-events: none;
+}
+.hero__xmas-scene svg { display: block; height: auto; }
+.hero__xmas-rudolph { width: 82px; margin-bottom: 4px; }
+.hero__xmas-chef { width: 146px; }
+.hero__xmas-gifts {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  width: 56px;
+  margin-bottom: 6px;
+}
+.hero__xmas-gifts svg:first-child { width: 56px; }
+.hero__xmas-gifts svg:last-child { width: 44px; }
+
 @media (max-width: 560px) {
   .xmas-bar { padding: 8px 0; }
   .xmas-season__badge { font-size: .74rem; padding: .32rem .7rem; }
@@ -3564,4 +3640,13 @@ button { font: inherit; color: inherit; }
   .xmas-season__snow--a, .xmas-season__snow--d { display: none; }
   .hero__sticker--xmas-a { right: 16%; }
   .game-bar__season { font-size: .7rem; }
+}
+
+@media (max-width: 560px) {
+  .hero__xmas-scene { margin: 10px 0 -6px; gap: 0; }
+  .hero__xmas-rudolph { width: 64px; }
+  .hero__xmas-chef { width: 116px; }
+  .hero__xmas-gifts { width: 46px; }
+  .hero__xmas-gifts svg:first-child { width: 46px; }
+  .hero__xmas-gifts svg:last-child { width: 36px; }
 }

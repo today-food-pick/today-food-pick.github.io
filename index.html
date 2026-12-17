@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=22">
+<link rel="stylesheet" href="assets/style.css?v=23">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -262,9 +262,12 @@
 
 <!-- ============================================================
      🎄 XMAS-SEASON-START — 크리스마스·연말 시즌 에디션 (2026-12-26까지 한정)
-     12/27 원복 방법: 이 XMAS-SEASON-START ~ XMAS-SEASON-END 블록을 통째로 지우고,
-     아래 hero__sticker--xmas-* 두 줄, game-bar__season 한 줄,
-     assets/style.css 맨 아래 "🎄 XMAS SEASON" 주석 블록을 삭제하면 원래 화면으로 돌아갑니다.
+     12/27 원복 방법:
+       1) 이 XMAS-SEASON-START ~ XMAS-SEASON-END 블록을 통째로 지운다.
+       2) 히어로의 hero__xmas-scene 블록(산타 셰프·루돌프·선물상자)과
+          hero__sticker--xmas-a 한 줄, game-bar__season 한 줄을 지운다.
+       3) assets/style.css 맨 아래 "🎄 XMAS SEASON" 주석 블록을 삭제한다
+          (전구 가랜드 .xmas-lights · 히어로 장면 .hero__xmas-* 포함).
      ============================================================ -->
 <div class="xmas-season xmas-bar" id="xmas-season" role="note" aria-label="크리스마스·연말 시즌 에디션 안내">
   <span class="xmas-season__snow xmas-season__snow--a" aria-hidden="true">❄</span>
@@ -284,6 +287,24 @@
 <main id="main" class="page">
   <div class="container">
     <section class="hero">
+      <!-- 🎄 XMAS-SEASON-START: 상단 전구 가랜드 (12/27 삭제) -->
+      <div class="xmas-lights" aria-hidden="true">
+                <svg class="xmas-lights__wire" viewBox="0 0 1200 24" preserveAspectRatio="none" focusable="false">
+          <path d="M0 3 Q 60 21 120 3 Q 180 21 240 3 Q 300 21 360 3 Q 420 21 480 3 Q 540 21 600 3 Q 660 21 720 3 Q 780 21 840 3 Q 900 21 960 3 Q 1020 21 1080 3 Q 1140 21 1200 3" fill="none" stroke="#2f6b4f" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>
+        </svg>
+        <span class="xmas-lights__bulb xmas-lights__bulb--1"></span>
+        <span class="xmas-lights__bulb xmas-lights__bulb--2"></span>
+        <span class="xmas-lights__bulb xmas-lights__bulb--3"></span>
+        <span class="xmas-lights__bulb xmas-lights__bulb--4"></span>
+        <span class="xmas-lights__bulb xmas-lights__bulb--5"></span>
+        <span class="xmas-lights__bulb xmas-lights__bulb--6"></span>
+        <span class="xmas-lights__bulb xmas-lights__bulb--7"></span>
+        <span class="xmas-lights__bulb xmas-lights__bulb--8"></span>
+        <span class="xmas-lights__bulb xmas-lights__bulb--9"></span>
+        <span class="xmas-lights__bulb xmas-lights__bulb--10"></span>
+      </div>
+      <!-- XMAS-SEASON-END -->
+
       <div class="hero__deco" aria-hidden="true">
         <span class="hero__sticker hero__sticker--a">🍓</span>
         <span class="hero__sticker hero__sticker--b">🍋</span>
@@ -295,6 +316,91 @@
       <p class="eyebrow">회원가입 없이 · 무료 · 3초 결정</p>
       <h1>오늘 뭐 먹지?</h1>
       <p class="lede">점심도, 카페도, 야식도. 빼고 싶은 재료만 빼고, 조건만 고르면 메뉴는 알아서 정해집니다.</p>
+
+      <!-- 🎄 XMAS-SEASON-START: 산타 셰프·루돌프·선물상자 (12/27 삭제) -->
+      <div class="hero__xmas-scene xmas-season" aria-hidden="true">
+        <svg class="hero__xmas-rudolph" viewBox="0 0 120 112" focusable="false">
+            <path d="M40 40c-6-8-8-18-4-26M40 40c-12-2-20-8-24-16M44 30c2-8 8-14 15-16" stroke="#a9744a" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <path d="M80 40c6-8 8-18 4-26M80 40c12-2 20-8 24-16M76 30c-2-8-8-14-15-16" stroke="#a9744a" stroke-width="5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="28" cy="54" rx="10" ry="7" fill="#b57f52" transform="rotate(-25 28 54)"/>
+            <ellipse cx="92" cy="54" rx="10" ry="7" fill="#b57f52" transform="rotate(25 92 54)"/>
+            <path d="M60 30c21 0 33 15 33 33 0 20-14 33-33 33S27 83 27 63c0-18 12-33 33-33z" fill="#b57f52"/>
+            <ellipse cx="60" cy="78" rx="19" ry="14" fill="#f3ddc9"/>
+            <circle cx="60" cy="70" r="8" fill="#e0455c"/>
+            <circle cx="57" cy="68" r="2.4" fill="#f8b0bc"/>
+            <circle cx="46" cy="58" r="7" fill="#ffffff"/>
+            <circle cx="74" cy="58" r="7" fill="#ffffff"/>
+            <circle cx="47" cy="59" r="3.6" fill="#3a2a28"/>
+            <circle cx="75" cy="59" r="3.6" fill="#3a2a28"/>
+            <circle cx="48.4" cy="57.4" r="1.2" fill="#ffffff"/>
+            <circle cx="76.4" cy="57.4" r="1.2" fill="#ffffff"/>
+            <circle cx="32" cy="72" r="6" fill="#f7a6b4" opacity=".5"/>
+            <circle cx="88" cy="72" r="6" fill="#f7a6b4" opacity=".5"/>
+          </svg>
+        <svg class="hero__xmas-chef" viewBox="0 0 220 240" focusable="false">
+            <path d="M110 148c-34 0-57 24-61 62-1 9 4 14 12 14h98c8 0 13-5 12-14-4-38-27-62-61-62z" fill="#ef4e63"/>
+            <path d="M110 158c-16 0-27 9-29 22l-7 40c-1 6 3 10 8 10h56c5 0 9-4 8-10l-7-40c-2-13-13-22-29-22z" fill="#fffaf5"/>
+            <path d="M92 176c6-4 12-6 18-6s12 2 18 6" stroke="#f3c9d3" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <ellipse cx="100" cy="190" rx="7" ry="4" fill="#3f9d6f" transform="rotate(-28 100 190)"/>
+            <ellipse cx="117" cy="190" rx="7" ry="4" fill="#3f9d6f" transform="rotate(28 117 190)"/>
+            <circle cx="106" cy="192" r="3.1" fill="#e0455c"/>
+            <circle cx="111" cy="195" r="3.1" fill="#e0455c"/>
+            <path d="M88 200h42v13a6 6 0 0 1-6 6H94a6 6 0 0 1-6-6z" fill="#fff6ef" stroke="#f6dde2" stroke-width="1.5"/>
+            <ellipse cx="126" cy="190" rx="8" ry="10" fill="#c08a55" transform="rotate(10 126 190)"/>
+            <rect x="122" y="190" width="5.5" height="17" rx="2.7" fill="#c08a55" transform="rotate(10 124.7 198)"/>
+            <path d="M64 174c-9 11-13 24-10 34" stroke="#ef4e63" stroke-width="18" stroke-linecap="round" fill="none"/>
+            <path d="M156 174c9 11 13 24 10 34" stroke="#ef4e63" stroke-width="18" stroke-linecap="round" fill="none"/>
+            <circle cx="80" cy="98" r="7" fill="#f9d2b4"/>
+            <circle cx="140" cy="98" r="7" fill="#f9d2b4"/>
+            <circle cx="110" cy="94" r="30" fill="#f9d2b4"/>
+            <path d="M110 110c-18 0-29 11-29 24 0 14 13 24 29 24s29-10 29-24c0-13-11-24-29-24z" fill="#ffffff"/>
+            <circle cx="89" cy="148" r="11" fill="#ffffff"/>
+            <circle cx="110" cy="156" r="12" fill="#ffffff"/>
+            <circle cx="131" cy="148" r="11" fill="#ffffff"/>
+            <circle cx="88" cy="106" r="7" fill="#f7a6b4" opacity=".6"/>
+            <circle cx="132" cy="106" r="7" fill="#f7a6b4" opacity=".6"/>
+            <circle cx="99" cy="91" r="3.3" fill="#3a2a28"/>
+            <circle cx="121" cy="91" r="3.3" fill="#3a2a28"/>
+            <circle cx="100.1" cy="89.8" r="1.1" fill="#ffffff"/>
+            <circle cx="122.1" cy="89.8" r="1.1" fill="#ffffff"/>
+            <ellipse cx="98" cy="115" rx="11" ry="7" fill="#ffffff" transform="rotate(-12 98 115)"/>
+            <ellipse cx="122" cy="115" rx="11" ry="7" fill="#ffffff" transform="rotate(12 122 115)"/>
+            <circle cx="110" cy="104" r="7" fill="#f08c96"/>
+            <path d="M110 20c18-4 32 2 39 13" stroke="#ef4e63" stroke-width="12" fill="none" stroke-linecap="round"/>
+            <circle cx="154" cy="35" r="10" fill="#ffffff"/>
+            <path d="M75 68c0-27 16-48 35-48s35 21 35 48z" fill="#ef4e63"/>
+            <rect x="69" y="57" width="82" height="18" rx="9" fill="#ffffff"/>
+            <ellipse cx="110" cy="220" rx="60" ry="15" fill="#f8cfd9"/>
+            <ellipse cx="110" cy="216" rx="56" ry="13" fill="#ffffff"/>
+            <circle cx="88" cy="214" r="10" fill="#d9a86c"/>
+            <circle cx="110" cy="211" r="11" fill="#e0b47b"/>
+            <circle cx="132" cy="214" r="10" fill="#d9a86c"/>
+            <circle cx="98" cy="208" r="2.2" fill="#a9703a"/>
+            <circle cx="122" cy="216" r="2.2" fill="#a9703a"/>
+            <circle cx="88" cy="218" r="2.2" fill="#a9703a"/>
+            <circle cx="110" cy="216" r="2.2" fill="#a9703a"/>
+            <circle cx="54" cy="206" r="10.5" fill="#ffffff"/>
+            <circle cx="52" cy="216" r="9.5" fill="#e03c53"/>
+            <circle cx="166" cy="206" r="10.5" fill="#ffffff"/>
+            <circle cx="168" cy="216" r="9.5" fill="#e03c53"/>
+          </svg>
+        <span class="hero__xmas-gifts"><svg viewBox="0 0 76 76" focusable="false">
+              <rect x="10" y="24" width="56" height="46" rx="6" fill="#ef4e63"/>
+              <rect x="6" y="16" width="64" height="16" rx="5" fill="#f26e7f"/>
+              <rect x="32" y="16" width="12" height="54" fill="#fff6e6"/>
+              <ellipse cx="30" cy="14" rx="8" ry="5" fill="#fff6e6" transform="rotate(-20 30 14)"/>
+              <ellipse cx="46" cy="14" rx="8" ry="5" fill="#fff6e6" transform="rotate(20 46 14)"/>
+              <circle cx="38" cy="15" r="4" fill="#f6c453"/>
+            </svg><svg viewBox="0 0 76 76" focusable="false">
+              <rect x="10" y="26" width="56" height="44" rx="6" fill="#3f9d6f"/>
+              <rect x="6" y="18" width="64" height="16" rx="5" fill="#4fb37f"/>
+              <rect x="32" y="18" width="12" height="52" fill="#ffe9f0"/>
+              <ellipse cx="30" cy="16" rx="8" ry="5" fill="#ffe9f0" transform="rotate(-20 30 16)"/>
+              <ellipse cx="46" cy="16" rx="8" ry="5" fill="#ffe9f0" transform="rotate(20 46 16)"/>
+              <circle cx="38" cy="17" r="4" fill="#f6c453"/>
+            </svg></span>
+      </div>
+      <!-- XMAS-SEASON-END -->
     </section>
 
     <!-- ===================== 메뉴 뽑기 앱 ===================== -->
