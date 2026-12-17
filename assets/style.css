@@ -1462,6 +1462,11 @@ button { font: inherit; color: inherit; }
   gap: 8px;
 }
 
+@media (max-width: 420px) {
+  .result-card__mapbtns { grid-template-columns: 1fr; }
+  .result-card__actions .btn { font-size: .82rem; padding-left: .5rem; padding-right: .5rem; }
+}
+
 .btn--map {
   min-height: 46px;
   border: 1.5px solid var(--line-strong);
