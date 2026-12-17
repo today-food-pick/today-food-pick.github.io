@@ -387,8 +387,8 @@ button { font: inherit; color: inherit; }
 /* ---------- 카테고리 탭 ---------- */
 .cat-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
   padding: 6px;
   border: 1.5px solid var(--accent-line);
   border-radius: 22px;
@@ -418,6 +418,7 @@ button { font: inherit; color: inherit; }
 #tab-lunch { --t: var(--mint); --t-soft: var(--mint-soft); --t-ink: var(--mint-ink); --t-line: var(--mint-line); }
 #tab-drinks { --t: var(--butter-line); --t-soft: var(--butter); --t-ink: var(--butter-ink); --t-line: var(--butter-line); }
 #tab-dinner { --t: var(--lav); --t-soft: var(--lav-soft); --t-ink: var(--lav-ink); --t-line: var(--lav-line); }
+#tab-late { --t: var(--accent); --t-soft: var(--accent-soft); --t-ink: var(--accent-dark); --t-line: var(--accent-line); }
 
 .cat-tab:hover { background: color-mix(in srgb, var(--t-soft, var(--surface)) 70%, transparent); }
 
@@ -437,7 +438,11 @@ button { font: inherit; color: inherit; }
 .cat-tab:hover .cat-tab__emoji { transform: scale(1.16) rotate(-6deg); }
 .cat-tab.is-active .cat-tab__emoji { transform: scale(1.1); }
 
-.cat-tab__label { font-size: .86rem; letter-spacing: -0.02em; }
+.cat-tab__label { font-size: .8rem; letter-spacing: -0.02em; line-height: 1.25; }
+
+/* 좁은 화면에서는 짧은 이름(점심·음료·저녁·야식)만 보입니다. */
+.cat-tab__label-full { display: none; }
+.cat-tab__label-short { display: inline; }
 
 .cat-tab__count {
   padding: .02rem .4rem;
@@ -460,7 +465,9 @@ button { font: inherit; color: inherit; }
     gap: 8px;
     min-height: 56px;
   }
-  .cat-tab__label { font-size: .95rem; }
+  .cat-tab__label { font-size: .92rem; }
+  .cat-tab__label-full { display: inline; }
+  .cat-tab__label-short { display: none; }
 }
 
 .cat-desc {
@@ -876,6 +883,211 @@ button { font: inherit; color: inherit; }
 }
 
 .vote-card__actions .btn { flex: 1 1 120px; }
+
+/* ---------- 월~금 5일 점심 식단 ---------- */
+.week-bar {
+  margin-top: 14px;
+  text-align: center;
+}
+.week-bar[hidden] { display: none; }
+
+.btn--week {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  border: 1.5px solid var(--accent-line);
+  background: linear-gradient(160deg, #fff2f6 0%, #fff8fb 100%);
+  color: var(--accent-dark);
+  font-size: .96rem;
+}
+
+.btn--week:hover {
+  border-color: var(--accent);
+  background: #ffe4ec;
+  color: var(--accent-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.week-bar__note {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.week-slot { margin-top: 12px; }
+.week-slot:empty { display: none; }
+.week-slot[hidden] { display: none; }
+
+.week-card {
+  padding: 16px 14px 14px;
+  border: 1.5px dashed var(--accent-line);
+  border-radius: 22px;
+  background:
+    radial-gradient(100% 90% at 100% 0%, var(--accent-soft), transparent 62%),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+  animation: pop-bounce .4s var(--spring) both;
+}
+
+.week-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.week-card__kicker {
+  margin: 0;
+  color: var(--accent-dark);
+  font-size: .88rem;
+  font-weight: 850;
+  word-break: keep-all;
+}
+
+.week-card__range {
+  margin-left: auto;
+  padding: .1rem .5rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.week-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.week-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: .45rem .55rem;
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+}
+
+.week-row__day {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: .78rem;
+  font-weight: 850;
+}
+
+.week-row__date {
+  flex: none;
+  min-width: 32px;
+  color: var(--muted);
+  font-size: .68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-row__emoji {
+  flex: none;
+  font-size: 1.2rem;
+  line-height: 1.1;
+}
+
+.week-row__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.week-row__body b {
+  font-size: .9rem;
+  font-weight: 800;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.week-row__body small {
+  color: var(--muted);
+  font-size: .72rem;
+}
+
+.week-row__again {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px; height: 34px;
+  padding: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface-2);
+  font-size: .95rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .18s var(--spring), background .18s ease, border-color .18s ease;
+}
+
+.week-row__again:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: rotate(-40deg) scale(1.06);
+}
+
+.week-row--empty { border-style: dashed; }
+.week-row--empty .week-row__body b { color: var(--muted); }
+
+.week-card__note {
+  margin: 9px 0 0;
+  color: var(--accent-dark);
+  font-size: .74rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.week-card__preview {
+  margin: 10px 0 0;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .78rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.week-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.week-card__actions .btn { flex: 1 1 130px; }
+
+@media (max-width: 420px) {
+  .week-card { padding: 14px 11px 12px; }
+  .week-row { gap: 6px; padding: .4rem .45rem; }
+  .week-row__date { min-width: 28px; }
+  .week-row__again { width: 30px; height: 30px; font-size: .85rem; }
+  .week-card__actions .btn { font-size: .82rem; }
+}
 
 /* ---------- 스테이지 ---------- */
 .stage { min-height: 100px; }
@@ -2373,7 +2585,8 @@ button { font: inherit; color: inherit; }
 .history__empty, .callout, .cup-plan, .cup-hint, .prose p, .prose li,
 .notfound p, .footer__desc, .footer__note, .history__note,
 .result-card__savednote, .cup-champ__sub, .result-pairing__text,
-.result-pairing__reason, .vote-bar__note, .vote-card__kicker,
+.result-pairing__reason, .vote-bar__note, .week-bar__note, .vote-card__kicker,
+.week-card__note, .week-card__kicker,
 .criterion p, .guide-cta p, .guide-table th, .guide-table td {
   word-break: keep-all;
 }
@@ -2396,7 +2609,7 @@ button { font: inherit; color: inherit; }
 @media print {
   .site-header, .site-footer, .ad-slot, .mode-switch, .cat-tabs, .filters,
   .filter-foot, .history__note, .toast, .hero__deco,
-  .vote-bar, .vote-slot { display: none !important; }
+  .vote-bar, .vote-slot, .week-bar, .week-slot { display: none !important; }
   body { background: #fff; background-image: none; }
   .app, .result-card, .card, .hero, .page-head { box-shadow: none; break-inside: avoid; }
   .result-card::before, .cup-champ::before { display: none; }

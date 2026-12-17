@@ -1,7 +1,7 @@
 /* =========================================================
    오늘 뭐 먹지 — 메뉴 데이터
    ---------------------------------------------------------
-   · 카테고리 3종: 점심(92) / 음료·카페(64) / 저녁·야식(79) = 235종
+   · 카테고리 4종: 점심(92) / 음료·카페(64) / 저녁·야식(79) / 야식·술안주(38) = 273종
    · 각 메뉴: 이름, 이모지, 분류(group), 태그(tags), 가격대(price),
      한 줄 추천(note), 어울리는 짝(pairing), 지도 검색어(search)
    · 태그 구성: 상황·기분(mood) + 스타일(style) / 맛(taste) / 기타(etc)
@@ -365,6 +365,82 @@ window.MENU_DATA = {
         { id: "frozen-mandu", name: "냉동만두", emoji: "🥟", group: "간편 야식", tags: ["야식", "가성비", "혼밥", "든든한"], price: [4000, 7000], note: "전자레인지에 쪄도, 프라이팬에 구워도 맛있는 만두.", pairing: "컵라면" },
         { id: "takoyaki", name: "타코야끼", emoji: "🐙", group: "간편 야식", tags: ["야식", "가성비", "혼밥"], price: [5000, 8000], note: "반죽에 문어 한 조각, 가쓰오부시가 춤춘다.", pairing: "콜라" },
         { id: "pyeonuijeom-set", name: "편의점 조합", emoji: "🏪", group: "간편 야식", tags: ["야식", "가성비", "혼밥", "든든한"], price: [4000, 7000], note: "삼각김밥에 컵라면, 우유까지 더한 편의점 꿀조합.", pairing: "바나나우유" }
+      ]
+    },
+
+    /* ---------------------------------------------------------
+       4. 야식·술안주 (38종)
+       --------------------------------------------------------- */
+    {
+      id: "late",
+      label: "야식·술안주",
+      short: "야식",
+      emoji: "🍢",
+      resultLabel: "오늘의 야식·안주",
+      shareLabel: "야식·안주",
+      mapLabel: "내 근처 야식·안주집 바로 열기",
+      pairingLabel: "어울리는 사이드",
+      pairingTitle: "야식에 곁들일 한 잔",
+      placeWord: "야식집",
+      description: "치킨·곱창·족발부터 감바스·골뱅이소면·파전까지 38가지 야식·술안주. 술 한잔 곁들이는 밤에 딱 맞게 골라 보세요.",
+      filters: [
+        { key: "type", label: "종류", kind: "group" },
+        { key: "mood", label: "상황·기분", kind: "tag", options: ["야식", "술안주", "혼술", "혼밥", "회식", "매운 거", "해장", "든든한", "가성비", "비 오는 날", "다이어트/가벼운"] },
+        { key: "style", label: "스타일", kind: "tag", options: ["국물", "튀김", "매운맛", "담백함"] },
+        { key: "budget", label: "예산", kind: "budget", single: true, hint: "1인 기준 대략", options: [
+          { value: "under10", label: "1만 원 이하", max: 10000 },
+          { value: "10to20", label: "1~2만 원", min: 10000, max: 20000 },
+          { value: "over20", label: "기분 낼 때", min: 20000 }
+        ] }
+      ],
+      items: [
+        /* 치킨·튀김 (7) */
+        { id: "late-fried-chicken", name: "후라이드 치킨", emoji: "🍗", group: "치킨·튀김", tags: ["야식", "술안주", "회식", "든든한", "튀김"], price: [18000, 24000], priceNote: "1마리", note: "바삭한 껍질에 소금 간, 첫 잔이 가장 맛있는 순간.", pairing: "치즈볼" },
+        { id: "late-sunsal-chicken", name: "순살 치킨", emoji: "🍗", group: "치킨·튀김", tags: ["야식", "술안주", "혼밥", "든든한", "튀김"], price: [19000, 25000], priceNote: "1마리", note: "뼈 발라내는 시간이 아까운 밤엔 순살로.", pairing: "감자튀김" },
+        { id: "late-banban-chicken", name: "반반 치킨", emoji: "🍗", group: "치킨·튀김", tags: ["야식", "술안주", "회식", "든든한", "튀김"], price: [20000, 27000], priceNote: "1마리", note: "후라이드냐 양념이냐, 고민을 반으로 나누는 방법.", pairing: "치즈볼" },
+        { id: "late-cheese-ball", name: "치즈볼", emoji: "🧀", group: "치킨·튀김", tags: ["야식", "술안주", "가성비", "혼밥", "튀김"], price: [3000, 5000], note: "치킨보다 먼저 사라지는 사이드의 배신.", pairing: "치킨무" },
+        { id: "late-fries", name: "감자튀김", emoji: "🍟", group: "치킨·튀김", tags: ["야식", "가성비", "혼밥", "튀김"], price: [4000, 7000], note: "케첩이냐 마요냐, 그 갈림길에서 밤이 시작된다.", pairing: "콜라" },
+        { id: "late-modum-twigim", name: "모둠튀김", emoji: "🍤", group: "치킨·튀김", tags: ["야식", "가성비", "혼밥", "튀김"], price: [6000, 9000], note: "오징어·고구마·김말이를 한 봉지에, 골라 먹는 재미.", pairing: "떡볶이" },
+        { id: "late-chicken-tender", name: "치킨텐더", emoji: "🍗", group: "치킨·튀김", tags: ["야식", "술안주", "혼밥", "가성비", "튀김"], price: [9000, 13000], note: "한 조각씩 집어 먹기 좋은 크기, 소스는 두 종류로.", pairing: "감자튀김" },
+
+        /* 고기·구이 (8) */
+        { id: "late-gopchang-gui", name: "곱창구이", emoji: "🍲", group: "고기·구이", tags: ["술안주", "야식", "회식", "든든한", "매운맛"], price: [15000, 20000], priceNote: "1인분", note: "고소한 기름에 소주 한 잔, 마무리는 볶음밥.", pairing: "볶음밥" },
+        { id: "late-makchang-gui", name: "막창구이", emoji: "🍖", group: "고기·구이", tags: ["술안주", "야식", "회식", "든든한"], price: [14000, 19000], priceNote: "1인분", note: "쫄깃한 막창은 초장에 찍어 한 점, 또 한 점.", pairing: "된장찌개" },
+        { id: "late-bonefree-dakbal", name: "무뼈닭발", emoji: "🌶️", group: "고기·구이", tags: ["야식", "술안주", "매운 거", "매운맛"], price: [14000, 18000], note: "뼈 없다고 방심하면 매운맛에 눈물 난다.", pairing: "주먹밥" },
+        { id: "late-odolppyeo", name: "오돌뼈", emoji: "🍢", group: "고기·구이", tags: ["술안주", "야식", "매운 거", "매운맛", "혼밥"], price: [13000, 17000], note: "씹는 맛이 끝없는 오돌뼈, 맥주가 자동으로 따라온다.", pairing: "주먹밥" },
+        { id: "late-jokbal", name: "불족발", emoji: "🍖", group: "고기·구이", tags: ["야식", "술안주", "회식", "매운 거", "매운맛"], price: [20000, 27000], priceNote: "앞발", note: "쫀득한 껍질에 매콤한 양념, 막국수 사리는 필수.", pairing: "막국수" },
+        { id: "late-yukhoe", name: "육회", emoji: "🥩", group: "고기·구이", tags: ["술안주", "회식", "담백함", "다이어트/가벼운"], price: [18000, 25000], note: "노른자 터뜨려 비벼 먹는 신선한 육회 한 접시.", pairing: "배" },
+        { id: "late-suyuk", name: "수육", emoji: "🥩", group: "고기·구이", tags: ["술안주", "든든한", "담백함", "회식"], price: [16000, 22000], priceNote: "1인분", note: "보쌈과 달리 뼈째 삶아낸 진한 고기, 새우젓 한 점.", pairing: "김치" },
+        { id: "late-pyeonyuk", name: "편육", emoji: "🥓", group: "고기·구이", tags: ["술안주", "담백함", "가성비", "혼밥"], price: [14000, 18000], note: "얇게 썬 편육에 겨자 소스, 소주 안주로 깔끔.", pairing: "젓갈" },
+
+        /* 해물·안주 (11) */
+        { id: "late-gambas", name: "감바스 알 아히요", emoji: "🍤", group: "해물·안주", tags: ["술안주", "회식", "담백함", "야식"], price: [15000, 20000], note: "올리브오일과 마늘에 새우가 잠긴, 빵 찍어 먹는 밤.", pairing: "바게트" },
+        { id: "late-golbaengi-somyeon", name: "골뱅이소면", emoji: "🐚", group: "해물·안주", tags: ["술안주", "매운 거", "매운맛", "혼밥"], price: [13000, 18000], note: "새콤달콤 매콤한 무침에 소면 사리까지, 국룰 조합.", pairing: "막걸리" },
+        { id: "late-eomuk-tang", name: "어묵탕", emoji: "🍢", group: "해물·안주", tags: ["술안주", "국물", "비 오는 날", "가성비"], price: [9000, 13000], note: "무와 다시마 국물에 어묵 꼬치, 국물이 먼저 없어진다.", pairing: "막걸리" },
+        { id: "late-jwipo-gui", name: "쥐포구이", emoji: "🐟", group: "해물·안주", tags: ["술안주", "혼술", "가성비", "혼밥", "담백함"], price: [8000, 12000], note: "불 위에 살짝 구운 쥐포, 마요네즈 한 점이면 충분.", pairing: "하이볼" },
+        { id: "late-jinmichae", name: "진미채볶음", emoji: "🌶️", group: "해물·안주", tags: ["술안주", "가성비", "매운 거", "매운맛"], price: [8000, 11000], note: "고추장에 버무린 진미채, 젓가락이 멈추지 않는다.", pairing: "소주" },
+        { id: "late-nogari", name: "노가리", emoji: "🐟", group: "해물·안주", tags: ["술안주", "혼술", "담백함", "가성비", "혼밥"], price: [9000, 13000], note: "딱딱할수록 맛있는 노가리, 툭툭 부숴 먹는 재미.", pairing: "하이볼" },
+        { id: "late-jogae-gui", name: "조개구이", emoji: "🐚", group: "해물·안주", tags: ["술안주", "회식", "든든한", "비 오는 날"], price: [18000, 26000], priceNote: "1인분", note: "불판 위에서 입을 벌리는 조개, 국물이 진짜다.", pairing: "라면 사리" },
+        { id: "late-saewoo-gui", name: "새우구이", emoji: "🦐", group: "해물·안주", tags: ["술안주", "담백함", "회식", "다이어트/가벼운"], price: [15000, 20000], note: "소금만 뿌려 구운 새우, 껍질째 씹어도 고소.", pairing: "사케" },
+        { id: "late-mareun-anju", name: "마른안주 모둠", emoji: "🥜", group: "해물·안주", tags: ["술안주", "혼술", "가성비", "혼밥", "담백함"], price: [12000, 16000], note: "쥐포·오징어·땅콩을 한 접시에, 술이 길어지는 조합.", pairing: "하이볼" },
+        { id: "late-pajeon", name: "파전", emoji: "🥞", group: "해물·안주", tags: ["술안주", "비 오는 날", "가성비", "담백함"], price: [10000, 14000], note: "비 오는 밤엔 파전에 막걸리, 이 조합은 반박 불가.", pairing: "막걸리" },
+        { id: "late-gyeran-jjim", name: "계란찜", emoji: "🍳", group: "해물·안주", tags: ["술안주", "혼술", "국물", "담백함", "가성비"], price: [7000, 9000], note: "뚝배기 부풀어 오른 계란찜, 술자리 사이 따뜻한 쉼표.", pairing: "공깃밥" },
+
+        /* 국물·탕 (6) */
+        { id: "late-hwangtae-guk", name: "황태해장국", emoji: "🍲", group: "국물·탕", tags: ["해장", "국물", "든든한", "비 오는 날"], price: [10000, 13000], note: "시원한 황태 국물에 콩나물, 다음 날 아침까지 생각나는 맛.", pairing: "공깃밥" },
+        { id: "late-bugeotguk", name: "북엇국", emoji: "🍲", group: "국물·탕", tags: ["해장", "국물", "담백함", "혼밥"], price: [9000, 12000], note: "맑고 담백한 북엇국, 늦은 밤 속을 달래는 한 그릇.", pairing: "계란말이" },
+        { id: "late-altang", name: "알탕", emoji: "🥘", group: "국물·탕", tags: ["해장", "국물", "매운 거", "매운맛", "든든한"], price: [12000, 16000], note: "알이 톡톡 터지는 얼큰한 탕, 라면 사리 넣으면 완벽.", pairing: "라면 사리" },
+        { id: "late-chueotang", name: "추어탕", emoji: "🍲", group: "국물·탕", tags: ["해장", "국물", "든든한", "비 오는 날"], price: [10000, 14000], note: "구수한 미꾸라지 국물, 들깨가루 듬뿍 넣어 한 그릇.", pairing: "깍두기" },
+        { id: "late-kongnamul-guk", name: "콩나물해장국", emoji: "🍲", group: "국물·탕", tags: ["해장", "국물", "가성비", "혼밥", "비 오는 날"], price: [8000, 10000], note: "얼큰한 콩나물 국물에 밥 말아 후루룩, 해장의 기본.", pairing: "계란후라이" },
+        { id: "late-gul-guk", name: "굴해장국", emoji: "🦪", group: "국물·탕", tags: ["해장", "국물", "든든한", "비 오는 날"], price: [10000, 13000], note: "겨울 밤엔 굴 넣은 뚝배기 하나, 국물까지 다 마신다.", pairing: "공깃밥" },
+
+        /* 분식·라면 (6) */
+        { id: "late-ramyeon", name: "라면", emoji: "🍜", group: "분식·라면", tags: ["야식", "가성비", "혼밥", "매운 거", "국물", "매운맛"], price: [4000, 6000], note: "물 550ml에 4분 30초, 밤 열두 시의 국룰.", pairing: "삶은 계란" },
+        { id: "late-cheese-ramyeon", name: "치즈라면", emoji: "🍜", group: "분식·라면", tags: ["야식", "가성비", "혼밥", "국물", "든든한"], price: [5000, 7000], note: "라면 위에 치즈 한 장, 매운맛이 부드러워진다.", pairing: "김치" },
+        { id: "late-rose-tteokbokki", name: "로제떡볶이", emoji: "🌶️", group: "분식·라면", tags: ["야식", "매운 거", "매운맛", "회식"], price: [9000, 13000], note: "크림과 고추장 사이, 요즘 야식의 최전선.", pairing: "감자튀김" },
+        { id: "late-mulmandu", name: "물만두", emoji: "🥟", group: "분식·라면", tags: ["야식", "가성비", "혼밥", "담백함"], price: [5000, 8000], note: "탱글한 만두를 국물에 동동, 부담 없는 야식.", pairing: "김치" },
+        { id: "late-sundae-bokkeum", name: "순대볶음", emoji: "🍢", group: "분식·라면", tags: ["야식", "술안주", "매운 거", "매운맛", "든든한"], price: [11000, 15000], note: "순대와 채소를 매콤하게 볶아, 사리까지 볶아 먹는 밤.", pairing: "공깃밥" },
+        { id: "late-yaki-udon", name: "야끼우동", emoji: "🍜", group: "분식·라면", tags: ["야식", "가성비", "혼밥", "담백함"], price: [8000, 11000], note: "진한 소스에 볶아낸 우동, 가쓰오부시가 춤춘다.", pairing: "군만두" }
       ]
     }
   ]

@@ -28,6 +28,8 @@
     rollToken: 0,
     tournament: null,
     cupActive: false,
+    weekPlan: null,
+    weekText: "",
     clearArmed: false,
     clearTimer: null,
     toastTimer: null,
@@ -300,8 +302,9 @@
   function pairingMarkup(cat, item) {
     var pair = Core.drinkPairing(cat, item);
     if (!pair) return "";
+    var title = cat.pairingTitle || "오늘의 음료·디저트 페어링";
     return '<div class="result-pairing">' +
-      '<p class="result-pairing__label">오늘의 음료·디저트 페어링</p>' +
+      '<p class="result-pairing__label">' + esc(title) + '</p>' +
       '<p class="result-pairing__text">이 메뉴엔 <b class="result-pairing__pick"><span aria-hidden="true">' + pair.emoji + "</span> " + esc(pair.name) + "</b> 추천!</p>" +
       '<p class="result-pairing__reason">' + esc(pair.reason) + "</p>" +
     "</div>";
@@ -335,7 +338,7 @@
             '<a class="btn btn--map btn--naver" href="' + esc(urls.naver) + '" target="_blank" rel="noopener noreferrer">🧭 네이버 지도 근처 검색</a>' +
             '<a class="btn btn--map btn--kakao" href="' + esc(urls.kakao) + '" target="_blank" rel="noopener noreferrer">🧭 카카오맵 근처 검색</a>' +
           "</div>" +
-          '<p class="result-card__mapnote">한 번 누르면 내 위치 기준으로 근처 ' + (cat.id === "drinks" ? "카페" : "식당") + "을 바로 찾아줘요.</p>" +
+          '<p class="result-card__mapnote">한 번 누르면 내 위치 기준으로 근처 ' + esc(cat.placeWord || (cat.id === "drinks" ? "카페" : "식당")) + "을 바로 찾아줘요.</p>" +
           '<a class="btn btn--coupang" data-coupang="1" href="' + esc(coupang) + '" target="_blank" rel="noopener noreferrer sponsored">' +
             '<span class="btn__emoji" aria-hidden="true">🛒</span> 집에서 밀키트·재료 보기</a>' +
           '<p class="result-card__coupangnote">집에서 해먹고 싶은 날, 쿠팡에서 재료를 찾아보세요.</p>' +
@@ -558,6 +561,7 @@
       showResult(state.lastResult, { category: cat, confirmed: false });
     }
     clearVote();
+    clearWeek();
     toast("기록을 지웠어요");
   }
 
@@ -576,6 +580,7 @@
     renderRandomIdle();
     renderCupPlan();
     clearVote();
+    clearWeek();
     updateUrl(item.id);
     toast("저장 완료! 오늘은 " + item.name + " 🍴");
   }
@@ -692,6 +697,112 @@
     if (!state.voteText) return;
     var msgs = voteCopyMessages();
     copyToClipboard(state.voteText, msgs[0], msgs[1]);
+  }
+
+  /* ---------- 월~금 5일 점심 식단 뽑기 ----------
+     점심 탭에서만 보입니다. 지금 점심 필터·어제 먹은 메뉴 제외 조건을 그대로 쓰고,
+     월·화·수·목·금 다섯 날을 겹치지 않게 한 번에 뽑습니다. */
+  function weekPool() {
+    var cat = Core.categoryById("lunch");
+    return Core.filterPool(cat.items, cat, filtersOf("lunch"), recentExcludeIds());
+  }
+
+  function renderWeek() {
+    var isLunch = state.categoryId === "lunch";
+    show($("week-bar"), isLunch);
+    var slot = $("week-slot");
+    if (!slot) return;
+    if (!isLunch || !state.weekPlan) {
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    var plan = state.weekPlan;
+    var rows = plan.days.map(function (d, i) {
+      if (!d.item) {
+        return '<li class="week-row week-row--empty">' +
+          '<span class="week-row__day" aria-hidden="true">' + esc(d.day) + "</span>" +
+          '<span class="week-row__body"><b>후보가 없어요</b><small>필터를 조금 풀아 주세요</small></span>' +
+        "</li>";
+      }
+      return '<li class="week-row">' +
+        '<span class="week-row__day" aria-hidden="true">' + esc(d.day) + "</span>" +
+        '<span class="week-row__date">' + esc(d.monthDay) + "</span>" +
+        '<span class="week-row__emoji" aria-hidden="true">' + d.item.emoji + "</span>" +
+        '<span class="week-row__body"><b>' + esc(d.item.name) + "</b>" +
+          "<small>" + esc(d.item.group) + " · " + esc(Core.priceLabel(d.item)) + "</small></span>" +
+        '<button type="button" class="week-row__again" data-act="week-redraw" data-index="' + i + '"' +
+          ' aria-label="' + esc(d.day) + '요일 메뉴 다시 뽑기" title="다시 뽑기">🔄</button>' +
+      "</li>";
+    }).join("");
+    html(slot,
+      '<section class="week-card" aria-label="' + esc(plan.label) + ' 점심 식단">' +
+        '<div class="week-card__head">' +
+          '<p class="week-card__kicker">📅 ' + esc(plan.label) + ' 점심 추천</p>' +
+          '<span class="week-card__range">' + esc(plan.range) + "</span>" +
+          '<button type="button" class="linkbtn" data-act="week-close">닫기</button>' +
+        "</div>" +
+        '<ol class="week-list">' + rows + "</ol>" +
+        (plan.shortfall
+          ? '<p class="week-card__note">조건에 맞는 후보가 ' + plan.count + '개라 ' + plan.count +
+            '일만 채웠어요. 필터를 하나 풀면 5일을 모두 채울 수 있어요.</p>'
+          : "") +
+        '<pre class="week-card__preview" aria-label="복사할 문구">' + esc(state.weekText) + "</pre>" +
+        '<div class="week-card__actions">' +
+          '<button type="button" class="btn btn--primary btn--sm" data-act="week-copy">📋 단톡방/메모장 복사</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="week">🔄 전체 다시 뽑기</button>' +
+        "</div>" +
+      "</section>"
+    );
+    show(slot, true);
+  }
+
+  function clearWeek() {
+    if (!state.weekPlan && !state.weekText) return;
+    state.weekPlan = null;
+    state.weekText = "";
+    renderWeek();
+  }
+
+  function drawWeek() {
+    var cat = Core.categoryById("lunch");
+    var pool = weekPool();
+    if (!pool.length) {
+      renderPool();
+      toast("조건에 맞는 점심 후보가 없어요. 필터를 풀어 주세요");
+      return;
+    }
+    state.weekPlan = Core.weekPlan(pool, new Date(), Math.random);
+    state.weekText = Core.weekPlanText(cat, state.weekPlan, SITE_URL);
+    renderWeek();
+    if (state.weekPlan.shortfall) {
+      toast("후보가 " + pool.length + "개라 " + state.weekPlan.count + "일만 채웠어요");
+    } else {
+      toast("월~금 점심 5일치를 한 번에 뽑았어요 📅");
+    }
+  }
+
+  function redrawWeek(index) {
+    if (!state.weekPlan || isNaN(index)) return;
+    var cat = Core.categoryById("lunch");
+    var pool = weekPool();
+    if (!pool.length) {
+      toast("조건에 맞는 점심 후보가 없어요. 필터를 풀어 주세요");
+      return;
+    }
+    state.weekPlan = Core.redrawWeekDay(state.weekPlan, index, pool, Math.random);
+    state.weekText = Core.weekPlanText(cat, state.weekPlan, SITE_URL);
+    renderWeek();
+    var day = state.weekPlan.days[index] && state.weekPlan.days[index].day;
+    var item = state.weekPlan.days[index] && state.weekPlan.days[index].item;
+    toast((day || "") + "요일은 " + (item ? item.name : "후보 없음") + "으로 바꿨어요");
+  }
+
+  function copyWeek() {
+    if (!state.weekText) return;
+    copyToClipboard(state.weekText,
+      "복사 완료! 단톡방이나 메모장에 붙여넣기만 하면 돼요 📅",
+      "자동 복사가 안 됐어요. 위 문구를 길게 눌러 선택해 주세요");
   }
 
   /* ---------- 결과 카드 이미지 (canvas) ----------
@@ -1001,6 +1112,7 @@
     state.tournament = null;
     if (!opts.keepResult) clearResult();
     clearVote();
+    clearWeek();
     renderAll();
     updateUrl(null);
     savePrefs();
@@ -1030,6 +1142,7 @@
     state.tournament = null;
     clearResult();
     clearVote();
+    clearWeek();
     renderAll();
     updateUrl(null);
     savePrefs();
@@ -1042,6 +1155,7 @@
     state.tournament = null;
     clearResult();
     clearVote();
+    clearWeek();
     renderAll();
     updateUrl(null);
     savePrefs();
@@ -1062,6 +1176,7 @@
   function setExcludeRecent(on) {
     state.excludeRecent = !!on;
     clearVote();
+    clearWeek();
     renderAll();
     savePrefs();
   }
@@ -1095,6 +1210,7 @@
     renderPool();
     renderMode();
     renderHistory();
+    renderWeek();
     var toggle = $("exclude-recent");
     if (toggle) toggle.checked = state.excludeRecent;
     if (state.mode === "random") renderRandomIdle();
@@ -1135,6 +1251,14 @@
       copyVote();
     } else if (act === "vote-close") {
       clearVote();
+    } else if (act === "week") {
+      drawWeek();
+    } else if (act === "week-redraw") {
+      redrawWeek(parseInt(el.getAttribute("data-index"), 10));
+    } else if (act === "week-copy") {
+      copyWeek();
+    } else if (act === "week-close") {
+      clearWeek();
     } else if (act === "save-card") {
       saveResultCard();
     } else if (act === "cup-start") {
@@ -1184,7 +1308,7 @@
     if (q.menu) found = Core.findItemAnywhere(q.menu);
     if (found) {
       state.categoryId = found.category.id;
-    } else if (q.tab === "drinks" || q.tab === "dinner" || q.tab === "lunch") {
+    } else if (q.tab && Core.categoryById(q.tab)) {
       state.categoryId = q.tab;
     }
     return found;
@@ -1240,6 +1364,11 @@
     drawVote: drawVote,
     copyVote: copyVote,
     clearVote: clearVote,
+    drawWeek: drawWeek,
+    redrawWeek: redrawWeek,
+    copyWeek: copyWeek,
+    clearWeek: clearWeek,
+    weekPool: weekPool,
     saveResultCard: saveResultCard,
     resultCardCanvas: resultCardCanvas,
     paintResultCard: paintResultCard,

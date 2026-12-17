@@ -571,16 +571,78 @@
     }
   ];
 
+  /* 야식·술안주 메뉴에 어울리는 한 잔(안주 페어링).
+     같은 메뉴에는 항상 같은 추천이 나오도록 메뉴 id 해시로 후보를 정합니다. */
+  var LATE_PAIRING_RULES = [
+    {
+      key: "late-fried",
+      test: function (cat, it) { return hasTag(it, "튀김") || it.group === "치킨·튀김"; },
+      picks: [
+        { emoji: "🥤", name: "제로콜라", reason: "바삭한 튀김엔 탄산, 칼로리가 신경 쓰이는 밤에 딱이에요." },
+        { emoji: "🥃", name: "하이볼", reason: "기름진 치킨엔 레몬 향 도는 하이볼 한 잔이 잘 어울려요." },
+        { emoji: "🍋", name: "사이다", reason: "짭짤한 튀김 뒤엔 청량한 사이다로 입가심해요." }
+      ]
+    },
+    {
+      key: "late-spicy",
+      test: function (cat, it) { return hasTag(it, "매운맛") || hasTag(it, "매운 거"); },
+      picks: [
+        { emoji: "🥤", name: "제로콜라", reason: "매운맛엔 얼음 가득한 제로콜라가 가장 빠른 해결책이에요." },
+        { emoji: "🍊", name: "유자차", reason: "따뜻한 유자차가 매운 속을 부드럽게 달래 줘요." },
+        { emoji: "🥛", name: "우유", reason: "매운맛을 가장 확실하게 잠재우는 건 역시 우유예요." }
+      ]
+    },
+    {
+      key: "late-soup",
+      test: function (cat, it) { return hasTag(it, "국물"); },
+      picks: [
+        { emoji: "🍊", name: "유자차", reason: "뜨끈한 국물 뒤 향긋한 유자차 한 잔이 잘 어울려요." },
+        { emoji: "🍵", name: "보리차", reason: "국물의 감칠맛을 깔끔하게 정리해 줘요." },
+        { emoji: "🥤", name: "제로콜라", reason: "얼큰한 국물엔 시원한 탄산 한 모금이 필요해요." }
+      ]
+    },
+    {
+      key: "late-seafood",
+      test: function (cat, it) { return it.group === "해물·안주"; },
+      picks: [
+        { emoji: "🥃", name: "하이볼", reason: "해물 안주엔 레몬 향 도는 하이볼이 잘 어울려요." },
+        { emoji: "🍶", name: "사케", reason: "담백한 해물엔 깔끔한 사케 한 잔이 딱이에요." },
+        { emoji: "🧊", name: "토닉워터", reason: "쌉싸름한 토닉이 해물의 비린 맛을 잡아 줘요." }
+      ]
+    },
+    {
+      key: "late-meat",
+      test: function (cat, it) { return it.group === "고기·구이"; },
+      picks: [
+        { emoji: "🥃", name: "하이볼", reason: "기름진 고기엔 탄산이 살아 있는 하이볼이 잘 맞아요." },
+        { emoji: "🍺", name: "생맥주", reason: "구이 안주엔 시원한 생맥주 한 잔, 설명이 필요 없죠." },
+        { emoji: "🍊", name: "유자차", reason: "고기 뒤엔 향긋한 유자차로 입안을 정리해요." }
+      ]
+    },
+    {
+      key: "late-default",
+      test: function () { return true; },
+      picks: [
+        { emoji: "🥤", name: "제로콜라", reason: "야식엔 시원한 탄산 한 잔이면 충분해요." },
+        { emoji: "🍊", name: "유자차", reason: "따뜻한 유자차가 늦은 밤 속을 편하게 해 줘요." },
+        { emoji: "🧊", name: "토닉워터", reason: "안주 맛을 해치지 않는 깔끔한 한 잔이에요." }
+      ]
+    }
+  ];
+
   /* 점심·저녁 메뉴에 어울리는 음료·디저트 1가지. 음료 카테고리는 null */
   function drinkPairing(category, item) {
     if (!item) return null;
     var catId = category && category.id;
-    if (catId !== "lunch" && catId !== "dinner") return null;
+    var rules = null;
+    if (catId === "late") rules = LATE_PAIRING_RULES;
+    else if (catId === "lunch" || catId === "dinner") rules = PAIRING_RULES;
+    if (!rules) return null;
     var rule = null;
-    for (var i = 0; i < PAIRING_RULES.length; i++) {
-      if (PAIRING_RULES[i].test(category, item)) { rule = PAIRING_RULES[i]; break; }
+    for (var i = 0; i < rules.length; i++) {
+      if (rules[i].test(category, item)) { rule = rules[i]; break; }
     }
-    if (!rule) rule = PAIRING_RULES[PAIRING_RULES.length - 1];
+    if (!rule) rule = rules[rules.length - 1];
     var pick = rule.picks[hashString(catId + ":" + String(item.id || item.name || "")) % rule.picks.length];
     return { emoji: pick.emoji, name: pick.name, reason: pick.reason, rule: rule.key };
   }
@@ -617,6 +679,104 @@
     });
     lines.push("");
     lines.push("마음에 드는 번호 골라줘!");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* ---------- 월~금 5일 점심 식단 뽑기 ----------
+     지금 고른 조건의 후보에서 월·화·수·목·금 5일치를 겹치지 않게 한 번에 뽑습니다.
+     하루씩 다시 뽑을 때도 다른 요일과 겹치지 않게 합니다. */
+  var WEEK_DAYS = ["월", "화", "수", "목", "금"];
+
+  /* 이번 주 월요일 00:00. 토·일이면 이미 지난 주라 다음 주 월요일을 돌려줍니다. */
+  function weekStart(now) {
+    var d = toDate(now) || new Date();
+    var base = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var dow = base.getDay(); /* 0=일, 6=토 */
+    var diff = dow === 0 ? 1 : (dow === 6 ? 2 : 1 - dow);
+    if (diff) base.setDate(base.getDate() + diff);
+    return base;
+  }
+
+  function weekDates(now) {
+    var start = weekStart(now);
+    var out = [];
+    for (var i = 0; i < WEEK_DAYS.length; i++) {
+      var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      out.push({ label: WEEK_DAYS[i], date: d, monthDay: (d.getMonth() + 1) + "/" + d.getDate() });
+    }
+    return out;
+  }
+
+  /* 이번 주인지 다음 주인지 */
+  function weekLabel(now) {
+    var d = toDate(now) || new Date();
+    var dow = d.getDay();
+    var monday = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    monday.setDate(monday.getDate() - ((dow + 6) % 7));
+    return weekStart(d).getTime() === monday.getTime() ? "이번 주" : "다음 주";
+  }
+
+  function weekPlanSummary(plan) {
+    var days = plan.days || [];
+    var filled = days.filter(function (d) { return !!d.item; }).length;
+    plan.count = filled;
+    plan.needed = days.length;
+    plan.shortfall = days.length - filled;
+    return plan;
+  }
+
+  /* pool에서 5일치를 겹치지 않게 뽑습니다. 후보가 모자라면 채운 만큼만. */
+  function weekPlan(pool, now, rng) {
+    var dates = weekDates(now);
+    var picks = sample(pool || [], dates.length, rng);
+    var days = dates.map(function (d, i) {
+      return { day: d.label, monthDay: d.monthDay, item: picks[i] || null };
+    });
+    return weekPlanSummary({
+      label: weekLabel(now),
+      range: dates[0].monthDay + "~" + dates[dates.length - 1].monthDay,
+      days: days,
+      redrawn: -1
+    });
+  }
+
+  /* 한 요일만 다시 뽑기: 다른 요일 메뉴와 겹치지 않게, 가능하면 이전과 다른 메뉴로 */
+  function redrawWeekDay(plan, index, pool, rng) {
+    if (!plan || !plan.days || index < 0 || index >= plan.days.length) return plan;
+    var used = {};
+    plan.days.forEach(function (d, i) {
+      if (i !== index && d.item) used[d.item.id] = 1;
+    });
+    var current = plan.days[index].item;
+    var fresh = (pool || []).filter(function (it) {
+      return !used[it.id] && (!current || it.id !== current.id);
+    });
+    var next = fresh.length ? pickRandom(fresh, rng) : current;
+    var days = plan.days.map(function (d, i) {
+      return i === index ? { day: d.day, monthDay: d.monthDay, item: next } : d;
+    });
+    return weekPlanSummary({
+      label: plan.label,
+      range: plan.range,
+      days: days,
+      redrawn: index,
+      changed: !!(next && (!current || next.id !== current.id))
+    });
+  }
+
+  function weekPlanText(category, plan, url) {
+    var cat = category || {};
+    var p = plan || { days: [] };
+    var lines = ["📅 " + (p.label || "이번 주") + " 점심 추천" + (p.range ? " (" + p.range + ")" : "")];
+    (p.days || []).forEach(function (d) {
+      if (!d.item) { lines.push(d.day + ": (후보 부족)"); return; }
+      lines.push(d.day + ": " + (d.item.emoji ? d.item.emoji + " " : "") + d.item.name +
+        " (" + d.item.group + " · " + priceLabel(d.item) + ")");
+    });
+    if (p.shortfall) lines.push("※ 조건에 맞는 후보가 적어 " + p.count + "일만 채웠어요.");
+    lines.push("");
+    lines.push("이번 주 " + (cat.shareLabel || "점심") + "은 이걸로 정해졌다!");
     lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
     return lines.join("\n");
   }
@@ -733,6 +893,13 @@
     pairingSentence: pairingSentence,
     voteCandidates: voteCandidates,
     voteText: voteText,
+    weekPlan: weekPlan,
+    redrawWeekDay: redrawWeekDay,
+    weekPlanText: weekPlanText,
+    weekDates: weekDates,
+    weekLabel: weekLabel,
+    weekStart: weekStart,
+    WEEK_DAYS: WEEK_DAYS,
     parseQuery: parseQuery
   };
 })(typeof window !== "undefined" ? window : globalThis);
