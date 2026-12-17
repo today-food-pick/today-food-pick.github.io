@@ -75,6 +75,9 @@
     rouletteSpinData: null,
     rouletteSpinTimer: null,
     rouletteText: "",
+    appMode: "menu",       /* menu | brand */
+    brandGroup: "chicken", /* chicken | pizza | cvs | all */
+    brandResult: null,
     clearArmed: false,
     clearTimer: null,
     toastTimer: null,
@@ -332,7 +335,7 @@
     var btn = $("draw-btn");
     if (btn) {
       btn.disabled = pool.length === 0;
-      btn.innerHTML = '<span class="btn__emoji" aria-hidden="true">🎰</span> 뽑기 시작';
+      btn.innerHTML = '뽑기 시작';
     }
   }
 
@@ -347,7 +350,7 @@
     var btn = $("draw-btn");
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = '<span class="btn__emoji" aria-hidden="true">🎰</span> 다시 뽑기';
+      btn.innerHTML = '다시 뽑기';
     }
     renderRoller(item);
     txt($("roll-hint"), "마음에 들면 결과 카드에서 결정하세요");
@@ -450,12 +453,12 @@
         '<div class="result-card__maps">' +
           '<p class="result-card__maplabel">📍 ' + esc(cat.mapLabel) + "</p>" +
           '<div class="result-card__mapbtns">' +
-            '<a class="btn btn--map btn--naver" href="' + esc(urls.naver) + '" target="_blank" rel="noopener noreferrer">🧭 네이버 지도 근처 검색</a>' +
-            '<a class="btn btn--map btn--kakao" href="' + esc(urls.kakao) + '" target="_blank" rel="noopener noreferrer">🧭 카카오맵 근처 검색</a>' +
+            '<a class="btn btn--map btn--naver" href="' + esc(urls.naver) + '" target="_blank" rel="noopener noreferrer">네이버 지도 근처 검색</a>' +
+            '<a class="btn btn--map btn--kakao" href="' + esc(urls.kakao) + '" target="_blank" rel="noopener noreferrer">카카오맵 근처 검색</a>' +
           "</div>" +
           '<p class="result-card__mapnote">한 번 누르면 내 위치 기준으로 근처 ' + esc(cat.placeWord || (cat.id === "drinks" ? "카페" : "식당")) + "을 바로 찾아줘요.</p>" +
           '<a class="btn btn--coupang" data-coupang="1" href="' + esc(coupang) + '" target="_blank" rel="noopener noreferrer sponsored">' +
-            '<span class="btn__emoji" aria-hidden="true">🛒</span> 집에서 밀키트·재료 보기</a>' +
+            '집에서 밀키트·재료 보기</a>' +
           '<p class="result-card__coupangnote">집에서 해먹고 싶은 날, 쿠팡에서 재료를 찾아보세요.</p>' +
         "</div>" +
         '<div class="result-card__actions">' +
@@ -463,10 +466,10 @@
             ' aria-pressed="' + (fav ? "true" : "false") + '">' + (fav ? "❤️ 찜한 메뉴" : "❤️ 즐겨찾기") + "</button>" +
           (confirmed
             ? '<span class="saved-badge">✓ 기록에 저장됨</span>'
-            : '<button type="button" class="btn btn--primary" data-act="confirm">✅ 이걸로 결정!</button>') +
-          '<button type="button" class="btn btn--ghost" data-act="draw">🎰 다시 뽑기</button>' +
-          '<button type="button" class="btn btn--card" data-act="save-card">📸 결과 카드 저장</button>' +
-          '<button type="button" class="btn btn--ghost btn--share" data-act="share">💬 단톡방 공유하기</button>' +
+            : '<button type="button" class="btn btn--primary" data-act="confirm">이걸로 결정!</button>') +
+          '<button type="button" class="btn btn--ghost" data-act="draw">다시 뽑기</button>' +
+          '<button type="button" class="btn btn--card" data-act="save-card">결과 카드 저장</button>' +
+          '<button type="button" class="btn btn--ghost btn--share" data-act="share">단톡방 공유하기</button>' +
         "</div>" +
         (confirmed ? '<p class="result-card__savednote">최근 결정 기록에 저장했어요. 기록 지우기는 아래에서.</p>' : "") +
       "</article>";
@@ -485,7 +488,7 @@
     var drawBtn = $("draw-btn");
     if (drawBtn) {
       drawBtn.disabled = false;
-      drawBtn.innerHTML = '<span class="btn__emoji" aria-hidden="true">🎰</span> 다시 뽑기';
+      drawBtn.innerHTML = '다시 뽑기';
     }
     toggleClass($("result-slot"), "is-shown", true);
     if (opts.scroll && $("result-slot") && $("result-slot").scrollIntoView) {
@@ -878,7 +881,7 @@
     clearWeek();
     clearLadder();
     updateUrl(item.id);
-    toast("저장 완료! 오늘은 " + item.name + " 🍴");
+    toast(item.name + "으로 정했습니다. 기록에 남겨 뒀어요.");
   }
 
   function fallbackCopy(text) {
@@ -917,14 +920,14 @@
     var cat = Core.categoryById(state.lastResultCategory) || category();
     var text = Core.shareText(cat, state.lastResult, SITE_URL);
     copyToClipboard(text,
-      "복사 완료! 단톡방에 붙여넣기만 하면 돼요 💬",
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
       "자동 복사가 안 됐어요. 결과 카드를 길게 눌러 복사해 주세요");
   }
 
   /* ---------- 단톡방 투표: 후보 3종 한 번에 뽑아 원클릭 복사 ---------- */
   function voteCopyMessages() {
     return [
-      "복사 완료! 단톡방에 붙여넣기만 하면 돼요 🗳️",
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
       "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요"
     ];
   }
@@ -952,14 +955,14 @@
     html(slot,
       '<section class="vote-card" aria-label="단톡방 투표 후보">' +
         '<div class="vote-card__head">' +
-          '<p class="vote-card__kicker">🗳️ 오늘 ' + esc(cat.shareLabel) + " 후보 " + items.length + "종</p>" +
+          '<p class="vote-card__kicker">오늘 ' + esc(cat.shareLabel) + " 후보 " + items.length + "종</p>" +
           '<button type="button" class="linkbtn" data-act="vote-close">닫기</button>' +
         "</div>" +
         '<ol class="vote-list">' + rows + "</ol>" +
         '<pre class="vote-card__preview" aria-label="복사된 문구">' + esc(state.voteText) + "</pre>" +
         '<div class="vote-card__actions">' +
-          '<button type="button" class="btn btn--primary btn--sm" data-act="vote-copy">📋 문구 다시 복사</button>' +
-          '<button type="button" class="btn btn--ghost btn--sm" data-act="vote">🎲 다시 뽑기</button>' +
+          '<button type="button" class="btn btn--primary btn--sm" data-act="vote-copy">문구 다시 복사</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="vote">다시 뽑기</button>' +
         "</div>" +
       "</section>"
     );
@@ -1032,7 +1035,7 @@
           "<small class=\"week-row__form\">" + esc(Core.formLabel(d.item)) + "</small></span>" +
         favBtn("lunch", d.item, "fav-btn--row") +
         '<button type="button" class="week-row__again" data-act="week-redraw" data-index="' + i + '"' +
-          ' aria-label="' + esc(d.day) + '요일 메뉴 다시 뽑기" title="다시 뽑기">🔄</button>' +
+          ' aria-label="' + esc(d.day) + '요일 메뉴 다시 뽑기" title="다시 뽑기">다시</button>' +
       "</li>";
     }).join("");
     html(slot,
@@ -1050,7 +1053,7 @@
         '<pre class="week-card__preview" aria-label="복사할 문구">' + esc(state.weekText) + "</pre>" +
         '<div class="week-card__actions">' +
           '<button type="button" class="btn btn--primary btn--sm" data-act="week-copy">📋 단톡방/메모장 복사</button>' +
-          '<button type="button" class="btn btn--ghost btn--sm" data-act="week">🔄 전체 다시 뽑기</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="week">전체 다시 뽑기</button>' +
         "</div>" +
       "</section>"
     );
@@ -1078,7 +1081,7 @@
     if (state.weekPlan.shortfall) {
       toast("후보가 " + pool.length + "개라 " + state.weekPlan.count + "일만 채웠어요");
     } else {
-      toast("월~금 점심 5일치를 한 번에 뽑았어요 📅");
+      toast("월~금 점심 5일치를 한 번에 뽑았습니다");
     }
   }
 
@@ -1101,7 +1104,7 @@
   function copyWeek() {
     if (!state.weekText) return;
     copyToClipboard(state.weekText,
-      "복사 완료! 단톡방이나 메모장에 붙여넣기만 하면 돼요 📅",
+      "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
       "자동 복사가 안 됐어요. 위 문구를 길게 눌러 선택해 주세요");
   }
 
@@ -1342,11 +1345,11 @@
     html(slot,
       '<section class="ladder-card" aria-label="' + esc((category().shareLabel || "점심") + " 메뉴 사다리타기") + '">' +
         '<div class="ladder-card__head">' +
-          '<p class="ladder-card__kicker">🪜 ' + esc(category().shareLabel || "점심") + ' 메뉴 사다리타기</p>' +
+          '<p class="ladder-card__kicker">' + esc(category().shareLabel || "점심") + ' 메뉴 사다리타기</p>' +
           '<button type="button" class="linkbtn" data-act="ladder-close">닫기</button>' +
         "</div>" +
         '<div class="ladder-sizes" role="group" aria-label="사다리 인원">' + sizeChips + "</div>" +
-        '<p class="ladder-card__hint">위 칸을 누르면 그 줄이 발판을 타고 내려가요. 결과는 ✨ 전체 결과 보기로 한 번에 볼 수 있어요.</p>' +
+        '<p class="ladder-card__hint">위 칸을 누르면 그 줄이 발판을 타고 내려갑니다. 결과는 전체 결과 보기로 한 번에 볼 수 있어요.</p>' +
         ladderSvgMarkup(plan) +
         '<ul class="ladder-fields">' + rows.join("") + "</ul>" +
         (state.ladderNote ? '<p class="ladder-card__note">' + esc(state.ladderNote) + "</p>" : "") +
@@ -1354,9 +1357,9 @@
           ? '<pre class="ladder-card__preview" aria-label="복사할 문구">' + esc(state.ladderText) + "</pre>"
           : "") +
         '<div class="ladder-card__actions">' +
-          '<button type="button" class="btn btn--ghost btn--sm" data-act="ladder-show-all">✨ 전체 결과 보기</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="ladder-show-all">전체 결과 보기</button>' +
           '<button type="button" class="btn btn--primary btn--sm" data-act="ladder-copy">📋 단톡방 복사</button>' +
-          '<button type="button" class="btn btn--ghost btn--sm" data-act="ladder-menus">🔄 메뉴 다시 채우기</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="ladder-menus">메뉴 다시 채우기</button>' +
         "</div>" +
       "</section>");
     show(slot, true);
@@ -1467,17 +1470,17 @@
     renderRoulette();
     var name = roulettePeopleNow()[state.rouletteWinner] || "";
     var info = rouletteKindInfo();
-    toast(info.emoji + " " + name + " 당첨! " + info.short + " 부탁해요 🎉");
+    toast(name + " 당첨! " + info.short + " 부탁해요");
   }
 
   function copyRoulette() {
     if (state.rouletteWinner == null) {
-      toast("먼저 원판을 돌려 주세요 🎡");
+      toast("먼저 원판을 돌려 주세요");
       return;
     }
     var text = rouletteTextNow();
     copyToClipboard(text,
-      "복사 완료! 단톡방에 붙여넣기만 하면 돼요 🎡",
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
       "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
   }
 
@@ -1528,7 +1531,7 @@
       var on = k.key === state.rouletteKind;
       return '<button type="button" class="roulette-kind' + (on ? " is-active" : "") + '"' +
         ' data-act="roulette-kind" data-kind="' + esc(k.key) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
-        '<span aria-hidden="true">' + k.emoji + "</span> " + esc(k.label) + "</button>";
+        '<span>' + esc(k.label) + "</span></button>";
     }).join("");
 
     var sizeChips = Core.rouletteSizeOptions().map(function (size) {
@@ -1548,20 +1551,20 @@
 
     var winnerBlock;
     if (state.rouletteSpinning) {
-      winnerBlock = '<p class="roulette-winner__waiting">원판이 도는 중… 🎡</p>';
+      winnerBlock = '<p class="roulette-winner__waiting">원판이 도는 중…</p>';
     } else if (winnerName) {
       winnerBlock = '<div class="roulette-winner" role="status">' +
         '<p class="roulette-winner__kicker">' + info.emoji + " " + esc(info.label) + "</p>" +
         '<p class="roulette-winner__name">🎉 ' + esc(winnerName) + "</p>" +
         '<p class="roulette-winner__sub">' + esc(Core.rouletteResultLine(info, winnerName)) + "</p></div>";
     } else {
-      winnerBlock = '<p class="roulette-winner__waiting">🎡 돌리기를 누르면 한 명이 걸립니다</p>';
+      winnerBlock = '<p class="roulette-winner__waiting">돌리기를 누르면 한 명이 걸립니다</p>';
     }
 
     html(slot,
       '<section class="roulette-card" aria-label="' + esc(info.label + " 복불복 룰렛") + '">' +
         '<div class="ladder-card__head">' +
-          '<p class="roulette-card__kicker">🎡 밥값·커피 내기 복불복</p>' +
+          '<p class="roulette-card__kicker">밥값·커피 내기 복불복</p>' +
           '<button type="button" class="linkbtn" data-act="roulette-close">닫기</button>' +
         "</div>" +
         '<div class="roulette-kinds" role="group" aria-label="내기 종류">' + kindChips + "</div>" +
@@ -1576,7 +1579,7 @@
           winnerBlock +
           '<button type="button" class="btn btn--primary btn--sm roulette-spin" data-act="roulette-spin"' +
             (state.rouletteSpinning ? " disabled" : "") + '>' +
-            (state.rouletteSpinning ? "도는 중…" : "🎡 원판 돌리기") + "</button>" +
+            (state.rouletteSpinning ? "도는 중…" : "원판 돌리기") + "</button>" +
         "</div>" +
         '<ul class="ladder-fields roulette-fields">' + rows + "</ul>" +
         (winnerName
@@ -1584,13 +1587,151 @@
           : "") +
         '<div class="ladder-card__actions">' +
           '<button type="button" class="btn btn--primary btn--sm" data-act="roulette-copy">📋 단톡방 결과 복사</button>' +
-          '<button type="button" class="btn btn--ghost btn--sm" data-act="roulette-spin">🎡 다시 돌리기</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="roulette-spin">다시 돌리기</button>' +
         "</div>" +
       "</section>");
     show(slot, true);
     if (slot.style && typeof slot.style.setProperty === "function") {
       slot.style.setProperty("--roulette-rotation", state.rouletteRotation + "deg");
     }
+  }
+
+  /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
+     MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
+     그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
+  function renderAppMode() {
+    var isMenu = state.appMode !== "brand";
+    show($("menu-pane"), isMenu);
+    show($("brand-pane"), !isMenu);
+    var menuBtn = $("app-switch-menu");
+    var brandBtn = $("app-switch-brand");
+    if (menuBtn) {
+      menuBtn.setAttribute("aria-selected", isMenu ? "true" : "false");
+      toggleClass(menuBtn, "is-active", isMenu);
+    }
+    if (brandBtn) {
+      brandBtn.setAttribute("aria-selected", isMenu ? "false" : "true");
+      toggleClass(brandBtn, "is-active", !isMenu);
+    }
+  }
+
+  function setAppMode(mode) {
+    state.appMode = mode === "brand" ? "brand" : "menu";
+    renderAppMode();
+    if (state.appMode === "brand") {
+      renderBrand();
+      if (state.brandResult && $("brand-result") && $("brand-result").scrollIntoView) {
+        try { $("brand-result").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { /* 무시 */ }
+      }
+    }
+  }
+
+  function setBrandGroup(groupId) {
+    if (groupId !== "all" && !Core.brandGroupById(groupId)) return;
+    state.brandGroup = groupId;
+    state.brandResult = null;
+    renderBrand();
+  }
+
+  function brandGroupList() {
+    var list = Core.brandGroups().map(function (g) {
+      return { id: g.id, label: g.label, count: (g.items || []).length };
+    });
+    list.push({ id: "all", label: "전체", count: Core.brandAllItems().length });
+    return list;
+  }
+
+  function brandTabsMarkup() {
+    return brandGroupList().map(function (g) {
+      var on = g.id === state.brandGroup;
+      return '<button type="button" class="brand-tab' + (on ? " is-active" : "") + '"' +
+        ' data-act="brand-group" data-group="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        esc(g.label) + '<span class="brand-tab__n">' + g.count + "</span></button>";
+    }).join("");
+  }
+
+  function brandNoteText() {
+    var count = Core.brandItems(state.brandGroup).length;
+    return "지금 " + count + "가지 중 하나를 뽑습니다. 금액은 2026년 수도권 기준 대략값이라 매장·할인에 따라 달라집니다.";
+  }
+
+  function brandFactsMarkup(item) {
+    var isCombo = item.kind === "combo";
+    var lines = Core.brandFeatureLines(item);
+    var list = lines.length
+      ? "<ul class=\"brand-facts\">" + lines.map(function (l) {
+          return "<li>" + esc(l) + "</li>";
+        }).join("") + "</ul>"
+      : "";
+    return '<dl class="result-facts brand-card__facts">' +
+      "<div><dt>예상 금액</dt><dd>" + esc(Core.brandPriceLabel(item)) + " <small>대략</small></dd></div>" +
+      "<div><dt>칼로리(대략)</dt><dd>" + esc(Core.brandKcalLabel(item) || "-") + " <small>" + esc(isCombo ? "조합 전체" : "1마리·1판 기준") + "</small></dd></div>" +
+      "<div><dt>" + esc(isCombo ? "구성" : "특징") + "</dt><dd>" + list + "</dd></div>" +
+      (item.tip ? "<div><dt>" + esc(isCombo ? "조리 팁" : "주문 팁") + "</dt><dd>" + esc(item.tip) + "</dd></div>" : "") +
+      "<div><dt>종류</dt><dd>" + esc(Core.brandGroupLabel(item)) + (item.tags && item.tags.length ? " · " + esc(item.tags.join(" · ")) : "") + "</dd></div>" +
+    "</dl>";
+  }
+
+  function brandCardMarkup(item) {
+    if (!item) return "";
+    var isCombo = item.kind === "combo";
+    var title = isCombo ? item.name : item.brand + " " + item.name;
+    var mapUrl = !isCombo
+      ? "https://map.naver.com/p/search/" + encodeURIComponent(item.brand + " 매장")
+      : "https://map.naver.com/p/search/" + encodeURIComponent(item.store === "공통" ? "편의점" : item.store);
+    return '<article class="result-card brand-card" data-item="' + esc(item.id) + '">' +
+      '<div class="brand-card__head">' +
+        '<p class="result-card__kicker">' + esc(Core.brandKicker(item)) + "</p>" +
+        '<h3 class="brand-card__title">' + esc(title) + "</h3>" +
+        '<p class="result-card__meta">' +
+          '<span class="pill">' + esc(Core.brandGroupLabel(item)) + "</span>" +
+          '<span class="pill pill--kcal">' + esc(Core.brandKcalLabel(item)) + "</span>" +
+          "<span>" + esc(Core.brandPriceLabel(item)) + "</span>" +
+        "</p>" +
+      "</div>" +
+      '<p class="result-card__note">“' + esc(item.note) + "”</p>" +
+      brandFactsMarkup(item) +
+      '<div class="brand-card__links">' +
+        '<a class="btn btn--map btn--naver" href="' + esc(mapUrl) + '" target="_blank" rel="noopener noreferrer">' +
+          (isCombo ? "근처 " + esc(item.store === "공통" ? "편의점" : item.store) + " 찾기" : "근처 매장 찾기") + "</a>" +
+      "</div>" +
+      '<div class="result-card__actions">' +
+        '<button type="button" class="btn btn--ghost btn--share" data-act="brand-share">단톡방에 공유</button>' +
+        '<button type="button" class="btn btn--primary" data-act="brand-draw">다시 뽑기</button>' +
+      "</div>" +
+      '<p class="brand-card__foot">금액·칼로리는 대략값입니다. 브랜드명은 메뉴 설명을 위해서만 쓰고, 제휴 관계는 없습니다.</p>' +
+    "</article>";
+  }
+
+  function renderBrand() {
+    var tabs = $("brand-tabs");
+    if (tabs) html(tabs, brandTabsMarkup());
+    txt($("brand-note"), brandNoteText());
+    var item = state.brandResult;
+    txt($("brand-slot-kicker"), item ? Core.brandKicker(item) : "오늘의 한 끼");
+    txt($("brand-slot-name"), item ? (item.kind === "combo" ? item.name : item.brand + " " + item.name) : "무엇을 뽑을까요?");
+    txt($("brand-slot-hint"), item ? Core.brandPriceLabel(item) : "종류를 고르고 뽑기를 누르면 하나가 나옵니다");
+    toggleClass($("brand-slot"), "is-filled", !!item);
+    html($("brand-result"), item ? brandCardMarkup(item) : "");
+  }
+
+  function drawBrand() {
+    var item = Core.brandPick(state.brandGroup, Math.random);
+    if (!item) {
+      toast("뽑을 항목이 없어요. 종류를 다시 골라 주세요");
+      return null;
+    }
+    state.brandResult = item;
+    renderBrand();
+    toggleClass($("brand-result"), "is-shown", true);
+    return item;
+  }
+
+  function copyBrand() {
+    if (!state.brandResult) return;
+    copyToClipboard(Core.brandShareText(state.brandResult, SITE_URL),
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 카드를 길게 눌러 주세요");
   }
 
   /* ---------- 결과 카드 이미지 (canvas) ----------
@@ -1826,7 +1967,7 @@
     data.photoImg = loadedPhoto(item);
     var canvas = resultCardCanvas(data);
     if (!canvas) {
-      toast("이 브라우저에서는 이미지 저장이 안 돼요. 화면을 캡처해 주세요 📷");
+      toast("이 브라우저에서는 이미지 저장이 안 됩니다. 화면을 캡처해 주세요");
       return false;
     }
     var nav = window.navigator || {};
@@ -1844,9 +1985,9 @@
             });
             if (p && typeof p.then === "function") {
               p.then(function () {
-                toast("공유 화면에서 ‘이미지 저장’을 누르면 사진첩에 저장돼요 📸");
+                toast("공유 화면에서 ‘이미지 저장’을 누르면 사진첩에 저장됩니다");
               }, function () {
-                if (downloadBlob(blob, CARD_FILE)) toast("결과 카드를 저장했어요 📸");
+                if (downloadBlob(blob, CARD_FILE)) toast("결과 카드를 저장했어요");
               });
             }
             return true;
@@ -1854,7 +1995,7 @@
         }
       } catch (e) { /* 아래 다운로드로 */ }
       if (downloadBlob(blob, CARD_FILE)) {
-        toast("결과 카드를 저장했어요 📸 " + CARD_FILE);
+        toast("결과 카드를 저장했어요 " + CARD_FILE);
         return true;
       }
       toast("이미지 저장이 막혀 있어요. 결과 카드를 길게 눌러 저장해 주세요");
@@ -1881,11 +2022,11 @@
         document.body.appendChild(a);
         if (typeof a.click === "function") a.click();
         document.body.removeChild(a);
-        toast("결과 카드를 저장했어요 📸 " + CARD_FILE);
+        toast("결과 카드를 저장했어요 " + CARD_FILE);
         return true;
       }
     } catch (e) { /* 아래 안내 */ }
-    toast("이 브라우저에서는 이미지 저장이 안 돼요. 화면을 캡처해 주세요 📷");
+    toast("이 브라우저에서는 이미지 저장이 안 됩니다. 화면을 캡처해 주세요");
     return false;
   }
 
@@ -2029,6 +2170,8 @@
     renderFilters();
     renderPool();
     renderMode();
+    renderAppMode();
+    renderBrand();
     renderFavorites();
     renderPanel();
     renderHistory();
@@ -2080,7 +2223,7 @@
     updateUrl(null);
     savePrefs();
     var label = theme.value === "under10" ? "만원 이하" : theme.value;
-    toast(label + " 테마로 후보 " + currentPool().length + "개에서 뽑아요");
+    toast(label + " 테마로 후보 " + currentPool().length + "개에서 뽑습니다");
     startRandom();
   }
 
@@ -2100,6 +2243,14 @@
 
     if (act === "cat") {
       setCategory(el.getAttribute("data-cat"));
+    } else if (act === "app-mode") {
+      setAppMode(el.getAttribute("data-app"));
+    } else if (act === "brand-group") {
+      setBrandGroup(el.getAttribute("data-group"));
+    } else if (act === "brand-draw") {
+      drawBrand();
+    } else if (act === "brand-share") {
+      copyBrand();
     } else if (act === "filter") {
       setFilter(el.getAttribute("data-group"), el.getAttribute("data-value") || "");
     } else if (act === "theme") {
@@ -2284,6 +2435,11 @@
     init: init,
     state: state,
     setCategory: setCategory,
+    setAppMode: setAppMode,
+    setBrandGroup: setBrandGroup,
+    drawBrand: drawBrand,
+    copyBrand: copyBrand,
+    brandCardMarkup: brandCardMarkup,
     setFilter: setFilter,
     resetFilters: resetFilters,
     setMode: setMode,

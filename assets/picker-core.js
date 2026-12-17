@@ -1369,6 +1369,117 @@
     });
   }
 
+  /* ---------- 브랜드 · 편의점 꿀조합 ----------
+     MENU_DATA(273종 실사 사진)와 분리된 BRAND_DATA를 읽습니다.
+     groupId 를 "all" 로 주면 치킨·피자·편의점을 한 풀에서 뽑습니다. */
+  function brandGroups() {
+    return (global.BRAND_DATA && global.BRAND_DATA.groups) || [];
+  }
+
+  function brandGroupById(id) {
+    var list = brandGroups();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function brandAllItems() {
+    var out = [];
+    brandGroups().forEach(function (g) {
+      (g.items || []).forEach(function (it) { out.push(it); });
+    });
+    return out;
+  }
+
+  function brandItems(groupId) {
+    if (!groupId || groupId === "all") return brandAllItems();
+    var g = brandGroupById(groupId);
+    return g ? (g.items || []) : [];
+  }
+
+  function brandItemById(id) {
+    var all = brandAllItems();
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].id === id) return all[i];
+    }
+    return null;
+  }
+
+  function brandPick(groupId, rng) {
+    var pool = brandItems(groupId);
+    if (!pool.length) return null;
+    var r = typeof rng === "function" ? rng() : Math.random();
+    if (!(r >= 0 && r < 1)) r = 0;
+    return pool[Math.floor(r * pool.length)];
+  }
+
+  function brandPriceLabel(item) {
+    if (!item || !item.price || item.price.length < 2) return "";
+    var min = comma(item.price[0]), max = comma(item.price[1]);
+    var span = item.price[0] === item.price[1] ? min + "원" : min + "~" + max + "원";
+    if (item.kind === "combo") return "예상 " + span;
+    return (item.unit ? item.unit + " " : "") + span;
+  }
+
+  function brandKcalLabel(item) {
+    if (!item || !item.kcal || item.kcal.length < 2) return "";
+    var a = comma(item.kcal[0]), b = comma(item.kcal[1]);
+    return "약 " + a + "~" + b + "kcal";
+  }
+
+  function brandPartsLine(item) {
+    if (!item) return "";
+    if (item.kind === "combo") return (item.parts || []).join(" + ");
+    return item.brand ? item.brand + " — " + item.name : item.name;
+  }
+
+  /* 결과 카드 특징 줄: 브랜드는 points, 조합은 구성(parts) */
+  function brandFeatureLines(item) {
+    if (!item) return [];
+    if (item.kind === "combo") return (item.parts || []).slice();
+    return (item.points || []).slice();
+  }
+
+  function brandGroupLabel(item) {
+    if (!item) return "";
+    if (item.kind === "combo") return item.store || "편의점";
+    var g = brandGroupById(item.group);
+    return g ? g.label : "";
+  }
+
+  function brandKicker(item) {
+    if (!item) return "";
+    if (item.kind === "combo") return "편의점 꿀조합";
+    var g = brandGroupById(item.group);
+    return g && g.kicker ? g.kicker : "브랜드";
+  }
+
+  function brandTitle(item) {
+    if (!item) return "";
+    if (item.kind === "combo") return item.name;
+    return item.name;
+  }
+
+  /* 단톡방에 붙여넣을 문구 (짧게, 가격·특징 한 줄 + 주소) */
+  function brandShareText(item, url) {
+    if (!item) return "";
+    var link = url || "https://today-food-pick.github.io/";
+    var lines = [];
+    if (item.kind === "combo") {
+      lines.push("[푸드픽] 편의점 꿀조합 · " + (item.store || "편의점"));
+      lines.push(item.name);
+      lines.push(brandPriceLabel(item) + " · " + brandKcalLabel(item));
+    } else {
+      lines.push("[푸드픽] 오늘은 " + item.brand + " " + item.name);
+      lines.push(brandPriceLabel(item) + " · " + brandKcalLabel(item));
+    }
+    if (item.note) lines.push(item.note);
+    if (item.tip) lines.push("팁: " + item.tip);
+    lines.push(link);
+    return lines.join("\n");
+  }
+
   /* ---------- 쿼리 파라미터 ---------- */
   function parseQuery(search) {
     var out = {};
@@ -1479,6 +1590,20 @@
     rouletteLabel: rouletteLabel,
     rouletteResultLine: rouletteResultLine,
     rouletteText: rouletteText,
+    brandGroups: brandGroups,
+    brandGroupById: brandGroupById,
+    brandAllItems: brandAllItems,
+    brandItems: brandItems,
+    brandItemById: brandItemById,
+    brandPick: brandPick,
+    brandPriceLabel: brandPriceLabel,
+    brandKcalLabel: brandKcalLabel,
+    brandPartsLine: brandPartsLine,
+    brandFeatureLines: brandFeatureLines,
+    brandGroupLabel: brandGroupLabel,
+    brandKicker: brandKicker,
+    brandTitle: brandTitle,
+    brandShareText: brandShareText,
     parseQuery: parseQuery
   };
 })(typeof window !== "undefined" ? window : globalThis);

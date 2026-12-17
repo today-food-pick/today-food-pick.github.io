@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>오늘 뭐 먹지? 점심·카페·야식 메뉴 뽑기 | 푸드픽</title>
-<meta name="description" content="점심·음료·저녁·야식 273가지 메뉴 고민을 3초에 끝내세요. 해산물·고기·매운맛·면·유제품·계란을 빼고 고르는 제외 필터, 상황·기분 필터, 랜덤 뽑기와 16강 월드컵, 메뉴별 대략 칼로리와 배달·매장·집밥 배지, 찜한 메뉴 모아보기와 뽑기, 월~금 5일 점심 식단, 2~6명 사다리타기와 2~8명 밥값 복불복 룰렛, 음료·디저트 페어링까지 무료.">
+<title>오늘 뭐 먹지? 점심·야식 메뉴 뽑기와 치킨·피자 브랜드 | 푸드픽</title>
+<meta name="description" content="점심·음료·저녁·야식 273가지 메뉴 고민을 3초에 끝내세요. 해산물·고기·매운맛·면·유제품·계란을 빼고 고르는 제외 필터, 상황·기분 필터, 랜덤 뽑기와 16강 월드컵, 메뉴별 대략 칼로리와 배달·매장·집밥 배지, 찜한 메뉴 모아보기, 월~금 5일 점심 식단, 2~6명 사다리타기와 2~8명 밥값 복불복 룰렛, 치킨·피자 브랜드 시그니처와 편의점 꿀조합 뽑기까지 무료.">
 <link rel="canonical" href="https://today-food-pick.github.io/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=25">
+<link rel="stylesheet" href="assets/style.css?v=26">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -55,7 +55,7 @@
         "상황·기분 필터(해장·혼밥·다이어트/가벼운·비 오는 날·매운 거·든든한·달달한·술안주)와 실시간 후보 수",
         "해산물·고기·매운맛·면·유제품·계란을 빼는 제외 필터",
         "메뉴별 대략 칼로리 범위와 배달 추천·매장 식사·집밥·간편 배지",
-        "❤️ 즐겨찾기(찜)와 내 찜·기록 패널, 찜한 메뉴에서 뽑기",
+        "즐겨찾기(찜)와 내 찜·기록 패널, 찜한 메뉴에서 뽑기",
         "랜덤 뽑기 애니메이션",
         "16강 메뉴 월드컵 토너먼트",
         "월~금 5일 점심 식단 한 번에 뽑기와 요일별 다시 뽑기",
@@ -66,6 +66,8 @@
         "결과 카드 이미지(PNG) 저장과 공유",
         "오늘의 음료·디저트 페어링 추천, 야식엔 곁들일 한 잔 추천",
         "단톡방 투표용 후보 3종 한 번에 뽑아 복사",
+        "치킨·피자 브랜드 시그니처 메뉴 뽑기(브랜드별 예상 금액)",
+        "편의점 꿀조합 22가지 뽑기(구성·예상 합계·칼로리)",
         "쿠팡에서 밀키트·재료 검색",
         "최근 결정 기록 저장"
       ]
@@ -103,7 +105,7 @@
           "name": "찜한 메뉴만 모아 보거나 그 안에서 뽑을 수 있나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "결과 카드나 목록의 ❤️를 누르면 찜한 메뉴에 담기고, ‘내 찜·기록’의 찜한 메뉴 탭에서 모아 볼 수 있습니다. 찜한 메뉴에서 뽑기를 누르면 찜한 것 중 하나를 골라 결과 카드로 보여 주고, 찜 항목을 찜에서 뻬 수도 있습니다. 찜은 최대 60개까지 브라우저 localStorage에만 저장됩니다."
+            "text": "결과 카드나 목록의 하트를 누르면 찜한 메뉴에 담기고, ‘내 찜·기록’의 찜한 메뉴 탭에서 모아 볼 수 있습니다. 찜한 메뉴에서 뽑기를 누르면 찜한 것 중 하나를 골라 결과 카드로 보여 주고, 찜 항목을 찜에서 뻬 수도 있습니다. 찜은 최대 60개까지 브라우저 localStorage에만 저장됩니다."
           }
         },
         {
@@ -188,18 +190,26 @@
         },
         {
           "@type": "Question",
-          "name": "‘집에서 밀키트·재료 보기’는 어떤 링크인가요?",
+          "name": "치킨·피자 브랜드와 편의점 꿀조합은 어떻게 뽑나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "고른 메뉴 이름으로 쿠팡 검색 결과를 여는 일반 검색 링크입니다. 사이트 하단의 쿠팡 파트너스 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+            "text": "뽑기 위의 ‘브랜드 · 꿀조합’을 누르면 치킨·피자·편의점 칩이 나옵니다. 치킨은 브랜드 9곳, 피자는 7곳, 편의점은 22가지 조합이고, ‘전체’를 고르면 세 가지를 한 풀에서 뽑습니다. 결과 카드에는 시그니처 메뉴(또는 조합 구성), 예상 금액, 칼로리, 한 줄 특징과 주문·조리 팁이 함께 나오고, ‘단톡방에 공유’를 누르면 그 내용이 그대로 복사됩니다."
           }
         },
         {
           "@type": "Question",
-          "name": "예산 필터는 어떤 기준인가요?",
+          "name": "브랜드 메뉴 가격은 얼마나 정확한가요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "메뉴별 1인 기준 가격 범위의 평균으로 구간을 나눕니다. 점심·저녁은 1만 원 이하, 1~2만 원, 기분 낼 때(2만 원 초과)이고 음료는 5천 원 이하입니다. 실제 결제 금액과는 다를 수 있습니다."
+            "text": "2026년 수도권 기준 대략적인 범위입니다. 배달 앱 할인, 지점, 사이즈, 행사에 따라 실제 금액은 달라집니다. 브랜드명은 메뉴를 설명하기 위해서만 쓰고, 어떤 브랜드와도 제휴나 보증 관계는 없습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "‘집에서 밀키트·재료 보기’는 어떤 링크인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "고른 메뉴 이름으로 쿠팡 검색 결과를 여는 일반 검색 링크입니다. 사이트 하단의 쿠팡 파트너스 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
           }
         },
         {
@@ -315,7 +325,7 @@
       </div>
       <p class="eyebrow">회원가입 없이 · 무료 · 3초 결정</p>
       <h1>오늘 뭐 먹지?</h1>
-      <p class="lede">점심도, 카페도, 야식도. 빼고 싶은 재료만 빼고, 조건만 고르면 메뉴는 알아서 정해집니다.</p>
+      <p class="lede">점심, 카페, 야식. 빼고 싶은 재료만 빼고 조건만 고르면 메뉴는 알아서 정해집니다. 치킨·피자 브랜드와 편의점 조합도 같이 뽑아 드려요.</p>
 
       <!-- 🎄 XMAS-SEASON-START: 산타 셰프·루돌프·선물상자 (12/27 삭제) -->
       <div class="hero__xmas-scene xmas-season" aria-hidden="true">
@@ -407,6 +417,14 @@
     <section class="app" id="app" aria-labelledby="app-title">
       <h2 class="sr-only" id="app-title">메뉴 뽑기</h2>
 
+      <div class="app-switch" id="app-switch" role="tablist" aria-label="뽑기 모드">
+        <button type="button" class="app-switch__btn is-active" id="app-switch-menu" role="tab"
+                aria-selected="true" data-act="app-mode" data-app="menu">메뉴 뽑기</button>
+        <button type="button" class="app-switch__btn" id="app-switch-brand" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="brand">브랜드 · 꿀조합</button>
+      </div>
+
+      <div class="menu-pane" id="menu-pane">
       <div class="cat-tabs" id="category-tabs" role="tablist" aria-label="메뉴 카테고리">
         <button class="cat-tab is-active" id="tab-lunch" type="button" role="tab"
                 aria-selected="true" aria-controls="category-panel"
@@ -443,23 +461,13 @@
       </div>
 
       <div class="themes" id="theme-chips" role="group" aria-label="원클릭 테마 바로가기">
-        <p class="themes__label">원클릭 테마<small>누르면 조건이 걸리고 바로 한 가지를 뽑아 드려요</small></p>
+        <p class="themes__label">원클릭 테마<small>누르면 조건이 걸리고 바로 한 가지를 뽑아요</small></p>
         <div class="themes__row">
-          <button type="button" class="theme-chip" data-act="theme" data-theme="haejang" aria-pressed="false">
-            <span class="theme-chip__emoji" aria-hidden="true">🍲</span>해장
-          </button>
-          <button type="button" class="theme-chip" data-act="theme" data-theme="light" aria-pressed="false">
-            <span class="theme-chip__emoji" aria-hidden="true">🥗</span>다이어트·가볍게
-          </button>
-          <button type="button" class="theme-chip" data-act="theme" data-theme="spicy" aria-pressed="false">
-            <span class="theme-chip__emoji" aria-hidden="true">🌶️</span>매운맛
-          </button>
-          <button type="button" class="theme-chip" data-act="theme" data-theme="rainy" aria-pressed="false">
-            <span class="theme-chip__emoji" aria-hidden="true">☔</span>비 오는 날
-          </button>
-          <button type="button" class="theme-chip" data-act="theme" data-theme="cheap" aria-pressed="false">
-            <span class="theme-chip__emoji" aria-hidden="true">💸</span>만원 이하
-          </button>
+          <button type="button" class="theme-chip" data-act="theme" data-theme="haejang" aria-pressed="false">해장</button>
+          <button type="button" class="theme-chip" data-act="theme" data-theme="light" aria-pressed="false">다이어트·가볍게</button>
+          <button type="button" class="theme-chip" data-act="theme" data-theme="spicy" aria-pressed="false">매운맛</button>
+          <button type="button" class="theme-chip" data-act="theme" data-theme="rainy" aria-pressed="false">비 오는 날</button>
+          <button type="button" class="theme-chip" data-act="theme" data-theme="cheap" aria-pressed="false">만원 이하</button>
         </div>
       </div>
 
@@ -485,9 +493,9 @@
 
       <div class="mode-switch" id="mode-switch" role="group" aria-label="선택 방식">
         <button type="button" class="mode-btn is-active" id="mode-random" aria-pressed="true"
-                data-act="mode" data-mode="random">🎰 랜덤 뽑기</button>
+                data-act="mode" data-mode="random">랜덤 뽑기</button>
         <button type="button" class="mode-btn" id="mode-cup" aria-pressed="false"
-                data-act="mode" data-mode="cup">🏆 메뉴 월드컵</button>
+                data-act="mode" data-mode="cup">메뉴 월드컵</button>
       </div>
 
       <!-- 랜덤 뽑기 -->
@@ -502,9 +510,7 @@
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </div>
         </div>
-        <button type="button" class="btn btn--primary btn--draw" id="draw-btn" data-act="draw">
-          <span class="btn__emoji" aria-hidden="true">🎰</span> 뽑기 시작
-        </button>
+        <button type="button" class="btn btn--primary btn--draw" id="draw-btn" data-act="draw">뽑기 시작</button>
         <p class="stage__note" id="random-note">조건에 맞는 후보 <b>92개</b>에서 같은 확률로 뽑아요.</p>
       </div>
 
@@ -512,7 +518,6 @@
       <div class="stage" id="stage-cup" hidden>
         <div id="cup-intro">
           <div class="cup-intro">
-            <span class="cup-intro__emoji" aria-hidden="true">🏆</span>
             <p id="cup-plan" class="cup-plan">후보 92개 중 무작위로 16개만 16강에 올라갑니다.</p>
             <button type="button" class="btn btn--primary" id="cup-start" data-act="cup-start">월드컵 시작</button>
           </div>
@@ -533,29 +538,25 @@
 
       <!-- 월~금 5일 점심 식단 뽑기 (점심 탭에서만 보임) -->
       <div class="week-bar" id="week-bar" hidden>
-        <button type="button" class="btn btn--week" id="week-btn" data-act="week">
-          <span class="btn__emoji" aria-hidden="true">📅</span> 월~금 5일 점심 뽑기
-        </button>
-        <p class="week-bar__note">지금 고른 조건 그대로, 월요일부터 금요일까지 겹치지 않는 점심 5개를 한 번에 뽑아 드려요.</p>
+        <button type="button" class="btn btn--week" id="week-btn" data-act="week">월~금 5일 점심 뽑기</button>
+        <p class="week-bar__note">지금 조건 그대로, 월요일부터 금요일까지 겹치지 않는 점심 5개를 한 번에.</p>
       </div>
       <div class="week-slot" id="week-slot" hidden></div>
 
       <!-- 🎲 모임 게임: 사다리타기 · 복불복 룰렛 -->
       <div class="game-bar" id="game-bar">
-        <p class="game-bar__title"><span aria-hidden="true">🎲</span> 여럿이 먹을 때 쓰는 모임 게임</p>
+        <p class="game-bar__title">여럿이 먹을 때 쓰는 모임 게임</p>
         <!-- 🎄 시즌 한정 안내 (12/27 삭제) -->
-        <p class="game-bar__season xmas-season">🎄 연말 모임·송년회 메뉴 정할 때도 그대로 — 회식 메뉴는 사다리로, 밥값·커피 복불복은 룰렛으로.</p>
+        <p class="game-bar__season xmas-season">연말 모임·송년회 메뉴 정할 때도 그대로 — 회식 메뉴는 사다리로, 밥값·커피 복불복은 룰렛으로.</p>
         <div class="ladder-bar" id="ladder-bar">
           <button type="button" class="btn btn--ladder" id="ladder-btn" data-act="ladder">
-            <span class="btn__emoji" aria-hidden="true">🪜</span> <span id="ladder-btn-label">점심 메뉴 사다리타기</span>
+            <span id="ladder-btn-label">점심 메뉴 사다리타기</span>
           </button>
-          <p class="ladder-bar__note">2~6명이 사다리를 타서 오늘 먹을 메뉴를 정해요. 결과는 📋 단톡방 복사 한 번이면 끝.</p>
+          <p class="ladder-bar__note">2~6명이 사다리를 타서 오늘 먹을 메뉴를 정합니다. 결과는 단톡방 복사 한 번이면 끝.</p>
         </div>
         <div class="roulette-bar" id="roulette-bar">
-          <button type="button" class="btn btn--roulette" id="roulette-btn" data-act="roulette">
-            <span class="btn__emoji" aria-hidden="true">🎡</span> 밥값 내기 복불복
-          </button>
-          <p class="roulette-bar__note">2~8명 이름을 넣고 원판을 돌리면 밥값·커피 쏠 사람이 정해져요. 📋 단톡방 결과 복사까지 한 번에.</p>
+          <button type="button" class="btn btn--roulette" id="roulette-btn" data-act="roulette">밥값 내기 복불복</button>
+          <p class="roulette-bar__note">2~8명 이름을 넣고 원판을 돌리면 밥값·커피 쏠 사람이 정해집니다. 단톡방 결과 복사까지 한 번에.</p>
         </div>
       </div>
       <div class="ladder-slot" id="ladder-slot" hidden></div>
@@ -563,10 +564,8 @@
 
       <!-- 단톡방 투표용 후보 3종 -->
       <div class="vote-bar" id="vote-bar">
-        <button type="button" class="btn btn--vote" id="vote-btn" data-act="vote">
-          <span class="btn__emoji" aria-hidden="true">🗳️</span> 후보 3종 뽑아 단톡방 투표
-        </button>
-        <p class="vote-bar__note">지금 조건에 맞는 후보 3개를 뽑아 단톡방 투표 문구를 복사해요.</p>
+        <button type="button" class="btn btn--vote" id="vote-btn" data-act="vote">후보 3종 뽑아 단톡방 투표</button>
+        <p class="vote-bar__note">지금 조건에 맞는 후보 3개를 뽑아 투표 문구를 복사해 드려요.</p>
       </div>
       <div class="vote-slot" id="vote-slot" hidden></div>
 
@@ -580,18 +579,18 @@
           <div class="mypanel__tabs" role="tablist" aria-label="찜한 메뉴와 최근 기록">
             <button type="button" class="mypanel__tab is-active" id="panel-tab-fav" role="tab"
                     aria-selected="true" aria-controls="panel-fav"
-                    data-act="panel-tab" data-tab="favorites">❤️ 찜한 메뉴 <span id="fav-count">0</span></button>
+                    data-act="panel-tab" data-tab="favorites">찜한 메뉴 <span id="fav-count">0</span></button>
             <button type="button" class="mypanel__tab" id="panel-tab-history" role="tab"
                     aria-selected="false" aria-controls="panel-history"
-                    data-act="panel-tab" data-tab="history">🗓️ 최근 기록 <span id="history-count">0</span></button>
+                    data-act="panel-tab" data-tab="history">최근 기록 <span id="history-count">0</span></button>
           </div>
         </div>
 
         <div class="mypanel__panel" id="panel-fav" role="tabpanel" aria-labelledby="panel-tab-fav">
-          <p class="mypanel__empty" id="fav-empty">아직 찜한 메뉴가 없어요. 결과 카드나 목록의 ❤️를 누르면 여기에 모여요.</p>
+          <p class="mypanel__empty" id="fav-empty">아직 찜한 메뉴가 없어요. 결과 카드나 목록의 하트를 누르면 여기에 모입니다.</p>
           <ul class="fav-list" id="fav-list"><!-- 찜한 메뉴는 app.js가 그립니다 --></ul>
           <div class="mypanel__actions">
-            <button type="button" class="btn btn--primary btn--sm" id="fav-draw" data-act="fav-draw">❤️ 찜한 메뉴에서 뽑기</button>
+            <button type="button" class="btn btn--primary btn--sm" id="fav-draw" data-act="fav-draw">찜한 메뉴에서 뽑기</button>
             <button type="button" class="linkbtn" id="fav-clear" data-act="fav-clear">찜 비우기</button>
           </div>
         </div>
@@ -606,6 +605,23 @@
 
         <p class="mypanel__note">찜과 기록은 이 브라우저(localStorage)에만 저장되고 서버로 전송되지 않습니다.</p>
       </section>
+      </div><!-- /menu-pane -->
+
+      <!-- 브랜드 · 편의점 꿀조합 뽑기 (두 번째 모드) -->
+      <div class="brand-pane" id="brand-pane" hidden>
+        <p class="brand-pane__lead">치킨·피자 브랜드의 시그니처 메뉴와 편의점 꿀조합을 뽑아 드려요. 금액은 2026년 수도권 기준 대략값이고, 브랜드명은 메뉴를 설명하기 위해서만 씁니다.</p>
+        <div class="brand-tabs" id="brand-tabs" role="group" aria-label="브랜드·꿀조합 종류"><!-- 칩은 app.js가 그립니다 --></div>
+        <div class="brand-stage">
+          <div class="brand-slot" id="brand-slot">
+            <span class="brand-slot__kicker" id="brand-slot-kicker">오늘의 한 끼</span>
+            <span class="brand-slot__name" id="brand-slot-name">무엇을 뽑을까요?</span>
+            <span class="brand-slot__hint" id="brand-slot-hint">종류를 고르고 뽑기를 누르면 하나가 나옵니다</span>
+          </div>
+          <button type="button" class="btn btn--primary btn--brand" id="brand-draw-btn" data-act="brand-draw">뽑기</button>
+          <p class="brand-stage__note" id="brand-note"></p>
+        </div>
+        <div class="brand-result" id="brand-result" aria-live="polite"></div>
+      </div>
 
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
         <!-- AdSense Slot: 기록 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
@@ -619,33 +635,33 @@
       <div class="section-head">
         <p class="section-kicker">사용법</p>
         <h2 id="how-title">고르는 데 걸리는 시간, 3초</h2>
-        <p>마음에 드는 방식 하나만 쓰면 됩니다. 둘 다 같은 후보를 사용해요.</p>
+        <p>마음에 드는 방식 하나만 쓰면 됩니다. 어느 쪽을 골라도 같은 후보를 씁니다.</p>
       </div>
       <ol class="steps">
         <li class="step">
           <span class="step__num">1</span>
-          <h3>카테고리와 조건을 고르세요</h3>
-          <p>점심·음료·저녁·야식·술안주 중 하나를 누르고, 오늘 기분에 맞는 상황·기분 칩(해장·혼밥·다이어트/가벼운·비 오는 날·매운 거·든든한·달달한·술안주)과 예산 칩을 골라 후보를 좁힙니다. <strong>‘제외’ 줄</strong>에서 해산물 빼고·고기 빼고·매운 거 빼고·면·밀가루 빼고·유제품 빼고·계란 빼고를 고르면 그 재료가 든 메뉴는 후보에서 빠집니다. 후보 수는 실시간으로 줄어듭니다.</p>
+          <h3>조건부터 고르기</h3>
+          <p>점심·음료·저녁·야식·술안주 중 하나를 누르고 상황·기분 칩(해장·혼밥·다이어트/가벼운·비 오는 날·매운 거·든든한 등)과 예산 칩을 고르면 후보 수가 바로 줄어듭니다. <strong>제외</strong> 줄에서 해산물·고기·매운 거·면·유제품·계란을 빼면 그 재료가 든 메뉴는 후보에서 빠집니다.</p>
         </li>
         <li class="step">
           <span class="step__num">2</span>
-          <h3>뽑기 또는 월드컵을 시작하세요</h3>
-          <p>랜덤 뽑기는 슬롯이 돌다가 한 개를 골라 줍니다. 결과 카드에는 메뉴별 대략적인 <strong>칼로리 범위</strong>와 <strong>🛵 배달 추천 · 🍽️ 매장 식사 · 🏠 집밥·간편</strong> 배지, 들어간 재료, 어울리는 음료·디저트 페어링이 함께 나와 고를 때 바로 판단할 수 있어요. 마음에 드는 메뉴는 <strong>❤️ 즐겨찾기</strong>로 담아 두고 ‘내 찜·기록’에서 모아 보거나 그 안에서 뽑을 수 있습니다. 월드컵은 두 후보씩 직접 고르며 16강부터 결승까지 진행합니다.</p>
+          <h3>뽑기 또는 월드컵</h3>
+          <p>랜덤 뽑기는 슬롯이 돌다가 하나를 골라 줍니다. 결과 카드에는 대략적인 <strong>칼로리 범위</strong>, <strong>배달 추천·매장 식사·집밥·간편</strong> 배지, 들어간 재료, 어울리는 음료·디저트까지 같이 나옵니다. 마음에 드는 메뉴는 하트로 찜해 두고 ‘내 찜·기록’에서 모아 보거나 그 안에서 뽑으세요. 월드컵은 두 후보씩 직접 고르며 16강부터 결승까지 갑니다.</p>
         </li>
         <li class="step">
           <span class="step__num">3</span>
-          <h3>지도에서 찾고, 오늘의 메뉴를 자랑하세요</h3>
-          <p>결과 카드의 ‘📍 내 근처 식당 바로 열기’에서 ‘네이버 지도 근처 검색’이나 ‘카카오맵 근처 검색’을 한 번 누르면 내 위치 기준 주변 식당·카페가 바로 열립니다. ‘📸 결과 카드 저장’으로 오늘의 메뉴를 이미지로 남겨 단톡방에 보낼 수도 있고, ‘🗳️ 후보 3종 뽑아 단톡방 투표’ 버튼 한 번이면 현재 조건의 후보 3개와 사이트 링크가 담긴 투표 문구를 복사할 수 있습니다. 집에서 해먹고 싶은 날은 ‘🛒 집에서 밀키트·재료 보기’로 재료를 찾아보세요.</p>
+          <h3>정한 메뉴를 꺼내 쓰기</h3>
+          <p>결과 카드의 ‘내 근처 식당 바로 열기’에서 네이버 지도나 카카오맵을 누르면 내 위치 기준 주변 식당·카페가 열립니다. 오늘의 메뉴를 이미지로 남기려면 ‘결과 카드 저장’, 단톡방에 물어볼 때는 ‘후보 3종 뽑아 단톡방 투표’를 쓰세요. 집에서 해먹을 날은 ‘집에서 밀키트·재료 보기’로 재료를 찾으면 됩니다.</p>
         </li>
         <li class="step">
           <span class="step__num">4</span>
-          <h3>한 주 점심은 한 번에 뽑아 두세요</h3>
-          <p>점심 탭의 ‘📅 월~금 5일 점심 뽑기’를 누르면 지금 고른 조건 그대로 월요일부터 금요일까지 겹치지 않는 점심 5개가 한 번에 나옵니다. 마음에 안 드는 요일만 🔄 아이콘으로 다시 뽑고, ‘📋 단톡방/메모장 복사’로 요일별 메뉴와 가격을 그대로 붙여넣을 수 있어요.</p>
+          <h3>한 주·여러 명이면</h3>
+          <p>점심 탭의 ‘월~금 5일 점심 뽑기’로 겹치지 않는 한 주 점심을 한 번에 정하고, 마음에 안 드는 요일만 다시 뽑으세요. 여럿이면 ‘점심 메뉴 사다리타기(2~6명)’와 ‘밥값 내기 복불복(2~8명)’을 쓰고, 결과는 단톡방 복사로 바로 공유합니다.</p>
         </li>
         <li class="step">
           <span class="step__num">5</span>
-          <h3>여럿이면 사다리·룰렛으로 정하세요</h3>
-          <p>같이 먹는 날에는 <strong>🪜 점심 메뉴 사다리타기</strong>로 2~6명의 메뉴를 한 번에 정합니다. 출발 칸에 팀원 이름을 넣고 내 칸을 누르면 그 줄이 발판을 타고 내려가고, ‘✨ 전체 결과 보기’로 다 같이 확인한 뒤 ‘📋 단톡방 복사’로 붙여넣으면 끝이에요. ‘🎡 밥값 내기 복불복’은 2~8명 이름을 넣고 내기(💸 밥값·☕ 커피·🎉 몰빵)를 고른 뒤 원판을 돌리면 위쪽 화살표에 멈춘 조각이 당첨자입니다. 결과는 ‘📋 단톡방 결과 복사’로 바로 공유할 수 있어요.</p>
+          <h3>브랜드까지 정해졌다면</h3>
+          <p>뽑기 위의 ‘브랜드 · 꿀조합’을 누르면 치킨·피자 브랜드 시그니처와 편의점 조합을 뽑습니다. 결과 카드에 예상 금액·칼로리·특징·주문 팁이 함께 나오고, ‘단톡방에 공유’ 한 번이면 그대로 복사됩니다.</p>
         </li>
       </ol>
     </section>
@@ -661,15 +677,12 @@
           “잘못 고르면 어쩌지” 하는 부담도 커집니다.
         </p>
         <p>
-          그래서 이 사이트는 고민을 줄이는 순서로 만들었습니다. 먼저 <strong>오늘의 상황</strong>을 조건으로 적습니다.
-          혼밥인지, 해장이 필요한지, 국물이 당기는지. 그러면 후보가 서른 개에서 다섯 개로 줄어듭니다.
-          남은 후보는 뽑기에 맡깁니다. 사람이 마지막 한 개를 고르는 대신, 조건이라는 근거는 내가 만들고
-          최종 선택은 운에 넘기는 방식입니다. 실제로 메뉴를 정하는 속도가 가장 빠른 조합입니다.
+          그래서 순서를 바꿨습니다. <strong>오늘의 상황</strong>을 먼저 조건으로 적으면 후보가 서른 개에서 다섯 개로 줄어듭니다.
+          남은 후보는 뽑기에 맡깁니다. 기준은 내가 만들고 마지막 한 개는 운에 넘기는 쪽이 결국 제일 빠릅니다.
         </p>
         <p>
-          결정한 메뉴는 ‘이걸로 결정!’으로 기록해 두세요. 다음 날 같은 메뉴가 또 나오는 일을 줄이고,
-          “어제 뭐 먹었더라”를 기억할 필요도 없어집니다. 자주 먹는 메뉴는 ❤️로 찜해 두면
-          ‘내 찜·기록’에서 한 번에 보고 그 안에서 뽑을 수 있습니다. 찜과 기록은 이 브라우저에만 저장됩니다.
+          정한 메뉴는 ‘이걸로 결정!’으로 남겨 두세요. ‘어제 뭐 먹었더라’를 기억할 일도, 같은 메뉴가 연달아 나올 일도 줄어듭니다.
+          자주 먹는 메뉴는 하트로 찜해 두면 ‘내 찜·기록’에서 한 번에 보고 그 안에서 뽑을 수 있습니다. 찜과 기록은 이 브라우저에만 저장됩니다.
         </p>
       </div>
     </section>
@@ -683,57 +696,62 @@
       </div>
       <div class="picks">
         <article class="pick">
-          <h3><span aria-hidden="true">🙋</span> 혼밥</h3>
+          <h3>혼밥</h3>
           <p>눈치 볼 것 없이 빨리 나오고, 1인분이 자연스러운 메뉴가 편합니다. 회전이 빠른 집이 많은 순서로 골랐어요.</p>
           <p class="pick__menu">김밥 · 규동 · 쌀국수 · 돈카츠</p>
         </article>
         <article class="pick">
-          <h3><span aria-hidden="true">🍲</span> 해장·속 편한 한 끼</h3>
+          <h3>해장·속 편한 한 끼</h3>
           <p>속이 예민한 날은 설렁탕·콩나물국밥 같은 맑은 국물부터. 컨디션이 괜찮으면 얼큰한 쪽으로 넘어가세요.</p>
           <p class="pick__menu">설렁탕 · 콩나물국밥 · 오차즈케 · 뼈해장국</p>
         </article>
         <article class="pick">
-          <h3><span aria-hidden="true">🌧️</span> 비 오는 날 국물·전</h3>
+          <h3>비 오는 날 국물·전</h3>
           <p>기온이 떨어지는 날엔 뜨끈한 국물에 바삭한 전 한 접시. 점심은 면·국밥, 여유 있는 저녁은 전골로.</p>
           <p class="pick__menu">칼국수 · 우동 · 감자탕 · 해물파전</p>
         </article>
         <article class="pick">
-          <h3><span aria-hidden="true">🌶️</span> 매운맛 스트레스 해소</h3>
+          <h3>매운맛 스트레스 해소</h3>
           <p>매콤한 한 그릇 뒤엔 시원한 우유나 복숭아 아이스티, 바닐라 아이스크림으로 입안을 달래 주세요.</p>
           <p class="pick__menu">떡볶이 · 짬뽕 · 마라탕 · 닭갈비</p>
         </article>
         <article class="pick">
-          <h3><span aria-hidden="true">🥗</span> 가벼운 다이어트·샐러드·포케</h3>
+          <h3>가벼운 다이어트·샐러드·포케</h3>
           <p>양을 무작정 줄이기보다 연어·닭가슴살·두부로 단백질을 챙기고, 드레싱은 따로 받아 반만 쓰세요.</p>
           <p class="pick__menu">포케 · 샐러드 · 연어덮밥 · 월남쌈</p>
         </article>
         <article class="pick">
-          <h3><span aria-hidden="true">💰</span> 1만 원 이하 가성비 한 끼</h3>
+          <h3>1만 원 이하 가성비 한 끼</h3>
           <p>고기 한 점보다 국물 한 그릇. 국밥·찌개·덮밥·면·분식은 양 대비 가격이 착하고 포만감도 챙기기 쉬워요.</p>
           <p class="pick__menu">김치찌개 · 비빔밥 · 잔치국수 · 규동</p>
         </article>
         <article class="pick">
-          <h3><span aria-hidden="true">👥</span> 회식</h3>
+          <h3>회식</h3>
           <p>여럿이 나눠 먹기 좋고, 메뉴 추가가 쉬운 쪽이 안전합니다. 취향이 갈리면 월드컵으로 정해도 좋아요.</p>
           <p class="pick__menu">삼겹살 · 부대찌개 · 초밥 · 샤브샤브</p>
         </article>
         <article class="pick">
-          <h3><span aria-hidden="true">🌙</span> 야식</h3>
+          <h3>야식</h3>
           <p>배달이 되고 늦은 시간에도 부담이 적은 순서입니다. 매운맛이 당기면 떡볶이·마라샹궈 쪽으로.</p>
           <p class="pick__menu">치킨 · 떡볶이 · 라멘 · 족발</p>
         </article>
         <article class="pick">
-          <h3><span aria-hidden="true">🍢</span> 야식·술안주</h3>
+          <h3>야식·술안주</h3>
           <p>한잔 곁들이는 밤엔 ‘야식·술안주’ 탭으로. 안주에 어울리는 한 잔(제로콜라·유자차·하이볼)까지 같이 추천해 드려요.</p>
           <p class="pick__menu">곱창구이 · 감바스 · 골뱅이소면 · 파전</p>
         </article>
         <article class="pick">
-          <h3><span aria-hidden="true">🪜</span> 팀 점심·밥값 내기</h3>
+          <h3>팀 점심·밥값 내기</h3>
           <p>여럿이 메뉴를 정할 때는 사다리타기, 밥값을 정할 때는 복불복 룰렛. 결과는 단톡방 복사로 바로 공유합니다.</p>
           <p class="pick__menu">2~6명 사다리 · 2~8명 룰렛 · 단톡방 복사</p>
         </article>
         <article class="pick">
-          <h3><span aria-hidden="true">📅</span> 월~금 점심 한 번에</h3>
+          <h3>브랜드까지 정해졌다면</h3>
+          <p>배달 브랜드가 이미 정해진 날은 뽑기 위의 ‘브랜드 · 꿀조합’으로. 시그니처 메뉴와 예상 금액이 같이 나옵니다.</p>
+          <p class="pick__menu">BHC 뿌링클 · 교촌 허니콤보 · 파파존스 존스페이버릿 · 편의점 불닭 조합</p>
+        </article>
+        <article class="pick">
+          <h3>월~금 점심 한 번에</h3>
           <p>점심 고민을 일주일치 몰아서 끝내고 싶은 날. 점심 탭의 ‘5일 점심 뽑기’로 겹치지 않는 다섯 끼를 미리 정해 두세요.</p>
           <p class="pick__menu">월~금 · 겹치지 않게 · 한 번에 복사</p>
         </article>
@@ -798,29 +816,29 @@
       </div>
       <div class="picks">
         <article class="pick">
-          <h3><span aria-hidden="true">☕</span> 커피: 식후엔 깔끔하게</h3>
+          <h3>커피: 식후엔 깔끔하게</h3>
           <p>아메리카노·콜드브루·롱블랙·아아는 부담이 적은 식후 커피. 우유가 들어간 라떼·카푸치노·아인슈페너·아포가토는 든든함이 필요할 때 좋아요.</p>
           <p class="pick__menu">아메리카노 · 콜드브루 · 롱블랙 · 카푸치노</p>
         </article>
         <article class="pick">
-          <h3><span aria-hidden="true">🌿</span> 디카페인: 늦은 오후에도</h3>
+          <h3>디카페인: 늦은 오후에도</h3>
           <p>카페인에 민감하거나 오후 늦게 커피가 생각날 때 고르세요. 맛은 커피 그대로면서 부담이 적습니다.</p>
           <p class="pick__menu">디카페인 아메리카노 · 디카페인 콜드브루 · 디카페인 카페라떼 · 디카페인 바닐라라떼</p>
         </article>
         <article class="pick">
-          <h3><span aria-hidden="true">🍑</span> 논커피 티·에이드</h3>
+          <h3>논커피 티·에이드</h3>
           <p>카페인 없이 향과 단맛을 즐기고 싶을 때. 비 오는 날엔 유자차·대추차, 기름진 식사 뒤엔 레몬에이드·자몽에이드가 잘 어울려요.</p>
           <p class="pick__menu">유자차 · 캐모마일 · 레몬에이드 · 복숭아 아이스티</p>
         </article>
         <article class="pick">
-          <h3><span aria-hidden="true">🍰</span> 디저트는 하나만 고른다면</h3>
+          <h3>디저트는 하나만 고른다면</h3>
           <p>매운맛·야식 뒤엔 바닐라 아이스크림, 밥 메뉴 뒤엔 바닐라 푸딩, 양식 뒤엔 티라미수, 가벼운 한 끼엔 요거트 스무디입니다.</p>
           <p class="pick__menu">티라미수 · 바닐라 푸딩 · 바닐라 아이스크림 · 요거트 스무디</p>
         </article>
       </div>
       <div class="guide-cta">
         <p><strong>읽을거리도 준비했어요.</strong> 해장·비 오는 날·매운맛·가벼운 한 끼·1만 원 이하 5일 순환표, 카페 음료 선택 팁, 야식·술안주 고르는 법을 가이드 페이지에 정리했습니다.</p>
-        <a class="btn btn--primary" href="guide.html">📖 메뉴 선택 가이드 보기</a>
+        <a class="btn btn--primary" href="guide.html">메뉴 선택 가이드 보기</a>
       </div>
     </section>
 
@@ -863,7 +881,7 @@
         </details>
         <details>
           <summary>찜(즐겨찾기)은 어떻게 쓰고 어디에 저장되나요?</summary>
-          <p class="faq-a">결과 카드나 목록의 ❤️를 누르면 찜한 메뉴로 담기고, ‘내 찜·기록’의 찜한 메뉴 탭에 모입니다. 찜한 메뉴에서 바로 뽑기로 하나를 고르거나, 찜 항목을 눌러 결과 카드를 다시 열거나, 찜에서 뻬 수 있습니다. 찜은 최대 60개까지 이 브라우저 localStorage에만 저장되고 서버로 전송되지 않습니다.</p>
+          <p class="faq-a">결과 카드나 목록의 하트를 누르면 찜한 메뉴로 담기고, ‘내 찜·기록’의 찜한 메뉴 탭에 모입니다. 찜한 메뉴에서 바로 뽑기로 하나를 고르거나, 찜 항목을 눌러 결과 카드를 다시 열거나, 찜에서 뻬 수 있습니다. 찜은 최대 60개까지 이 브라우저 localStorage에만 저장되고 서버로 전송되지 않습니다.</p>
         </details>
         <details>
           <summary>‘어제 뽑은 메뉴 제외’는 어떻게 동작하나요?</summary>
@@ -883,7 +901,7 @@
         </details>
         <details>
           <summary>결과 카드를 이미지로 저장할 수 있나요?</summary>
-          <p class="faq-a">네. 결과 카드의 ‘📸 결과 카드 저장’을 누르면 ‘오늘 뭐 먹지?’ 배지와 메뉴, 분류·가격대, 추천 한마디가 담긴 1080×1350 PNG 카드가 만들어집니다. 아이폰 사파리처럼 이미지 공유를 지원하는 브라우저에서는 공유 화면이 열리고, ‘이미지 저장’을 누르면 사진첩에 저장됩니다. 그 밖의 브라우저는 foodpick-result.png 파일로 내려받습니다. 이미지는 서버를 거치지 않고 브라우저 안에서만 그립니다.</p>
+          <p class="faq-a">네. 결과 카드의 ‘결과 카드 저장’을 누르면 ‘오늘 뭐 먹지?’ 배지와 메뉴, 분류·가격대, 추천 한마디가 담긴 1080×1350 PNG 카드가 만들어집니다. 아이폰 사파리처럼 이미지 공유를 지원하는 브라우저에서는 공유 화면이 열리고, ‘이미지 저장’을 누르면 사진첩에 저장됩니다. 그 밖의 브라우저는 foodpick-result.png 파일로 내려받습니다. 이미지는 서버를 거치지 않고 브라우저 안에서만 그립니다.</p>
         </details>
         <details>
           <summary>‘집에서 밀키트·재료 보기’는 어떤 링크인가요?</summary>
@@ -895,7 +913,7 @@
         </details>
         <details>
           <summary>월~금 5일 점심 식단은 어떻게 뽑나요?</summary>
-          <p class="faq-a">점심 탭의 ‘📅 월~금 5일 점심 뽑기’를 누르면 지금 고른 조건(예산·상황·어제 먹은 메뉴 제외)에 맞는 후보에서 월요일부터 금요일까지 겹치지 않는 점심 5개를 한 번에 뽑습니다. 마음에 안 드는 요일은 그 줄의 🔄 아이콘으로 그 요일만 다시 뽑고, ‘📋 단톡방/메모장 복사’를 누르면 요일별 메뉴·분류·가격이 담긴 문구를 복사해 단톡방이나 메모장에 붙여넣을 수 있습니다. 조건에 맞는 후보가 5개보다 적으면 있는 만큼만 채우고 그 사실을 알려 드려요.</p>
+          <p class="faq-a">점심 탭의 ‘월~금 5일 점심 뽑기’를 누르면 지금 고른 조건(예산·상황·어제 먹은 메뉴 제외)에 맞는 후보에서 월요일부터 금요일까지 겹치지 않는 점심 5개를 한 번에 뽑습니다. 마음에 안 드는 요일은 그 줄의 ‘다시’ 버튼으로 그 요일만 다시 뽑고, ‘📋 단톡방/메모장 복사’를 누르면 요일별 메뉴·분류·가격이 담긴 문구를 복사해 단톡방이나 메모장에 붙여넣을 수 있습니다. 조건에 맞는 후보가 5개보다 적으면 있는 만큼만 채우고 그 사실을 알려 드려요.</p>
         </details>
         <details>
           <summary>야식·술안주 카테고리에는 어떤 메뉴가 있나요?</summary>
@@ -903,11 +921,19 @@
         </details>
         <details>
           <summary>단톡방 투표용 후보 3종은 어떻게 뽑나요?</summary>
-          <p class="faq-a">‘🗳️ 후보 3종 뽑아 단톡방 투표’ 버튼을 한 번 누르면 현재 필터 조건의 후보 중 겹치지 않는 3개를 무작위로 뽑아 ‘오늘 점심 후보 1/2/3 뭐 먹을래?’ 문구와 사이트 링크를 클립보드에 복사합니다. 단톡방에 붙여넣어 투표를 받으면 됩니다. 조건에 맞는 후보가 3개보다 적으면 있는 만큼만 뽑습니다.</p>
+          <p class="faq-a">‘후보 3종 뽑아 단톡방 투표’ 버튼을 한 번 누르면 현재 필터 조건의 후보 중 겹치지 않는 3개를 무작위로 뽑아 ‘오늘 점심 후보 1/2/3 뭐 먹을래?’ 문구와 사이트 링크를 클립보드에 복사합니다. 단톡방에 붙여넣어 투표를 받으면 됩니다. 조건에 맞는 후보가 3개보다 적으면 있는 만큼만 뽑습니다.</p>
+        </details>
+        <details>
+          <summary>치킨·피자 브랜드와 편의점 꿀조합은 어떻게 뽑나요?</summary>
+          <p class="faq-a">뽑기 위의 ‘브랜드 · 꿀조합’을 누르면 치킨·피자·편의점 칩이 나옵니다. 치킨 브랜드 9곳, 피자 브랜드 7곳, 편의점 조합 22가지이고, ‘전체’를 고르면 세 가지를 한 풀에서 뽑습니다. 결과 카드에는 시그니처 메뉴(조합은 구성 재료), 예상 금액, 칼로리, 한 줄 특징과 주문·조리 팁이 함께 나오고, ‘단톡방에 공유’를 누르면 그 내용이 그대로 복사됩니다.</p>
+        </details>
+        <details>
+          <summary>브랜드 메뉴 가격은 얼마나 정확한가요?</summary>
+          <p class="faq-a">2026년 수도권 기준 대략적인 범위입니다. 배달 앱 할인, 지점, 사이즈, 행사에 따라 실제 금액은 달라집니다. 1마리·L 1판 단위로 적어 두었으니 인원에 맞춰 계산해 보세요. 브랜드명은 메뉴를 설명하기 위해서만 쓰고, 어떤 브랜드와도 제휴나 보증 관계는 없습니다.</p>
         </details>
         <details>
           <summary>사다리타기는 어떻게 하나요?</summary>
-          <p class="faq-a">점심 탭에서 조건을 고른 뒤 ‘🪜 점심 메뉴 사다리타기’를 누르면 2~6칸 사다리에 지금 조건의 후보 메뉴가 도착 칸으로 채워집니다. 출발 칸 이름과 도착 메뉴는 직접 고칠 수 있고, 인원 칩으로 2~6명을 바꿀 때마다 사다리를 새로 놓습니다. 내 칸을 누르면 그 줄이 발판을 타고 내려가 도착 메뉴가 표시되고, ‘✨ 전체 결과 보기’로 모든 결과를 한 번에 볼 수 있습니다. ‘📋 단톡방 복사’를 누르면 ‘나 → 🥖 반미’처럼 정리된 결과가 클립보드에 복사됩니다.</p>
+          <p class="faq-a">점심 탭에서 조건을 고른 뒤 ‘점심 메뉴 사다리타기’를 누르면 2~6칸 사다리에 지금 조건의 후보 메뉴가 도착 칸으로 채워집니다. 출발 칸 이름과 도착 메뉴는 직접 고칠 수 있고, 인원 칩으로 2~6명을 바꿀 때마다 사다리를 새로 놓습니다. 내 칸을 누르면 그 줄이 발판을 타고 내려가 도착 메뉴가 표시되고, ‘✨ 전체 결과 보기’로 모든 결과를 한 번에 볼 수 있습니다. ‘📋 단톡방 복사’를 누르면 ‘나 → 🥖 반미’처럼 정리된 결과가 클립보드에 복사됩니다.</p>
         </details>
         <details>
           <summary>사다리 결과가 겹치지 않나요?</summary>
@@ -970,9 +996,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/menu-data.js?v=22"></script>
-<script src="assets/picker-core.js?v=18"></script>
-<script src="assets/app.js?v=20"></script>
+<script src="assets/menu-data.js?v=23"></script>
+<script src="assets/brand-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=19"></script>
+<script src="assets/app.js?v=21"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');

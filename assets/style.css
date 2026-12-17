@@ -3545,6 +3545,237 @@ button { font: inherit; color: inherit; }
 }
 
 /* ============================================================
+   ROUND 7 — 브랜드 · 편의점 꿀조합 모드 + 화면 정돈
+   ------------------------------------------------------------
+   · 뽑기 모드 전환(메뉴 뽑기 / 브랜드 · 꿀조합)과 브랜드 결과 카드
+   · 이모지를 줄인 만큼 여백과 위계로 읽히게 다듬은 규칙
+   · 모바일 390px에서 가로 넘칭이 생기지 않도록 고정 폭을 쓰지 않습니다.
+   ============================================================ */
+
+/* ---------- 여백·위계 정돈 ---------- */
+.page { padding: 18px 0 40px; }
+
+.hero {
+  max-width: 640px;
+  margin: 0 auto 16px;
+  padding: 22px 20px 20px;
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.85rem, 5.2vw, 2.5rem);
+}
+
+.hero .lede {
+  max-width: 30em;
+  margin: 0 auto;
+  font-size: clamp(.94rem, 2.4vw, 1.02rem);
+  line-height: 1.6;
+}
+
+.app { padding-top: 14px; }
+
+.section { margin-top: 48px; }
+
+.themes { margin: 10px 0 12px; }
+
+/* ---------- 뽑기 모드 전환 ---------- */
+.app-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 4px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: #fffdfe;
+}
+
+.app-switch__btn {
+  min-height: 42px;
+  padding: .4rem .55rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+}
+
+.app-switch__btn:hover { color: var(--ink); }
+
+.app-switch__btn.is-active {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- 브랜드 · 편의점 꿀조합 ---------- */
+.menu-pane { display: block; }
+
+.brand-pane { padding: 2px 0 0; }
+
+.brand-pane__lead {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: .86rem;
+  line-height: 1.6;
+}
+
+.brand-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+
+.brand-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: .38rem .9rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: .86rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.brand-tab:hover { border-color: var(--accent); color: var(--accent-deep); }
+
+.brand-tab.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(255, 107, 139, .24);
+}
+
+.brand-tab__n {
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 700;
+}
+
+.brand-tab.is-active .brand-tab__n { color: rgba(255, 255, 255, .85); }
+
+.brand-stage {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.brand-slot {
+  display: grid;
+  gap: 5px;
+  justify-items: center;
+  padding: 26px 16px;
+  border: 1.5px dashed var(--accent-line);
+  border-radius: 24px;
+  background: linear-gradient(180deg, #fffdfe 0%, var(--surface-2) 100%);
+  text-align: center;
+}
+
+.brand-slot.is-filled {
+  border-style: solid;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.brand-slot__kicker {
+  color: var(--accent-dark);
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+
+.brand-slot__name {
+  color: var(--ink);
+  font-size: clamp(1.15rem, 4.4vw, 1.45rem);
+  font-weight: 850;
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
+
+.brand-slot__hint {
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.btn--brand { width: 100%; }
+
+.brand-stage__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.brand-result:empty { display: none; }
+.brand-result .result-card { margin-top: 0; }
+
+.brand-card__head { display: grid; gap: 6px; }
+
+.brand-card__title {
+  margin: 0;
+  font-size: clamp(1.15rem, 4.6vw, 1.45rem);
+  line-height: 1.34;
+  overflow-wrap: anywhere;
+}
+
+.brand-card__facts { margin-top: 12px; }
+
+.brand-card__facts dd { min-width: 0; }
+
+.brand-facts {
+  margin: 2px 0 0;
+  padding-left: 1.05em;
+  list-style: disc;
+}
+
+.brand-facts li { margin: .16em 0; }
+
+.brand-card__links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.brand-card__foot {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.55;
+}
+
+/* 요일 다시 뽑기: 아이콘 대신 짧은 글자 버튼 */
+.week-row__again {
+  width: auto;
+  min-width: 0;
+  height: 30px;
+  padding: 0 .6rem;
+  border-radius: var(--radius-pill);
+  font-size: .74rem;
+  font-weight: 750;
+  color: var(--accent-dark);
+  white-space: nowrap;
+}
+
+.week-row__again:hover {
+  transform: none;
+  background: var(--accent-soft);
+}
+
+@media (max-width: 560px) {
+  .app-switch__btn { font-size: .84rem; }
+  .brand-slot { padding: 22px 12px; }
+  .brand-tab { min-height: 38px; padding: .34rem .78rem; font-size: .82rem; }
+}
+
+/* ============================================================
    🎄 XMAS SEASON 2026 — 크리스마스·연말 시즌 에디션 (2026-12-26까지 한정)
    12/27 원복: 이 블록 전체를 삭제하면 원래 파스텔 화면으로 돌아갑니다.
    - 기존 밝은 핑크 파스텔 팔레트와 글자 대비는 그대로 유지합니다.
