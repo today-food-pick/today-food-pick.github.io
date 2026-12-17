@@ -858,6 +858,411 @@
     return lines.join("\n");
   }
 
+  /* ---------- 🪜 사다리타기 ----------
+     출발 칸(2~6명)에서 도착 메뉴까지 가로 발판을 타고 내려가는 사다리를 만듭니다.
+     한 줄에 이웃한 발판이 겹치지 않게 만들기 때문에 선이 합쳐지지 않고,
+     어떤 경우에도 출발 칸과 도착 메뉴가 일대일로 짝지어집니다.
+     그리기 좌표까지 여기서 계산해 두어 화면(app.js)과 테스트가 같은 값을 씁니다. */
+  var LADDER_MIN = 2;
+  var LADDER_MAX = 6;
+  var LADDER_DEFAULT_SIZE = 4;
+  var LADDER_LEVELS = 8;
+  var LADDER_VIEW_WIDTH = 360;
+  var LADDER_ROW_H = 22;
+  var LADDER_RAIL_TOP = 30;
+  var LADDER_TOP_BOX_Y = 2;
+  var LADDER_TOP_BOX_H = 26;
+  var LADDER_END_BOX_H = 32;
+
+  function ladderSizeOptions() {
+    var out = [];
+    for (var n = LADDER_MIN; n <= LADDER_MAX; n++) out.push(n);
+    return out;
+  }
+
+  /* 인원(칸 수)을 2~6 사이로 맞춥니다. */
+  function ladderCount(n) {
+    var v = parseInt(n, 10);
+    if (isNaN(v)) v = LADDER_DEFAULT_SIZE;
+    if (v < LADDER_MIN) v = LADDER_MIN;
+    if (v > LADDER_MAX) v = LADDER_MAX;
+    return v;
+  }
+
+  /* 기본 출발 칸 이름: 1번, 2번 … */
+  function ladderDefaultNames(n) {
+    var size = ladderCount(n);
+    var out = [];
+    for (var i = 0; i < size; i++) out.push((i + 1) + "번");
+    return out;
+  }
+
+  function round1(v) { return Math.round(v * 10) / 10; }
+
+  /* 발판 생성: 같은 높이에서 이웃한 발판이 겹치지 않도록 한 칸 걸러 놓습니다. */
+  function createLadder(size, opts, rng) {
+    opts = opts || {};
+    var n = ladderCount(size);
+    var levels = Math.max(1, parseInt(opts.levels, 10) || LADDER_LEVELS);
+    var density = typeof opts.density === "number" ? opts.density : 0.55;
+    var rand = rng || Math.random;
+    var rungs = [];
+    for (var l = 0; l < levels; l++) {
+      var skip = false;
+      for (var c = 0; c < n - 1; c++) {
+        if (skip) { skip = false; continue; }
+        if (rand() < density) {
+          rungs.push({ level: l, col: c });
+          skip = true;
+        }
+      }
+    }
+    if (!rungs.length) {
+      /* 발판이 하나도 없으면 사다리가 아니라서 한 개는 꼭 넣습니다. */
+      var lv = Math.min(levels - 1, Math.floor(rand() * levels));
+      var cl = Math.min(n - 2, Math.floor(rand() * (n - 1)));
+      rungs.push({ level: lv, col: cl });
+    }
+    return { size: n, levels: levels, rungs: rungs };
+  }
+
+  function ladderRungSet(plan) {
+    var set = {};
+    ((plan && plan.rungs) || []).forEach(function (r) {
+      set[r.level + ":" + r.col] = 1;
+    });
+    return set;
+  }
+
+  /* 한 출발 칸이 타고 내려가는 길: 어떤 높이에서 어느 칸으로 건너가는지. */
+  function ladderTrace(plan, start) {
+    var size = plan ? plan.size : 0;
+    if (!size) return { start: 0, end: 0, steps: [] };
+    var n = ladderCount(size);
+    var col = parseInt(start, 10);
+    if (isNaN(col) || col < 0) col = 0;
+    if (col > n - 1) col = n - 1;
+    var set = ladderRungSet(plan);
+    var steps = [];
+    for (var l = 0; l < plan.levels; l++) {
+      if (col < n - 1 && set[l + ":" + col]) {
+        steps.push({ level: l, from: col, to: col + 1 });
+        col += 1;
+      } else if (col > 0 && set[l + ":" + (col - 1)]) {
+        steps.push({ level: l, from: col, to: col - 1 });
+        col -= 1;
+      }
+    }
+    return { start: start, end: col, steps: steps };
+  }
+
+  /* 출발 칸 순서대로 도착 칸 번호 */
+  function ladderResults(plan) {
+    var out = [];
+    if (!plan || !plan.size) return out;
+    for (var i = 0; i < plan.size; i++) out.push(ladderTrace(plan, i).end);
+    return out;
+  }
+
+  /* 출발 칸과 도착 칸이 일대일인지 (발판이 겹치지 않으면 항상 참) */
+  function ladderIsOneToOne(plan) {
+    var results = ladderResults(plan);
+    if (!results.length) return false;
+    var seen = {};
+    for (var i = 0; i < results.length; i++) {
+      if (seen[results[i]]) return false;
+      seen[results[i]] = 1;
+    }
+    return results.length === plan.size;
+  }
+
+  /* 화면에 그릴 좌표: 세로줄 위치, 발판 위치, 위아래 칸 상자 위치
+     양쪽 끝 칸 상자가 그림 밖으로 나가지 않도록 상자 폭에서 여백을 정합니다. */
+  function ladderGeometry(plan) {
+    var n = plan ? ladderCount(plan.size) : LADDER_DEFAULT_SIZE;
+    var levels = Math.max(1, (plan && plan.levels) || LADDER_LEVELS);
+    var boxW = Math.min(104, round1((LADDER_VIEW_WIDTH - 16) / n * 0.86));
+    var padX = round1(boxW / 2 + 4);
+    var gap = (LADDER_VIEW_WIDTH - padX * 2) / Math.max(1, n - 1);
+    var colX = [];
+    for (var i = 0; i < n; i++) colX.push(round1(padX + i * gap));
+    var railTop = LADDER_RAIL_TOP;
+    var railBottom = railTop + levels * LADDER_ROW_H + 6;
+    var endBoxY = railBottom + 6;
+    var height = endBoxY + LADDER_END_BOX_H + 2;
+    var rungs = ((plan && plan.rungs) || []).map(function (r) {
+      return {
+        level: r.level,
+        col: r.col,
+        y: round1(railTop + (r.level + 0.5) * LADDER_ROW_H),
+        x1: colX[r.col],
+        x2: colX[r.col + 1]
+      };
+    });
+    return {
+      width: LADDER_VIEW_WIDTH,
+      height: round1(height),
+      size: n,
+      levels: levels,
+      rowH: LADDER_ROW_H,
+      colX: colX,
+      gap: round1(gap),
+      boxW: boxW,
+      topBoxY: LADDER_TOP_BOX_Y,
+      topBoxH: LADDER_TOP_BOX_H,
+      endBoxY: round1(endBoxY),
+      endBoxH: LADDER_END_BOX_H,
+      railTop: railTop,
+      railBottom: railBottom,
+      rungs: rungs
+    };
+  }
+
+  /* 한 출발 칸의 이동 경로를 SVG path 문자열로 */
+  function ladderTracePath(plan, geo, start) {
+    if (!plan || !geo) return "";
+    var trace = ladderTrace(plan, start);
+    var pts = [[geo.colX[trace.start], geo.railTop]];
+    trace.steps.forEach(function (s) {
+      var y = round1(geo.railTop + (s.level + 0.5) * geo.rowH);
+      pts.push([geo.colX[s.from], y]);
+      pts.push([geo.colX[s.to], y]);
+    });
+    pts.push([geo.colX[trace.end], geo.railBottom]);
+    var d = "M" + pts[0][0] + " " + pts[0][1];
+    for (var i = 1; i < pts.length; i++) d += "L" + pts[i][0] + " " + pts[i][1];
+    return d;
+  }
+
+  /* 지금 후보에서 칸 수만큼 겹치지 않는 메뉴를 채웁니다. */
+  function fillLadderMenus(pool, n, rng) {
+    var list = pool || [];
+    var want = Math.min(ladderCount(n), list.length);
+    if (want <= 0) return [];
+    return sample(list, want, rng).map(function (it) {
+      return { id: it.id, name: it.name, emoji: it.emoji || "🍽️" };
+    });
+  }
+
+  function ladderMenuLabel(menu) {
+    if (!menu) return "";
+    if (typeof menu === "string") return menu;
+    var name = menu.name || "";
+    return (menu.emoji ? menu.emoji + " " : "") + name;
+  }
+
+  /* 사다리 그림 안에 넣을 짧은 이름 (칸 폭에 맞춰 자름) */
+  function shortenText(text, max) {
+    var s = String(text == null ? "" : text);
+    var limit = Math.max(2, parseInt(max, 10) || 6);
+    if (s.length <= limit) return s;
+    return s.slice(0, limit - 1) + "…";
+  }
+
+  /* 단톡방에 붙여넣을 사다리 결과 문구 */
+  function ladderText(category, people, menus, results, url) {
+    var cat = category || {};
+    var label = cat.shareLabel || "점심";
+    var names = people || [];
+    var list = menus || [];
+    var ends = results || [];
+    var lines = ["🪜 오늘의 " + label + " 사다리 결과", ""];
+    names.forEach(function (name, i) {
+      var end = ends[i];
+      var menu = (end == null) ? null : list[end];
+      lines.push((name || (i + 1) + "번") + " → " + (ladderMenuLabel(menu) || "메뉴 없음"));
+    });
+    lines.push("");
+    lines.push("사다리로 정한 오늘의 " + label + "!");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* ---------- 🎡 밥값·커피 내기 복불복 룰렛 ----------
+     참여자 2~8명의 이름을 원판에 나누어 그리고, 돌린 각도에서 당선자를 읽습니다.
+     회전각과 당선자가 항상 맞도록 각도 계산을 여기서 한 곳에 모읍니다.
+     (포인터는 원판 12시 방향에 고정, 원판은 시계 방향으로 회전) */
+  var ROULETTE_MIN = 2;
+  var ROULETTE_MAX = 8;
+  var ROULETTE_CX = 100;
+  var ROULETTE_CY = 116;
+  var ROULETTE_R = 90;
+
+  var ROULETTE_KINDS = [
+    {
+      key: "meal",
+      emoji: "💸",
+      label: "오늘 밥값 쏘기",
+      short: "밥값",
+      line: "오늘 밥값은 {name} 차례!"
+    },
+    {
+      key: "coffee",
+      emoji: "☕",
+      label: "후식 커피 쏘기",
+      short: "커피",
+      line: "오늘 후식 커피는 {name} 차례!"
+    },
+    {
+      key: "allin",
+      emoji: "🎉",
+      label: "몰빵 당첨",
+      short: "몰빵",
+      line: "오늘 몰빵 당첨은 {name}!"
+    }
+  ];
+
+  var ROULETTE_COLORS = [
+    "#ffd7e1", "#ffe8c4", "#d8f3e7", "#e4e0ff",
+    "#ffe0cb", "#d6ecff", "#f7dff0", "#e9f5d3"
+  ];
+
+  function rouletteKindList() { return ROULETTE_KINDS.slice(); }
+
+  function rouletteKind(key) {
+    for (var i = 0; i < ROULETTE_KINDS.length; i++) {
+      if (ROULETTE_KINDS[i].key === key) return ROULETTE_KINDS[i];
+    }
+    return ROULETTE_KINDS[0];
+  }
+
+  function rouletteColors() { return ROULETTE_COLORS.slice(); }
+
+  function rouletteCount(n) {
+    var v = parseInt(n, 10);
+    if (isNaN(v)) v = 4;
+    if (v < ROULETTE_MIN) v = ROULETTE_MIN;
+    if (v > ROULETTE_MAX) v = ROULETTE_MAX;
+    return v;
+  }
+
+  function rouletteSizeOptions() {
+    var out = [];
+    for (var n = ROULETTE_MIN; n <= ROULETTE_MAX; n++) out.push(n);
+    return out;
+  }
+
+  /* 기본 참여자 이름: 나 · 동료1 · 동료2 … */
+  function rouletteDefaultNames(n) {
+    var size = rouletteCount(n);
+    var out = [];
+    for (var i = 0; i < size; i++) out.push(i === 0 ? "나" : "동료" + i);
+    return out;
+  }
+
+  /* 한 조각의 각도 범위(12시 기준 시계 방향 도) */
+  function rouletteSlice(index, size) {
+    var n = rouletteCount(size);
+    var seg = 360 / n;
+    var i = Math.max(0, Math.min(n - 1, parseInt(index, 10) || 0));
+    return { index: i, size: n, seg: seg, start: i * seg, end: (i + 1) * seg, mid: (i + 0.5) * seg };
+  }
+
+  /* 돌리기: 당선자를 먼저 정하고, 그 조각이 포인터 아래에 오는 회전각을 만듭니다.
+     from(지금까지 돌아 있는 각도)에서 이어서 돌기 때문에 다시 돌려도 튀지 않습니다. */
+  function rouletteSpin(size, rng, from) {
+    var n = rouletteCount(size);
+    var rand = rng || Math.random;
+    var seg = 360 / n;
+    var index = Math.floor(rand() * n);
+    if (index >= n) index = n - 1;
+    var center = (index + 0.5) * seg;
+    /* 조각 안쪽에서만 흔들리도록 폭을 좁힙니다. */
+    var jitter = (rand() - 0.5) * seg * 0.6;
+    var turns = 5 + Math.floor(rand() * 2);
+    var target = ((360 - center + jitter) % 360 + 360) % 360;
+    var start = Number(from);
+    if (isNaN(start)) start = 0;
+    var diff = ((target - (start % 360)) % 360 + 360) % 360;
+    var rotation = start + turns * 360 + diff;
+    return {
+      size: n,
+      index: index,
+      seg: seg,
+      turns: turns,
+      from: start,
+      rotation: Math.round(rotation * 10) / 10
+    };
+  }
+
+  /* 회전각에서 포인터가 가리키는 참여자 번호 */
+  function rouletteWinner(rotation, size) {
+    var n = rouletteCount(size);
+    var seg = 360 / n;
+    var rot = Number(rotation);
+    if (isNaN(rot)) rot = 0;
+    var local = ((-rot % 360) + 360) % 360;
+    var index = Math.floor(local / seg);
+    if (index >= n) index = n - 1;
+    return index;
+  }
+
+  function ptOnCircle(angleDeg, radius) {
+    var rad = (angleDeg - 90) * Math.PI / 180;
+    return { x: Math.cos(rad) * radius, y: Math.sin(rad) * radius };
+  }
+
+  /* 원판 한 조각의 SVG path */
+  function rouletteSlicePath(index, size, cx, cy, r) {
+    var slice = rouletteSlice(index, size);
+    var center = cx == null ? ROULETTE_CX : cx;
+    var cyc = cy == null ? ROULETTE_CY : cy;
+    var radius = r == null ? ROULETTE_R : r;
+    var a = ptOnCircle(slice.start, radius);
+    var b = ptOnCircle(slice.end, radius);
+    var large = (slice.end - slice.start) > 180 ? 1 : 0;
+    var f = function (v) { return Math.round(v * 10) / 10; };
+    return "M" + center + " " + cyc +
+      "L" + f(center + a.x) + " " + f(cyc + a.y) +
+      "A" + radius + " " + radius + " 0 " + large + " 1 " + f(center + b.x) + " " + f(cyc + b.y) +
+      "Z";
+  }
+
+  /* 조각 이름을 놓을 위치와 회전각 */
+  function rouletteLabel(index, size, cx, cy, r) {
+    var slice = rouletteSlice(index, size);
+    var center = cx == null ? ROULETTE_CX : cx;
+    var cyc = cy == null ? ROULETTE_CY : cy;
+    var radius = (r == null ? ROULETTE_R : r) * 0.62;
+    var p = ptOnCircle(slice.mid, radius);
+    return {
+      x: Math.round((center + p.x) * 10) / 10,
+      y: Math.round((cyc + p.y) * 10) / 10,
+      angle: Math.round((slice.mid - 90) * 10) / 10
+    };
+  }
+
+  function rouletteResultLine(kind, name) {
+    var k = rouletteKind(kind && kind.key ? kind.key : kind);
+    return k.line.replace("{name}", name || "");
+  }
+
+  /* 참여자·내기를 읽기 좋게 정리한 문구 */
+  function rouletteJoin(people) {
+    return (people || []).filter(function (p) { return !!p; }).join(" · ");
+  }
+
+  /* 단톡방에 붙여넣을 복불복 결과 문구 */
+  function rouletteText(kind, people, winnerIndex, url) {
+    var k = rouletteKind(kind && kind.key ? kind.key : kind);
+    var names = people || [];
+    var name = names[winnerIndex] || "";
+    var lines = [
+      "🎡 오늘의 " + k.short + " 복불복",
+      ""
+    ];
+    if (name) {
+      lines.push(k.emoji + " " + k.label + " → " + name + " 당첨! 🎉");
+      lines.push(rouletteResultLine(k, name));
+    } else {
+      lines.push(k.emoji + " " + k.label + " → 아직 안 돌렸어요");
+    }
+    if (names.length) lines.push("참여자: " + rouletteJoin(names));
+    lines.push("");
+    lines.push("원판 돌려서 나온 결과예요. 👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   /* ---------- 결과 카드 이미지 ---------- */
   function resultCardData(category, item) {
     var cat = category || {};
@@ -1035,6 +1440,41 @@
     weekLabel: weekLabel,
     weekStart: weekStart,
     WEEK_DAYS: WEEK_DAYS,
+    LADDER_MIN: LADDER_MIN,
+    LADDER_MAX: LADDER_MAX,
+    LADDER_DEFAULT_SIZE: LADDER_DEFAULT_SIZE,
+    LADDER_LEVELS: LADDER_LEVELS,
+    ladderSizeOptions: ladderSizeOptions,
+    ladderCount: ladderCount,
+    ladderDefaultNames: ladderDefaultNames,
+    createLadder: createLadder,
+    ladderTrace: ladderTrace,
+    ladderResults: ladderResults,
+    ladderIsOneToOne: ladderIsOneToOne,
+    ladderGeometry: ladderGeometry,
+    ladderTracePath: ladderTracePath,
+    fillLadderMenus: fillLadderMenus,
+    ladderMenuLabel: ladderMenuLabel,
+    shortenText: shortenText,
+    ladderText: ladderText,
+    ROULETTE_MIN: ROULETTE_MIN,
+    ROULETTE_MAX: ROULETTE_MAX,
+    ROULETTE_CX: ROULETTE_CX,
+    ROULETTE_CY: ROULETTE_CY,
+    ROULETTE_R: ROULETTE_R,
+    rouletteKindList: rouletteKindList,
+    rouletteKind: rouletteKind,
+    rouletteColors: rouletteColors,
+    rouletteCount: rouletteCount,
+    rouletteSizeOptions: rouletteSizeOptions,
+    rouletteDefaultNames: rouletteDefaultNames,
+    rouletteSlice: rouletteSlice,
+    rouletteSpin: rouletteSpin,
+    rouletteWinner: rouletteWinner,
+    rouletteSlicePath: rouletteSlicePath,
+    rouletteLabel: rouletteLabel,
+    rouletteResultLine: rouletteResultLine,
+    rouletteText: rouletteText,
     parseQuery: parseQuery
   };
 })(typeof window !== "undefined" ? window : globalThis);

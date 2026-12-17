@@ -1091,6 +1091,557 @@ button { font: inherit; color: inherit; }
   .week-card__actions .btn { font-size: .82rem; }
 }
 
+/* ---------- 🪜 점심 메뉴 사다리타기 ---------- */
+.ladder-bar {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.btn--ladder {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  border: 1.5px solid var(--mint-line);
+  background: linear-gradient(160deg, var(--mint-soft) 0%, #f8fffc 100%);
+  color: var(--mint-ink);
+  font-size: .96rem;
+  font-weight: 850;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--ladder:hover {
+  border-color: var(--mint);
+  background: #dcf7ec;
+  color: var(--mint-ink);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.ladder-bar__note {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.ladder-slot { margin-top: 12px; }
+.ladder-slot:empty { display: none; }
+.ladder-slot[hidden] { display: none; }
+
+.ladder-card {
+  padding: 16px 14px 14px;
+  border: 1.5px dashed var(--mint-line);
+  border-radius: 22px;
+  background:
+    radial-gradient(100% 90% at 100% 0%, var(--mint-soft), transparent 62%),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+  animation: pop-bounce .4s var(--spring) both;
+}
+
+.ladder-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ladder-card__kicker {
+  margin: 0;
+  color: var(--mint-ink);
+  font-size: .88rem;
+  font-weight: 850;
+  word-break: keep-all;
+}
+
+.ladder-card__hint {
+  margin: 4px 0 2px;
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.ladder-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 4px;
+}
+
+.ladder-size {
+  min-width: 48px;
+  min-height: 36px;
+  padding: .25rem .55rem;
+  border: 1.5px solid var(--mint-line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.ladder-size:hover { border-color: var(--mint); color: var(--mint-ink); }
+
+.ladder-size.is-active {
+  border-color: var(--mint);
+  background: var(--mint-soft);
+  color: var(--mint-ink);
+}
+
+.ladder-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 2px 0 6px;
+  overflow: visible;
+}
+
+.ladder-rail {
+  stroke: var(--accent-line);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ladder-rung {
+  stroke: var(--lav);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.ladder-trace {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  opacity: .95;
+}
+
+.ladder-trace--c0 { stroke: var(--accent); }
+.ladder-trace--c1 { stroke: #7c6bdc; }
+.ladder-trace--c2 { stroke: #2f9e7c; }
+.ladder-trace--c3 { stroke: #d99a2b; }
+.ladder-trace--c4 { stroke: #d95f86; }
+.ladder-trace--c5 { stroke: #4f93cc; }
+
+.ladder-trace.is-playing {
+  animation: ladder-draw 1.1s cubic-bezier(.4, .12, .3, 1) both;
+}
+
+@keyframes ladder-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.ladder-start { cursor: pointer; }
+
+.ladder-start rect {
+  fill: var(--surface-2);
+  stroke: var(--accent-line);
+  stroke-width: 1.5;
+  transition: fill .15s ease, stroke .15s ease;
+}
+
+.ladder-start:hover rect,
+.ladder-start:focus-visible rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+}
+
+.ladder-start.is-done rect {
+  fill: var(--mint-soft);
+  stroke: var(--mint);
+}
+
+.ladder-start__name {
+  font-size: 11px;
+  font-weight: 800;
+  fill: var(--accent-dark);
+  text-anchor: middle;
+}
+
+.ladder-start.is-done .ladder-start__name { fill: var(--mint-ink); }
+
+.ladder-end rect {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: fill .2s ease, stroke .2s ease;
+}
+
+.ladder-end.is-hit rect {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  animation: ladder-pop .5s var(--spring) both;
+}
+
+.ladder-end__emoji {
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.ladder-end__name {
+  font-size: 9.5px;
+  font-weight: 750;
+  fill: var(--ink-2);
+  text-anchor: middle;
+}
+
+.ladder-end.is-hit .ladder-end__name { fill: var(--accent-dark); }
+
+@keyframes ladder-pop {
+  0% { transform: scale(1); }
+  55% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.ladder-fields {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ladder-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: .35rem .45rem;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.ladder-field__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--mint-soft);
+  color: var(--mint-ink);
+  font-size: .7rem;
+  font-weight: 850;
+}
+
+.ladder-field__arrow {
+  flex: none;
+  color: var(--muted);
+  font-size: .72rem;
+}
+
+.ladder-field__emoji {
+  flex: none;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.ladder-input {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  padding: .3rem .45rem;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.ladder-input:focus {
+  border-color: var(--accent-line);
+  background: var(--surface);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.ladder-input--menu { flex: 1.3 1 0; }
+
+.ladder-card__note {
+  margin: 9px 0 0;
+  color: var(--mint-ink);
+  font-size: .74rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.ladder-card__preview {
+  margin: 10px 0 0;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .78rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.ladder-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ladder-card__actions .btn { flex: 1 1 120px; }
+
+@media (max-width: 420px) {
+  .ladder-card { padding: 14px 11px 12px; }
+  .ladder-field { gap: 4px; padding: .3rem .35rem; }
+  .ladder-input { font-size: .78rem; }
+  .ladder-size { min-width: 42px; }
+  .ladder-card__actions .btn { font-size: .82rem; }
+}
+
+/* ---------- 🎲 모임 게임 (사다리타기 · 복불복 룰렛) ---------- */
+.game-bar {
+  margin-top: 18px;
+  padding: 12px 12px 10px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fffdfb 0%, #fff7fa 100%);
+}
+
+.game-bar__title {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 850;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.game-bar .ladder-bar,
+.game-bar .roulette-bar { margin-top: 8px; }
+
+/* ---------- 🎡 밥값·커피 내기 복불복 룰렛 ---------- */
+.roulette-bar {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.btn--roulette {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  border: 1.5px solid var(--lav-line);
+  background: linear-gradient(160deg, var(--lav-soft) 0%, #fdfaff 100%);
+  color: var(--lav-ink);
+  font-size: .96rem;
+  font-weight: 850;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--roulette:hover {
+  border-color: var(--lav);
+  background: #ebe2ff;
+  color: var(--lav-ink);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.roulette-bar__note {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.roulette-slot {
+  margin-top: 12px;
+  --roulette-rotation: 0deg;
+}
+.roulette-slot:empty { display: none; }
+.roulette-slot[hidden] { display: none; }
+
+.roulette-card {
+  padding: 16px 14px 14px;
+  border: 1.5px dashed var(--lav-line);
+  border-radius: 22px;
+  background:
+    radial-gradient(100% 90% at 100% 0%, var(--lav-soft), transparent 62%),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+  animation: pop-bounce .4s var(--spring) both;
+}
+
+.roulette-card__kicker {
+  margin: 0;
+  color: var(--lav-ink);
+  font-size: .88rem;
+  font-weight: 850;
+  word-break: keep-all;
+}
+
+.roulette-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 8px;
+}
+
+.roulette-kind {
+  min-height: 36px;
+  padding: .25rem .6rem;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+  white-space: nowrap;
+}
+
+.roulette-kind:hover { border-color: var(--accent); color: var(--accent-dark); }
+
+.roulette-kind.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.roulette-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 2px;
+}
+
+.roulette-svg {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.roulette-rim {
+  fill: var(--surface-2);
+  stroke: var(--accent-line);
+  stroke-width: 3;
+}
+
+.roulette-wheel {
+  transform-box: view-box;
+  transform-origin: 100px 116px;
+  transform: rotate(var(--roulette-rotation, 0deg));
+  transition: transform 3.5s cubic-bezier(.12, .72, .06, 1);
+}
+
+.roulette-wheel.is-spinning { will-change: transform; }
+
+.roulette-slice {
+  stroke: var(--surface);
+  stroke-width: 2;
+  transition: stroke .2s ease;
+}
+
+.roulette-slice.is-winner {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.roulette-name {
+  font-size: 9.5px;
+  font-weight: 800;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+
+.roulette-hub {
+  fill: var(--surface);
+  stroke: var(--accent-line);
+  stroke-width: 3;
+}
+
+.roulette-pointer {
+  fill: var(--accent-strong);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.roulette-spin {
+  width: 100%;
+  max-width: 300px;
+  min-height: 46px;
+  font-size: .92rem;
+}
+
+.roulette-winner {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  text-align: center;
+  animation: pop-bounce .45s var(--spring) both;
+}
+
+.roulette-winner__kicker {
+  margin: 0;
+  color: var(--accent-dark);
+  font-size: .76rem;
+  font-weight: 850;
+}
+
+.roulette-winner__name {
+  margin: 2px 0 0;
+  color: var(--accent-strong);
+  font-size: 1.3rem;
+  font-weight: 900;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.roulette-winner__sub {
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-size: .82rem;
+  font-weight: 700;
+  word-break: keep-all;
+}
+
+.roulette-winner__waiting {
+  margin: 0;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 700;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.roulette-fields { margin-top: 10px; }
+
+@media (max-width: 420px) {
+  .game-bar { padding: 10px 9px 8px; }
+  .roulette-card { padding: 14px 11px 12px; }
+  .roulette-kind { font-size: .74rem; padding: .25rem .45rem; }
+  .roulette-svg { max-width: 260px; }
+  .roulette-winner__name { font-size: 1.15rem; }
+}
+
 /* ---------- 스테이지 ---------- */
 .stage { min-height: 100px; }
 
@@ -2835,7 +3386,8 @@ button { font: inherit; color: inherit; }
 @media print {
   .site-header, .site-footer, .ad-slot, .mode-switch, .cat-tabs, .filters,
   .filter-foot, .history__note, .toast, .hero__deco,
-  .vote-bar, .vote-slot, .week-bar, .week-slot { display: none !important; }
+  .vote-bar, .vote-slot, .week-bar, .week-slot,
+  .game-bar, .ladder-slot, .roulette-slot { display: none !important; }
   body { background: #fff; background-image: none; }
   .app, .result-card, .card, .hero, .page-head { box-shadow: none; break-inside: avoid; }
   .result-card::before, .cup-champ::before { display: none; }

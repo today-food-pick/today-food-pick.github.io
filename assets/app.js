@@ -36,6 +36,25 @@
     cupActive: false,
     weekPlan: null,
     weekText: "",
+    ladderOpen: false,
+    ladderSize: 4,
+    ladderPeople: ["1번", "2번", "3번", "4번", "5번", "6번"],
+    ladderMenus: [],
+    ladderPlan: null,
+    ladderRevealed: [],
+    ladderPlaying: null,
+    ladderNote: "",
+    ladderText: "",
+    rouletteOpen: false,
+    rouletteSize: 4,
+    roulettePeople: ["나", "동료1", "동료2", "동료3", "동료4", "동료5", "동료6", "동료7"],
+    rouletteKind: "meal",
+    rouletteRotation: 0,
+    rouletteWinner: null,
+    rouletteSpinning: false,
+    rouletteSpinData: null,
+    rouletteSpinTimer: null,
+    rouletteText: "",
     clearArmed: false,
     clearTimer: null,
     toastTimer: null,
@@ -778,6 +797,7 @@
     }
     clearVote();
     clearWeek();
+    clearLadder();
     toast("기록을 지웠어요");
   }
 
@@ -798,6 +818,7 @@
     renderCupPlan();
     clearVote();
     clearWeek();
+    clearLadder();
     updateUrl(item.id);
     toast("저장 완료! 오늘은 " + item.name + " 🍴");
   }
@@ -1024,6 +1045,494 @@
     copyToClipboard(state.weekText,
       "복사 완료! 단톡방이나 메모장에 붙여넣기만 하면 돼요 📅",
       "자동 복사가 안 됐어요. 위 문구를 길게 눌러 선택해 주세요");
+  }
+
+  /* ---------- 🪜 점심 메뉴 사다리타기 ----------
+     지금 고른 조건의 후보로 도착 메뉴를 채우고, 2~6칸 사다리를 놓습니다.
+     출발 칸을 누르면 그 줄만 발판을 타고 내려가고, ‘전체 결과 보기’로 한 번에 봅니다. */
+  function r1(v) { return Math.round(v * 10) / 10; }
+
+  function ladderResultsNow() {
+    return state.ladderPlan ? Core.ladderResults(state.ladderPlan) : [];
+  }
+
+  function ladderRevealedCount() {
+    var n = state.ladderPlan ? state.ladderPlan.size : 0;
+    var count = 0;
+    for (var i = 0; i < n; i++) if (state.ladderRevealed[i]) count += 1;
+    return count;
+  }
+
+  function ladderAllRevealed() {
+    return !!state.ladderPlan && ladderRevealedCount() === state.ladderPlan.size;
+  }
+
+  function ladderTextNow() {
+    if (!state.ladderPlan) {
+      state.ladderText = "";
+      return "";
+    }
+    state.ladderText = Core.ladderText(
+      category(),
+      state.ladderPeople.slice(0, state.ladderPlan.size),
+      state.ladderMenus,
+      ladderResultsNow(),
+      SITE_URL
+    );
+    return state.ladderText;
+  }
+
+  function ladderPerson(index) {
+    var i = parseInt(index, 10);
+    return state.ladderPeople[i] || ((i + 1) + "번");
+  }
+
+  /* 사다리를 새로 놓습니다. 후보가 칸 수보다 적으면 칸 수를 후보에 맞춥니다. */
+  function buildLadder(size) {
+    var pool = currentPool();
+    if (pool.length < Core.LADDER_MIN) {
+      renderPool();
+      toast("사다리타기는 조건에 맞는 메뉴가 2개 이상 있어야 탈 수 있어요");
+      return false;
+    }
+    var want = Core.ladderCount(size);
+    var note = "";
+    if (pool.length < want) {
+      want = pool.length;
+      note = "지금 조건의 후보가 " + pool.length + "개라 " + want + "칸으로 맞췄어요.";
+    }
+    state.ladderSize = want;
+    state.ladderNote = note;
+    state.ladderMenus = Core.fillLadderMenus(pool, want, Math.random);
+    state.ladderPlan = Core.createLadder(want, null, Math.random);
+    state.ladderRevealed = [];
+    state.ladderPlaying = null;
+    state.ladderOpen = true;
+    ladderTextNow();
+    renderLadder();
+    return true;
+  }
+
+  function drawLadder() {
+    if (!buildLadder(state.ladderSize)) return;
+    toast("🪜 " + state.ladderSize + "칸 사다리를 놓았어요. 위 칸을 눌러 내려가 보세요");
+  }
+
+  function setLadderSize(size) {
+    var want = Core.ladderCount(size);
+    if (!buildLadder(want)) return;
+    toast(state.ladderSize + "칸으로 사다리를 다시 놓았어요");
+  }
+
+  function refreshLadderMenus() {
+    if (!state.ladderPlan) { drawLadder(); return; }
+    if (!buildLadder(state.ladderSize)) return;
+    toast("🔄 도착 메뉴를 다시 채웠어요");
+  }
+
+  function playLadder(index) {
+    if (!state.ladderPlan) return;
+    var i = parseInt(index, 10);
+    if (isNaN(i) || i < 0 || i >= state.ladderPlan.size) return;
+    state.ladderRevealed[i] = true;
+    state.ladderPlaying = i;
+    renderLadder();
+    var end = Core.ladderTrace(state.ladderPlan, i).end;
+    var menu = state.ladderMenus[end];
+    toast(ladderPerson(i) + " → " + (Core.ladderMenuLabel(menu) || "메뉴 없음"));
+  }
+
+  function showAllLadder() {
+    if (!state.ladderPlan) return;
+    state.ladderRevealed = [];
+    for (var i = 0; i < state.ladderPlan.size; i++) state.ladderRevealed[i] = true;
+    state.ladderPlaying = null;
+    renderLadder();
+    toast("✨ 사다리 결과를 모두 펼쳤어요");
+  }
+
+  function copyLadder() {
+    if (!state.ladderPlan) return;
+    var text = ladderTextNow();
+    var i;
+    for (i = 0; i < state.ladderPlan.size; i++) state.ladderRevealed[i] = true;
+    state.ladderPlaying = null;
+    renderLadder();
+    copyToClipboard(text,
+      "복사 완료! 단톡방에 붙여넣기만 하면 돼요 🪜",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  function clearLadder() {
+    if (!state.ladderOpen && !state.ladderPlan) return;
+    state.ladderOpen = false;
+    state.ladderPlan = null;
+    state.ladderMenus = [];
+    state.ladderRevealed = [];
+    state.ladderPlaying = null;
+    state.ladderNote = "";
+    state.ladderText = "";
+    renderLadder();
+  }
+
+  function setLadderPerson(index, value) {
+    var i = parseInt(index, 10);
+    if (isNaN(i) || i < 0 || i >= state.ladderPeople.length) return;
+    var v = String(value == null ? "" : value).replace(/\s+/g, " ").trim().slice(0, 8);
+    state.ladderPeople[i] = v || ((i + 1) + "번");
+    ladderTextNow();
+    renderLadder();
+  }
+
+  function setLadderMenu(index, value) {
+    var i = parseInt(index, 10);
+    if (isNaN(i) || i < 0 || i >= state.ladderMenus.length) return;
+    var cur = state.ladderMenus[i] || {};
+    var v = String(value == null ? "" : value).replace(/\s+/g, " ").trim().slice(0, 14);
+    state.ladderMenus[i] = {
+      id: cur.id || null,
+      name: v || cur.name || "",
+      emoji: cur.emoji || "🍽️"
+    };
+    ladderTextNow();
+    renderLadder();
+  }
+
+  function ladderSvgMarkup(plan) {
+    var geo = Core.ladderGeometry(plan);
+    var n = plan.size;
+    var results = Core.ladderResults(plan);
+    var hitEnd = {};
+    for (var k = 0; k < n; k++) {
+      if (state.ladderRevealed[k]) hitEnd[results[k]] = 1;
+    }
+    var maxChars = n >= 6 ? 4 : (n >= 5 ? 5 : 6);
+    var out = [];
+    var i;
+    out.push('<svg class="ladder-svg" viewBox="0 0 ' + geo.width + " " + geo.height + '"' +
+      ' role="group" aria-label="' + esc(n + "칸 사다리") + '" preserveAspectRatio="xMidYMid meet">');
+
+    for (i = 0; i < n; i++) {
+      out.push('<line class="ladder-rail" x1="' + geo.colX[i] + '" y1="' + geo.railTop +
+        '" x2="' + geo.colX[i] + '" y2="' + geo.railBottom + '"/>');
+    }
+    geo.rungs.forEach(function (rung) {
+      out.push('<line class="ladder-rung" x1="' + rung.x1 + '" y1="' + rung.y + '" x2="' + rung.x2 +
+        '" y2="' + rung.y + '"/>');
+    });
+    for (i = 0; i < n; i++) {
+      if (!state.ladderRevealed[i]) continue;
+      out.push('<path class="ladder-trace ladder-trace--c' + (i % 6) +
+        (state.ladderPlaying === i ? " is-playing" : "") + '" d="' + Core.ladderTracePath(plan, geo, i) +
+        '" pathLength="1"/>');
+    }
+    for (i = 0; i < n; i++) {
+      var x = geo.colX[i];
+      out.push('<g class="ladder-start' + (state.ladderRevealed[i] ? " is-done" : "") + '"' +
+        ' data-act="ladder-start" data-index="' + i + '" role="button" tabindex="0"' +
+        ' aria-label="' + esc(ladderPerson(i) + " 칸에서 사다리 타기") + '">' +
+        '<rect x="' + r1(x - geo.boxW / 2) + '" y="' + geo.topBoxY + '" width="' + geo.boxW +
+          '" height="' + geo.topBoxH + '" rx="13"/>' +
+        '<text class="ladder-start__name" x="' + x + '" y="' + r1(geo.topBoxY + geo.topBoxH / 2 + 4) + '">' +
+          esc(Core.shortenText(ladderPerson(i), maxChars)) + "</text></g>");
+    }
+    for (i = 0; i < n; i++) {
+      var menu = state.ladderMenus[i] || { emoji: "🍽️", name: "" };
+      var cx = geo.colX[i];
+      out.push('<g class="ladder-end' + (hitEnd[i] ? " is-hit" : "") + '">' +
+        '<rect x="' + r1(cx - geo.boxW / 2) + '" y="' + geo.endBoxY + '" width="' + geo.boxW +
+          '" height="' + geo.endBoxH + '" rx="14"/>' +
+        '<text class="ladder-end__emoji" x="' + cx + '" y="' + r1(geo.endBoxY + 15) + '">' + esc(menu.emoji) + "</text>" +
+        '<text class="ladder-end__name" x="' + cx + '" y="' + r1(geo.endBoxY + 27) + '">' +
+          esc(Core.shortenText(menu.name, maxChars)) + "</text></g>");
+    }
+    out.push("</svg>");
+    return out.join("");
+  }
+
+  function renderLadder() {
+    var label = $("ladder-btn-label");
+    if (label) txt(label, (category().shareLabel || "점심") + " 메뉴 사다리타기");
+    var slot = $("ladder-slot");
+    if (!slot) return;
+    if (!state.ladderOpen || !state.ladderPlan) {
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    var plan = state.ladderPlan;
+    ladderTextNow();
+    var sizeChips = Core.ladderSizeOptions().map(function (size) {
+      var on = size === plan.size;
+      return '<button type="button" class="ladder-size' + (on ? " is-active" : "") + '"' +
+        ' data-act="ladder-size" data-size="' + size + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        size + "명</button>";
+    }).join("");
+    var rows = [];
+    for (var i = 0; i < plan.size; i++) {
+      var menu = state.ladderMenus[i] || { emoji: "🍽️", name: "" };
+      rows.push('<li class="ladder-field">' +
+        '<span class="ladder-field__num" aria-hidden="true">' + (i + 1) + "</span>" +
+        '<input type="text" class="ladder-input" data-act="ladder-person" data-index="' + i + '"' +
+          ' value="' + esc(ladderPerson(i)) + '" maxlength="8" aria-label="' + esc((i + 1) + "번 출발 칸 이름") + '">' +
+        '<span class="ladder-field__arrow" aria-hidden="true">→</span>' +
+        '<span class="ladder-field__emoji" aria-hidden="true">' + esc(menu.emoji) + "</span>" +
+        '<input type="text" class="ladder-input ladder-input--menu" data-act="ladder-menu" data-index="' + i + '"' +
+          ' value="' + esc(menu.name) + '" maxlength="14" aria-label="' + esc((i + 1) + "번 도착 메뉴 이름") + '">' +
+        "</li>");
+    }
+    html(slot,
+      '<section class="ladder-card" aria-label="' + esc((category().shareLabel || "점심") + " 메뉴 사다리타기") + '">' +
+        '<div class="ladder-card__head">' +
+          '<p class="ladder-card__kicker">🪜 ' + esc(category().shareLabel || "점심") + ' 메뉴 사다리타기</p>' +
+          '<button type="button" class="linkbtn" data-act="ladder-close">닫기</button>' +
+        "</div>" +
+        '<div class="ladder-sizes" role="group" aria-label="사다리 인원">' + sizeChips + "</div>" +
+        '<p class="ladder-card__hint">위 칸을 누르면 그 줄이 발판을 타고 내려가요. 결과는 ✨ 전체 결과 보기로 한 번에 볼 수 있어요.</p>' +
+        ladderSvgMarkup(plan) +
+        '<ul class="ladder-fields">' + rows.join("") + "</ul>" +
+        (state.ladderNote ? '<p class="ladder-card__note">' + esc(state.ladderNote) + "</p>" : "") +
+        (ladderAllRevealed()
+          ? '<pre class="ladder-card__preview" aria-label="복사할 문구">' + esc(state.ladderText) + "</pre>"
+          : "") +
+        '<div class="ladder-card__actions">' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="ladder-show-all">✨ 전체 결과 보기</button>' +
+          '<button type="button" class="btn btn--primary btn--sm" data-act="ladder-copy">📋 단톡방 복사</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="ladder-menus">🔄 메뉴 다시 채우기</button>' +
+        "</div>" +
+      "</section>");
+    show(slot, true);
+  }
+
+  /* ---------- 🎡 밥값·커피 내기 복불복 룰렛 ----------
+     참여자 이름을 파이 조각으로 나눈 진짜 원판을 돌려서 한 명을 뽑습니다.
+     돌리기는 ‘돌리기 → 3.6초 회전 → 당선자 확정’ 두 단계로 나뉘어 있어
+     테스트에서도 시간을 기다리지 않고 결과를 확인할 수 있습니다. */
+  function roulettePeopleNow() {
+    return state.roulettePeople.slice(0, state.rouletteSize);
+  }
+
+  function rouletteKindInfo() {
+    return Core.rouletteKind(state.rouletteKind);
+  }
+
+  function rouletteTextNow() {
+    state.rouletteText = Core.rouletteText(
+      state.rouletteKind,
+      roulettePeopleNow(),
+      state.rouletteWinner,
+      SITE_URL
+    );
+    return state.rouletteText;
+  }
+
+  function drawRoulette() {
+    state.rouletteOpen = true;
+    state.rouletteWinner = null;
+    state.rouletteSpinning = false;
+    state.rouletteRotation = 0;
+    rouletteTextNow();
+    renderRoulette();
+    toast("🎡 " + state.rouletteSize + "명 원판을 준비했어요. 돌려 보세요!");
+  }
+
+  function setRouletteSize(size) {
+    var n = Core.rouletteCount(size);
+    state.rouletteSize = n;
+    state.rouletteWinner = null;
+    state.rouletteSpinning = false;
+    state.rouletteRotation = 0;
+    rouletteTextNow();
+    renderRoulette();
+    toast(n + "명으로 맞췄어요");
+  }
+
+  function setRouletteKind(kind) {
+    var info = Core.rouletteKind(kind);
+    state.rouletteKind = info.key;
+    rouletteTextNow();
+    renderRoulette();
+    toast(info.emoji + " " + info.label);
+  }
+
+  function setRoulettePerson(index, value) {
+    var i = parseInt(index, 10);
+    if (isNaN(i) || i < 0 || i >= state.roulettePeople.length) return;
+    var v = String(value == null ? "" : value).replace(/\s+/g, " ").trim().slice(0, 10);
+    state.roulettePeople[i] = v || (i === 0 ? "나" : "동료" + i);
+    rouletteTextNow();
+    renderRoulette();
+  }
+
+  /* 원판을 돌립니다. 당선자는 미리 정해지고, 그 조각이 포인터 아래 멈추도록 회전합니다. */
+  function spinRoulette() {
+    if (state.rouletteSpinning) return null;
+    if (!state.rouletteOpen) drawRoulette();
+    var spin = Core.rouletteSpin(state.rouletteSize, Math.random, state.rouletteRotation);
+    state.rouletteSpinData = spin;
+    state.rouletteWinner = null;
+    state.rouletteSpinning = true;
+    rouletteTextNow();
+    renderRoulette();
+
+    var target = spin.rotation;
+    function turn() {
+      var slot = $("roulette-slot");
+      if (slot && slot.style && typeof slot.style.setProperty === "function") {
+        slot.style.setProperty("--roulette-rotation", target + "deg");
+      }
+    }
+    if (window.requestAnimationFrame) {
+      try { window.requestAnimationFrame(turn); } catch (e) { turn(); }
+    } else if (hasTimeout()) {
+      window.setTimeout(turn, 30);
+    } else {
+      turn();
+    }
+
+    if (hasTimeout()) {
+      window.clearTimeout(state.rouletteSpinTimer);
+      state.rouletteSpinTimer = window.setTimeout(finishRoulette, 3650);
+    } else {
+      finishRoulette();
+    }
+    return spin;
+  }
+
+  function finishRoulette() {
+    if (!state.rouletteSpinData) return;
+    if (hasTimeout()) window.clearTimeout(state.rouletteSpinTimer);
+    state.rouletteSpinning = false;
+    state.rouletteRotation = state.rouletteSpinData.rotation;
+    state.rouletteWinner = Core.rouletteWinner(state.rouletteRotation, state.rouletteSize);
+    rouletteTextNow();
+    renderRoulette();
+    var name = roulettePeopleNow()[state.rouletteWinner] || "";
+    var info = rouletteKindInfo();
+    toast(info.emoji + " " + name + " 당첨! " + info.short + " 부탁해요 🎉");
+  }
+
+  function copyRoulette() {
+    if (state.rouletteWinner == null) {
+      toast("먼저 원판을 돌려 주세요 🎡");
+      return;
+    }
+    var text = rouletteTextNow();
+    copyToClipboard(text,
+      "복사 완료! 단톡방에 붙여넣기만 하면 돼요 🎡",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  function clearRoulette() {
+    if (!state.rouletteOpen) return;
+    state.rouletteOpen = false;
+    state.rouletteSpinning = false;
+    if (hasTimeout()) window.clearTimeout(state.rouletteSpinTimer);
+    renderRoulette();
+  }
+
+  function rouletteWheelMarkup() {
+    var n = state.rouletteSize;
+    var people = roulettePeopleNow();
+    var colors = Core.rouletteColors();
+    var cx = Core.ROULETTE_CX;
+    var cy = Core.ROULETTE_CY;
+    var r = Core.ROULETTE_R;
+    var maxChars = n >= 7 ? 3 : (n >= 5 ? 4 : 6);
+    var out = [];
+    out.push('<g class="roulette-wheel">');
+    for (var i = 0; i < n; i++) {
+      var label = Core.rouletteLabel(i, n, cx, cy, r);
+      out.push('<path class="roulette-slice' + (state.rouletteWinner === i ? " is-winner" : "") +
+        '" d="' + Core.rouletteSlicePath(i, n, cx, cy, r) + '" fill="' + colors[i % colors.length] + '"/>');
+      out.push('<text class="roulette-name" x="' + label.x + '" y="' + label.y + '" dy="3"' +
+        ' transform="rotate(' + label.angle + " " + label.x + " " + label.y + ')">' +
+        esc(Core.shortenText(people[i] || "", maxChars)) + "</text>");
+    }
+    out.push("</g>");
+    out.push('<circle class="roulette-hub" cx="' + cx + '" cy="' + cy + '" r="13"/>');
+    return out.join("");
+  }
+
+  function renderRoulette() {
+    var slot = $("roulette-slot");
+    if (!slot) return;
+    if (!state.rouletteOpen) {
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    var info = rouletteKindInfo();
+    var people = roulettePeopleNow();
+    var winnerName = state.rouletteWinner == null ? "" : (people[state.rouletteWinner] || "");
+
+    var kindChips = Core.rouletteKindList().map(function (k) {
+      var on = k.key === state.rouletteKind;
+      return '<button type="button" class="roulette-kind' + (on ? " is-active" : "") + '"' +
+        ' data-act="roulette-kind" data-kind="' + esc(k.key) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span aria-hidden="true">' + k.emoji + "</span> " + esc(k.label) + "</button>";
+    }).join("");
+
+    var sizeChips = Core.rouletteSizeOptions().map(function (size) {
+      var on = size === state.rouletteSize;
+      return '<button type="button" class="ladder-size' + (on ? " is-active" : "") + '"' +
+        ' data-act="roulette-size" data-size="' + size + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        size + "명</button>";
+    }).join("");
+
+    var rows = people.map(function (name, i) {
+      return '<li class="ladder-field">' +
+        '<span class="ladder-field__num" aria-hidden="true">' + (i + 1) + "</span>" +
+        '<input type="text" class="ladder-input" data-act="roulette-person" data-index="' + i + '"' +
+          ' value="' + esc(name) + '" maxlength="10" aria-label="' + esc((i + 1) + "번 참여자 이름") + '">' +
+        "</li>";
+    }).join("");
+
+    var winnerBlock;
+    if (state.rouletteSpinning) {
+      winnerBlock = '<p class="roulette-winner__waiting">원판이 도는 중… 🎡</p>';
+    } else if (winnerName) {
+      winnerBlock = '<div class="roulette-winner" role="status">' +
+        '<p class="roulette-winner__kicker">' + info.emoji + " " + esc(info.label) + "</p>" +
+        '<p class="roulette-winner__name">🎉 ' + esc(winnerName) + "</p>" +
+        '<p class="roulette-winner__sub">' + esc(Core.rouletteResultLine(info, winnerName)) + "</p></div>";
+    } else {
+      winnerBlock = '<p class="roulette-winner__waiting">🎡 돌리기를 누르면 한 명이 걸립니다</p>';
+    }
+
+    html(slot,
+      '<section class="roulette-card" aria-label="' + esc(info.label + " 복불복 룰렛") + '">' +
+        '<div class="ladder-card__head">' +
+          '<p class="roulette-card__kicker">🎡 밥값·커피 내기 복불복</p>' +
+          '<button type="button" class="linkbtn" data-act="roulette-close">닫기</button>' +
+        "</div>" +
+        '<div class="roulette-kinds" role="group" aria-label="내기 종류">' + kindChips + "</div>" +
+        '<div class="ladder-sizes" role="group" aria-label="참여자 수">' + sizeChips + "</div>" +
+        '<div class="roulette-stage">' +
+          '<svg class="roulette-svg" viewBox="0 0 200 216" role="img" aria-label="' +
+            esc(people.join(", ") + " 중 한 명을 뽑는 원판") + '">' +
+            '<circle class="roulette-rim" cx="' + Core.ROULETTE_CX + '" cy="' + Core.ROULETTE_CY + '" r="98"/>' +
+            rouletteWheelMarkup() +
+            '<polygon class="roulette-pointer" points="100,1 92,25 108,25"/>' +
+          "</svg>" +
+          winnerBlock +
+          '<button type="button" class="btn btn--primary btn--sm roulette-spin" data-act="roulette-spin"' +
+            (state.rouletteSpinning ? " disabled" : "") + '>' +
+            (state.rouletteSpinning ? "도는 중…" : "🎡 원판 돌리기") + "</button>" +
+        "</div>" +
+        '<ul class="ladder-fields roulette-fields">' + rows + "</ul>" +
+        (winnerName
+          ? '<pre class="ladder-card__preview" aria-label="복사할 문구">' + esc(state.rouletteText) + "</pre>"
+          : "") +
+        '<div class="ladder-card__actions">' +
+          '<button type="button" class="btn btn--primary btn--sm" data-act="roulette-copy">📋 단톡방 결과 복사</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="roulette-spin">🎡 다시 돌리기</button>' +
+        "</div>" +
+      "</section>");
+    show(slot, true);
+    if (slot.style && typeof slot.style.setProperty === "function") {
+      slot.style.setProperty("--roulette-rotation", state.rouletteRotation + "deg");
+    }
   }
 
   /* ---------- 결과 카드 이미지 (canvas) ----------
@@ -1339,6 +1848,7 @@
     if (!opts.keepResult) clearResult();
     clearVote();
     clearWeek();
+    clearLadder();
     renderAll();
     updateUrl(null);
     savePrefs();
@@ -1369,6 +1879,7 @@
     clearResult();
     clearVote();
     clearWeek();
+    clearLadder();
     renderAll();
     updateUrl(null);
     savePrefs();
@@ -1382,6 +1893,7 @@
     clearResult();
     clearVote();
     clearWeek();
+    clearLadder();
     renderAll();
     updateUrl(null);
     savePrefs();
@@ -1403,6 +1915,7 @@
     state.excludeRecent = !!on;
     clearVote();
     clearWeek();
+    clearLadder();
     renderAll();
     savePrefs();
   }
@@ -1439,6 +1952,8 @@
     renderPanel();
     renderHistory();
     renderWeek();
+    renderLadder();
+    renderRoulette();
     var toggle = $("exclude-recent");
     if (toggle) toggle.checked = state.excludeRecent;
     if (state.mode === "random") renderRandomIdle();
@@ -1487,6 +2002,32 @@
       copyWeek();
     } else if (act === "week-close") {
       clearWeek();
+    } else if (act === "ladder") {
+      drawLadder();
+    } else if (act === "ladder-size") {
+      setLadderSize(parseInt(el.getAttribute("data-size"), 10));
+    } else if (act === "ladder-start") {
+      playLadder(parseInt(el.getAttribute("data-index"), 10));
+    } else if (act === "ladder-show-all") {
+      showAllLadder();
+    } else if (act === "ladder-copy") {
+      copyLadder();
+    } else if (act === "ladder-menus") {
+      refreshLadderMenus();
+    } else if (act === "ladder-close") {
+      clearLadder();
+    } else if (act === "roulette") {
+      drawRoulette();
+    } else if (act === "roulette-size") {
+      setRouletteSize(parseInt(el.getAttribute("data-size"), 10));
+    } else if (act === "roulette-kind") {
+      setRouletteKind(el.getAttribute("data-kind"));
+    } else if (act === "roulette-spin") {
+      spinRoulette();
+    } else if (act === "roulette-copy") {
+      copyRoulette();
+    } else if (act === "roulette-close") {
+      clearRoulette();
     } else if (act === "save-card") {
       saveResultCard();
     } else if (act === "cup-start") {
@@ -1524,6 +2065,27 @@
       showResult(item, { category: cat, confirmed: true, scroll: true });
       updateUrl(itemId);
     }
+  }
+
+  /* 출발 칸 이름·도착 메뉴를 직접 고쳤을 때 (칸을 벗어나면 적용) */
+  function onDocumentChange(event) {
+    var el = closestAction(event && event.target);
+    if (!el) return;
+    var act = el.getAttribute("data-act");
+    if (act === "ladder-person") setLadderPerson(el.getAttribute("data-index"), el.value);
+    else if (act === "ladder-menu") setLadderMenu(el.getAttribute("data-index"), el.value);
+    else if (act === "roulette-person") setRoulettePerson(el.getAttribute("data-index"), el.value);
+  }
+
+  /* 사다리 출발 칸은 Enter·스페이스로도 태울 수 있게 */
+  function onDocumentKeydown(event) {
+    if (!event) return;
+    var key = event.key;
+    if (key !== "Enter" && key !== " " && key !== "Spacebar") return;
+    var el = closestAction(event.target);
+    if (!el || el.getAttribute("data-act") !== "ladder-start") return;
+    if (event.preventDefault) event.preventDefault();
+    playLadder(el.getAttribute("data-index"));
   }
 
   function onTabsKeydown(event) {
@@ -1571,6 +2133,8 @@
 
     if (document.addEventListener) {
       document.addEventListener("click", onDocumentClick);
+      document.addEventListener("change", onDocumentChange);
+      document.addEventListener("keydown", onDocumentKeydown);
     }
     var tabs = $("category-tabs");
     if (tabs && tabs.addEventListener) tabs.addEventListener("keydown", onTabsKeydown);
@@ -1618,6 +2182,24 @@
     copyWeek: copyWeek,
     clearWeek: clearWeek,
     weekPool: weekPool,
+    drawLadder: drawLadder,
+    setLadderSize: setLadderSize,
+    playLadder: playLadder,
+    showAllLadder: showAllLadder,
+    copyLadder: copyLadder,
+    clearLadder: clearLadder,
+    refreshLadderMenus: refreshLadderMenus,
+    setLadderPerson: setLadderPerson,
+    setLadderMenu: setLadderMenu,
+    ladderSvgMarkup: ladderSvgMarkup,
+    drawRoulette: drawRoulette,
+    setRouletteSize: setRouletteSize,
+    setRouletteKind: setRouletteKind,
+    setRoulettePerson: setRoulettePerson,
+    spinRoulette: spinRoulette,
+    finishRoulette: finishRoulette,
+    copyRoulette: copyRoulette,
+    clearRoulette: clearRoulette,
     saveResultCard: saveResultCard,
     resultCardCanvas: resultCardCanvas,
     paintResultCard: paintResultCard,

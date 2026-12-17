@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘 뭐 먹지? 점심·카페·야식 메뉴 뽑기 | 머니랩</title>
-<meta name="description" content="점심·음료·저녁·야식 273가지 메뉴 고민을 3초에 끝내세요. 해산물·고기·매운맛·면·유제품·계란을 빼고 고르는 제외 필터, 상황·기분 필터, 랜덤 뽑기와 16강 월드컵, 메뉴별 대략 칼로리와 배달·매장·집밥 배지, 찜한 메뉴 모아보기와 뽑기, 월~금 5일 점심 식단, 음료·디저트 페어링까지 무료.">
+<meta name="description" content="점심·음료·저녁·야식 273가지 메뉴 고민을 3초에 끝내세요. 해산물·고기·매운맛·면·유제품·계란을 빼고 고르는 제외 필터, 상황·기분 필터, 랜덤 뽑기와 16강 월드컵, 메뉴별 대략 칼로리와 배달·매장·집밥 배지, 찜한 메뉴 모아보기와 뽑기, 월~금 5일 점심 식단, 2~6명 사다리타기와 2~8명 밥값 복불복 룰렛, 음료·디저트 페어링까지 무료.">
 <link rel="canonical" href="https://today-food-pick.github.io/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=15">
+<link rel="stylesheet" href="assets/style.css?v=17">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -59,6 +59,8 @@
         "랜덤 뽑기 애니메이션",
         "16강 메뉴 월드컵 토너먼트",
         "월~금 5일 점심 식단 한 번에 뽑기와 요일별 다시 뽑기",
+        "2~6명 점심 메뉴 사다리타기(일대일 매핑·단톡방 복사)",
+        "2~8명 밥값·커피 쏘기 복불복 원판 룰렛",
         "결과 카드와 5일 식단을 단톡방·메모장으로 복사",
         "네이버 지도·카카오맵 내 근처 식당 검색",
         "결과 카드 이미지(PNG) 저장과 공유",
@@ -388,6 +390,25 @@
       </div>
       <div class="week-slot" id="week-slot" hidden></div>
 
+      <!-- 🎲 모임 게임: 사다리타기 · 복불복 룰렛 -->
+      <div class="game-bar" id="game-bar">
+        <p class="game-bar__title"><span aria-hidden="true">🎲</span> 여럿이 먹을 때 쓰는 모임 게임</p>
+        <div class="ladder-bar" id="ladder-bar">
+          <button type="button" class="btn btn--ladder" id="ladder-btn" data-act="ladder">
+            <span class="btn__emoji" aria-hidden="true">🪜</span> <span id="ladder-btn-label">점심 메뉴 사다리타기</span>
+          </button>
+          <p class="ladder-bar__note">2~6명이 사다리를 타서 오늘 먹을 메뉴를 정해요. 결과는 📋 단톡방 복사 한 번이면 끝.</p>
+        </div>
+        <div class="roulette-bar" id="roulette-bar">
+          <button type="button" class="btn btn--roulette" id="roulette-btn" data-act="roulette">
+            <span class="btn__emoji" aria-hidden="true">🎡</span> 밥값 내기 복불복
+          </button>
+          <p class="roulette-bar__note">2~8명 이름을 넣고 원판을 돌리면 밥값·커피 쏠 사람이 정해져요. 📋 단톡방 결과 복사까지 한 번에.</p>
+        </div>
+      </div>
+      <div class="ladder-slot" id="ladder-slot" hidden></div>
+      <div class="roulette-slot" id="roulette-slot" hidden></div>
+
       <!-- 단톡방 투표용 후보 3종 -->
       <div class="vote-bar" id="vote-bar">
         <button type="button" class="btn btn--vote" id="vote-btn" data-act="vote">
@@ -469,6 +490,11 @@
           <h3>한 주 점심은 한 번에 뽑아 두세요</h3>
           <p>점심 탭의 ‘📅 월~금 5일 점심 뽑기’를 누르면 지금 고른 조건 그대로 월요일부터 금요일까지 겹치지 않는 점심 5개가 한 번에 나옵니다. 마음에 안 드는 요일만 🔄 아이콘으로 다시 뽑고, ‘📋 단톡방/메모장 복사’로 요일별 메뉴와 가격을 그대로 붙여넣을 수 있어요.</p>
         </li>
+        <li class="step">
+          <span class="step__num">5</span>
+          <h3>여럿이면 사다리·룰렛으로 정하세요</h3>
+          <p>같이 먹는 날에는 <strong>🪜 점심 메뉴 사다리타기</strong>로 2~6명의 메뉴를 한 번에 정합니다. 출발 칸에 팀원 이름을 넣고 내 칸을 누르면 그 줄이 발판을 타고 내려가고, ‘✨ 전체 결과 보기’로 다 같이 확인한 뒤 ‘📋 단톡방 복사’로 붙여넣으면 끝이에요. ‘🎡 밥값 내기 복불복’은 2~8명 이름을 넣고 내기(💸 밥값·☕ 커피·🎉 몰빵)를 고른 뒤 원판을 돌리면 위쪽 화살표에 멈춘 조각이 당첨자입니다. 결과는 ‘📋 단톡방 결과 복사’로 바로 공유할 수 있어요.</p>
+        </li>
       </ol>
     </section>
 
@@ -548,6 +574,11 @@
           <h3><span aria-hidden="true">🍢</span> 야식·술안주</h3>
           <p>한잔 곁들이는 밤엔 ‘야식·술안주’ 탭으로. 안주에 어울리는 한 잔(제로콜라·유자차·하이볼)까지 같이 추천해 드려요.</p>
           <p class="pick__menu">곱창구이 · 감바스 · 골뱅이소면 · 파전</p>
+        </article>
+        <article class="pick">
+          <h3><span aria-hidden="true">🪜</span> 팀 점심·밥값 내기</h3>
+          <p>여럿이 메뉴를 정할 때는 사다리타기, 밥값을 정할 때는 복불복 룰렛. 결과는 단톡방 복사로 바로 공유합니다.</p>
+          <p class="pick__menu">2~6명 사다리 · 2~8명 룰렛 · 단톡방 복사</p>
         </article>
         <article class="pick">
           <h3><span aria-hidden="true">📅</span> 월~금 점심 한 번에</h3>
@@ -723,6 +754,18 @@
           <p class="faq-a">‘🗳️ 후보 3종 뽑아 단톡방 투표’ 버튼을 한 번 누르면 현재 필터 조건의 후보 중 겹치지 않는 3개를 무작위로 뽑아 ‘오늘 점심 후보 1/2/3 뭐 먹을래?’ 문구와 사이트 링크를 클립보드에 복사합니다. 단톡방에 붙여넣어 투표를 받으면 됩니다. 조건에 맞는 후보가 3개보다 적으면 있는 만큼만 뽑습니다.</p>
         </details>
         <details>
+          <summary>사다리타기는 어떻게 하나요?</summary>
+          <p class="faq-a">점심 탭에서 조건을 고른 뒤 ‘🪜 점심 메뉴 사다리타기’를 누르면 2~6칸 사다리에 지금 조건의 후보 메뉴가 도착 칸으로 채워집니다. 출발 칸 이름과 도착 메뉴는 직접 고칠 수 있고, 인원 칩으로 2~6명을 바꿀 때마다 사다리를 새로 놓습니다. 내 칸을 누르면 그 줄이 발판을 타고 내려가 도착 메뉴가 표시되고, ‘✨ 전체 결과 보기’로 모든 결과를 한 번에 볼 수 있습니다. ‘📋 단톡방 복사’를 누르면 ‘나 → 🥖 반미’처럼 정리된 결과가 클립보드에 복사됩니다.</p>
+        </details>
+        <details>
+          <summary>사다리 결과가 겹치지 않나요?</summary>
+          <p class="faq-a">겹치지 않습니다. 사다리는 같은 높이에서 이웃한 가로 발판이 겹치지 않도록 놓기 때문에 두 선이 한 칸으로 합쳐지지 않고, 출발한 사람 수만큼 도착 메뉴가 정확히 하나씩 짝지어집니다(일대일 대응). 발판 위치는 누를 때마다 새로 무작위로 정해집니다.</p>
+        </details>
+        <details>
+          <summary>밥값 내기 복불복 룰렛은 어떻게 공평한가요?</summary>
+          <p class="faq-a">참여자 수만큼 원판을 똑같은 각도로 나누고(8명이면 45도씩 여덟 조각) 조각마다 이름을 하나씩 넣습니다. 원판이 시계 방향으로 여러 바퀴 돌다가 위쪽 화살표 아래에서 멈추면 그 조각이 당첨자입니다. 조각 크기가 모두 같아 참여자마다 걸릴 확률도 같습니다. 내기는 💸 오늘 밥값 쏘기 · ☕ 후식 커피 쏘기 · 🎉 몰빵 당첨 중에서 고르고, 참여자는 2~8명까지 넣을 수 있으며 이름은 브라우저 밖으로 전송되지 않습니다.</p>
+        </details>
+        <details>
           <summary>예산 필터는 어떤 기준인가요?</summary>
           <p class="faq-a">메뉴별 1인 기준 가격 범위의 평균으로 구간을 나눕니다. 점심·저녁은 1만 원 이하, 1~2만 원, 기분 낼 때(2만 원 초과)이고 음료는 5천 원 이하입니다. 실제 결제 금액과는 다를 수 있습니다.</p>
         </details>
@@ -775,9 +818,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/menu-data.js?v=13"></script>
-<script src="assets/picker-core.js?v=13"></script>
-<script src="assets/app.js?v=13"></script>
+<script src="assets/menu-data.js?v=15"></script>
+<script src="assets/picker-core.js?v=15"></script>
+<script src="assets/app.js?v=15"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');
