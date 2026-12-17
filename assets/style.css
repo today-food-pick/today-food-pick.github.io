@@ -3467,7 +3467,9 @@ button { font: inherit; color: inherit; }
    - 모바일 성능을 위해 JS 눈 내리는 애니메이션 없이 CSS 정적 포인트만 씁니다.
    ============================================================ */
 
-.xmas-season {
+/* .xmas-season 은 '시즌 한정 요소'를 표시하는 표식 클래스입니다(스타일 없음).
+   실제 배지 바 모양은 .xmas-bar 가 담당합니다. */
+.xmas-bar {
   position: relative;
   overflow: hidden;
   padding: 9px 0;
@@ -3563,7 +3565,7 @@ button { font: inherit; color: inherit; }
 }
 
 @media (max-width: 560px) {
-  .xmas-season { padding: 8px 0; }
+  .xmas-bar { padding: 8px 0; }
   .xmas-season__badge { font-size: .74rem; padding: .32rem .7rem; }
   .xmas-season__sub { display: inline; }
   .xmas-season__snow--a, .xmas-season__snow--d { display: none; }
