@@ -3459,3 +3459,115 @@ button { font: inherit; color: inherit; }
   line-height: 1.5;
   text-align: center;
 }
+
+/* ============================================================
+   🎄 XMAS SEASON 2026 — 크리스마스·연말 시즌 에디션 (2026-12-26까지 한정)
+   12/27 원복: 이 블록 전체를 삭제하면 원래 파스텔 화면으로 돌아갑니다.
+   - 기존 밝은 핑크 파스텔 팔레트와 글자 대비는 그대로 유지합니다.
+   - 모바일 성능을 위해 JS 눈 내리는 애니메이션 없이 CSS 정적 포인트만 씁니다.
+   ============================================================ */
+
+.xmas-season {
+  position: relative;
+  overflow: hidden;
+  padding: 9px 0;
+  border-top: 1px solid var(--accent-line);
+  border-bottom: 1px solid var(--accent-line);
+  background:
+    radial-gradient(120% 180% at 12% -40%, #f4fdf8 0%, transparent 60%),
+    radial-gradient(120% 180% at 88% -40%, #fff6f0 0%, transparent 60%),
+    linear-gradient(100deg, #fff4f8 0%, #fffaf2 48%, #f3fdf9 100%);
+  text-align: center;
+}
+
+.xmas-season__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.xmas-season__badge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 0;
+  padding: .36rem .9rem;
+  border: 1.5px solid #f6c8d7;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, .88);
+  color: #b23e5b;
+  font-size: .8rem;
+  font-weight: 850;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  word-break: keep-all;
+  box-shadow: 0 2px 0 rgba(255, 218, 229, .85);
+}
+
+.xmas-season__tree {
+  font-size: .95rem;
+  line-height: 1;
+}
+
+.xmas-season__sub {
+  color: #3f7a63;
+  font-weight: 750;
+}
+
+/* 은은한 눈송이·반짝임 포인트 (움직이지 않음) */
+.xmas-season__snow {
+  position: absolute;
+  color: #a9d3c2;
+  font-size: .78rem;
+  line-height: 1;
+  opacity: .65;
+  pointer-events: none;
+}
+.xmas-season__snow--a { left: 4%; top: 22%; }
+.xmas-season__snow--b { left: 12%; bottom: 16%; color: #f2b9c9; font-size: .62rem; }
+.xmas-season__snow--c { right: 5%; bottom: 20%; }
+.xmas-season__snow--d { right: 13%; top: 16%; color: #f2b9c9; font-size: .62rem; }
+
+/* 히어로 카드의 시즌 스티커 두 개 */
+.hero__sticker--xmas-a {
+  top: -12px;
+  right: 30%;
+  background: #eaf8f0;
+  font-size: 1.1rem;
+  animation-delay: -0.9s;
+}
+.hero__sticker--xmas-b {
+  bottom: -12px;
+  left: 30%;
+  background: #eef4fd;
+  font-size: 1rem;
+  animation-delay: -2.3s;
+}
+
+/* 모임 게임 영역의 연말 모임 한 줄 안내 */
+.game-bar__season {
+  margin: 0 0 6px;
+  padding: .3rem .6rem;
+  border: 1px dashed #f2c9d6;
+  border-radius: 14px;
+  background: #fffafd;
+  color: #a8475f;
+  font-size: .74rem;
+  font-weight: 750;
+  line-height: 1.45;
+  text-align: center;
+  word-break: keep-all;
+}
+
+@media (max-width: 560px) {
+  .xmas-season { padding: 8px 0; }
+  .xmas-season__badge { font-size: .74rem; padding: .32rem .7rem; }
+  .xmas-season__sub { display: inline; }
+  .xmas-season__snow--a, .xmas-season__snow--d { display: none; }
+  .hero__sticker--xmas-a { right: 22%; }
+  .hero__sticker--xmas-b { left: 22%; }
+  .game-bar__season { font-size: .7rem; }
+}

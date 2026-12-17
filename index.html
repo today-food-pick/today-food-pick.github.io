@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=19">
+<link rel="stylesheet" href="assets/style.css?v=20">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -260,6 +260,27 @@
   </div>
 </header>
 
+<!-- ============================================================
+     🎄 XMAS-SEASON-START — 크리스마스·연말 시즌 에디션 (2026-12-26까지 한정)
+     12/27 원복 방법: 이 XMAS-SEASON-START ~ XMAS-SEASON-END 블록을 통째로 지우고,
+     아래 hero__sticker--xmas-* 두 줄, game-bar__season 한 줄,
+     assets/style.css 맨 아래 "🎄 XMAS SEASON" 주석 블록을 삭제하면 원래 화면으로 돌아갑니다.
+     ============================================================ -->
+<div class="xmas-season" id="xmas-season" role="note" aria-label="크리스마스·연말 시즌 에디션 안내">
+  <span class="xmas-season__snow xmas-season__snow--a" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--b" aria-hidden="true">✦</span>
+  <span class="xmas-season__snow xmas-season__snow--c" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--d" aria-hidden="true">✦</span>
+  <div class="container xmas-season__inner">
+    <p class="xmas-season__badge">
+      <span class="xmas-season__tree" aria-hidden="true">🎄</span>
+      크리스마스·연말 시즌 에디션
+      <span class="xmas-season__sub">· 연말 모임/홈파티 메뉴부터 룰렛까지!</span>
+    </p>
+  </div>
+</div>
+<!-- XMAS-SEASON-END -->
+
 <main id="main" class="page">
   <div class="container">
     <section class="hero">
@@ -268,6 +289,9 @@
         <span class="hero__sticker hero__sticker--b">🍋</span>
         <span class="hero__sticker hero__sticker--c">🍃</span>
         <span class="hero__sticker hero__sticker--d">🍰</span>
+        <!-- 🎄 시즌 한정 장식 (12/27 삭제) -->
+        <span class="hero__sticker hero__sticker--xmas-a xmas-season" aria-hidden="true">🎄</span>
+        <span class="hero__sticker hero__sticker--xmas-b xmas-season" aria-hidden="true">❄</span>
       </div>
       <p class="eyebrow">회원가입 없이 · 무료 · 3초 결정</p>
       <h1>오늘 뭐 먹지?</h1>
@@ -393,6 +417,8 @@
       <!-- 🎲 모임 게임: 사다리타기 · 복불복 룰렛 -->
       <div class="game-bar" id="game-bar">
         <p class="game-bar__title"><span aria-hidden="true">🎲</span> 여럿이 먹을 때 쓰는 모임 게임</p>
+        <!-- 🎄 시즌 한정 안내 (12/27 삭제) -->
+        <p class="game-bar__season xmas-season">🎄 연말 모임·송년회 메뉴 정할 때도 그대로 — 회식 메뉴는 사다리로, 밥값·커피 복불복은 룰렛으로.</p>
         <div class="ladder-bar" id="ladder-bar">
           <button type="button" class="btn btn--ladder" id="ladder-btn" data-act="ladder">
             <span class="btn__emoji" aria-hidden="true">🪜</span> <span id="ladder-btn-label">점심 메뉴 사다리타기</span>
@@ -818,7 +844,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/menu-data.js?v=19"></script>
+<script src="assets/menu-data.js?v=20"></script>
 <script src="assets/picker-core.js?v=17"></script>
 <script src="assets/app.js?v=19"></script>
 <script>
