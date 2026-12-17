@@ -8,7 +8,7 @@
 **🎡 2~8명 밥값·커피 내기 복불복 원판 룰렛**(단톡방 복사) 기능을 제공합니다.
 
 - 배포 주소(예정): <https://today-food-pick.github.io/>
-- 운영: 머니랩(MoneyLab) · 문의: ksakist4@gmail.com
+- 운영: 푸드픽(FoodPick) · 문의: ksakist4@gmail.com
 - 빌드 없음: HTML/CSS/JS만으로 동작하며 GitHub Pages에 그대로 올릴 수 있습니다.
 
 ## 파일 구조
@@ -204,6 +204,6 @@ Safari 캐시를 갱신하세요.
 
 ## 주의
 
-- 운영자 표기는 `머니랩(MoneyLab)`, 문의는 `ksakist4@gmail.com`만 사용합니다. 개인 실명을 넣지 마세요.
+- 운영자 표기는 `푸드픽(FoodPick)`, 문의는 `ksakist4@gmail.com`만 사용합니다. 개인 실명을 넣지 마세요.
 - 메뉴 기록은 브라우저 `localStorage`에만 저장됩니다. 서버 전송 코드를 추가하지 마세요.
 - 가격은 참고용 범위이며 실제 가격과 다를 수 있습니다. 문구를 바꿀 때 이 점을 유지하세요.
