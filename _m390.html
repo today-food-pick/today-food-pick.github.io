@@ -17,16 +17,32 @@
 <div class="row">
   <div>
     <p>390×844 — 점심 결과(사진 카드)</p>
-    <div class="phone"><iframe src="index.html?menu=kimchi-jjigae" title="390 결과" onload="var f=this;setTimeout(function(){try{f.contentWindow.scrollTo(0,0);}catch(e){}},700)"></iframe></div>
+    <div class="phone"><iframe src="index.html?menu=kimchi-jjigae" title="390 결과"></iframe></div>
   </div>
   <div>
     <p>390×844 — 음료 결과(사진 카드)</p>
-    <div class="phone"><iframe src="index.html?menu=cafe-latte" title="390 음료" onload="var f=this;setTimeout(function(){try{f.contentWindow.scrollTo(0,0);}catch(e){}},700)"></iframe></div>
+    <div class="phone"><iframe src="index.html?menu=cafe-latte" title="390 음료"></iframe></div>
   </div>
   <div>
     <p>390×844 — 사진 없는 메뉴(이모지 카드)</p>
-    <div class="phone"><iframe src="index.html?menu=samgyetang" title="390 이모지" onload="var f=this;setTimeout(function(){try{f.contentWindow.scrollTo(0,0);}catch(e){}},700)"></iframe></div>
+    <div class="phone"><iframe src="index.html?menu=samgyetang" title="390 이모지"></iframe></div>
   </div>
 </div>
+<script>
+  function alignCard(f) {
+    try {
+      var w = f.contentWindow, d = f.contentDocument;
+      var card = d && d.querySelector(".result-card");
+      if (!card) return;
+      var top = card.getBoundingClientRect().top + w.scrollY - 10;
+      w.scrollTo(0, Math.max(0, top));
+    } catch (e) { /* same-origin only */ }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("iframe"), function (f) {
+    [400, 1200, 2400, 3600].forEach(function (ms) {
+      setTimeout(function () { alignCard(f); }, ms);
+    });
+  });
+</script>
 </body>
 </html>
