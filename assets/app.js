@@ -1664,8 +1664,8 @@
         }).join("") + "</ul>"
       : "";
     return '<dl class="result-facts brand-card__facts">' +
-      "<div><dt>예상 금액</dt><dd>" + esc(Core.brandPriceLabel(item)) + " <small>대략</small></dd></div>" +
-      "<div><dt>칼로리(대략)</dt><dd>" + esc(Core.brandKcalLabel(item) || "-") + " <small>" + esc(isCombo ? "조합 전체" : "1마리·1판 기준") + "</small></dd></div>" +
+      "<div><dt>예상 금액</dt><dd>" + esc(isCombo ? Core.brandPriceRange(item) : Core.brandPriceLabel(item)) + "</dd></div>" +
+      "<div><dt>칼로리(대략)</dt><dd>" + esc(Core.brandKcalLabel(item) || "-") + " <small>" + esc(isCombo ? "조합 전체" : (item.unit || "1개") + " 기준") + "</small></dd></div>" +
       "<div><dt>" + esc(isCombo ? "구성" : "특징") + "</dt><dd>" + list + "</dd></div>" +
       (item.tip ? "<div><dt>" + esc(isCombo ? "조리 팁" : "주문 팁") + "</dt><dd>" + esc(item.tip) + "</dd></div>" : "") +
       "<div><dt>종류</dt><dd>" + esc(Core.brandGroupLabel(item)) + (item.tags && item.tags.length ? " · " + esc(item.tags.join(" · ")) : "") + "</dd></div>" +

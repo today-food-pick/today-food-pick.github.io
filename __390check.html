@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>390px 가로 넘침 점검 (임시)</title>
+<style>
+  body { margin: 0; font: 13px/1.5 system-ui, sans-serif; background: #fff9f5; color: #3b282c; }
+  .row { display: flex; gap: 16px; padding: 12px; align-items: flex-start; flex-wrap: wrap; }
+  iframe { width: 390px; height: 1600px; border: 1px solid #f6cbd5; border-radius: 10px; background: #fff; }
+  #out { padding: 12px; white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 12px; }
+  h1 { font-size: 14px; margin: 12px 12px 0; }
+</style>
+</head>
+<body>
+<h1>390px 가로 넘침 점검용 임시 페이지 (확인 후 삭제)</h1>
+<div class="row"><iframe id="f" src="index.html?v=9"></iframe></div>
+<div id="out">측정 중…</div>
+<script>
+(function () {
+  var f = document.getElementById("f");
+  var out = document.getElementById("out");
+  var lines = [];
+
+  function report(tag, win) {
+    var d = win.document;
+    var de = d.documentElement;
+    var sw = Math.max(de.scrollWidth, d.body.scrollWidth);
+    var cw = de.clientWidth;
+    lines.push("[" + tag + "] viewport=" + cw + " scrollWidth=" + sw + " overflow=" + (sw - cw));
+    var bad = [];
+    var all = d.querySelectorAll("body *");
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      var r = el.getBoundingClientRect();
+      if (!r.width && !r.height) continue;
+      if (r.right > cw + 0.5) {
+        bad.push((el.tagName.toLowerCase()) + "." + (el.className && el.className.toString().split(" ")[0] || "-") +
+          " right=" + Math.round(r.right) + " w=" + Math.round(r.width));
+      }
+    }
+    lines.push("  넘치는 요소 " + bad.length + "개" + (bad.length ? ":\n    " + bad.slice(0, 12).join("\n    ") : ""));
+  }
+
+  f.addEventListener("load", function () {
+    var win = f.contentWindow;
+    setTimeout(function () {
+      try {
+        var App = win.MenuPickerApp;
+        report("메뉴 뽑기 · 기본", win);
+        App.setMode("cup");
+        report("메뉴 뽑기 · 월드컵", win);
+        App.setMode("random");
+        App.startRandom();
+        report("메뉴 뽑기 · 결과 카드", win);
+        App.setAppMode("brand");
+        App.setBrandGroup("cvs");
+        App.drawBrand();
+        report("브랜드 · 편의점 조합", win);
+        App.setBrandGroup("chicken");
+        App.drawBrand();
+        report("브랜드 · 치킨", win);
+        App.setBrandGroup("pizza");
+        App.drawBrand();
+        report("브랜드 · 피자", win);
+        out.textContent = lines.join("\n");
+      } catch (e) {
+        out.textContent = "오류: " + (e && e.message) + "\n" + lines.join("\n");
+      }
+    }, 900);
+  });
+})();
+</script>
+</body>
+</html>

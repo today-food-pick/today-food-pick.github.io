@@ -1416,10 +1416,16 @@
 
   function brandPriceLabel(item) {
     if (!item || !item.price || item.price.length < 2) return "";
-    var min = comma(item.price[0]), max = comma(item.price[1]);
-    var span = item.price[0] === item.price[1] ? min + "원" : min + "~" + max + "원";
+    var span = brandPriceRange(item);
     if (item.kind === "combo") return "예상 " + span;
     return (item.unit ? item.unit + " " : "") + span;
+  }
+
+  /* 단위·'예상' 접두어 없는 금액 범위 */
+  function brandPriceRange(item) {
+    if (!item || !item.price || item.price.length < 2) return "";
+    var min = comma(item.price[0]), max = comma(item.price[1]);
+    return item.price[0] === item.price[1] ? min + "원" : min + "~" + max + "원";
   }
 
   function brandKcalLabel(item) {
@@ -1597,6 +1603,7 @@
     brandItemById: brandItemById,
     brandPick: brandPick,
     brandPriceLabel: brandPriceLabel,
+    brandPriceRange: brandPriceRange,
     brandKcalLabel: brandKcalLabel,
     brandPartsLine: brandPartsLine,
     brandFeatureLines: brandFeatureLines,
