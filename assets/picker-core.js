@@ -8,6 +8,7 @@
   "use strict";
 
   var DAY = 24 * 60 * 60 * 1000;
+  var CARD_FOOTER = "today-food-pick.github.io";
 
   /* ---------- 기본 조회 ---------- */
   function categories() {
@@ -453,6 +454,55 @@
     };
   }
 
+  /* 쿠팡 검색 링크: 파트너스 단축링크를 지어내지 않고, 누구나 쓰는 검색 URL을 씁니다.
+     (수수료가 붙는 공식 링크는 사이트 하단 다이나믹 배너 쪽에서만 사용합니다.) */
+  function coupangSearchUrl(item) {
+    var q = (item && (item.coupangQuery || item.search || item.name)) || "";
+    return "https://www.coupang.com/np/search?q=" + encodeURIComponent(q);
+  }
+
+  /* ---------- 결과 카드 이미지 ---------- */
+  function resultCardData(category, item) {
+    var cat = category || {};
+    var it = item || {};
+    var meta = [];
+    if (it.group) meta.push(it.group);
+    var price = priceLabel(it);
+    if (price) meta.push(price);
+    return {
+      badge: "오늘 뭐 먹지?",
+      kicker: cat.resultLabel || "오늘의 메뉴",
+      emoji: it.emoji || "🍽️",
+      name: it.name || "",
+      group: it.group || "",
+      price: price,
+      meta: meta.join(" · "),
+      note: it.note || "",
+      tagline: "눈 감고 눌러도 3초 만에 정해지는 메뉴 뽑기",
+      footer: CARD_FOOTER
+    };
+  }
+
+  /* 캔버스에서 쓸 줄바꿈: 한글은 글자 폭이 거의 1em이라 글자 수로 나눕니다. */
+  function wrapTextLines(text, maxChars) {
+    var limit = Math.max(4, Math.floor(maxChars || 12));
+    var words = String(text == null ? "" : text).split(/\s+/).filter(Boolean);
+    var lines = [], cur = "";
+    words.forEach(function (word) {
+      var w = word;
+      while (w.length > limit) {
+        if (cur) { lines.push(cur); cur = ""; }
+        lines.push(w.slice(0, limit));
+        w = w.slice(limit);
+      }
+      if (!cur) cur = w;
+      else if (cur.length + 1 + w.length <= limit) cur += " " + w;
+      else { lines.push(cur); cur = w; }
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
   function shareText(category, item, url) {
     var lines = [
       "🍽️ 오늘 " + category.shareLabel + " 결정 완료!",
@@ -512,6 +562,10 @@
     addHistory: addHistory,
     historyLabel: historyLabel,
     mapUrls: mapUrls,
+    coupangSearchUrl: coupangSearchUrl,
+    CARD_FOOTER: CARD_FOOTER,
+    resultCardData: resultCardData,
+    wrapTextLines: wrapTextLines,
     shareText: shareText,
     parseQuery: parseQuery
   };

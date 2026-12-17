@@ -1330,6 +1330,35 @@ button { font: inherit; color: inherit; }
 .btn--naver:hover { border-color: #03c75a; background: #eafbf1; color: #0a7a3c; }
 .btn--kakao:hover { border-color: var(--butter-line); background: var(--butter); color: var(--butter-ink); }
 
+/* 집에서 해먹기 · 쿠팡 검색 */
+.btn--coupang {
+  width: 100%;
+  margin-top: 8px;
+  min-height: 46px;
+  border: 1.5px solid var(--butter-line);
+  background: linear-gradient(160deg, var(--butter) 0%, #fff8dd 100%);
+  color: var(--butter-ink);
+  font-size: .88rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.btn--coupang:hover {
+  border-color: #f3c93f;
+  background: #ffeeb0;
+  color: var(--butter-ink);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.result-card__coupangnote {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
 .result-card__actions {
   display: flex;
   flex-wrap: wrap;
@@ -1339,7 +1368,23 @@ button { font: inherit; color: inherit; }
 
 .result-card__actions .btn--primary { flex: 1 1 150px; }
 .result-card__actions .btn--ghost { flex: 1 1 120px; }
+.result-card__actions .btn--card { flex: 1 1 120px; }
 .result-card__actions .btn--share { flex-basis: 100%; }
+
+/* 결과 카드 이미지 저장 */
+.btn--card {
+  border: 1.5px solid var(--lav-line);
+  background: var(--lav-soft);
+  color: var(--lav-ink);
+}
+
+.btn--card:hover {
+  border-color: var(--lav);
+  background: #e9dfff;
+  color: var(--lav-ink);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
 
 @media (min-width: 560px) {
   .result-card__actions .btn--share { flex-basis: auto; }

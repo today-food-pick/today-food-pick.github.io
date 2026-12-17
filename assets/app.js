@@ -296,6 +296,7 @@
   /* ---------- 렌더: 결과 카드 ---------- */
   function resultMarkup(cat, item, confirmed) {
     var urls = Core.mapUrls(cat, item);
+    var coupang = Core.coupangSearchUrl(item);
     var tags = (item.tags || []).slice(0, 3).join(" · ");
     var tasteLabel = cat.id === "drinks" ? "이런 맛이에요" : "이런 날 좋아요";
     return '' +
@@ -320,12 +321,16 @@
             '<a class="btn btn--map btn--naver" href="' + esc(urls.naver) + '" target="_blank" rel="noopener noreferrer">네이버 지도</a>' +
             '<a class="btn btn--map btn--kakao" href="' + esc(urls.kakao) + '" target="_blank" rel="noopener noreferrer">카카오맵</a>' +
           "</div>" +
+          '<a class="btn btn--coupang" data-coupang="1" href="' + esc(coupang) + '" target="_blank" rel="noopener noreferrer sponsored">' +
+            '<span class="btn__emoji" aria-hidden="true">🛒</span> 집에서 밀키트·재료 보기</a>' +
+          '<p class="result-card__coupangnote">집에서 해먹고 싶은 날, 쿠팡에서 재료를 찾아보세요.</p>' +
         "</div>" +
         '<div class="result-card__actions">' +
           (confirmed
             ? '<span class="saved-badge">✓ 기록에 저장됨</span>'
             : '<button type="button" class="btn btn--primary" data-act="confirm">✅ 이걸로 결정!</button>') +
           '<button type="button" class="btn btn--ghost" data-act="draw">🎰 다시 뽑기</button>' +
+          '<button type="button" class="btn btn--card" data-act="save-card">📸 결과 카드 저장</button>' +
           '<button type="button" class="btn btn--ghost btn--share" data-act="share">💬 단톡방 공유하기</button>' +
         "</div>" +
         (confirmed ? '<p class="result-card__savednote">최근 결정 기록에 저장했어요. 기록 지우기는 아래에서.</p>' : "") +
@@ -596,6 +601,270 @@
     done(fallbackCopy(text));
   }
 
+  /* ---------- 결과 카드 이미지 (canvas) ----------
+     외부 라이브러리 없이 브라우저 canvas로 1080×1350 PNG를 그립니다.
+     글꼴은 Pretendard → Apple SD Gothic Neo → Noto Sans KR 순으로 떨어집니다.
+     렌더링은 paintResultCard(ctx, data, w, h) 순수 함수라 테스트에서
+     가짜 ctx로 그린 글자를 확인할 수 있습니다. */
+  var CARD_W = 1080;
+  var CARD_H = 1350;
+  var CARD_FONT = 'Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif';
+  var CARD_FILE = "foodpick-result.png";
+
+  function cardFont(weight, size) { return weight + " " + Math.round(size) + "px " + CARD_FONT; }
+
+  function approxTextWidth(text, size) {
+    var s = String(text == null ? "" : text), w = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c === 32) w += 0.34;
+      else if (c < 128) w += 0.56;
+      else w += 1.0;
+    }
+    return w * size;
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+  }
+
+  function drawCardText(ctx, text, x, y, opts) {
+    opts = opts || {};
+    if (ctx.font !== undefined) ctx.font = cardFont(opts.weight || 700, opts.size || 40);
+    ctx.fillStyle = opts.color || "#3b282c";
+    ctx.textAlign = opts.align || "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(text == null ? "" : text), x, y);
+  }
+
+  function paintResultCard(ctx, data, w, h) {
+    var d = data || Core.resultCardData(null, {});
+    var W = w || CARD_W;
+    var H = h || CARD_H;
+    var cx = W / 2;
+
+    /* 바탕: 크림 → 블러시 세로 그라데이션 */
+    if (typeof ctx.createLinearGradient === "function") {
+      var grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, "#fff2f6");
+      grad.addColorStop(0.55, "#fffaf4");
+      grad.addColorStop(1, "#ffeef5");
+      ctx.fillStyle = grad;
+    } else {
+      ctx.fillStyle = "#fff6f8";
+    }
+    ctx.fillRect(0, 0, W, H);
+
+    /* 모서리 파스텔 원 */
+    [[W * 0.06, H * 0.05, 120, "rgba(216,204,248,.45)"],
+     [W * 0.95, H * 0.09, 90, "rgba(168,230,207,.5)"],
+     [W * 0.04, H * 0.93, 100, "rgba(255,224,130,.45)"],
+     [W * 0.96, H * 0.9, 130, "rgba(255,198,211,.45)"]].forEach(function (b) {
+      ctx.beginPath();
+      ctx.arc(b[0], b[1], b[2], 0, Math.PI * 2);
+      ctx.fillStyle = b[3];
+      ctx.fill();
+    });
+
+    /* 흰 카드 패널 */
+    var pad = Math.round(W * 0.052);
+    var px = pad, py = pad, pw = W - pad * 2, ph = H - pad * 2;
+    if (typeof ctx.save === "function") ctx.save();
+    if (ctx.shadowColor !== undefined) {
+      ctx.shadowColor = "rgba(214,120,150,.22)";
+      ctx.shadowBlur = 28;
+      ctx.shadowOffsetY = 12;
+    }
+    roundRectPath(ctx, px, py, pw, ph, 64);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    if (ctx.shadowColor !== undefined) {
+      ctx.shadowColor = "rgba(0,0,0,0)";
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+    }
+    roundRectPath(ctx, px + 12, py + 12, pw - 24, ph - 24, 54);
+    ctx.strokeStyle = "#ffe0e8";
+    ctx.lineWidth = 3;
+    if (typeof ctx.stroke === "function") ctx.stroke();
+    if (typeof ctx.restore === "function") ctx.restore();
+
+    /* 상단 배지: 🍓 오늘 뭐 먹지? */
+    var badgeText = "🍓 " + d.badge;
+    var badgeSize = Math.round(W * 0.036);
+    var bw = approxTextWidth(badgeText, badgeSize) + badgeSize * 1.6;
+    var bh = Math.round(badgeSize * 1.9);
+    roundRectPath(ctx, cx - bw / 2, py + 56, bw, bh, bh / 2);
+    ctx.fillStyle = "#ffe9ee";
+    ctx.fill();
+    drawCardText(ctx, badgeText, cx, py + 56 + bh / 2, { size: badgeSize, weight: 800, color: "#c3385a" });
+
+    /* 카테고리 라벨 */
+    drawCardText(ctx, d.kicker, cx, py + 196, { size: Math.round(W * 0.034), weight: 700, color: "#7e6369" });
+
+    /* 메뉴 이모지 */
+    drawCardText(ctx, d.emoji, cx, py + 360, { size: Math.round(W * 0.176), weight: 400, color: "#3b282c" });
+
+    /* 메뉴 이름 (길면 폭에 맞게 줄임) */
+    var nameSize = Math.round(W * 0.096);
+    var maxNameW = pw - 120;
+    if (approxTextWidth(d.name, nameSize) > maxNameW) {
+      nameSize = Math.max(48, Math.floor((maxNameW / Math.max(1, d.name.length)) * 0.96));
+    }
+    drawCardText(ctx, d.name, cx, py + 548, { size: nameSize, weight: 900, color: "#3b282c" });
+
+    /* 분류 · 가격대 알약 */
+    if (d.meta) {
+      var metaSize = Math.round(W * 0.033);
+      var metaW = approxTextWidth(d.meta, metaSize) + metaSize * 1.7;
+      var metaH = Math.round(metaSize * 1.9);
+      roundRectPath(ctx, cx - metaW / 2, py + 626, metaW, metaH, metaH / 2);
+      ctx.fillStyle = "#e7faf2";
+      ctx.fill();
+      drawCardText(ctx, d.meta, cx, py + 626 + metaH / 2, { size: metaSize, weight: 800, color: "#1f6b52" });
+    }
+
+    /* 점선 구분 */
+    var dotY = py + 762;
+    ctx.fillStyle = "#ffc6d3";
+    for (var dx = -120; dx <= 120; dx += 24) {
+      ctx.beginPath();
+      ctx.arc(cx + dx, dotY, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* 한 줄 추천 문구 */
+    var noteSize = Math.round(W * 0.039);
+    var noteChars = Math.max(10, Math.floor((pw - 230) / (noteSize * 0.98)));
+    var lines = Core.wrapTextLines(d.note, noteChars).slice(0, 3);
+    lines.forEach(function (line, i) {
+      drawCardText(ctx, line, cx, py + 842 + i * Math.round(noteSize * 1.5), { size: noteSize, weight: 700, color: "#584146" });
+    });
+
+    /* 꼬리: 사이트 주소 + 슬로건 */
+    /* 꼬리: 사이트 주소 + 슬로건 (추천 문구가 3줄이면 살짝 내림) */
+    var footShift = lines.length >= 3 ? 30 : 0;
+    var footSize = Math.round(W * 0.041);
+    drawCardText(ctx, d.footer, cx, py + 1075 + footShift, { size: footSize, weight: 900, color: "#d9365e" });
+    drawCardText(ctx, d.tagline, cx, py + 1140 + footShift, { size: Math.round(W * 0.029), weight: 600, color: "#7e6369" });
+    drawCardText(ctx, "무료 · 회원가입 없이 · 3초 결정", cx, py + 1198 + footShift, { size: Math.round(W * 0.026), weight: 600, color: "#b0929a" });
+
+    return { width: W, height: H, lines: lines };
+  }
+
+  function resultCardCanvas(data) {
+    if (!document.createElement) return null;
+    var canvas = document.createElement("canvas");
+    canvas.width = CARD_W;
+    canvas.height = CARD_H;
+    var ctx = canvas.getContext && canvas.getContext("2d");
+    if (!ctx) return null;
+    try {
+      paintResultCard(ctx, data, CARD_W, CARD_H);
+    } catch (e) { return null; }
+    return canvas;
+  }
+
+  function downloadBlob(blob, name) {
+    try {
+      var hasUrl = window.URL && typeof window.URL.createObjectURL === "function";
+      var url = hasUrl ? window.URL.createObjectURL(blob) : "";
+      if (!url) return false;
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = name || CARD_FILE;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      if (typeof a.click === "function") a.click();
+      document.body.removeChild(a);
+      if (hasTimeout()) window.setTimeout(function () {
+        try { window.URL.revokeObjectURL(url); } catch (e) { /* 무시 */ }
+      }, 4000);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function saveResultCard() {
+    if (!state.lastResult) return false;
+    var cat = Core.categoryById(state.lastResultCategory) || category();
+    var item = state.lastResult;
+    var data = Core.resultCardData(cat, item);
+    var canvas = resultCardCanvas(data);
+    if (!canvas) {
+      toast("이 브라우저에서는 이미지 저장이 안 돼요. 화면을 캡처해 주세요 📷");
+      return false;
+    }
+    var nav = window.navigator || {};
+
+    function shareOrDownload(blob) {
+      /* iPhone Safari: 파일 공유 시트 → ‘이미지 저장’으로 사진첩에 들어갑니다. */
+      try {
+        if (blob && nav.canShare && typeof nav.share === "function" && typeof window.File === "function") {
+          var file = new window.File([blob], CARD_FILE, { type: "image/png" });
+          if (nav.canShare({ files: [file] })) {
+            var p = nav.share({
+              files: [file],
+              title: "오늘 뭐 먹지? " + item.name,
+              text: Core.shareText(cat, item, SITE_URL)
+            });
+            if (p && typeof p.then === "function") {
+              p.then(function () {
+                toast("공유 화면에서 ‘이미지 저장’을 누르면 사진첩에 저장돼요 📸");
+              }, function () {
+                if (downloadBlob(blob, CARD_FILE)) toast("결과 카드를 저장했어요 📸");
+              });
+            }
+            return true;
+          }
+        }
+      } catch (e) { /* 아래 다운로드로 */ }
+      if (downloadBlob(blob, CARD_FILE)) {
+        toast("결과 카드를 저장했어요 📸 " + CARD_FILE);
+        return true;
+      }
+      toast("이미지 저장이 막혀 있어요. 결과 카드를 길게 눌러 저장해 주세요");
+      return false;
+    }
+
+    if (typeof canvas.toBlob === "function") {
+      var pending = true;
+      try {
+        canvas.toBlob(function (blob) {
+          pending = false;
+          if (blob) shareOrDownload(blob);
+          else toast("이미지를 만들지 못했어요. 다시 한 번 눌러 주세요");
+        }, "image/png");
+        return pending;
+      } catch (e) { /* toDataURL로 */ }
+    }
+    try {
+      var dataUrl = canvas.toDataURL && canvas.toDataURL("image/png");
+      if (dataUrl) {
+        var a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = CARD_FILE;
+        document.body.appendChild(a);
+        if (typeof a.click === "function") a.click();
+        document.body.removeChild(a);
+        toast("결과 카드를 저장했어요 📸 " + CARD_FILE);
+        return true;
+      }
+    } catch (e) { /* 아래 안내 */ }
+    toast("이 브라우저에서는 이미지 저장이 안 돼요. 화면을 캡처해 주세요 📷");
+    return false;
+  }
+
   /* ---------- 토스트 ---------- */
   function toast(message) {
     var el = $("toast");
@@ -758,6 +1027,8 @@
       confirmPick();
     } else if (act === "share") {
       shareResult();
+    } else if (act === "save-card") {
+      saveResultCard();
     } else if (act === "cup-start") {
       startCup();
     } else if (act === "cup-pick") {
@@ -858,6 +1129,10 @@
     startRandom: startRandom,
     confirmPick: confirmPick,
     shareResult: shareResult,
+    saveResultCard: saveResultCard,
+    resultCardCanvas: resultCardCanvas,
+    paintResultCard: paintResultCard,
+    CARD_FILE: CARD_FILE,
     startCup: startCup,
     chooseSide: chooseSide,
     undoChoice: undoChoice,
