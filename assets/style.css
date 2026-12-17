@@ -896,9 +896,11 @@ button { font: inherit; color: inherit; }
   width: 100%;
   min-height: 50px;
   border: 1.5px solid var(--accent-line);
-  background: linear-gradient(160deg, #fff2f6 0%, #fff8fb 100%);
-  color: var(--accent-dark);
+  background: linear-gradient(160deg, #ffe7ef 0%, #fff7fa 100%);
+  color: var(--accent-strong);
   font-size: .96rem;
+  font-weight: 850;
+  box-shadow: var(--shadow-sm);
 }
 
 .btn--week:hover {
