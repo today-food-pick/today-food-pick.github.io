@@ -6,69 +6,94 @@
 <title>390px 가로 넘침 점검 (임시)</title>
 <style>
   body { margin: 0; font: 13px/1.5 system-ui, sans-serif; background: #fff9f5; color: #3b282c; }
-  .row { display: flex; gap: 16px; padding: 12px; align-items: flex-start; flex-wrap: wrap; }
-  iframe { width: 390px; height: 1600px; border: 1px solid #f6cbd5; border-radius: 10px; background: #fff; }
+  .row { display: flex; gap: 14px; padding: 12px; align-items: flex-start; flex-wrap: wrap; }
+  .col { display: flex; flex-direction: column; gap: 6px; }
+  .col h2 { font-size: 12px; margin: 0; color: #7e6369; }
+  iframe { border: 1px solid #f6cbd5; border-radius: 10px; background: #fff; display: block; }
   #out { padding: 12px; white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 12px; }
   h1 { font-size: 14px; margin: 12px 12px 0; }
 </style>
 </head>
 <body>
 <h1>390px 가로 넘침 점검용 임시 페이지 (확인 후 삭제)</h1>
-<div class="row"><iframe id="f" src="index.html?v=9"></iframe></div>
+<div class="row">
+  <div class="col"><h2>폭 405px iframe (내부 390px)</h2><iframe id="f390" width="405" height="1400" src="index.html?v=10"></iframe></div>
+  <div class="col"><h2>폭 375px iframe (내부 360px)</h2><iframe id="f360" width="375" height="1400" src="index.html?v=10"></iframe></div>
+</div>
 <div id="out">측정 중…</div>
 <script>
 (function () {
-  var f = document.getElementById("f");
-  var out = document.getElementById("out");
   var lines = [];
+  var pending = 2;
 
   function report(tag, win) {
     var d = win.document;
     var de = d.documentElement;
     var sw = Math.max(de.scrollWidth, d.body.scrollWidth);
     var cw = de.clientWidth;
-    lines.push("[" + tag + "] viewport=" + cw + " scrollWidth=" + sw + " overflow=" + (sw - cw));
     var bad = [];
     var all = d.querySelectorAll("body *");
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
       var r = el.getBoundingClientRect();
       if (!r.width && !r.height) continue;
-      if (r.right > cw + 0.5) {
-        bad.push((el.tagName.toLowerCase()) + "." + (el.className && el.className.toString().split(" ")[0] || "-") +
-          " right=" + Math.round(r.right) + " w=" + Math.round(r.width));
-      }
+      if (r.right > cw + 0.5) bad.push(el.tagName.toLowerCase() + "." + ((el.className || "") + "").split(" ")[0] + " right=" + Math.round(r.right));
     }
-    lines.push("  넘치는 요소 " + bad.length + "개" + (bad.length ? ":\n    " + bad.slice(0, 12).join("\n    ") : ""));
+    lines.push("[" + tag + "] inner=" + cw + " scrollWidth=" + sw + " overflow=" + (sw - cw) + " 넘침요소=" + bad.length + (bad.length ? " → " + bad.slice(0, 6).join(", ") : ""));
   }
 
-  f.addEventListener("load", function () {
-    var win = f.contentWindow;
-    setTimeout(function () {
-      try {
-        var App = win.MenuPickerApp;
-        report("메뉴 뽑기 · 기본", win);
-        App.setMode("cup");
-        report("메뉴 뽑기 · 월드컵", win);
-        App.setMode("random");
-        App.startRandom();
-        report("메뉴 뽑기 · 결과 카드", win);
-        App.setAppMode("brand");
-        App.setBrandGroup("cvs");
-        App.drawBrand();
-        report("브랜드 · 편의점 조합", win);
-        App.setBrandGroup("chicken");
-        App.drawBrand();
-        report("브랜드 · 치킨", win);
-        App.setBrandGroup("pizza");
-        App.drawBrand();
-        report("브랜드 · 피자", win);
+  function runFrame(id, label) {
+    var f = document.getElementById(id);
+    f.addEventListener("load", function () {
+      var win = f.contentWindow;
+      setTimeout(function () {
+        try {
+          var App = win.MenuPickerApp;
+          report(label + " 메뉴 기본", win);
+          App.startRandom();
+          report(label + " 메뉴 결과 카드", win);
+          App.drawWeek();
+          report(label + " 5일 식단", win);
+          App.clearWeek();
+          App.drawVote();
+          report(label + " 투표 3종", win);
+          App.clearVote();
+          App.drawLadder();
+          report(label + " 사다리", win);
+          App.clearLadder();
+          App.drawRoulette();
+          report(label + " 룰렛", win);
+          App.clearRoulette();
+          App.setMode("cup");
+          App.startCup();
+          report(label + " 월드컵", win);
+          App.quitCup();
+          App.setMode("random");
+          App.setAppMode("brand");
+          App.setBrandGroup("cvs");
+          App.drawBrand();
+          report(label + " 편의점 조합", win);
+          App.setBrandGroup("chicken");
+          App.drawBrand();
+          report(label + " 치킨", win);
+          App.setBrandGroup("pizza");
+          App.drawBrand();
+          report(label + " 피자", win);
+          App.setBrandGroup("all");
+          App.drawBrand();
+          report(label + " 전체", win);
+        } catch (e) {
+          lines.push(label + " 오류: " + (e && e.message));
+        }
+        pending -= 1;
         out.textContent = lines.join("\n");
-      } catch (e) {
-        out.textContent = "오류: " + (e && e.message) + "\n" + lines.join("\n");
-      }
-    }, 900);
-  });
+      }, 1200);
+    });
+  }
+
+  var out = document.getElementById("out");
+  runFrame("f390", "390");
+  runFrame("f360", "360");
 })();
 </script>
 </body>
