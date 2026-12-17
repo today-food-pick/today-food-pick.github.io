@@ -15,6 +15,7 @@ menu-picker-site/
 ├── about.html                 # 사이트 소개·데이터 기준·운영자
 ├── privacy.html               # 개인정보처리방침(localStorage·AdSense)
 ├── 404.html                   # 오류 페이지(noindex)
+├── ads.txt                    # Google AdSense 게시자 확인 파일(pub-2802554156227715)
 ├── robots.txt                 # 사이트맵 안내
 ├── sitemap.xml                # 배포 URL 기준 3개 페이지
 ├── site.webmanifest           # 홈 화면 추가용 매니페스트
