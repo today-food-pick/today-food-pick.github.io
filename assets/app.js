@@ -118,6 +118,39 @@
     return null;
   }
 
+  /* ---------- 원클릭 테마 ---------- */
+  /* 한 번 누르면 그 조건만 걸고 바로 한 가지를 뽑아 줍니다. */
+  var THEMES = [
+    { key: "haejang", group: "mood", value: "해장" },
+    { key: "light", group: "mood", value: "다이어트/가벼운" },
+    { key: "spicy", group: "mood", value: "매운 거" },
+    { key: "rainy", group: "mood", value: "비 오는 날" },
+    { key: "cheap", group: "budget", value: "under10" }
+  ];
+
+  function themeByKey(key) {
+    for (var i = 0; i < THEMES.length; i++) if (THEMES[i].key === key) return THEMES[i];
+    return null;
+  }
+
+  function themeSupported(cat, theme) {
+    var def = filterDef(cat, theme.group);
+    if (!def || !def.options) return false;
+    for (var i = 0; i < def.options.length; i++) {
+      var opt = def.options[i];
+      var val = (typeof opt === "string") ? opt : opt.value;
+      if (val === theme.value) return true;
+    }
+    return false;
+  }
+
+  function resolveThemeCategory(theme) {
+    if (themeSupported(category(), theme)) return category();
+    var cats = DATA.categories || [];
+    for (var i = 0; i < cats.length; i++) if (themeSupported(cats[i], theme)) return cats[i];
+    return null;
+  }
+
   /* ---------- 저장 ---------- */
   function loadHistory() {
     var raw = lsGet(LS_HISTORY);
@@ -1992,6 +2025,7 @@
 
   function renderAll() {
     renderTabs();
+    renderThemeChips();
     renderFilters();
     renderPool();
     renderMode();
@@ -2005,6 +2039,49 @@
     if (toggle) toggle.checked = state.excludeRecent;
     if (state.mode === "random") renderRandomIdle();
     renderCup();
+  }
+
+  /* ---------- 렌더: 원클릭 테마 칩 ---------- */
+  function renderThemeChips() {
+    if (typeof document === "undefined" || !document.querySelectorAll) return;
+    var chips = document.querySelectorAll(".theme-chip");
+    if (!chips || !chips.length) return;
+    var filters = filtersOf(state.categoryId);
+    for (var i = 0; i < chips.length; i++) {
+      var theme = themeByKey(chips[i].getAttribute("data-theme"));
+      var on = false;
+      if (theme) {
+        var cur = filters[theme.group] || [];
+        on = cur.indexOf(theme.value) > -1;
+      }
+      chips[i].setAttribute("aria-pressed", on ? "true" : "false");
+      toggleClass(chips[i], "is-active", on);
+    }
+  }
+
+  function applyTheme(key) {
+    var theme = themeByKey(key);
+    if (!theme) return;
+    var cat = resolveThemeCategory(theme);
+    if (!cat) return;
+    cancelRoll();
+    state.categoryId = cat.id;
+    state.filters[cat.id] = {};
+    state.filters[cat.id][theme.group] = [theme.value];
+    state.cupActive = false;
+    state.tournament = null;
+    state.mode = "random";
+    clearResult();
+    clearVote();
+    clearWeek();
+    clearLadder();
+    setClearArmedReset();
+    renderAll();
+    updateUrl(null);
+    savePrefs();
+    var label = theme.value === "under10" ? "만원 이하" : theme.value;
+    toast(label + " 테마로 후보 " + currentPool().length + "개에서 뽑아요");
+    startRandom();
   }
 
   /* ---------- 이벤트 ---------- */
@@ -2025,6 +2102,8 @@
       setCategory(el.getAttribute("data-cat"));
     } else if (act === "filter") {
       setFilter(el.getAttribute("data-group"), el.getAttribute("data-value") || "");
+    } else if (act === "theme") {
+      applyTheme(el.getAttribute("data-theme"));
     } else if (act === "reset") {
       resetFilters();
     } else if (act === "mode") {
