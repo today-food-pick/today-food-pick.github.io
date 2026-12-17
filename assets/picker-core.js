@@ -468,6 +468,159 @@
     return "https://www.coupang.com/np/search?q=" + encodeURIComponent(q);
   }
 
+  /* ---------- 오늘의 음료·디저트 페어링 ----------
+     점심·저녁 메뉴의 분류·태그를 보고 잘 어울리는 음료나 디저트 한 가지를 고릅니다.
+     같은 메뉴에는 항상 같은 추천이 나오도록 메뉴 id 해시로 후보를 정합니다. */
+  function hasTag(item, tag) {
+    return !!(item && item.tags && item.tags.indexOf(tag) > -1);
+  }
+
+  function hashString(str) {
+    var s = String(str == null ? "" : str), h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return h;
+  }
+
+  var PAIRING_RULES = [
+    {
+      key: "spicy",
+      test: function (cat, it) { return hasTag(it, "매운 거") || hasTag(it, "매운맛"); },
+      picks: [
+        { emoji: "🥛", name: "시원한 우유", reason: "매운맛을 부드럽게 달래 줘요." },
+        { emoji: "🍑", name: "복숭아 아이스티", reason: "달콤하고 시원해서 매운맛을 한 번에 잠재워요." },
+        { emoji: "🍨", name: "바닐라 아이스크림", reason: "차가운 단맛이 매운 뒤끝을 정리해 줘요." }
+      ]
+    },
+    {
+      key: "sushi",
+      test: function (cat, it) { return (cat && cat.id === "dinner" && it.group === "회·초밥") || String(it.name || "").indexOf("초밥") > -1 || String(it.name || "").indexOf("사시미") > -1; },
+      picks: [
+        { emoji: "🍵", name: "녹차", reason: "생선의 담백함을 깔끔하게 정리해 줘요." },
+        { emoji: "🍋", name: "레몬에이드", reason: "상큼한 탄산이 회의 고소함과 잘 어울려요." },
+        { emoji: "🍊", name: "자몽에이드", reason: "쌉싸름한 자몽이 생선회의 풍미를 살려 줘요." }
+      ]
+    },
+    {
+      key: "meat",
+      test: function (cat, it) { return it.group === "고기·구이"; },
+      picks: [
+        { emoji: "🍋", name: "레몬에이드", reason: "기름진 고기 뒤 산뜻하게 입가심하기 좋아요." },
+        { emoji: "🍑", name: "복숭아 아이스티", reason: "달콤한 아이스티가 고기 기름과 잘 어울려요." },
+        { emoji: "🥤", name: "콜라", reason: "고기에는 시원한 콜라 한 잔이 빠질 수 없죠." }
+      ]
+    },
+    {
+      key: "night",
+      test: function (cat, it) {
+        var g = it.group || "";
+        return g === "배달·야식" || g === "분식·야식" || g === "간편 야식" || g === "혼술·안주" ||
+          hasTag(it, "야식") || hasTag(it, "술안주");
+      },
+      picks: [
+        { emoji: "🥤", name: "콜라", reason: "바삭하고 짭짤한 야식엔 시원한 콜라가 국룰이에요." },
+        { emoji: "🍋", name: "레몬에이드", reason: "기름진 야식 뒤엔 산뜻한 레몬에이드로 입가심해요." },
+        { emoji: "🍨", name: "바닐라 아이스크림", reason: "매콤한 야식 뒤 달콤한 마무리로 딱이에요." }
+      ]
+    },
+    {
+      key: "soup",
+      test: function (cat, it) { return hasTag(it, "국물"); },
+      picks: [
+        { emoji: "🍊", name: "유자차", reason: "따뜻한 국물 뒤 향긋한 유자차 한 잔이 어울려요." },
+        { emoji: "🍵", name: "녹차", reason: "국물의 감칠맛을 깔끔하게 정리해 줘요." },
+        { emoji: "🍋", name: "레몬에이드", reason: "뜨끈한 국물 뒤 산뜻한 레몬에이드로 리셋!" }
+      ]
+    },
+    {
+      key: "light",
+      test: function (cat, it) {
+        return hasTag(it, "가벼움") || hasTag(it, "다이어트/가벼운") || it.group === "가벼운 한 끼";
+      },
+      picks: [
+        { emoji: "🍓", name: "요거트 스무디", reason: "가벼운 한 끼엔 상큼하고 든든한 요거트 스무디가 좋아요." },
+        { emoji: "🍵", name: "녹차", reason: "담백한 메뉴엔 향긋한 녹차 한 잔이 잘 어울려요." },
+        { emoji: "🍋", name: "레몬에이드", reason: "가볍게 먹은 날엔 산뜻한 레몬에이드로 마무리해요." }
+      ]
+    },
+    {
+      key: "western",
+      test: function (cat, it) { return it.group === "양식" || it.group === "이국적" || hasTag(it, "면"); },
+      picks: [
+        { emoji: "🍋", name: "레몬에이드", reason: "느끼한 양식 뒤엔 산뜻한 레몬에이드가 딱이에요." },
+        { emoji: "🍰", name: "티라미수", reason: "식사 뒤 달콤한 디저트 한 조각이 빠지면 아쉽죠." },
+        { emoji: "🍊", name: "자몽에이드", reason: "상큼한 자몽에이드가 양식의 풍미를 살려 줘요." }
+      ]
+    },
+    {
+      key: "rice",
+      test: function (cat, it) { return hasTag(it, "밥"); },
+      picks: [
+        { emoji: "🧋", name: "아이스 아메리카노", reason: "든든한 한 끼 뒤 식후 커피로 딱이에요." },
+        { emoji: "🍮", name: "바닐라 푸딩", reason: "밥을 먹고도 달콤한 게 땡길 때 좋아요." },
+        { emoji: "🍋", name: "레몬에이드", reason: "어떤 메뉴와도 잘 어울리는 상큼한 한 잔이에요." }
+      ]
+    },
+    {
+      key: "default",
+      test: function () { return true; },
+      picks: [
+        { emoji: "🧋", name: "아이스 아메리카노", reason: "든든한 한 끼 뒤 식후 커피로 딱이에요." },
+        { emoji: "🍋", name: "레몬에이드", reason: "어떤 메뉴와도 잘 어울리는 상큼한 한 잔이에요." },
+        { emoji: "🍮", name: "바닐라 푸딩", reason: "식사 뒤 달콤한 디저트로 마무리해요." }
+      ]
+    }
+  ];
+
+  /* 점심·저녁 메뉴에 어울리는 음료·디저트 1가지. 음료 카테고리는 null */
+  function drinkPairing(category, item) {
+    if (!item) return null;
+    var catId = category && category.id;
+    if (catId !== "lunch" && catId !== "dinner") return null;
+    var rule = null;
+    for (var i = 0; i < PAIRING_RULES.length; i++) {
+      if (PAIRING_RULES[i].test(category, item)) { rule = PAIRING_RULES[i]; break; }
+    }
+    if (!rule) rule = PAIRING_RULES[PAIRING_RULES.length - 1];
+    var pick = rule.picks[hashString(catId + ":" + String(item.id || item.name || "")) % rule.picks.length];
+    return { emoji: pick.emoji, name: pick.name, reason: pick.reason, rule: rule.key };
+  }
+
+  /* 결과 카드·공유 문구에 쓰는 한 줄: "이 메뉴엔 🧋 아이스 아메리카노 추천!" */
+  function pairingSentence(category, item) {
+    var p = drinkPairing(category, item);
+    return p ? "이 메뉴엔 " + p.emoji + " " + p.name + " 추천!" : "";
+  }
+
+  /* ---------- 단톡방 투표: 후보 3종 ---------- */
+  /* 후보 목록에서 겹치지 않는 n개(기본 3개)를 무작위로 뽑습니다. */
+  function voteCandidates(pool, n, rng) {
+    var list = pool || [];
+    var want = typeof n === "number" ? n : 3;
+    var count = Math.min(want, list.length);
+    if (count <= 0) return [];
+    return sample(list, count, rng);
+  }
+
+  /* 단톡방에 붙여넣을 투표 문구 */
+  function voteText(category, items, url) {
+    var cat = category || {};
+    var list = (items || []).slice(0, 3);
+    var nums = [];
+    for (var i = 0; i < list.length; i++) nums.push(i + 1);
+    var lines = [
+      "🗳️ 오늘 " + (cat.shareLabel || "메뉴") + " 후보 " + nums.join("/") + " 뭐 먹을래?",
+      ""
+    ];
+    list.forEach(function (it, idx) {
+      lines.push((idx + 1) + ". " + (it.emoji ? it.emoji + " " : "") + it.name +
+        (it.group ? " (" + it.group + " · " + priceLabel(it) + ")" : ""));
+    });
+    lines.push("");
+    lines.push("마음에 드는 번호 골라줘!");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   /* ---------- 결과 카드 이미지 ---------- */
   function resultCardData(category, item) {
     var cat = category || {};
@@ -485,6 +638,7 @@
       price: price,
       meta: meta.join(" · "),
       note: it.note || "",
+      pairingText: pairingSentence(cat, it),
       tagline: "눈 감고 눌러도 3초 만에 정해지는 메뉴 뽑기",
       footer: CARD_FOOTER
     };
@@ -515,11 +669,11 @@
       "🍽️ 오늘 " + category.shareLabel + " 결정 완료!",
       item.emoji + " " + item.name + " (" + item.group + " · " + priceLabel(item) + ")",
       "왜? " + item.note,
-      "짝: " + item.pairing,
-      "",
-      "눈 감고 눌러도 3초 만에 정해지는 메뉴 뽑기 👇",
-      url || "https://today-food-pick.github.io/"
+      "짝: " + item.pairing
     ];
+    var pair = pairingSentence(category, item);
+    if (pair) lines.push("함께: " + pair);
+    lines.push("", "눈 감고 눌러도 3초 만에 정해지는 메뉴 뽑기 👇", url || "https://today-food-pick.github.io/");
     return lines.join("\n");
   }
 
@@ -575,6 +729,10 @@
     resultCardData: resultCardData,
     wrapTextLines: wrapTextLines,
     shareText: shareText,
+    drinkPairing: drinkPairing,
+    pairingSentence: pairingSentence,
+    voteCandidates: voteCandidates,
+    voteText: voteText,
     parseQuery: parseQuery
   };
 })(typeof window !== "undefined" ? window : globalThis);

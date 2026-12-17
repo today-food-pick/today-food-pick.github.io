@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘 뭐 먹지? 점심·카페·야식 메뉴 뽑기 | 머니랩</title>
-<meta name="description" content="점심·음료·저녁 235가지 메뉴 고민을 3초에 끝내세요. 상황·기분 필터로 후보를 좁히고 랜덤 뽑기나 16강 메뉴 월드컵으로 오늘의 메뉴를 정합니다. 내 근처 식당·카페 검색과 공유까지 무료.">
+<meta name="description" content="점심·음료·저녁 235가지 메뉴 고민을 3초에 끝내세요. 상황·기분 필터로 후보를 좁히고 랜덤 뽑기나 16강 메뉴 월드컵으로 오늘의 메뉴를 정합니다. 어울리는 음료·디저트 페어링 추천과 단톡방 투표용 후보 3종 복사까지 무료.">
 <link rel="canonical" href="https://today-food-pick.github.io/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오늘 뭐 먹지">
 <meta property="og:title" content="오늘 뭐 먹지? 점심·카페·야식 메뉴 뽑기">
-<meta property="og:description" content="조건 필터 + 랜덤 뽑기 + 16강 메뉴 월드컵. 점심·음료·야식 고민을 3초에 끝내는 무료 메뉴 선택기.">
+<meta property="og:description" content="조건 필터 + 랜덤 뽑기 + 16강 메뉴 월드컵 + 음료·디저트 페어링 추천. 점심·음료·야식 고민을 3초에 끝내는 무료 메뉴 선택기.">
 <meta property="og:url" content="https://today-food-pick.github.io/">
 <meta property="og:image" content="https://today-food-pick.github.io/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -22,14 +22,14 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="오늘 뭐 먹지? 점심·카페·야식 메뉴 뽑기">
-<meta name="twitter:description" content="조건 필터 + 랜덤 뽑기 + 16강 메뉴 월드컵으로 오늘의 메뉴를 정하세요.">
+<meta name="twitter:description" content="조건 필터 + 랜덤 뽑기 + 메뉴 월드컵 + 페어링 추천으로 오늘의 메뉴를 정하세요.">
 <meta name="twitter:image" content="https://today-food-pick.github.io/assets/og.png">
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=5">
+<link rel="stylesheet" href="assets/style.css?v=6">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -57,6 +57,8 @@
         "16강 메뉴 월드컵 토너먼트",
         "네이버 지도·카카오맵 내 근처 식당 검색",
         "결과 카드 이미지(PNG) 저장과 공유",
+        "오늘의 음료·디저트 페어링 추천",
+        "단톡방 투표용 후보 3종 한 번에 뽑아 복사",
         "쿠팡에서 밀키트·재료 검색",
         "최근 결정 기록 저장"
       ]
@@ -159,6 +161,30 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "고른 메뉴 이름으로 쿠팡 검색 결과를 여는 일반 검색 링크입니다. 사이트 하단의 쿠팡 파트너스 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "예산 필터는 어떤 기준인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "메뉴별 1인 기준 가격 범위의 평균으로 구간을 나눕니다. 점심·저녁은 1만 원 이하, 1~2만 원, 기분 낼 때(2만 원 초과)이고 음료는 5천 원 이하입니다. 실제 결제 금액과는 다를 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "음료·디저트 페어링 추천은 어떻게 정해지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "점심·저녁 결과 카드에 그 메뉴의 분류와 태그를 바탕으로 잘 어울리는 음료나 디저트 한 가지를 추천합니다. 매운 메뉴에는 시원한 우유, 국물 메뉴에는 유자차처럼 미리 정해 둔 규칙으로 고르며, 같은 메뉴에는 항상 같은 추천이 나옵니다. 재미로 보는 참고용이며 실제 주문과는 무관합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "단톡방 투표용 후보 3종은 어떻게 뽑나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘후보 3종 뽑아 단톡방 투표’ 버튼을 한 번 누르면 현재 필터 조건의 후보 중 겹치지 않는 3개를 무작위로 뽑아 ‘오늘 점심 후보 1/2/3 뭐 먹을래?’ 문구와 사이트 링크를 클립보드에 복사합니다. 단톡방에 붙여넣어 투표를 받으면 됩니다. 조건에 맞는 후보가 3개보다 적으면 있는 만큼만 뽑습니다."
           }
         }
       ]
@@ -296,6 +322,15 @@
         </div>
       </div>
 
+      <!-- 단톡방 투표용 후보 3종 -->
+      <div class="vote-bar" id="vote-bar">
+        <button type="button" class="btn btn--vote" id="vote-btn" data-act="vote">
+          <span class="btn__emoji" aria-hidden="true">🗳️</span> 후보 3종 뽑아 단톡방 투표
+        </button>
+        <p class="vote-bar__note">지금 조건에 맞는 후보 3개를 뽑아 단톡방 투표 문구를 복사해요.</p>
+      </div>
+      <div class="vote-slot" id="vote-slot" hidden></div>
+
       <!-- 결과 -->
       <div class="result-slot" id="result-slot" aria-live="polite"></div>
 
@@ -333,12 +368,12 @@
         <li class="step">
           <span class="step__num">2</span>
           <h3>뽑기 또는 월드컵을 시작하세요</h3>
-          <p>랜덤 뽑기는 슬롯이 돌다가 한 개를 골라 줍니다. 월드컵은 두 후보씩 직접 고르며 16강부터 결승까지 진행합니다.</p>
+          <p>랜덤 뽑기는 슬롯이 돌다가 한 개를 골라 줍니다. 결과 카드에는 그 메뉴에 어울리는 음료·디저트 페어링도 함께 추천해요. 월드컵은 두 후보씩 직접 고르며 16강부터 결승까지 진행합니다.</p>
         </li>
         <li class="step">
           <span class="step__num">3</span>
           <h3>지도에서 찾고, 오늘의 메뉴를 자랑하세요</h3>
-          <p>결과 카드의 ‘📍 내 근처 식당 바로 열기’에서 ‘네이버 지도 근처 검색’이나 ‘카카오맵 근처 검색’을 한 번 누르면 내 위치 기준 주변 식당·카페가 바로 열립니다. ‘📸 결과 카드 저장’으로 오늘의 메뉴를 이미지로 남겨 단톡방에 보낼 수도 있습니다. 집에서 해먹고 싶은 날은 ‘🛒 집에서 밀키트·재료 보기’로 재료를 찾아보세요.</p>
+          <p>결과 카드의 ‘📍 내 근처 식당 바로 열기’에서 ‘네이버 지도 근처 검색’이나 ‘카카오맵 근처 검색’을 한 번 누르면 내 위치 기준 주변 식당·카페가 바로 열립니다. ‘📸 결과 카드 저장’으로 오늘의 메뉴를 이미지로 남겨 단톡방에 보낼 수도 있고, ‘🗳️ 후보 3종 뽑아 단톡방 투표’ 버튼 한 번이면 현재 조건의 후보 3개와 사이트 링크가 담긴 투표 문구를 복사할 수 있습니다. 집에서 해먹고 싶은 날은 ‘🛒 집에서 밀키트·재료 보기’로 재료를 찾아보세요.</p>
         </li>
       </ol>
     </section>
@@ -472,6 +507,14 @@
           <p class="faq-a">고른 메뉴 이름으로 쿠팡 검색 결과를 여는 일반 검색 링크입니다. 사이트 하단의 쿠팡 파트너스 배너는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 메뉴 추천 자체는 어떤 상품·업체와도 관련 없이 무작위로 정해집니다.</p>
         </details>
         <details>
+          <summary>음료·디저트 페어링 추천은 어떻게 정해지나요?</summary>
+          <p class="faq-a">점심·저녁 결과 카드에 그 메뉴의 분류와 태그를 바탕으로 잘 어울리는 음료나 디저트 한 가지를 추천합니다. 매운 메뉴에는 시원한 우유, 국물 메뉴에는 유자차처럼 미리 정해 둔 규칙으로 고르며, 같은 메뉴에는 항상 같은 추천이 나옵니다. 재미로 보는 참고용이며 실제 주문과는 무관합니다.</p>
+        </details>
+        <details>
+          <summary>단톡방 투표용 후보 3종은 어떻게 뽑나요?</summary>
+          <p class="faq-a">‘🗳️ 후보 3종 뽑아 단톡방 투표’ 버튼을 한 번 누르면 현재 필터 조건의 후보 중 겹치지 않는 3개를 무작위로 뽑아 ‘오늘 점심 후보 1/2/3 뭐 먹을래?’ 문구와 사이트 링크를 클립보드에 복사합니다. 단톡방에 붙여넣어 투표를 받으면 됩니다. 조건에 맞는 후보가 3개보다 적으면 있는 만큼만 뽑습니다.</p>
+        </details>
+        <details>
           <summary>예산 필터는 어떤 기준인가요?</summary>
           <p class="faq-a">메뉴별 1인 기준 가격 범위의 평균으로 구간을 나눕니다. 점심·저녁은 1만 원 이하, 1~2만 원, 기분 낼 때(2만 원 초과)이고 음료는 5천 원 이하입니다. 실제 결제 금액과는 다를 수 있습니다.</p>
         </details>
@@ -523,9 +566,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/menu-data.js?v=3"></script>
-<script src="assets/picker-core.js?v=3"></script>
-<script src="assets/app.js?v=3"></script>
+<script src="assets/menu-data.js?v=4"></script>
+<script src="assets/picker-core.js?v=4"></script>
+<script src="assets/app.js?v=4"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');

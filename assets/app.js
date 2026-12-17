@@ -30,7 +30,10 @@
     cupActive: false,
     clearArmed: false,
     clearTimer: null,
-    toastTimer: null
+    toastTimer: null,
+    voteItems: null,
+    voteCategory: null,
+    voteText: ""
   };
 
   /* ---------- 작은 도우미 ---------- */
@@ -294,6 +297,16 @@
   }
 
   /* ---------- 렌더: 결과 카드 ---------- */
+  function pairingMarkup(cat, item) {
+    var pair = Core.drinkPairing(cat, item);
+    if (!pair) return "";
+    return '<div class="result-pairing">' +
+      '<p class="result-pairing__label">오늘의 음료·디저트 페어링</p>' +
+      '<p class="result-pairing__text">이 메뉴엔 <b class="result-pairing__pick"><span aria-hidden="true">' + pair.emoji + "</span> " + esc(pair.name) + "</b> 추천!</p>" +
+      '<p class="result-pairing__reason">' + esc(pair.reason) + "</p>" +
+    "</div>";
+  }
+
   function resultMarkup(cat, item, confirmed) {
     var urls = Core.mapUrls(cat, item);
     var coupang = Core.coupangSearchUrl(item);
@@ -315,6 +328,7 @@
           "<div><dt>" + esc(cat.pairingLabel) + "</dt><dd>" + esc(item.pairing) + "</dd></div>" +
           "<div><dt>" + tasteLabel + "</dt><dd>" + esc(tags) + "</dd></div>" +
         "</dl>" +
+        pairingMarkup(cat, item) +
         '<div class="result-card__maps">' +
           '<p class="result-card__maplabel">📍 ' + esc(cat.mapLabel) + "</p>" +
           '<div class="result-card__mapbtns">' +
@@ -543,6 +557,7 @@
       var cat = Core.categoryById(state.lastResultCategory) || category();
       showResult(state.lastResult, { category: cat, confirmed: false });
     }
+    clearVote();
     toast("기록을 지웠어요");
   }
 
@@ -560,6 +575,7 @@
     renderPool();
     renderRandomIdle();
     renderCupPlan();
+    clearVote();
     updateUrl(item.id);
     toast("저장 완료! 오늘은 " + item.name + " 🍴");
   }
@@ -579,15 +595,8 @@
     } catch (e) { return false; }
   }
 
-  function shareResult() {
-    if (!state.lastResult) return;
-    var cat = Core.categoryById(state.lastResultCategory) || category();
-    var text = Core.shareText(cat, state.lastResult, SITE_URL);
-    function done(ok) {
-      toast(ok
-        ? "복사 완료! 단톡방에 붙여넣기만 하면 돼요 💬"
-        : "자동 복사가 안 됐어요. 결과 카드를 길게 눌러 복사해 주세요");
-    }
+  function copyToClipboard(text, okMsg, failMsg) {
+    function done(ok) { toast(ok ? okMsg : failMsg); }
     if (window.navigator && navigator.clipboard && navigator.clipboard.writeText) {
       try {
         var p = navigator.clipboard.writeText(text);
@@ -600,6 +609,89 @@
       } catch (e) { /* 아래 fallback */ }
     }
     done(fallbackCopy(text));
+  }
+
+  function shareResult() {
+    if (!state.lastResult) return;
+    var cat = Core.categoryById(state.lastResultCategory) || category();
+    var text = Core.shareText(cat, state.lastResult, SITE_URL);
+    copyToClipboard(text,
+      "복사 완료! 단톡방에 붙여넣기만 하면 돼요 💬",
+      "자동 복사가 안 됐어요. 결과 카드를 길게 눌러 복사해 주세요");
+  }
+
+  /* ---------- 단톡방 투표: 후보 3종 한 번에 뽑아 원클릭 복사 ---------- */
+  function voteCopyMessages() {
+    return [
+      "복사 완료! 단톡방에 붙여넣기만 하면 돼요 🗳️",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요"
+    ];
+  }
+
+  function renderVote() {
+    var slot = $("vote-slot");
+    if (!slot) return;
+    var items = state.voteItems || [];
+    if (!items.length) {
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    var cat = Core.categoryById(state.voteCategory) || category();
+    var rows = items.map(function (it, i) {
+      return '<li class="vote-item">' +
+        '<span class="vote-item__num" aria-hidden="true">' + (i + 1) + "</span>" +
+        '<span class="vote-item__emoji" aria-hidden="true">' + it.emoji + "</span>" +
+        '<span class="vote-item__body"><b>' + esc(it.name) + "</b>" +
+          "<small>" + esc(it.group) + " · " + esc(Core.priceLabel(it)) + "</small></span>" +
+        "</li>";
+    }).join("");
+    html(slot,
+      '<section class="vote-card" aria-label="단톡방 투표 후보">' +
+        '<div class="vote-card__head">' +
+          '<p class="vote-card__kicker">🗳️ 오늘 ' + esc(cat.shareLabel) + " 후보 " + items.length + "종</p>" +
+          '<button type="button" class="linkbtn" data-act="vote-close">닫기</button>' +
+        "</div>" +
+        '<ol class="vote-list">' + rows + "</ol>" +
+        '<pre class="vote-card__preview" aria-label="복사된 문구">' + esc(state.voteText) + "</pre>" +
+        '<div class="vote-card__actions">' +
+          '<button type="button" class="btn btn--primary btn--sm" data-act="vote-copy">📋 문구 다시 복사</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="vote">🎲 다시 뽑기</button>' +
+        "</div>" +
+      "</section>"
+    );
+    show(slot, true);
+  }
+
+  function clearVote() {
+    if (!state.voteItems && !state.voteText && !state.voteCategory) return;
+    state.voteItems = null;
+    state.voteCategory = null;
+    state.voteText = "";
+    renderVote();
+  }
+
+  function drawVote() {
+    var pool = currentPool();
+    if (!pool.length) {
+      renderPool();
+      toast("조건에 맞는 메뉴가 없어요. 필터를 풀어 주세요");
+      return;
+    }
+    var cat = category();
+    var items = Core.voteCandidates(pool, 3, Math.random);
+    state.voteItems = items;
+    state.voteCategory = cat.id;
+    state.voteText = Core.voteText(cat, items, SITE_URL);
+    renderVote();
+    var msgs = voteCopyMessages();
+    copyToClipboard(state.voteText, msgs[0], msgs[1]);
+  }
+
+  function copyVote() {
+    if (!state.voteText) return;
+    var msgs = voteCopyMessages();
+    copyToClipboard(state.voteText, msgs[0], msgs[1]);
   }
 
   /* ---------- 결과 카드 이미지 (canvas) ----------
@@ -753,9 +845,13 @@
       drawCardText(ctx, line, cx, py + 842 + i * Math.round(noteSize * 1.5), { size: noteSize, weight: 700, color: "#584146" });
     });
 
-    /* 꼬리: 사이트 주소 + 슬로건 */
-    /* 꼬리: 사이트 주소 + 슬로건 (추천 문구가 3줄이면 살짝 내림) */
+    /* 오늘의 음료·디저트 페어링 한 줄 */
     var footShift = lines.length >= 3 ? 30 : 0;
+    if (d.pairingText) {
+      drawCardText(ctx, d.pairingText, cx, py + 1020 + footShift, { size: Math.round(W * 0.032), weight: 800, color: "#c3385a" });
+    }
+
+    /* 꼬리: 사이트 주소 + 슬로건 (추천 문구가 3줄이면 살짝 내림) */
     var footSize = Math.round(W * 0.041);
     drawCardText(ctx, d.footer, cx, py + 1075 + footShift, { size: footSize, weight: 900, color: "#d9365e" });
     drawCardText(ctx, d.tagline, cx, py + 1140 + footShift, { size: Math.round(W * 0.029), weight: 600, color: "#7e6369" });
@@ -904,6 +1000,7 @@
     state.cupActive = false;
     state.tournament = null;
     if (!opts.keepResult) clearResult();
+    clearVote();
     renderAll();
     updateUrl(null);
     savePrefs();
@@ -932,6 +1029,7 @@
     state.cupActive = false;
     state.tournament = null;
     clearResult();
+    clearVote();
     renderAll();
     updateUrl(null);
     savePrefs();
@@ -943,6 +1041,7 @@
     state.cupActive = false;
     state.tournament = null;
     clearResult();
+    clearVote();
     renderAll();
     updateUrl(null);
     savePrefs();
@@ -962,6 +1061,7 @@
 
   function setExcludeRecent(on) {
     state.excludeRecent = !!on;
+    clearVote();
     renderAll();
     savePrefs();
   }
@@ -1029,6 +1129,12 @@
       confirmPick();
     } else if (act === "share") {
       shareResult();
+    } else if (act === "vote") {
+      drawVote();
+    } else if (act === "vote-copy") {
+      copyVote();
+    } else if (act === "vote-close") {
+      clearVote();
     } else if (act === "save-card") {
       saveResultCard();
     } else if (act === "cup-start") {
@@ -1131,6 +1237,9 @@
     startRandom: startRandom,
     confirmPick: confirmPick,
     shareResult: shareResult,
+    drawVote: drawVote,
+    copyVote: copyVote,
+    clearVote: clearVote,
     saveResultCard: saveResultCard,
     resultCardCanvas: resultCardCanvas,
     paintResultCard: paintResultCard,

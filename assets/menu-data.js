@@ -122,7 +122,7 @@ window.MENU_DATA = {
         { id: "jjolmyeon", name: "쫄면", emoji: "🍜", group: "분식", tags: ["면", "매운 거", "가성비", "매운맛"], price: [6000, 7500], note: "새콤달콤 매콤, 씹는 맛이 일품.", pairing: "만두" },
         { id: "toast", name: "길거리 토스트", emoji: "🍞", group: "분식", tags: ["가벼움", "가성비", "혼밥", "다이어트/가벼운"], price: [3000, 5000], note: "계란과 햄, 케첩의 삼각편대.", pairing: "우유" },
         { id: "sundae", name: "순대", emoji: "🍢", group: "분식", tags: ["가성비", "혼밥", "든든한"], price: [4000, 6000], note: "찰기가 살아 있는 순대, 소금과 후추 콕콕.", pairing: "떡볶이" },
-        { id: "twigim", name: "튀김 모듬", emoji: "🍤", group: "분식", tags: ["가성비", "혼밥", "든든한"], price: [4000, 7000], note: "바삭한 튀김을 한 봉지, 떡볶이 국물에 찍어 먹으면 최고.", pairing: "떡볶이" },
+        { id: "twigim", name: "튀김 모둠", emoji: "🍤", group: "분식", tags: ["가성비", "혼밥", "든든한"], price: [4000, 7000], note: "바삭한 튀김을 한 봉지, 떡볶이 국물에 찍어 먹으면 최고.", pairing: "떡볶이" },
         { id: "eomuk-guk", name: "어묵국", emoji: "🍢", group: "분식", tags: ["국물", "가성비", "혼밥", "비 오는 날"], price: [3000, 5000], note: "따끈한 국물에 어묵 두어 개, 출출할 때 딱.", pairing: "김밥" },
         { id: "cupbap", name: "컵밥", emoji: "🍚", group: "분식", tags: ["밥", "가성비", "혼밥", "든든한"], price: [4000, 6000], note: "컵에 담긴 볶음밥과 토핑, 빠르게 해결하는 한 끼.", pairing: "어묵국" },
         { id: "mandu", name: "만두", emoji: "🥟", group: "분식", tags: ["가성비", "혼밥", "든든한"], price: [5000, 7000], note: "쪄서 촉촉한 만두, 간장 소스에 찍어 한 입.", pairing: "어묵국" },
@@ -139,7 +139,7 @@ window.MENU_DATA = {
         { id: "tom-yam", name: "똠얌꿍", emoji: "🍲", group: "아시안", tags: ["국물", "매운 거", "해장", "매운맛", "비 오는 날"], price: [11000, 15000], note: "새콤매콤한 태국식 해물탕, 향신료 향이 훅 끼친다.", pairing: "공기밥" },
         { id: "bun-cha", name: "분짜", emoji: "🍜", group: "아시안", tags: ["면", "담백함", "회식"], price: [11000, 15000], note: "숯불 돼지고기와 쌀국수를 새콤한 소스에 적셔.", pairing: "반미" },
         { id: "mi-goreng", name: "미고랭", emoji: "🍜", group: "아시안", tags: ["면", "매운 거", "혼밥", "매운맛"], price: [9000, 12000], note: "인도네시아식 볶음면, 달콤매콤한 소스가 중독적.", pairing: "사테" },
-        { id: "viet-ssam", name: "월남쌈", emoji: "🥬", group: "아시안", tags: ["다이어트/가벼운", "담백함", "회식", "가벼움"], price: [10000, 14000], note: "라이스페이퍼에 채소와 고기를 싸서 누엑짬 소스에.", pairing: "분짜" }
+        { id: "viet-ssam", name: "월남쌈", emoji: "🥬", group: "아시안", tags: ["다이어트/가벼운", "담백함", "회식", "가벼움"], price: [10000, 14000], note: "라이스페이퍼에 채소와 고기를 싸서 느억쯤 소스에 찍어 먹는다.", pairing: "분짜" }
       ]
     },
 
@@ -294,7 +294,7 @@ window.MENU_DATA = {
         { id: "gopchang-jeongol", name: "곱창전골", emoji: "🥘", group: "찌개·전골", tags: ["국물", "든든한", "술안주", "회식", "비 오는 날"], price: [18000, 25000], note: "곱창과 채소를 얼큰한 국물에 끓여 마무리는 볶음밥.", pairing: "볶음밥" },
         { id: "haemul-tang", name: "해물탕", emoji: "🦐", group: "찌개·전골", tags: ["국물", "매운 거", "해장", "회식", "매운맛", "비 오는 날"], price: [20000, 28000], note: "새우와 조개를 가득 넣은 얼큰한 해물탕.", pairing: "라면 사리" },
         { id: "al-jjigae", name: "알찌개", emoji: "🥘", group: "찌개·전골", tags: ["국물", "매운 거", "해장", "혼밥", "비 오는 날", "매운맛"], price: [10000, 14000], note: "알이 톡톡 터지는 얼큰한 찌개, 밥 한 그릇 뚝딱.", pairing: "계란말이" },
-        { id: "dongtae-jjigae", name: "동태찌개", emoji: "🍲", group: "찌개·전골", tags: ["국물", "해장", "매운 거", "비 오는 날"], price: [10000, 14000], note: "맑게 끓인 동태 국물에 무와 미나리까지.", pairing: "공기밥" },
+        { id: "dongtae-jjigae", name: "동태찌개", emoji: "🍲", group: "찌개·전골", tags: ["국물", "해장", "매운 거", "매운맛", "비 오는 날"], price: [10000, 14000], note: "맑게 끓인 동태 국물에 무와 미나리까지.", pairing: "공기밥" },
         { id: "kkongchi-kimchi-jjigae", name: "꽁치김치찌개", emoji: "🍲", group: "찌개·전골", tags: ["국물", "매운 거", "혼밥", "비 오는 날", "매운맛"], price: [9000, 12000], note: "꽁치 한 토막 넣은 칼칼한 김치찌개.", pairing: "계란후라이" },
         { id: "mandu-guk", name: "만두국", emoji: "🥟", group: "찌개·전골", tags: ["국물", "든든한", "비 오는 날", "혼밥"], price: [8000, 11000], note: "둥근 만두가 듬뿍 들어간 따뜻한 국물.", pairing: "김치" },
 
@@ -354,7 +354,7 @@ window.MENU_DATA = {
         { id: "salmon-sashimi", name: "연어회", emoji: "🍣", group: "회·초밥", tags: ["회식", "술안주", "담백함"], price: [20000, 28000], note: "쫄깃한 연어를 두툼하게 썰어 와사비와 함께.", pairing: "사케" },
         { id: "tuna-sashimi", name: "참치회", emoji: "🍣", group: "회·초밥", tags: ["회식", "든든한", "담백함"], price: [25000, 35000], note: "부드러운 참치 뱃살, 특별한 저녁의 주인공.", pairing: "사케" },
         { id: "modeum-hoe", name: "모둠회", emoji: "🐟", group: "회·초밥", tags: ["회식", "술안주", "담백함"], price: [25000, 35000], note: "광어부터 우럭까지, 골라 먹는 재미가 있는 모둠회.", pairing: "매운탕" },
-        { id: "sushi-platter", name: "초밥 모듬", emoji: "🍣", group: "회·초밥", tags: ["회식", "담백함", "든든한", "술안주"], price: [15000, 22000], note: "다양한 초밥을 한 판에, 회식에도 혼자서도 든든.", pairing: "미소국", search: "초밥" },
+        { id: "sushi-platter", name: "초밥 모둠", emoji: "🍣", group: "회·초밥", tags: ["회식", "담백함", "든든한", "술안주"], price: [15000, 22000], note: "다양한 초밥을 한 판에, 회식에도 혼자서도 든든.", pairing: "미소국", search: "초밥" },
         { id: "sasimi", name: "사시미", emoji: "🐟", group: "회·초밥", tags: ["회식", "술안주", "담백함"], price: [20000, 28000], note: "두툼하게 썬 생선회, 간장과 와사비로 담백하게.", pairing: "사케" },
         { id: "mun-eo-sukhoe", name: "문어숙회", emoji: "🐙", group: "회·초밥", tags: ["술안주", "담백함", "회식"], price: [15000, 20000], note: "쫄깃한 문어숙회에 초장 한 점, 술안주로 제격.", pairing: "소주" },
 

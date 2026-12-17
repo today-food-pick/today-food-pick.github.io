@@ -728,6 +728,149 @@ button { font: inherit; color: inherit; }
   transform: translateY(-1px);
 }
 
+/* ---------- 단톡방 투표: 후보 3종 ---------- */
+.vote-bar {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.btn--vote {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  border: 1.5px solid var(--lav-line);
+  background: linear-gradient(160deg, var(--lav-soft) 0%, #fbf8ff 100%);
+  color: var(--lav-ink);
+  font-size: .96rem;
+}
+
+.btn--vote:hover {
+  border-color: var(--lav);
+  background: #ebe2ff;
+  color: var(--lav-ink);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.vote-bar__note {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.vote-slot { margin-top: 12px; }
+.vote-slot:empty { display: none; }
+
+.vote-card {
+  padding: 16px 14px 14px;
+  border: 1.5px dashed var(--lav-line);
+  border-radius: 22px;
+  background:
+    radial-gradient(100% 90% at 100% 0%, var(--lav-soft), transparent 62%),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+  animation: pop-bounce .4s var(--spring) both;
+}
+
+.vote-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.vote-card__kicker {
+  margin: 0;
+  color: var(--lav-ink);
+  font-size: .82rem;
+  font-weight: 850;
+  word-break: keep-all;
+}
+
+.vote-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vote-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  padding: .5rem .65rem;
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+}
+
+.vote-item__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  color: #fff;
+  font-size: .76rem;
+  font-weight: 850;
+}
+
+.vote-item__emoji {
+  flex: none;
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.vote-item__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.vote-item__body b {
+  font-size: .9rem;
+  font-weight: 800;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.vote-item__body small {
+  color: var(--muted);
+  font-size: .72rem;
+}
+
+.vote-card__preview {
+  margin: 10px 0 0;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .78rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.vote-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.vote-card__actions .btn { flex: 1 1 120px; }
+
 /* ---------- 스테이지 ---------- */
 .stage { min-height: 100px; }
 
@@ -1427,6 +1570,55 @@ button { font: inherit; color: inherit; }
   text-align: center;
 }
 
+/* 오늘의 음료·디저트 페어링 */
+.result-pairing {
+  position: relative;
+  margin: 12px 0 0;
+  padding: 13px 14px 12px;
+  border: 1.5px solid var(--lav-line);
+  border-radius: 18px;
+  background:
+    radial-gradient(90% 100% at 100% 0%, var(--lav-soft), transparent 70%),
+    linear-gradient(160deg, #fffdf7 0%, var(--surface) 100%);
+  text-align: center;
+}
+
+.result-pairing__label {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: .16rem .6rem;
+  border-radius: var(--radius-pill);
+  background: var(--butter);
+  color: var(--butter-ink);
+  font-size: .68rem;
+  font-weight: 850;
+  letter-spacing: .02em;
+}
+
+.result-pairing__text {
+  margin: 0;
+  color: var(--ink);
+  font-size: .98rem;
+  font-weight: 750;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.result-pairing__pick {
+  display: inline-block;
+  margin: 0 2px;
+  color: var(--accent-dark);
+  font-weight: 850;
+}
+
+.result-pairing__reason {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
 /* ---------- 최근 기록 ---------- */
 .history {
   margin-top: 18px;
@@ -2006,7 +2198,8 @@ button { font: inherit; color: inherit; }
 .faq .faq-a, .result-card__note, .section-head p, .page-head p,
 .history__empty, .callout, .cup-plan, .cup-hint, .prose p, .prose li,
 .notfound p, .footer__desc, .footer__note, .history__note,
-.result-card__savednote, .cup-champ__sub {
+.result-card__savednote, .cup-champ__sub, .result-pairing__text,
+.result-pairing__reason, .vote-bar__note, .vote-card__kicker {
   word-break: keep-all;
 }
 
@@ -2027,7 +2220,8 @@ button { font: inherit; color: inherit; }
 /* ---------- 인쇄 ---------- */
 @media print {
   .site-header, .site-footer, .ad-slot, .mode-switch, .cat-tabs, .filters,
-  .filter-foot, .history__note, .toast, .hero__deco { display: none !important; }
+  .filter-foot, .history__note, .toast, .hero__deco,
+  .vote-bar, .vote-slot { display: none !important; }
   body { background: #fff; background-image: none; }
   .app, .result-card, .card, .hero, .page-head { box-shadow: none; break-inside: avoid; }
   .result-card::before, .cup-champ::before { display: none; }
