@@ -1973,3 +1973,43 @@ button { font: inherit; color: inherit; }
   .app, .result-card, .card, .hero, .page-head { box-shadow: none; break-inside: avoid; }
   .result-card::before, .cup-champ::before { display: none; }
 }
+
+/* ---------- 쿠팡 파트너스 배너 ---------- */
+.promo-card {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 18px 14px;
+}
+
+@media (min-width: 720px) {
+  .promo-card { padding: 24px 26px; }
+}
+
+.coupang-banner {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  height: 140px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.coupang-banner__frame {
+  display: block;
+  width: 680px;
+  height: 140px;
+  border: 0;
+  transform-origin: top left;
+}
+
+.promo-disclosure {
+  margin: 0;
+  width: 100%;
+  max-width: 680px;
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.5;
+  text-align: center;
+}
