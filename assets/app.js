@@ -785,6 +785,7 @@
       a.href = url;
       a.download = name || CARD_FILE;
       a.rel = "noopener";
+      a.target = "_blank";   /* download 속성을 무시하는 브라우저에서도 현재 화면을 잃지 않도록 */
       document.body.appendChild(a);
       if (typeof a.click === "function") a.click();
       document.body.removeChild(a);
