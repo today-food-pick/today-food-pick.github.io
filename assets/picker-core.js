@@ -1218,17 +1218,20 @@
       "Z";
   }
 
-  /* 조각 이름을 놓을 위치와 회전각 */
+  /* 조각 이름을 놓을 위치와 회전각 (글자가 거꾸로 서지 않도록 -90~90도로 맞춤) */
   function rouletteLabel(index, size, cx, cy, r) {
     var slice = rouletteSlice(index, size);
     var center = cx == null ? ROULETTE_CX : cx;
     var cyc = cy == null ? ROULETTE_CY : cy;
     var radius = (r == null ? ROULETTE_R : r) * 0.62;
     var p = ptOnCircle(slice.mid, radius);
+    var angle = slice.mid - 90;
+    while (angle > 90) angle -= 180;
+    while (angle <= -90) angle += 180;
     return {
       x: Math.round((center + p.x) * 10) / 10,
       y: Math.round((cyc + p.y) * 10) / 10,
-      angle: Math.round((slice.mid - 90) * 10) / 10
+      angle: Math.round(angle * 10) / 10
     };
   }
 

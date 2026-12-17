@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>390px 화면 점검 (임시)</title>
+<style>
+  body { margin: 0; padding: 10px 0 24px; background: #e8eef7; font: 13px/1.5 system-ui, sans-serif; }
+  #m { max-width: 390px; margin: 0 auto 8px; padding: 6px 10px; border-radius: 10px; background: #fff; color: #123; text-align: center; }
+  #f { display: block; width: 390px; height: 2400px; margin: 0 auto; border: 0; background: #fff; }
+</style>
+</head>
+<body>
+<p id="m">측정 중…</p>
+<iframe id="f" src="./index.html" title="390px 미리보기"></iframe>
+<script>
+(function () {
+  var f = document.getElementById("f");
+  var m = document.getElementById("m");
+  var open = (location.search.match(/open=([a-z]+)/) || [])[1] || "";
+  f.addEventListener("load", function () {
+    var d = f.contentDocument, w = f.contentWindow;
+    var app = w.MenuPickerApp;
+    if (app) {
+      if (open === "ladder") {
+        app.setCategory("lunch");
+        app.drawLadder();
+        app.playLadder(1);
+      } else if (open === "roulette") {
+        app.drawRoulette();
+        app.spinRoulette();
+        app.finishRoulette();
+      }
+    }
+    setTimeout(function () {
+      var sw = d.documentElement.scrollWidth || d.body.scrollWidth;
+      var wide = [];
+      var all = d.querySelectorAll("body *");
+      for (var i = 0; i < all.length; i++) {
+        var r = all[i].getBoundingClientRect();
+        if (r.right > 390.5) wide.push(all[i].className || all[i].tagName);
+      }
+      m.textContent = "390px · scrollWidth " + sw + "px · 가로 넘침 " + (sw - 390) +
+        "px · 화면 밖 요소 " + wide.length + (wide.length ? " (" + wide.slice(0, 5).join(", ") + ")" : "");
+    }, 400);
+  });
+})();
+</script>
+</body>
+</html>
