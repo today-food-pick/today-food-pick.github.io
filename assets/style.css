@@ -3624,14 +3624,12 @@ button { font: inherit; color: inherit; }
 .hero__xmas-chef { width: 146px; }
 .hero__xmas-gifts {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  width: 56px;
-  margin-bottom: 6px;
+  align-items: flex-end;
+  gap: 1px;
+  margin-bottom: 8px;
 }
-.hero__xmas-gifts svg:first-child { width: 56px; }
-.hero__xmas-gifts svg:last-child { width: 44px; }
+.hero__xmas-gifts svg:first-child { width: 50px; }
+.hero__xmas-gifts svg:last-child { width: 38px; margin-bottom: -2px; }
 
 @media (max-width: 560px) {
   .xmas-bar { padding: 8px 0; }
@@ -3646,7 +3644,6 @@ button { font: inherit; color: inherit; }
   .hero__xmas-scene { margin: 10px 0 -6px; gap: 0; }
   .hero__xmas-rudolph { width: 64px; }
   .hero__xmas-chef { width: 116px; }
-  .hero__xmas-gifts { width: 46px; }
-  .hero__xmas-gifts svg:first-child { width: 46px; }
-  .hero__xmas-gifts svg:last-child { width: 36px; }
+  .hero__xmas-gifts svg:first-child { width: 40px; }
+  .hero__xmas-gifts svg:last-child { width: 30px; }
 }
