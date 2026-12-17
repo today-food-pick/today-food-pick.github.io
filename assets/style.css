@@ -1938,6 +1938,222 @@ button { font: inherit; color: inherit; }
   font-size: .7rem;
 }
 
+/* ---------- 제외 칩 · 내 찜·기록 패널 · 칼로리·식사 형태 ---------- */
+
+/* '빼고 싶어요' 칩은 점선 테두리로 다른 포함 칩과 구분합니다. */
+.chip--exclude { border-style: dashed; }
+.chip--exclude.is-active { border-style: solid; }
+
+.mypanel {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.mypanel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+}
+
+.mypanel__head h3 {
+  margin: 0;
+  font-size: .92rem;
+  font-weight: 850;
+}
+
+.mypanel__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mypanel__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: .25rem .7rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: .78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.mypanel__tab:hover { border-color: var(--accent); color: var(--accent-dark); }
+
+.mypanel__tab.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  box-shadow: 0 2px 0 0 var(--accent-line);
+}
+
+.mypanel__tab span {
+  min-width: 1.3rem;
+  padding: 0 .32rem;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--accent-dark);
+  font-size: .7rem;
+  font-weight: 850;
+  text-align: center;
+}
+
+.mypanel__panel { margin-top: 10px; }
+.mypanel__panel[hidden] { display: none; }
+
+.mypanel__empty {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.mypanel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mypanel__actions .btn--primary { flex: 1 1 170px; }
+
+.mypanel__note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: .7rem;
+}
+
+.fav-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.fav-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+}
+
+.fav-item__body {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: .5rem .65rem;
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface-2);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease;
+}
+
+.fav-item__body:hover { border-color: var(--accent-line); background: var(--accent-soft); }
+
+.fav-item__emoji {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px; height: 34px;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 1.05rem;
+}
+
+.fav-item__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.fav-item__text b {
+  font-size: .88rem;
+  font-weight: 800;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fav-item__text small {
+  font-size: .7rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fav-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px; height: 38px;
+  padding: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .18s var(--spring), background .16s ease, border-color .16s ease;
+}
+
+.fav-btn:hover { border-color: var(--accent); background: var(--accent-soft); transform: scale(1.06); }
+.fav-btn.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.fav-btn--row { width: 34px; height: 34px; font-size: .9rem; }
+
+.btn--fav {
+  border: 1.5px solid var(--accent-line);
+  background: #fff;
+  color: var(--accent-dark);
+}
+
+.btn--fav:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--fav.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.result-card__actions .btn--fav { flex: 1 1 120px; }
+
+.pill--kcal { background: var(--butter); color: var(--butter-ink); }
+.pill--form { background: var(--lav-soft); color: var(--lav-ink); }
+
+.week-row__form,
+.vote-item__form {
+  color: var(--accent-dark);
+  font-size: .68rem;
+  font-weight: 800;
+}
+
+.cup-card__form {
+  font-size: .7rem;
+  font-weight: 750;
+  color: var(--muted);
+}
+
 /* ---------- 광고 자리 ---------- */
 .ad-slot {
   position: relative;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘 뭐 먹지? 점심·카페·야식 메뉴 뽑기 | 머니랩</title>
-<meta name="description" content="점심·음료·저녁·야식 273가지 메뉴 고민을 3초에 끝내세요. 상황·기분 필터로 후보를 좁히고 랜덤 뽑기나 16강 메뉴 월드컵으로 오늘의 메뉴를 정합니다. 월~금 5일 점심 식단 한 번에 뽑기, 어울리는 음료·디저트 페어링 추천과 단톡방 투표용 후보 3종 복사까지 무료.">
+<meta name="description" content="점심·음료·저녁·야식 273가지 메뉴 고민을 3초에 끝내세요. 해산물·고기·매운맛·면·유제품·계란을 빼고 고르는 제외 필터, 상황·기분 필터, 랜덤 뽑기와 16강 월드컵, 메뉴별 대략 칼로리와 배달·매장·집밥 배지, 찜한 메뉴 모아보기와 뽑기, 월~금 5일 점심 식단, 음료·디저트 페어링까지 무료.">
 <link rel="canonical" href="https://today-food-pick.github.io/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=11">
+<link rel="stylesheet" href="assets/style.css?v=12">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -53,6 +53,9 @@
       "featureList": [
         "점심·음료·저녁·야식·술안주 4개 카테고리 273종 메뉴",
         "상황·기분 필터(해장·혼밥·다이어트/가벼운·비 오는 날·매운 거·든든한·달달한·술안주)와 실시간 후보 수",
+        "해산물·고기·매운맛·면·유제품·계란을 빼는 제외 필터",
+        "메뉴별 대략 칼로리 범위와 배달 추천·매장 식사·집밥·간편 배지",
+        "❤️ 즐겨찾기(찜)와 내 찜·기록 패널, 찜한 메뉴에서 뽑기",
         "랜덤 뽑기 애니메이션",
         "16강 메뉴 월드컵 토너먼트",
         "월~금 5일 점심 식단 한 번에 뽑기와 요일별 다시 뽑기",
@@ -77,6 +80,30 @@
       "@type": "FAQPage",
       "@id": "https://today-food-pick.github.io/#faq",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "기피 재료나 식단 제외 필터가 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "있습니다. ‘빼고 싶어요’ 줄에서 해산물 빼고·고기 빼고·매운 거 빼고·면·밀가루 빼고·유제품 빼고·계란 빼고를 고르면 그 재료가 든 메뉴가 후보에서 빠집니다. 273종 모든 메뉴에 들어간 재료를 표시해 두었고, 여러 개를 고르면 모두 빼고 남은 메뉴만 후보가 됩니다. 상황·기분·예산 필터와도 함께 적용되며, 음료 탭에서는 우유 빼고·카페인 빼고를 고를 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "칼로리와 배달·매장 배지는 어떻게 표시되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "각 메뉴 카드와 목록에 1인분(음료는 1잔) 기준 대략적인 칼로리 범위와 🛵 배달 추천·🍽️ 매장 식사·🏠 집밥·간편 배지가 함께 나옵니다. 칼로리는 일반적인 조리법을 가정한 참고값이라 브랜드·양에 따라 달라질 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "찜한 메뉴만 모아 보거나 그 안에서 뽑을 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "결과 카드나 목록의 ❤️를 누르면 찜한 메뉴에 담기고, ‘내 찜·기록’의 찜한 메뉴 탭에서 모아 볼 수 있습니다. 찜한 메뉴에서 뽑기를 누르면 찜한 것 중 하나를 골라 결과 카드로 보여 주고, 찜 항목을 찜에서 뻬 수도 있습니다. 찜은 최대 60개까지 브라우저 localStorage에만 저장됩니다."
+          }
+        },
         {
           "@type": "Question",
           "name": "메뉴가 정말 무작위로 뽑히나요?",
@@ -242,7 +269,7 @@
       </div>
       <p class="eyebrow">회원가입 없이 · 무료 · 3초 결정</p>
       <h1>오늘 뭐 먹지?</h1>
-      <p class="lede">점심도, 카페도, 야식도. 조건만 고르면 메뉴는 알아서 정해집니다.</p>
+      <p class="lede">점심도, 카페도, 야식도. 빼고 싶은 재료만 빼고, 조건만 고르면 메뉴는 알아서 정해집니다.</p>
     </section>
 
     <!-- ===================== 메뉴 뽑기 앱 ===================== -->
@@ -373,15 +400,38 @@
       <!-- 결과 -->
       <div class="result-slot" id="result-slot" aria-live="polite"></div>
 
-      <!-- 최근 기록 -->
-      <section class="history" aria-labelledby="history-title">
-        <div class="history__head">
-          <h3 id="history-title">최근 결정 기록</h3>
-          <button type="button" class="linkbtn" id="history-clear" data-act="history-clear">기록 지우기</button>
+      <!-- 내 찜·기록 -->
+      <section class="mypanel" aria-labelledby="mypanel-title">
+        <div class="mypanel__head">
+          <h3 id="mypanel-title">내 찜·기록</h3>
+          <div class="mypanel__tabs" role="tablist" aria-label="찜한 메뉴와 최근 기록">
+            <button type="button" class="mypanel__tab is-active" id="panel-tab-fav" role="tab"
+                    aria-selected="true" aria-controls="panel-fav"
+                    data-act="panel-tab" data-tab="favorites">❤️ 찜한 메뉴 <span id="fav-count">0</span></button>
+            <button type="button" class="mypanel__tab" id="panel-tab-history" role="tab"
+                    aria-selected="false" aria-controls="panel-history"
+                    data-act="panel-tab" data-tab="history">🗓️ 최근 기록 <span id="history-count">0</span></button>
+          </div>
         </div>
-        <p class="history__empty" id="history-empty">아직 결정한 메뉴가 없어요. ‘이걸로 결정!’을 누르면 여기에 쌓입니다.</p>
-        <ul class="history__list" id="history-list"><!-- 기록은 app.js가 그립니다 --></ul>
-        <p class="history__note">기록은 이 브라우저에만 저장되고 서버로 전송되지 않습니다.</p>
+
+        <div class="mypanel__panel" id="panel-fav" role="tabpanel" aria-labelledby="panel-tab-fav">
+          <p class="mypanel__empty" id="fav-empty">아직 찜한 메뉴가 없어요. 결과 카드나 목록의 ❤️를 누르면 여기에 모여요.</p>
+          <ul class="fav-list" id="fav-list"><!-- 찜한 메뉴는 app.js가 그립니다 --></ul>
+          <div class="mypanel__actions">
+            <button type="button" class="btn btn--primary btn--sm" id="fav-draw" data-act="fav-draw">❤️ 찜한 메뉴에서 뽑기</button>
+            <button type="button" class="linkbtn" id="fav-clear" data-act="fav-clear">찜 비우기</button>
+          </div>
+        </div>
+
+        <div class="mypanel__panel" id="panel-history" role="tabpanel" aria-labelledby="panel-tab-history" hidden>
+          <p class="history__empty" id="history-empty">아직 결정한 메뉴가 없어요. ‘이걸로 결정!’을 누르면 여기에 쌓입니다.</p>
+          <ul class="history__list" id="history-list"><!-- 기록은 app.js가 그립니다 --></ul>
+          <div class="mypanel__actions">
+            <button type="button" class="linkbtn" id="history-clear" data-act="history-clear">기록 지우기</button>
+          </div>
+        </div>
+
+        <p class="mypanel__note">찜과 기록은 이 브라우저(localStorage)에만 저장되고 서버로 전송되지 않습니다.</p>
       </section>
 
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
@@ -402,12 +452,12 @@
         <li class="step">
           <span class="step__num">1</span>
           <h3>카테고리와 조건을 고르세요</h3>
-          <p>점심·음료·저녁·야식·술안주 중 하나를 누르고, 오늘 기분에 맞는 상황·기분 칩(해장·혼밥·다이어트/가벼운·비 오는 날·매운 거·든든한·달달한·술안주)과 예산 칩을 골라 후보를 좁힙니다. 후보 수는 실시간으로 줄어듭니다.</p>
+          <p>점심·음료·저녁·야식·술안주 중 하나를 누르고, 오늘 기분에 맞는 상황·기분 칩(해장·혼밥·다이어트/가벼운·비 오는 날·매운 거·든든한·달달한·술안주)과 예산 칩을 골라 후보를 좁힙니다. <strong>‘빼고 싶어요’ 줄</strong>에서 해산물 빼고·고기 빼고·매운 거 빼고·면·밀가루 빼고·유제품 빼고·계란 빼고를 고르면 그 재료가 든 메뉴는 후보에서 빠집니다. 후보 수는 실시간으로 줄어듭니다.</p>
         </li>
         <li class="step">
           <span class="step__num">2</span>
           <h3>뽑기 또는 월드컵을 시작하세요</h3>
-          <p>랜덤 뽑기는 슬롯이 돌다가 한 개를 골라 줍니다. 결과 카드에는 그 메뉴에 어울리는 음료·디저트 페어링도 함께 추천해요. 월드컵은 두 후보씩 직접 고르며 16강부터 결승까지 진행합니다.</p>
+          <p>랜덤 뽑기는 슬롯이 돌다가 한 개를 골라 줍니다. 결과 카드에는 메뉴별 대략적인 <strong>칼로리 범위</strong>와 <strong>🛵 배달 추천 · 🍽️ 매장 식사 · 🏠 집밥·간편</strong> 배지, 들어간 재료, 어울리는 음료·디저트 페어링이 함께 나와 고를 때 바로 판단할 수 있어요. 마음에 드는 메뉴는 <strong>❤️ 즐겨찾기</strong>로 담아 두고 ‘내 찜·기록’에서 모아 보거나 그 안에서 뽑을 수 있습니다. 월드컵은 두 후보씩 직접 고르며 16강부터 결승까지 진행합니다.</p>
         </li>
         <li class="step">
           <span class="step__num">3</span>
@@ -440,7 +490,8 @@
         </p>
         <p>
           결정한 메뉴는 ‘이걸로 결정!’으로 기록해 두세요. 다음 날 같은 메뉴가 또 나오는 일을 줄이고,
-          “어제 뭐 먹었더라”를 기억할 필요도 없어집니다. 기록은 이 브라우저에만 저장됩니다.
+          “어제 뭐 먹었더라”를 기억할 필요도 없어집니다. 자주 먹는 메뉴는 ❤️로 찜해 두면
+          ‘내 찜·기록’에서 한 번에 보고 그 안에서 뽑을 수 있습니다. 찜과 기록은 이 브라우저에만 저장됩니다.
         </p>
       </div>
     </section>
@@ -620,6 +671,18 @@
           <p class="faq-a">결과 카드의 ‘네이버 지도 근처 검색’, ‘카카오맵 근처 검색’ 버튼을 누르면 고른 메뉴 이름과 맛집(음료는 카페) 검색어로 새 창이 열리고, 지도 서비스가 내 위치 기준 주변 결과를 보여 줍니다.</p>
         </details>
         <details>
+          <summary>‘빼고 싶어요’ 제외 필터는 어떻게 쓰나요?</summary>
+          <p class="faq-a">해산물 빼고·고기 빼고·매운 거 빼고·면·밀가루 빼고·유제품 빼고·계란 빼고 중에서 고르면, 그 재료가 들어간 메뉴가 후보에서 빠집니다. 273종 모든 메뉴에 들어간 재료를 표시해 두어 칩 하나로 바로 걸러집니다. 여러 개를 고르면 모두 빼고(AND) 남은 메뉴만 후보가 되고, 상황·기분·예산 필터와도 함께 적용됩니다. 음료 탭에서는 우유 빼고·카페인 빼고를 고를 수 있어요. 알레르기·식단 참고용이며, 조리 방식이나 매장에 따라 실제 재료는 다를 수 있습니다.</p>
+        </details>
+        <details>
+          <summary>표시되는 칼로리와 배달·매장 배지는 정확한가요?</summary>
+          <p class="faq-a">칼로리는 1인분(음료는 1잔) 기준의 대략적인 범위로, 일반적인 조리법을 가정한 참고값입니다. 브랜드·양·조리법에 따라 달라질 수 있으니 식단 관리의 정확한 근거로 쓰기는 어렵습니다. 🛵 배달 추천은 배달로 주문하는 일이 많은 메뉴, 🍽️ 매장 식사는 매장에서 먹는 게 일반적인 메뉴, 🏠 집밥·간편은 집이나 편의점에서 간단히 해결하기 좋은 메뉴를 뜻합니다.</p>
+        </details>
+        <details>
+          <summary>찜(즐겨찾기)은 어떻게 쓰고 어디에 저장되나요?</summary>
+          <p class="faq-a">결과 카드나 목록의 ❤️를 누르면 찜한 메뉴로 담기고, ‘내 찜·기록’의 찜한 메뉴 탭에 모입니다. 찜한 메뉴에서 바로 뽑기로 하나를 고르거나, 찜 항목을 눌러 결과 카드를 다시 열거나, 찜에서 뻬 수 있습니다. 찜은 최대 60개까지 이 브라우저 localStorage에만 저장되고 서버로 전송되지 않습니다.</p>
+        </details>
+        <details>
           <summary>‘어제 뽑은 메뉴 제외’는 어떻게 동작하나요?</summary>
           <p class="faq-a">이 브라우저에 저장된 최근 결정 기록을 읽어, 어제와 오늘 뽑은 메뉴를 후보에서 뺍니다. 자정을 기준으로 계산하며, 기록은 서버가 아니라 브라우저 저장소(localStorage)에만 남습니다.</p>
         </details>
@@ -712,9 +775,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/menu-data.js?v=10"></script>
-<script src="assets/picker-core.js?v=10"></script>
-<script src="assets/app.js?v=10"></script>
+<script src="assets/menu-data.js?v=11"></script>
+<script src="assets/picker-core.js?v=11"></script>
+<script src="assets/app.js?v=11"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');

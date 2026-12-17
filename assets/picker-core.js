@@ -79,6 +79,10 @@
     if (kind === "temp") {
       return item.temp === "both" || item.temp === value;
     }
+    if (kind === "exclude") {
+      /* 제외 칩: 그 재료가 들어간 메뉴면 탈락 */
+      return (item.ex || []).indexOf(value) === -1;
+    }
     if (kind === "budget") {
       var opt = null;
       (def.options || []).forEach(function (o) { if (o.value === value) opt = o; });
@@ -102,6 +106,14 @@
       if (key === skipKey) continue;
       var values = filters[key];
       if (!values || !values.length) continue;
+      var def = groupValues(category, key);
+      if (def && def.kind === "exclude") {
+        /* 제외 칩은 AND: 고른 재료가 하나라도 들어 있으면 탈락 */
+        for (var k = 0; k < values.length; k++) {
+          if (!matchesOption(item, category, key, values[k])) return false;
+        }
+        continue;
+      }
       var hit = false;
       for (var j = 0; j < values.length; j++) {
         if (matchesOption(item, category, key, values[j])) { hit = true; break; }
@@ -140,6 +152,9 @@
       }
       return ["ice", "hot"];
     }
+    if (def.kind === "exclude" || def.kind === "budget") {
+      return (def.options || []).map(function (o) { return o.value; });
+    }
     /* 태그형 그룹: 필터 정의에 옵션이 있으면 그 옵션 중 실제로 쓰이는 것만 */
     if (def.options && def.options.length) {
       var usedTag = {};
@@ -164,7 +179,7 @@
   function filterOptionList(category, key) {
     var def = groupValues(category, key);
     if (!def) return [];
-    if (def.kind === "budget" || def.kind === "temp") {
+    if (def.kind === "budget" || def.kind === "temp" || def.kind === "exclude") {
       if (def.options && def.options.length) {
         return def.options.map(function (o) {
           return { value: o.value, label: o.label };
@@ -179,11 +194,14 @@
     });
   }
 
-  /* 각 칩에 표시할 "이 칩을 고르면 몇 개" (다른 그룹 조건은 반영) */
+  /* 각 칩에 표시할 "이 칩을 고르면 몇 개" (다른 줄 조건은 반영)
+     제외 칩은 한 줄이 AND로 묶이므로 이미 고른 제외 조건까지 반영한 개수를 보여 줍니다. */
   function optionCounts(items, category, filters, key, excludeIds) {
     var ex = excludeIds || [];
+    var def = groupValues(category, key);
+    var sameKeySkip = (def && def.kind === "exclude") ? null : key;
     var base = items.filter(function (it) {
-      return ex.indexOf(it.id) === -1 && matchesFilters(it, category, filters, key);
+      return ex.indexOf(it.id) === -1 && matchesFilters(it, category, filters, sameKeySkip);
     });
     var counts = {};
     filterOptionList(category, key).forEach(function (opt) {
@@ -200,6 +218,65 @@
       n += (filters[k] || []).length;
     });
     return n;
+  }
+
+  /* ---------- 칼로리 · 식사 형태 · 들어간 재료 ----------
+     칼로리는 1인분(음료는 1잔) 기준 대략적인 범위로 참고용입니다. */
+  var FORMS = {
+    delivery: { key: "delivery", emoji: "🛵", label: "배달 추천", short: "배달" },
+    dine: { key: "dine", emoji: "🍽️", label: "매장 식사", short: "매장" },
+    home: { key: "home", emoji: "🏠", label: "집밥·간편", short: "집밥" }
+  };
+
+  var EXCLUDE_META = {
+    seafood: { emoji: "🐟", label: "해산물" },
+    meat: { emoji: "🥩", label: "고기" },
+    spicy: { emoji: "🌶️", label: "매운맛" },
+    noodle: { emoji: "🍜", label: "면·밀가루" },
+    dairy: { emoji: "🥛", label: "유제품" },
+    egg: { emoji: "🥚", label: "계란" },
+    caffeine: { emoji: "☕", label: "카페인" }
+  };
+
+  function kcalLabel(item) {
+    if (!item || !item.kcal || item.kcal.length < 2) return "";
+    if (item.kcal[0] === item.kcal[1]) return "약 " + comma(item.kcal[0]) + "kcal";
+    return "약 " + comma(item.kcal[0]) + "~" + comma(item.kcal[1]) + "kcal";
+  }
+
+  function formInfo(item) {
+    return (item && FORMS[item.form]) || null;
+  }
+
+  function formLabel(item) {
+    var f = formInfo(item);
+    return f ? f.emoji + " " + f.label : "";
+  }
+
+  /* 그 메뉴에 들어간(제외 칩이 반응하는) 재료 목록 */
+  function ingredients(item) {
+    var list = (item && item.ex) || [];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var meta = EXCLUDE_META[list[i]];
+      if (meta) out.push(meta);
+    }
+    return out;
+  }
+
+  function ingredientsLine(item) {
+    return ingredients(item).map(function (m) { return m.emoji + " " + m.label; }).join(" · ");
+  }
+
+  /* 목록 한 줄에 쓰는 요약: "한식 · 8,000~10,000원 · 약 400~650kcal" */
+  function metaLine(item) {
+    var parts = [];
+    if (item && item.group) parts.push(item.group);
+    var price = priceLabel(item);
+    if (price) parts.push(price);
+    var kcal = kcalLabel(item);
+    if (kcal) parts.push(kcal);
+    return parts.join(" · ");
   }
 
   /* ---------- 무작위 ---------- */
@@ -789,6 +866,8 @@
     if (it.group) meta.push(it.group);
     var price = priceLabel(it);
     if (price) meta.push(price);
+    var kcal = kcalLabel(it);
+    if (kcal) meta.push(kcal);
     return {
       badge: "오늘 뭐 먹지?",
       kicker: cat.resultLabel || "오늘의 메뉴",
@@ -796,6 +875,10 @@
       name: it.name || "",
       group: it.group || "",
       price: price,
+      kcal: kcal,
+      form: formLabel(it),
+      ingredients: ingredientsLine(it),
+      badges: [formLabel(it), ingredientsLine(it)].filter(Boolean).join(" · "),
       meta: meta.join(" · "),
       note: it.note || "",
       pairingText: pairingSentence(cat, it),
@@ -825,16 +908,56 @@
   }
 
   function shareText(category, item, url) {
+    var kcal = kcalLabel(item);
     var lines = [
       "🍽️ 오늘 " + category.shareLabel + " 결정 완료!",
-      item.emoji + " " + item.name + " (" + item.group + " · " + priceLabel(item) + ")",
+      item.emoji + " " + item.name + " (" + item.group + " · " + priceLabel(item) + (kcal ? " · " + kcal : "") + ")",
       "왜? " + item.note,
       "짝: " + item.pairing
     ];
+    var form = formLabel(item);
+    if (form) lines.push("어디서? " + form);
     var pair = pairingSentence(category, item);
     if (pair) lines.push("함께: " + pair);
     lines.push("", "눈 감고 눌러도 3초 만에 정해지는 메뉴 뽑기 👇", url || "https://today-food-pick.github.io/");
     return lines.join("\n");
+  }
+
+  /* ---------- 즐겨찾기(찜) ----------
+     저장은 브라우저 localStorage에서 하고, 여기서는 목록을 다루는 순수 함수만 둡니다.
+     [{ id, name, emoji, category, at }] 모양으로, 최근에 찜한 것이 앞에 옵니다. */
+  function isFavorite(favorites, categoryId, itemId) {
+    return (favorites || []).some(function (f) {
+      return f && f.id === itemId && f.category === categoryId;
+    });
+  }
+
+  function toggleFavorite(favorites, item, categoryId, nowIso, max) {
+    var limit = max || 60;
+    var list = (favorites || []).filter(function (f) { return f && f.id && f.category; });
+    if (!item || !item.id) return list;
+    if (isFavorite(list, categoryId, item.id)) return removeFavorite(list, categoryId, item.id);
+    var entry = {
+      id: item.id,
+      name: item.name,
+      emoji: item.emoji || "🍽️",
+      category: categoryId,
+      at: nowIso || new Date().toISOString()
+    };
+    return [entry].concat(list).slice(0, limit);
+  }
+
+  function removeFavorite(favorites, categoryId, itemId) {
+    return (favorites || []).filter(function (f) {
+      return !(f && f.id === itemId && f.category === categoryId);
+    });
+  }
+
+  /* 찜 목록을 현재 카테고리 것만 (또는 전체) */
+  function favoriteItems(favorites, categoryId) {
+    return (favorites || []).filter(function (f) {
+      return f && (!categoryId || f.category === categoryId);
+    });
   }
 
   /* ---------- 쿼리 파라미터 ---------- */
@@ -861,6 +984,18 @@
     findItemAnywhere: findItemAnywhere,
     priceLabel: priceLabel,
     comma: comma,
+    kcalLabel: kcalLabel,
+    formInfo: formInfo,
+    formLabel: formLabel,
+    ingredients: ingredients,
+    ingredientsLine: ingredientsLine,
+    metaLine: metaLine,
+    FORMS: FORMS,
+    EXCLUDE_META: EXCLUDE_META,
+    isFavorite: isFavorite,
+    toggleFavorite: toggleFavorite,
+    removeFavorite: removeFavorite,
+    favoriteItems: favoriteItems,
     optionValues: optionValues,
     filterOptionList: filterOptionList,
     optionCounts: optionCounts,

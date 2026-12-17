@@ -12,7 +12,9 @@
   var SITE_URL = "https://today-food-pick.github.io/";
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
+  var LS_FAVORITES = "menuPicker.favorites.v1";
   var MAX_HISTORY = 12;
+  var MAX_FAVORITES = 60;
 
   var state = {
     categoryId: "lunch",
@@ -20,6 +22,10 @@
     excludeRecent: true,
     mode: "random",
     history: [],
+    favorites: [],
+    panelTab: "favorites",
+    favClearArmed: false,
+    favClearTimer: null,
     pool: [],
     lastResult: null,
     lastResultCategory: null,
@@ -90,6 +96,29 @@
     lsSet(LS_HISTORY, JSON.stringify(state.history));
   }
 
+  /* 찜은 [{ id, name, emoji, category, at }] 로 저장합니다. 지금 데이터에 없는 메뉴는 버립니다. */
+  function loadFavorites() {
+    var raw = lsGet(LS_FAVORITES);
+    if (!raw) return [];
+    try {
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      var seen = {};
+      return arr.filter(function (f) {
+        if (!f || !f.id || !f.category) return false;
+        if (!Core.itemById(f.category, f.id)) return false;
+        var key = f.category + ":" + f.id;
+        if (seen[key]) return false;
+        seen[key] = 1;
+        return true;
+      }).slice(0, MAX_FAVORITES);
+    } catch (e) { return []; }
+  }
+
+  function saveFavorites() {
+    lsSet(LS_FAVORITES, JSON.stringify(state.favorites));
+  }
+
   function loadPrefs() {
     var raw = lsGet(LS_PREFS);
     if (!raw) return null;
@@ -151,7 +180,8 @@
   /* ---------- 렌더: 필터 ---------- */
   function chipMarkup(cat, def, opt, active, count, forceEnable) {
     var disabled = count === 0 && !active && !forceEnable;
-    return '<button type="button" class="chip' + (active ? " is-active" : "") + (count === 0 ? " is-empty" : "") + '"' +
+    return '<button type="button" class="chip' + (def.kind === "exclude" ? " chip--exclude" : "") +
+      (active ? " is-active" : "") + (count === 0 ? " is-empty" : "") + '"' +
       ' data-act="filter" data-group="' + esc(def.key) + '" data-value="' + esc(opt.value) + '"' +
       ' aria-pressed="' + (active ? "true" : "false") + '"' +
       (disabled ? " disabled" : "") + ">" +
@@ -315,6 +345,10 @@
     var coupang = Core.coupangSearchUrl(item);
     var tags = (item.tags || []).slice(0, 3).join(" · ");
     var tasteLabel = cat.id === "drinks" ? "이런 맛이에요" : "이런 날 좋아요";
+    var kcal = Core.kcalLabel(item);
+    var form = Core.formLabel(item);
+    var ingr = Core.ingredientsLine(item);
+    var fav = Core.isFavorite(state.favorites, cat.id, item.id);
     return '' +
       '<article class="result-card" data-item="' + esc(item.id) + '">' +
         '<div class="result-card__top">' +
@@ -323,12 +357,17 @@
             '<p class="result-card__kicker">' + esc(cat.resultLabel) + "</p>" +
             "<h3>" + esc(item.name) + "</h3>" +
             '<p class="result-card__meta"><span class="pill">' + esc(item.group) + "</span>" +
+              (kcal ? '<span class="pill pill--kcal">' + esc(kcal) + "</span>" : "") +
+              (form ? '<span class="pill pill--form">' + esc(form) + "</span>" : "") +
               "<span>" + esc(Core.priceLabel(item)) + "</span></p>" +
           "</div>" +
         "</div>" +
         '<p class="result-card__note">“' + esc(item.note) + "”</p>" +
         '<dl class="result-facts">' +
           "<div><dt>" + esc(cat.pairingLabel) + "</dt><dd>" + esc(item.pairing) + "</dd></div>" +
+          "<div><dt>칼로리(대략)</dt><dd>" + esc(kcal || "-") + " <small>참고용</small></dd></div>" +
+          "<div><dt>식사 형태</dt><dd>" + esc(form || "-") + "</dd></div>" +
+          (ingr ? "<div><dt>들어간 재료</dt><dd>" + esc(ingr) + "</dd></div>" : "") +
           "<div><dt>" + tasteLabel + "</dt><dd>" + esc(tags) + "</dd></div>" +
         "</dl>" +
         pairingMarkup(cat, item) +
@@ -344,6 +383,8 @@
           '<p class="result-card__coupangnote">집에서 해먹고 싶은 날, 쿠팡에서 재료를 찾아보세요.</p>' +
         "</div>" +
         '<div class="result-card__actions">' +
+          '<button type="button" class="btn btn--fav' + (fav ? " is-on" : "") + '" data-act="fav-toggle" data-cat="' + esc(cat.id) + '" data-id="' + esc(item.id) + '"' +
+            ' aria-pressed="' + (fav ? "true" : "false") + '">' + (fav ? "❤️ 찜한 메뉴" : "❤️ 즐겨찾기") + "</button>" +
           (confirmed
             ? '<span class="saved-badge">✓ 기록에 저장됨</span>'
             : '<button type="button" class="btn btn--primary" data-act="confirm">✅ 이걸로 결정!</button>') +
@@ -426,14 +467,16 @@
       '<button type="button" class="cup-card" data-act="cup-pick" data-side="0">' +
         '<span class="cup-card__emoji" aria-hidden="true">' + a.emoji + "</span>" +
         '<span class="cup-card__name">' + esc(a.name) + "</span>" +
-        '<span class="cup-card__meta">' + esc(a.group) + " · " + esc(Core.priceLabel(a)) + "</span>" +
+        '<span class="cup-card__meta">' + esc(a.group) + " · " + esc(Core.priceLabel(a)) + " · " + esc(Core.kcalLabel(a)) + "</span>" +
+        '<span class="cup-card__form">' + esc(Core.formLabel(a)) + "</span>" +
         '<span class="cup-card__pick">이걸로</span>' +
       "</button>" +
       '<span class="cup-vs-label" aria-hidden="true">VS</span>' +
       '<button type="button" class="cup-card" data-act="cup-pick" data-side="1">' +
         '<span class="cup-card__emoji" aria-hidden="true">' + b.emoji + "</span>" +
         '<span class="cup-card__name">' + esc(b.name) + "</span>" +
-        '<span class="cup-card__meta">' + esc(b.group) + " · " + esc(Core.priceLabel(b)) + "</span>" +
+        '<span class="cup-card__meta">' + esc(b.group) + " · " + esc(Core.priceLabel(b)) + " · " + esc(Core.kcalLabel(b)) + "</span>" +
+        '<span class="cup-card__form">' + esc(Core.formLabel(b)) + "</span>" +
         '<span class="cup-card__pick">이걸로</span>' +
       "</button>" +
       '<p class="cup-hint">마음에 드는 쪽을 탭하세요</p>'
@@ -502,6 +545,177 @@
     renderCup();
   }
 
+  /* ---------- 렌더: 찜·기록 패널 ---------- */
+  function favBtn(catId, item, cls) {
+    if (!item || !item.id) return "";
+    var on = Core.isFavorite(state.favorites, catId, item.id);
+    return '<button type="button" class="fav-btn' + (cls ? " " + cls : "") + (on ? " is-on" : "") + '"' +
+      ' data-act="fav-toggle" data-cat="' + esc(catId) + '" data-id="' + esc(item.id) + '"' +
+      ' aria-pressed="' + (on ? "true" : "false") + '"' +
+      ' aria-label="' + esc(item.name) + (on ? " 찜에서 빼기" : " 즐겨찾기에 담기") + '"' +
+      ' title="' + (on ? "찜에서 빼기" : "즐겨찾기") + '">' + (on ? "❤️" : "🤍") + "</button>";
+  }
+
+  function renderPanel() {
+    var favOn = state.panelTab !== "history";
+    show($("panel-fav"), favOn);
+    show($("panel-history"), !favOn);
+    ["panel-tab-fav", "panel-tab-history"].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      var isFav = id === "panel-tab-fav";
+      el.setAttribute("aria-selected", isFav === favOn ? "true" : "false");
+      toggleClass(el, "is-active", isFav === favOn);
+    });
+  }
+
+  function renderFavorites() {
+    var list = $("fav-list");
+    var empty = $("fav-empty");
+    txt($("fav-count"), String(state.favorites.length));
+    txt($("history-count"), String(state.history.length));
+    if (!list) return;
+    if (!state.favorites.length) {
+      html(list, "");
+      show(empty, true);
+      return;
+    }
+    show(empty, false);
+    html(list, state.favorites.map(function (f) {
+      var cat = Core.categoryById(f.category);
+      var item = Core.itemById(f.category, f.id);
+      var label = cat ? cat.short : f.category;
+      var meta = item ? Core.metaLine(item) : label;
+      var badge = item ? Core.formLabel(item) : "";
+      return '<li class="fav-item">' +
+        '<button type="button" class="fav-item__body" data-act="fav-open" data-cat="' + esc(f.category) + '" data-id="' + esc(f.id) + '">' +
+          '<span class="fav-item__emoji" aria-hidden="true">' + esc(item ? item.emoji : "🍽️") + "</span>" +
+          '<span class="fav-item__text"><b>' + esc(f.name) + "</b>" +
+            "<small>" + esc(meta) + (badge ? " · " + esc(badge) : "") + "</small></span>" +
+        "</button>" +
+        favBtn(f.category, item || { id: f.id, name: f.name }) +
+      "</li>";
+    }).join(""));
+  }
+
+  function setPanelTab(tab) {
+    state.panelTab = tab === "history" ? "history" : "favorites";
+    renderPanel();
+  }
+
+  function openSavedItem(catId, itemId) {
+    var item = Core.itemById(catId, itemId);
+    var cat = Core.categoryById(catId);
+    if (!item || !cat) return;
+    if (catId !== state.categoryId) setCategory(catId, { keepResult: true });
+    state.confirmedKey = Core.isFavorite(state.favorites, catId, itemId) ? null : state.confirmedKey;
+    if (state.history.some(function (h) { return h.id === itemId && h.category === catId; })) {
+      state.confirmedKey = catId + ":" + itemId;
+    }
+    showResult(item, { category: cat, confirmed: state.confirmedKey === catId + ":" + itemId, scroll: true });
+    updateUrl(itemId);
+  }
+
+  function toggleFav(catId, itemId) {
+    var found = Core.findItemAnywhere(itemId);
+    if (!found) return;
+    var id = found.category.id;
+    var wasOn = Core.isFavorite(state.favorites, id, itemId);
+    state.favorites = Core.toggleFavorite(state.favorites, found.item, id, new Date().toISOString(), MAX_FAVORITES);
+    saveFavorites();
+    renderFavorites();
+    renderHistory();
+    renderWeek();
+    renderVote();
+    if (state.lastResult) {
+      showResult(state.lastResult, {
+        category: Core.categoryById(state.lastResultCategory) || category(),
+        confirmed: state.confirmedKey === state.lastResultCategory + ":" + state.lastResult.id
+      });
+    }
+    toast(wasOn ? "찜에서 뺐어요" : "❤️ " + found.item.name + " 찜했어요");
+  }
+
+  function removeFav(catId, itemId) {
+    var before = state.favorites.length;
+    state.favorites = Core.removeFavorite(state.favorites, catId, itemId);
+    if (state.favorites.length === before) return;
+    saveFavorites();
+    renderFavorites();
+    renderHistory();
+    renderWeek();
+    renderVote();
+    if (state.lastResult) {
+      showResult(state.lastResult, {
+        category: Core.categoryById(state.lastResultCategory) || category(),
+        confirmed: state.confirmedKey === state.lastResultCategory + ":" + state.lastResult.id
+      });
+    }
+    toast("찜에서 뺐어요");
+  }
+
+  function clearFavorites() {
+    var btn = $("fav-clear");
+    if (!state.favorites.length) {
+      toast("찜한 메뉴가 없어요");
+      return;
+    }
+    if (!state.favClearArmed) {
+      state.favClearArmed = true;
+      if (btn) btn.textContent = "정말 비울까요?";
+      if (hasTimeout()) {
+        window.clearTimeout(state.favClearTimer);
+        state.favClearTimer = window.setTimeout(function () {
+          state.favClearArmed = false;
+          if (btn) btn.textContent = "찜 비우기";
+        }, 4000);
+      }
+      return;
+    }
+    state.favorites = [];
+    state.favClearArmed = false;
+    if (hasTimeout()) window.clearTimeout(state.favClearTimer);
+    if (btn) btn.textContent = "찜 비우기";
+    saveFavorites();
+    renderFavorites();
+    renderHistory();
+    renderWeek();
+    renderVote();
+    if (state.lastResult) {
+      showResult(state.lastResult, {
+        category: Core.categoryById(state.lastResultCategory) || category(),
+        confirmed: state.confirmedKey === state.lastResultCategory + ":" + state.lastResult.id
+      });
+    }
+    toast("찜을 비웠어요");
+  }
+
+  /* 찜한 메뉴 중 하나를 뽑아 결과 카드로 보여 줍니다. */
+  function drawFromFavorites() {
+    if (!state.favorites.length) {
+      toast("찜한 메뉴가 없어요. 결과 카드의 ❤️를 눌러 담아 보세요");
+      return;
+    }
+    var entry = Core.pickRandom(state.favorites, Math.random);
+    var found = entry && Core.findItemAnywhere(entry.id);
+    if (!found || found.category.id !== entry.category) {
+      toast("찜한 메뉴 정보를 찾지 못했어요");
+      return;
+    }
+    if (found.category.id !== state.categoryId) {
+      state.categoryId = found.category.id;
+      state.cupActive = false;
+      state.tournament = null;
+      savePrefs();
+    }
+    state.mode = "random";
+    renderAll();
+    state.confirmedKey = null;
+    showResult(found.item, { category: found.category, scroll: true });
+    updateUrl(found.item.id);
+    toast("찜한 메뉴에서 " + found.item.name + " 뽑았어요 ❤️");
+  }
+
   /* ---------- 렌더: 기록 ---------- */
   function renderHistory() {
     var list = $("history-list");
@@ -523,7 +737,8 @@
           '<span class="history__text"><b>' + esc(h.name) + "</b>" +
             '<span class="history__meta">' + esc(label) + " · " + esc(Core.historyLabel(h.at, now)) + "</span></span>" +
           '<span class="history__go" aria-hidden="true">→</span>' +
-        "</button></li>";
+        "</button>" + favBtn(h.category, Core.itemById(h.category, h.id) || { id: h.id, name: h.name }, "fav-btn--row") +
+        "</li>";
     }).join(""));
     if (state.clearArmed) {
       txt($("history-clear"), "정말 지울까요?");
@@ -552,6 +767,7 @@
     if (btn) btn.textContent = "기록 지우기";
     saveHistory();
     renderHistory();
+    renderFavorites();
     renderFilters();
     renderPool();
     renderRandomIdle();
@@ -574,6 +790,7 @@
     state.confirmedKey = cat.id + ":" + item.id;
     saveHistory();
     renderHistory();
+    renderFavorites();
     showResult(item, { confirmed: true });
     renderFilters();
     renderPool();
@@ -648,7 +865,9 @@
         '<span class="vote-item__num" aria-hidden="true">' + (i + 1) + "</span>" +
         '<span class="vote-item__emoji" aria-hidden="true">' + it.emoji + "</span>" +
         '<span class="vote-item__body"><b>' + esc(it.name) + "</b>" +
-          "<small>" + esc(it.group) + " · " + esc(Core.priceLabel(it)) + "</small></span>" +
+          "<small>" + esc(it.group) + " · " + esc(Core.priceLabel(it)) + " · " + esc(Core.kcalLabel(it)) + "</small>" +
+          "<small class=\"vote-item__form\">" + esc(Core.formLabel(it)) + "</small></span>" +
+        favBtn(state.voteCategory, it, "fav-btn--row") +
         "</li>";
     }).join("");
     html(slot,
@@ -730,7 +949,9 @@
         '<span class="week-row__date">' + esc(d.monthDay) + "</span>" +
         '<span class="week-row__emoji" aria-hidden="true">' + d.item.emoji + "</span>" +
         '<span class="week-row__body"><b>' + esc(d.item.name) + "</b>" +
-          "<small>" + esc(d.item.group) + " · " + esc(Core.priceLabel(d.item)) + "</small></span>" +
+          "<small>" + esc(d.item.group) + " · " + esc(Core.priceLabel(d.item)) + " · " + esc(Core.kcalLabel(d.item)) + "</small>" +
+          "<small class=\"week-row__form\">" + esc(Core.formLabel(d.item)) + "</small></span>" +
+        favBtn("lunch", d.item, "fav-btn--row") +
         '<button type="button" class="week-row__again" data-act="week-redraw" data-index="' + i + '"' +
           ' aria-label="' + esc(d.day) + '요일 메뉴 다시 뽑기" title="다시 뽑기">🔄</button>' +
       "</li>";
@@ -937,6 +1158,11 @@
       ctx.fillStyle = "#e7faf2";
       ctx.fill();
       drawCardText(ctx, d.meta, cx, py + 626 + metaH / 2, { size: metaSize, weight: 800, color: "#1f6b52" });
+    }
+
+    /* 식사 형태 · 들어간 재료 한 줄 (칼로리와 함께 고를 때 바로 판단되도록) */
+    if (d.badges) {
+      drawCardText(ctx, d.badges, cx, py + 706, { size: Math.round(W * 0.030), weight: 700, color: "#7e6369" });
     }
 
     /* 점선 구분 */
@@ -1209,6 +1435,8 @@
     renderFilters();
     renderPool();
     renderMode();
+    renderFavorites();
+    renderPanel();
     renderHistory();
     renderWeek();
     var toggle = $("exclude-recent");
@@ -1273,6 +1501,18 @@
       startCup();
     } else if (act === "history-clear") {
       clearHistory();
+    } else if (act === "fav-toggle") {
+      toggleFav(el.getAttribute("data-cat") || state.categoryId, el.getAttribute("data-id"));
+    } else if (act === "fav-remove") {
+      removeFav(el.getAttribute("data-cat"), el.getAttribute("data-id"));
+    } else if (act === "fav-open") {
+      openSavedItem(el.getAttribute("data-cat"), el.getAttribute("data-id"));
+    } else if (act === "fav-draw") {
+      drawFromFavorites();
+    } else if (act === "fav-clear") {
+      clearFavorites();
+    } else if (act === "panel-tab") {
+      setPanelTab(el.getAttribute("data-tab"));
     } else if (act === "history-item") {
       var catId = el.getAttribute("data-cat");
       var itemId = el.getAttribute("data-id");
@@ -1325,6 +1565,7 @@
       });
     }
     state.history = loadHistory();
+    state.favorites = loadFavorites();
 
     var deepItem = applyQuery();
 
@@ -1364,6 +1605,14 @@
     drawVote: drawVote,
     copyVote: copyVote,
     clearVote: clearVote,
+    drawFromFavorites: drawFromFavorites,
+    toggleFav: toggleFav,
+    removeFav: removeFav,
+    clearFavorites: clearFavorites,
+    setPanelTab: setPanelTab,
+    openSavedItem: openSavedItem,
+    loadFavorites: loadFavorites,
+    MAX_FAVORITES: MAX_FAVORITES,
     drawWeek: drawWeek,
     redrawWeek: redrawWeek,
     copyWeek: copyWeek,
