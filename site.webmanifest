@@ -1,0 +1,32 @@
+{
+  "name": "오늘 뭐 먹지? — 머니랩",
+  "short_name": "오늘 뭐 먹지",
+  "description": "점심·음료·야식 메뉴를 조건 필터와 랜덤 뽑기, 16강 월드컵으로 정하는 무료 웹 앱",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF9F5",
+  "theme_color": "#FF6B8B",
+  "categories": [
+    "food",
+    "lifestyle",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "assets/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
