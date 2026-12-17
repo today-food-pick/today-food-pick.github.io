@@ -19,7 +19,7 @@ menu-picker-site/
 ├── sitemap.xml                # 배포 URL 기준 3개 페이지
 ├── site.webmanifest           # 홈 화면 추가용 매니페스트
 ├── assets/
-│   ├── style.css              # 전체 스타일(파스텔 테마, 라이트/다크, 모바일 우선)
+│   ├── style.css              # 전체 스타일(파스텔 테마 고정, 다크 모드 미지원, 모바일 우선)
 │   ├── menu-data.js           # 메뉴 98개 데이터(점심 37·음료 27·저녁 34)
 │   ├── picker-core.js         # 필터·랜덤·토너먼트·기록 순수 로직
 │   ├── app.js                 # 화면 렌더링·이벤트·localStorage
@@ -57,7 +57,7 @@ python3 tests/verify_site.py
 
 1. 모든 페이지·자산 HTTP 200, 없는 경로 404
 2. HTML 구조, 중복 id, 메타·canonical·OG, 내부 링크, JSON-LD, 광고 슬롯
-3. CSS 중괄호·변수·다크 모드·모션 최소화, 루트 절대 경로 금지
+3. CSS 중괄호·변수·다크 모드 분기 없음(항상 라이트 파스텔)·모션 최소화, 루트 절대 경로 금지
 4. 데이터 무결성(카테고리 수량, 고유 id, 가격·태그)
 5. 로직 단위 테스트 38건 — 필터 OR/AND, 온도, 예산 구간, 최근 제외, 랜덤,
    토너먼트 16→8→4→2→1, 되돌리기, 기록, 공유 문구, 지도 URL
@@ -127,6 +127,12 @@ python3 tools/make_images.py   # og.png의 도메인 표기 갱신
 
 큐트 파스텔 테마입니다. 색을 바꿀 때는 `assets/style.css`의 `:root` 변수만 고치면
 페이지·아이콘·공유 이미지까지 같은 팔레트를 유지할 수 있습니다.
+
+기기(아이폰·맥)가 다크 모드여도 이 사이트는 **항상 밝은 파스텔 테마**로 보입니다.
+`prefers-color-scheme` 분기를 두지 않고, `:root`에 `color-scheme: light`,
+모든 HTML에 `<meta name="color-scheme" content="light">`를 둡니다.
+따라서 스타일을 바꾸면 4개 HTML의 `assets/style.css?v=N` 쿼리 숫자를 함께 올려
+Safari 캐시를 갱신하세요.
 
 | 역할 | 값 |
 | --- | --- |

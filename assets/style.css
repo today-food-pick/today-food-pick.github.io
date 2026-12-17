@@ -61,43 +61,10 @@
           "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
   --wrap: 940px;
   --spring: cubic-bezier(.34, 1.56, .64, 1);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #181114;
-    --bg-soft: #221719;
-    --surface: #251b20;
-    --surface-2: #2b1f25;
-    --ink: #fff2f5;
-    --ink-2: #efd6dc;
-    --muted: #bfa5ac;
-    --line: #3a2a31;
-    --line-strong: #4c3740;
-    --accent: #ff8fa3;
-    --accent-dark: #ffc0cd;
-    --accent-deep: #d9365e;
-    --accent-strong: #c92f54;
-    --accent-soft: #3b2028;
-    --accent-line: #5e3241;
-    --mint: #7fd8b8;
-    --mint-soft: #1c352c;
-    --mint-ink: #a8e6cf;
-    --mint-line: #2d4c40;
-    --lav: #b6a6f0;
-    --lav-soft: #2a2345;
-    --lav-ink: #d8ccf8;
-    --lav-line: #3d3260;
-    --butter: #4a3b18;
-    --butter-ink: #ffe082;
-    --butter-line: #6b5626;
-    --yellow: #ffd98a;
-    --green: #7fd8b8;
-    --green-soft: #1c352c;
-    --shadow-sm: 0 2px 6px rgba(0, 0, 0, .4);
-    --shadow: 0 12px 30px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .3);
-    --shadow-pop: 0 14px 30px rgba(0, 0, 0, .5);
-  }
+  /* 기기의 다크 모드 설정과 무관하게 항상 밝은 파스텔 테마로 고정합니다.
+     다크 모드용 색상 오버라이드는 의도적으로 두지 않습니다. */
+  color-scheme: light;
 }
 
 /* ---------- 기본 ---------- */
@@ -127,16 +94,6 @@ body {
   letter-spacing: -0.012em;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-}
-
-@media (prefers-color-scheme: dark) {
-  body {
-    background-image:
-      radial-gradient(circle, rgba(255, 143, 163, .13) 1.1px, transparent 1.2px),
-      radial-gradient(70% 42% at 50% -10%, #3a2029 0%, transparent 60%),
-      radial-gradient(42% 26% at 100% 2%, #322814 0%, transparent 62%),
-      radial-gradient(44% 28% at -2% 34%, #152c24 0%, transparent 64%);
-  }
 }
 
 img, svg { max-width: 100%; }
@@ -338,14 +295,6 @@ button { font: inherit; color: inherit; }
   text-align: center;
 }
 
-@media (prefers-color-scheme: dark) {
-  .hero {
-    background-image:
-      radial-gradient(circle, rgba(255, 143, 163, .22) 1.5px, transparent 1.6px),
-      radial-gradient(115% 120% at 50% -35%, #2c1d24 0%, #241a20 52%, #1c1418 100%);
-  }
-}
-
 /* 떠 있는 스티커 */
 .hero__deco {
   position: absolute;
@@ -423,15 +372,6 @@ button { font: inherit; color: inherit; }
     radial-gradient(90% 60% at 100% 100%, #f4fdf9 0%, transparent 60%),
     linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
   box-shadow: var(--shadow);
-}
-
-@media (prefers-color-scheme: dark) {
-  .app {
-    background:
-      radial-gradient(120% 70% at 50% 0%, #35232b 0%, transparent 55%),
-      radial-gradient(90% 60% at 100% 100%, #17332a 0%, transparent 60%),
-      linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
-  }
 }
 
 @media (min-width: 720px) {
@@ -1249,15 +1189,6 @@ button { font: inherit; color: inherit; }
   box-shadow: var(--shadow);
 }
 
-@media (prefers-color-scheme: dark) {
-  .result-card {
-    background:
-      radial-gradient(110% 100% at 100% 0%, #3a2129 0%, transparent 55%),
-      radial-gradient(80% 70% at 0% 100%, #17332a 0%, transparent 60%),
-      var(--surface);
-  }
-}
-
 .result-card__top {
   display: flex;
   align-items: center;
@@ -1398,11 +1329,6 @@ button { font: inherit; color: inherit; }
 
 .btn--naver:hover { border-color: #03c75a; background: #eafbf1; color: #0a7a3c; }
 .btn--kakao:hover { border-color: var(--butter-line); background: var(--butter); color: var(--butter-ink); }
-
-@media (prefers-color-scheme: dark) {
-  .btn--naver:hover { background: #14301f; color: #6ee39c; }
-  .btn--kakao:hover { background: #3a3218; color: #f4d95a; }
-}
 
 .result-card__actions {
   display: flex;
