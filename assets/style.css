@@ -3533,20 +3533,13 @@ button { font: inherit; color: inherit; }
 .xmas-season__snow--c { right: 5%; bottom: 20%; }
 .xmas-season__snow--d { right: 13%; top: 16%; color: #f2b9c9; font-size: .62rem; }
 
-/* 히어로 카드의 시즌 스티커 두 개 */
+/* 히어로 카드 오른쪽 위 시즌 스티커(트리). 눈송이는 리본·모임 안내 쪽에 은은하게 둡니다. */
 .hero__sticker--xmas-a {
   top: -12px;
   right: 30%;
   background: #eaf8f0;
   font-size: 1.1rem;
   animation-delay: -0.9s;
-}
-.hero__sticker--xmas-b {
-  bottom: -12px;
-  left: 30%;
-  background: #eef4fd;
-  font-size: 1rem;
-  animation-delay: -2.3s;
 }
 
 /* 모임 게임 영역의 연말 모임 한 줄 안내 */
@@ -3569,7 +3562,6 @@ button { font: inherit; color: inherit; }
   .xmas-season__badge { font-size: .74rem; padding: .32rem .7rem; }
   .xmas-season__sub { display: inline; }
   .xmas-season__snow--a, .xmas-season__snow--d { display: none; }
-  .hero__sticker--xmas-a { right: 22%; }
-  .hero__sticker--xmas-b { left: 22%; }
+  .hero__sticker--xmas-a { right: 16%; }
   .game-bar__season { font-size: .7rem; }
 }
