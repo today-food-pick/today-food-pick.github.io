@@ -1638,6 +1638,361 @@
     return lines.join("\n");
   }
 
+  /* ---------- 1차·2차 코스 뽑기 ----------
+     COURSE_DATA(상황·예산 규칙)와 기존 MENU_DATA 메뉴를 연결해
+     1차 식사 + 2차 카페·디저트/술집 조합을 만듭니다.
+     예산 비교는 두 메뉴 가격 범위의 평균(1인 기준 대략값)을 더해 합니다. */
+  function courseData() {
+    return global.COURSE_DATA || { budgets: [], secondTypes: [], situations: [] };
+  }
+
+  function courseSituations() { return courseData().situations || []; }
+  function courseBudgets() { return courseData().budgets || []; }
+  function courseSecondTypes() { return courseData().secondTypes || []; }
+
+  function courseFindById(list, id) {
+    var arr = list || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return null;
+  }
+
+  function courseSituationById(id) { return courseFindById(courseSituations(), id); }
+  function courseBudgetById(id) { return courseFindById(courseBudgets(), id); }
+  function courseSecondTypeById(id) { return courseFindById(courseSecondTypes(), id); }
+
+  function coursePriceMid(item) {
+    if (!item || !item.price || item.price.length < 2) return 0;
+    return (item.price[0] + item.price[1]) / 2;
+  }
+
+  /* 규칙 하나(카테고리 + 분류/태그)에 맞는 메뉴 행 */
+  function coursePoolMatches(rule) {
+    if (!rule || !rule.category) return [];
+    var out = [];
+    itemsOf(rule.category).forEach(function (it) {
+      if (rule.groups && rule.groups.length && rule.groups.indexOf(it.group) === -1) return;
+      if (rule.anyTags && rule.anyTags.length) {
+        var anyOk = rule.anyTags.some(function (t) { return hasTag(it, t); });
+        if (!anyOk) return;
+      }
+      if (rule.excludeTags && rule.excludeTags.some(function (t) { return hasTag(it, t); })) return;
+      out.push({ category: rule.category, item: it });
+    });
+    return out;
+  }
+
+  /* 상황의 1차 식사 후보 [{ category, item }] */
+  function courseFirstPool(situation) {
+    if (!situation) return [];
+    var out = [];
+    var seen = {};
+    (situation.firstPools || []).forEach(function (rule) {
+      coursePoolMatches(rule).forEach(function (row) {
+        var key = row.category + "." + row.item.id;
+        if (seen[key]) return;
+        seen[key] = 1;
+        out.push(row);
+      });
+    });
+    return out;
+  }
+
+  /* 2차 유형 하나의 후보 [{ category, item }] */
+  function courseSecondPool(type) {
+    if (!type) return [];
+    var out = [];
+    itemsOf(type.category).forEach(function (it) {
+      if (type.anyTags && type.anyTags.length) {
+        var anyOk = type.anyTags.some(function (t) { return hasTag(it, t); });
+        if (!anyOk) return;
+      }
+      if (type.excludeTags && type.excludeTags.some(function (t) { return hasTag(it, t); })) return;
+      out.push({ category: type.category, item: it });
+    });
+    return out;
+  }
+
+  /* 상황 하나의 모든 (1차+2차) 조합. 예산 필터 전 단계 */
+  function courseComboList(situation) {
+    if (!situation) return [];
+    var firsts = courseFirstPool(situation);
+    var seconds = [];
+    (situation.seconds || []).forEach(function (typeId) {
+      var type = courseSecondTypeById(typeId);
+      if (!type) return;
+      courseSecondPool(type).forEach(function (row) {
+        seconds.push({ type: type, category: row.category, item: row.item });
+      });
+    });
+    var out = [];
+    firsts.forEach(function (f) {
+      seconds.forEach(function (s) {
+        out.push({
+          first: f,
+          second: { category: s.category, item: s.item },
+          secondType: s.type,
+          min: f.item.price[0] + s.item.price[0],
+          max: f.item.price[1] + s.item.price[1],
+          mid: coursePriceMid(f.item) + coursePriceMid(s.item)
+        });
+      });
+    });
+    return out;
+  }
+
+  function courseInBudget(combo, budget) {
+    if (!budget) return true;
+    var min = typeof budget.min === "number" ? budget.min : 0;
+    var max = typeof budget.max === "number" ? budget.max : null;
+    if (min > 0 && combo.mid <= min) return false;
+    if (max !== null && combo.mid > max) return false;
+    return true;
+  }
+
+  /* 예산대에 맞는 조합 목록. 딱 맞는 조합이 없으면 예산 경계에 가장 가까운 조합으로 채웁니다. */
+  function courseCombos(situationId, budgetId) {
+    var situation = typeof situationId === "string" ? courseSituationById(situationId) : situationId;
+    if (!situation) return null;
+    var budget = typeof budgetId === "string" ? courseBudgetById(budgetId) : budgetId;
+    var all = courseComboList(situation);
+    if (!all.length) return { situation: situation, budget: budget || null, combos: [], relaxed: false, note: "" };
+    if (!budget) return { situation: situation, budget: null, combos: all, relaxed: false, note: "" };
+
+    var inBand = all.filter(function (c) { return courseInBudget(c, budget); });
+    if (inBand.length) {
+      return { situation: situation, budget: budget, combos: inBand, relaxed: false, note: "" };
+    }
+
+    var min = typeof budget.min === "number" ? budget.min : 0;
+    var max = typeof budget.max === "number" ? budget.max : null;
+    function distance(c) {
+      if (min > 0 && c.mid < min) return min - c.mid;
+      if (max !== null && c.mid > max) return c.mid - max;
+      return 0;
+    }
+    var best = null;
+    all.forEach(function (c) {
+      var d = distance(c);
+      if (best === null || d < best) best = d;
+    });
+    var near = all.filter(function (c) { return distance(c) <= best + 1500; });
+    return {
+      situation: situation,
+      budget: budget,
+      combos: near,
+      relaxed: true,
+      note: budget.short + " 예산에 딱 맞는 조합이 없어, 예산에 가장 가까운 조합으로 골랐어요."
+    };
+  }
+
+  /* 받침 여부에 따라 조사를 붙입니다: josa("초밥", "으로", "로") → "초밥으로" */
+  function josa(word, withBatchim, withoutBatchim) {
+    var w = String(word == null ? "" : word);
+    var s = w.replace(/[\s()·]/g, "");
+    if (!s) return w;
+    var code = s.charCodeAt(s.length - 1);
+    var batchim = code >= 0xAC00 && code <= 0xD7A3 ? (code - 0xAC00) % 28 : 0;
+    var useWith = batchim !== 0;
+    /* ㄹ 받침 뒤에는 '으로'가 아니라 '로' (서울로) */
+    if (useWith && withoutBatchim === "로" && batchim === 8) useWith = false;
+    return w + (useWith ? withBatchim : withoutBatchim);
+  }
+
+  /* 두 메뉴를 묶은 한 줄 이유 */
+  function courseReason(combo, situation) {
+    if (!combo || !combo.first || !combo.second) return "";
+    var f = combo.first.item;
+    var s = combo.second.item;
+    var typeId = combo.secondType && combo.secondType.id;
+    var sitId = (situation && situation.id) || "";
+    var spicy = hasTag(f, "매운 거") || hasTag(f, "매운맛");
+
+    if (sitId === "group" || typeId === "pub") {
+      if (spicy) {
+        return "매콤한 " + josa(f.name, "을", "를") + " 여럿이 나눠 먹고, 2차로 " + josa(s.name, "을", "를") +
+          " 곁들이면 술 한 잔이 잘 넘어가요.";
+      }
+      if (f.group === "회·초밥") {
+        return "신선한 " + josa(f.name, "으로", "로") + " 회식 분위기를 열고, 2차는 " + josa(s.name, "으로", "로") +
+          " 한 잔 곁들이는 코스예요.";
+      }
+      if (f.group === "찌개·전골") {
+        return "여럿이 둘러앉아 " + josa(f.name, "을", "를") + " 나눠 먹고, 2차로 " + josa(s.name, "을", "를") +
+          " 곁들이기 좋은 모임 코스예요.";
+      }
+      return josa(f.name, "으로", "로") + " 회식을 시작하고, 2차는 " + josa(s.name, "으로", "로") +
+        " 술 한 잔 마무리하는 코스예요.";
+    }
+    if (sitId === "date") {
+      if (spicy) {
+        return "매운맛이 당기는 날, " + josa(f.name, "으로", "로") + " 한 끼를 채우고 " + josa(s.name, "으로", "로") +
+          " 깔끔하게 마무리하는 코스예요.";
+      }
+      if (hasTag(f, "국물")) {
+        return "뜨끈한 " + f.name + " 한 그릇 뒤에 " + josa(s.name, "이", "가") + " 잘 어울리는 데이트 코스예요.";
+      }
+      return josa(f.name, "으로", "로") + " 여유롭게 한 끼를 먹고, 2차는 " + josa(s.name, "으로", "로") +
+        " 달콤하게 마무리하는 코스예요.";
+    }
+    if (sitId === "solo") {
+      if (spicy) {
+        return "혼자 매콤하게 " + josa(f.name, "을", "를") + " 먹고 " + josa(s.name, "으로", "로") +
+          " 입을 달래는 혼밥+혼카페 코스예요.";
+      }
+      if (hasTag(f, "든든한")) {
+        return "든든하게 " + josa(f.name, "을", "를") + " 먹고 " + s.name +
+          " 한 잔으로 여유를 즐기는 혼밥+혼카페 코스예요.";
+      }
+      return "혼자서도 부담 없는 " + f.name + ", 그다음 " + s.name +
+        " 한 잔이면 혼밥+혼카페가 한 번에 해결돼요.";
+    }
+    /* friends */
+    if (spicy) {
+      return "매콤한 " + f.name + " 뒤에 " + josa(s.name, "이", "가") + " 입안을 달래 주는 수다 코스예요.";
+    }
+    return josa(f.name, "으로", "로") + " 가볍게 수다를 시작하고, " + s.name +
+      " 한 잔 들고 이야기를 이어 가기 좋은 조합이에요.";
+  }
+
+  function coursePick(situationId, budgetId, rng) {
+    var res = courseCombos(situationId, budgetId);
+    if (!res || !res.combos.length) return null;
+    var combo = pickRandom(res.combos, rng);
+    if (!combo) return null;
+    return {
+      situationId: res.situation.id,
+      situationLabel: res.situation.label,
+      budgetId: res.budget ? res.budget.id : "",
+      budgetLabel: res.budget ? res.budget.label : "",
+      first: combo.first,
+      second: combo.second,
+      secondTypeId: combo.secondType.id,
+      secondTypeLabel: combo.secondType.label,
+      secondTypeNote: combo.secondType.note || "",
+      totalMin: combo.min,
+      totalMax: combo.max,
+      totalMid: Math.round(combo.mid),
+      reason: courseReason(combo, res.situation),
+      relaxed: !!res.relaxed,
+      note: res.note || ""
+    };
+  }
+
+  function courseTotalLabel(course) {
+    if (!course) return "";
+    if (course.totalMin === course.totalMax) return comma(course.totalMin) + "원";
+    return comma(course.totalMin) + "~" + comma(course.totalMax) + "원";
+  }
+
+  /* 단톡방에 붙여넣을 코스 문구 */
+  function courseText(course, url) {
+    if (!course || !course.first || !course.second) return "";
+    var f = course.first.item, s = course.second.item;
+    var lines = [
+      "[푸드픽] " + course.situationLabel + " 1차·2차 코스" + (course.budgetLabel ? " (" + course.budgetLabel + ")" : ""),
+      "",
+      "1차: " + (f.emoji ? f.emoji + " " : "") + f.name + " (" + f.group + " · " + priceLabel(f) + ")",
+      "2차: " + (s.emoji ? s.emoji + " " : "") + s.name + " (" + course.secondTypeLabel + " · " + s.group + " · " + priceLabel(s) + ")",
+      "예상 1인 총액: 약 " + courseTotalLabel(course),
+      "이유: " + course.reason
+    ];
+    if (course.relaxed) lines.push("※ " + course.note);
+    lines.push(url || "https://today-food-pick.github.io/");
+    return lines.join("\n");
+  }
+
+  /* ---------- 단톡방 투표 링크 (?vote=...) ----------
+     후보 2~4개를 URL에 담습니다: vote=lunch.kimchi-jjigae~drinks.americano
+     카테고리 id·메뉴 id가 모두 영문 소문자·숫자·하이픈이라 퍼센트 인코딩 없이
+     메신저에서도 그대로 눌리는 짧은 링크가 됩니다. */
+  var VOTE_MIN = 2;
+  var VOTE_MAX = 4;
+
+  function voteCleanPicks(picks) {
+    var out = [];
+    var seen = {};
+    (picks || []).forEach(function (p) {
+      if (!p) return;
+      var cat = p.category || p.cat || (p.item && p.category);
+      var id = p.id || (p.item && p.item.id);
+      cat = String(cat == null ? "" : cat);
+      id = String(id == null ? "" : id);
+      if (!cat || !id) return;
+      if (!itemById(cat, id)) return;
+      var key = cat + "." + id;
+      if (seen[key]) return;
+      seen[key] = 1;
+      out.push({ category: cat, id: id });
+    });
+    return out;
+  }
+
+  function voteEncode(picks) {
+    return voteCleanPicks(picks).map(function (p) { return p.category + "." + p.id; }).join("~");
+  }
+
+  function voteDecode(payload) {
+    var raw = String(payload == null ? "" : payload);
+    if (!raw || raw.length > 600) return [];
+    var picks = [];
+    raw.split("~").forEach(function (part) {
+      var dot = part.indexOf(".");
+      if (dot <= 0 || dot === part.length - 1) return;
+      picks.push({ category: part.slice(0, dot), id: part.slice(dot + 1) });
+    });
+    var clean = voteCleanPicks(picks);
+    if (clean.length < VOTE_MIN) return [];
+    return clean.slice(0, VOTE_MAX);
+  }
+
+  function voteUrl(picks, baseUrl) {
+    var clean = voteCleanPicks(picks).slice(0, VOTE_MAX);
+    if (clean.length < VOTE_MIN) return "";
+    var base = String(baseUrl || "https://today-food-pick.github.io/").replace(/[?#].*$/, "");
+    return base + "?vote=" + voteEncode(clean);
+  }
+
+  /* 후보가 모두 같은 카테고리면 "점심 후보 3개", 섞여 있으면 "메뉴 후보 3개" */
+  function votePollLabel(picks) {
+    var clean = voteCleanPicks(picks);
+    if (!clean.length) return "";
+    var first = clean[0].category;
+    var same = clean.every(function (p) { return p.category === first; });
+    if (same) {
+      var cat = categoryById(first);
+      return (cat && cat.shareLabel ? cat.shareLabel : "") + " 후보 " + clean.length + "개";
+    }
+    return "메뉴 후보 " + clean.length + "개";
+  }
+
+  /* 단톡방에 링크와 함께 보낼 초대 문구 */
+  function voteLinkText(picks, url) {
+    var clean = voteCleanPicks(picks).slice(0, VOTE_MAX);
+    if (clean.length < VOTE_MIN) return "";
+    var link = url || voteUrl(clean);
+    var lines = ["[푸드픽] 단톡방 투표 · " + votePollLabel(clean), ""];
+    clean.forEach(function (p, i) {
+      var it = itemById(p.category, p.id);
+      lines.push((i + 1) + ". " + (it.emoji ? it.emoji + " " : "") + it.name +
+        " (" + it.group + " · " + priceLabel(it) + ")");
+    });
+    lines.push("");
+    lines.push("링크를 누르면 후보가 바로 떠요. 마음에 드는 하나를 골라 주세요.");
+    lines.push(link);
+    return lines.join("\n");
+  }
+
+  /* 투표에 참여한 사람이 단톡방에 붙여넣을 '내 선택 문구' */
+  function voteChoiceText(pick, index, url) {
+    var clean = voteCleanPicks([pick]);
+    if (!clean.length) return "";
+    var it = itemById(clean[0].category, clean[0].id);
+    var no = typeof index === "number" && index >= 0 ? (index + 1) + "번 " : "";
+    var lines = ["[푸드픽 투표] 나는 " + no + it.name + "에 한 표!"];
+    if (url) lines.push(url);
+    return lines.join("\n");
+  }
+
   /* ---------- 쿼리 파라미터 ---------- */
   function parseQuery(search) {
     var out = {};
@@ -1780,6 +2135,28 @@
     fridgeKcalLabel: fridgeKcalLabel,
     fridgeMatchLine: fridgeMatchLine,
     fridgeShareText: fridgeShareText,
+    courseSituations: courseSituations,
+    courseBudgets: courseBudgets,
+    courseSecondTypes: courseSecondTypes,
+    courseSituationById: courseSituationById,
+    courseBudgetById: courseBudgetById,
+    courseSecondTypeById: courseSecondTypeById,
+    courseFirstPool: courseFirstPool,
+    courseSecondPool: courseSecondPool,
+    courseCombos: courseCombos,
+    coursePick: coursePick,
+    courseReason: courseReason,
+    courseTotalLabel: courseTotalLabel,
+    courseText: courseText,
+    VOTE_MIN: VOTE_MIN,
+    VOTE_MAX: VOTE_MAX,
+    voteCleanPicks: voteCleanPicks,
+    voteEncode: voteEncode,
+    voteDecode: voteDecode,
+    voteUrl: voteUrl,
+    votePollLabel: votePollLabel,
+    voteLinkText: voteLinkText,
+    voteChoiceText: voteChoiceText,
     parseQuery: parseQuery
   };
 })(typeof window !== "undefined" ? window : globalThis);

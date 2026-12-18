@@ -28,7 +28,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=28">
+<link rel="stylesheet" href="assets/style.css?v=29">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -96,16 +96,18 @@
 
       <h2>2. 브라우저에 저장되는 정보(localStorage)</h2>
       <p>
-        사이트는 편의 기능을 위해 다음 세 가지를 이용자의 브라우저 localStorage에 저장합니다.
+        사이트는 편의 기능을 위해 다음 네 가지를 이용자의 브라우저 localStorage에 저장합니다.
         서버나 운영자의 저장 공간에는 남지 않으며, 운영자가 열람할 수 없습니다.
       </p>
       <ul>
         <li><code>menuPicker.history.v1</code>: ‘이걸로 결정!’으로 저장한 최근 메뉴 12개(메뉴 이름, 카테고리, 시각)</li>
         <li><code>menuPicker.favorites.v1</code>: ❤️로 찜한 메뉴(메뉴 이름, 카테고리, 찜한 시각, 최대 60개)</li>
         <li><code>menuPicker.prefs.v1</code>: 마지막으로 고른 카테고리, 필터 조건, ‘어제 뽑은 메뉴 제외’ 설정</li>
+        <li><code>menuPicker.voteChoice.v1</code>: ?vote= 단톡방 투표 링크에서 고른 후보 번호와 투표 id(시각) — 다른 사람에게 보내지 않습니다</li>
       </ul>
       <p>
         이 정보는 ‘기록 지우기’·‘찜 비우기’ 버튼을 누르거나 브라우저의 사이트 데이터를 삭제하면 즉시 사라집니다.
+        ?vote= 링크에 담긴 후보 목록은 주소(URL)에만 들어 있을 뿐 서버에 저장되지 않으며, 투표 결과는 서버로 전송되지 않습니다.
         시크릿(비공개) 창에서는 창을 닫을 때 함께 삭제됩니다.
       </p>
 

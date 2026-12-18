@@ -4118,6 +4118,649 @@ button { font: inherit; color: inherit; }
 }
 
 /* ============================================================
+   ROUND 8 — 1차·2차 코스 뽑기 · 단톡방 투표 링크
+   ------------------------------------------------------------
+   · 모임 도구 묶음과 코스(상황·예산 → 1차+2차) 카드
+   · ?vote= 링크로 여는 상단 투표 카드와 링크 만들기 카드
+   · 기존 파스텔 팔레트와 토큰만 사용, 390px 가로 넘침 없음
+   ============================================================ */
+
+/* ---------- 모임 도구 묶음 ---------- */
+.tools {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1.5px dashed var(--line-strong);
+}
+
+.tools__title {
+  margin: 0 0 4px;
+  color: var(--ink-2);
+  font-size: .88rem;
+  font-weight: 850;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.tools__lead {
+  margin: 0 auto 12px;
+  max-width: 34em;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* ---------- 1차·2차 코스 뽑기 ---------- */
+.course-bar {
+  margin-top: 4px;
+  text-align: center;
+}
+
+.btn--course {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  border: 1.5px solid var(--mint-line);
+  background: linear-gradient(160deg, var(--mint-soft) 0%, #fbfffd 100%);
+  color: var(--mint-ink);
+  font-size: .96rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--course:hover {
+  border-color: var(--mint);
+  background: #d9f6ea;
+  color: var(--mint-ink);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.course-bar__note {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.course-slot { margin-top: 12px; }
+
+.course-card {
+  padding: 16px 14px 14px;
+  border: 1.5px dashed var(--mint-line);
+  border-radius: 22px;
+  background:
+    radial-gradient(100% 90% at 100% 0%, var(--mint-soft), transparent 62%),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+  animation: pop-bounce .4s var(--spring) both;
+}
+
+.course-card__head,
+.vote-link-card__head,
+.vote-entry__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.course-card__kicker {
+  margin: 0;
+  color: var(--mint-ink);
+  font-size: .86rem;
+  font-weight: 850;
+  word-break: keep-all;
+}
+
+.course-card__lead {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font-size: .82rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.course-group__label {
+  margin: 8px 0 4px;
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 800;
+}
+
+.course-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.course-chip {
+  min-height: 36px;
+  padding: .25rem .65rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.course-chip:hover { border-color: var(--mint); color: var(--mint-ink); }
+
+.course-chip.is-active {
+  border-color: #4fb37f;
+  background: var(--mint-soft);
+  color: var(--mint-ink);
+}
+
+.course-card__hint {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.course-card > .btn { width: 100%; }
+
+.course-result {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--line-strong);
+}
+
+.course-result__kicker {
+  margin: 0 0 8px;
+  color: var(--mint-ink);
+  font-size: .8rem;
+  font-weight: 850;
+  word-break: keep-all;
+}
+
+.course-steps {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-step {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  padding: .55rem .65rem;
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+}
+
+.course-step__label {
+  flex: none;
+  min-width: 36px;
+  padding: .12rem .4rem;
+  border-radius: var(--radius-pill);
+  background: var(--mint-soft);
+  color: var(--mint-ink);
+  font-size: .72rem;
+  font-weight: 850;
+  text-align: center;
+}
+
+.course-step--second .course-step__label {
+  background: var(--lav-soft);
+  color: var(--lav-ink);
+}
+
+.course-step__emoji {
+  flex: none;
+  font-size: 1.3rem;
+  line-height: 1.1;
+}
+
+.course-step__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.course-step__body b {
+  color: var(--ink);
+  font-size: .92rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.course-step__body small {
+  color: var(--muted);
+  font-size: .72rem;
+}
+
+.course-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin: 10px 0 0;
+  padding: .6rem .75rem;
+  border-radius: 14px;
+  background: var(--butter);
+  color: var(--butter-ink);
+  font-size: .8rem;
+  font-weight: 750;
+  word-break: keep-all;
+}
+
+.course-total b {
+  font-size: 1rem;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+.course-reason {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: .84rem;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.course-card__note {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.course-card__preview,
+.vote-link-card__preview {
+  margin: 10px 0 0;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .78rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.course-card__actions,
+.vote-link-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.course-card__actions .btn,
+.vote-link-card__actions .btn { flex: 1 1 120px; }
+
+/* ---------- 단톡방 투표 링크 만들기 ---------- */
+.vote-link-bar {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.btn--vote-link {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  border: 1.5px solid var(--accent-line);
+  background: linear-gradient(160deg, var(--accent-soft) 0%, #fff8fa 100%);
+  color: var(--accent-dark);
+  font-size: .96rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--vote-link:hover {
+  border-color: var(--accent);
+  background: #ffe1e9;
+  color: var(--accent-dark);
+  transform: translateY(-2px);
+}
+
+.vote-link-bar__note {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.vote-link-slot { margin-top: 12px; }
+
+.vote-link-card {
+  padding: 16px 14px 14px;
+  border: 1.5px dashed var(--accent-line);
+  border-radius: 22px;
+  background:
+    radial-gradient(100% 90% at 100% 0%, var(--accent-soft), transparent 62%),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+  animation: pop-bounce .4s var(--spring) both;
+}
+
+.vote-link-card__kicker {
+  margin: 0;
+  color: var(--accent-dark);
+  font-size: .86rem;
+  font-weight: 850;
+  word-break: keep-all;
+}
+
+.vote-link-card__hint {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.vote-pick-list {
+  display: grid;
+  gap: 7px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.vote-pick-empty {
+  margin: 0;
+  padding: .7rem .75rem;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 15px;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.5;
+  list-style: none;
+  word-break: keep-all;
+}
+
+.vote-pick-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  padding: .45rem .55rem .45rem .65rem;
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  background: var(--surface);
+}
+
+.vote-pick-item__remove {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-left: auto;
+  padding: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.vote-pick-item__remove:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.vote-pick-count {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: .76rem;
+  text-align: right;
+}
+
+.vote-link-tools {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0 0 8px;
+  min-width: 0;
+}
+
+.vote-select {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 42px;
+  padding: .35rem .55rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .82rem;
+  font-weight: 650;
+}
+
+.vote-link-tools .btn { flex: none; }
+
+.vote-link-tools--row { flex-wrap: wrap; }
+.vote-link-tools--row .btn { flex: 1 1 140px; }
+
+.vote-link-card > .btn { width: 100%; }
+
+.vote-link-card__note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.vote-link-result { margin-top: 10px; }
+
+.vote-link-result__url {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-soft);
+}
+
+.vote-link-result__label {
+  margin: 0 0 2px;
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 800;
+}
+
+.vote-link-result__link {
+  margin: 0;
+  color: var(--ink);
+  font-size: .78rem;
+  line-height: 1.45;
+  word-break: break-all;
+}
+
+/* ---------- ?vote= 링크 상단 투표 카드 ---------- */
+.vote-entry { margin: 0 0 14px; }
+
+.vote-entry__card {
+  padding: 18px 16px 16px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: 24px;
+  background:
+    radial-gradient(100% 80% at 100% 0%, var(--accent-soft), transparent 62%),
+    var(--surface);
+  box-shadow: var(--shadow);
+  animation: pop-bounce .4s var(--spring) both;
+}
+
+.vote-entry__kicker {
+  margin: 0;
+  color: var(--accent-dark);
+  font-size: .78rem;
+  font-weight: 850;
+  word-break: keep-all;
+}
+
+.vote-entry__title {
+  margin: 0 0 6px;
+  font-size: clamp(1.15rem, 3.4vw, 1.4rem);
+  font-weight: 850;
+}
+
+.vote-entry__lead {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.vote-choices {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.vote-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: .65rem .7rem;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+
+.vote-choice:hover { border-color: var(--accent); }
+
+.vote-choice.is-chosen {
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+.vote-choice__num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  color: #fff;
+  font-size: .76rem;
+  font-weight: 850;
+}
+
+.vote-choice__emoji {
+  flex: none;
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+
+.vote-choice__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.vote-choice__body b {
+  color: var(--ink);
+  font-size: .94rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.vote-choice__body small {
+  color: var(--muted);
+  font-size: .74rem;
+}
+
+.vote-choice__check {
+  flex: none;
+  margin-left: auto;
+  color: var(--accent-strong);
+  font-size: .72rem;
+  font-weight: 850;
+}
+
+.vote-entry__status {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 800;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.vote-entry__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vote-entry__actions .btn { flex: 1 1 160px; }
+
+.vote-entry__preview {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .78rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.vote-entry__note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+@media (max-width: 560px) {
+  .course-card,
+  .vote-link-card { padding: 14px 12px 12px; }
+  .vote-entry__card { padding: 16px 12px 14px; }
+  .course-chip { min-height: 34px; padding: .22rem .58rem; font-size: .76rem; }
+  .vote-link-tools { flex-wrap: wrap; }
+  .vote-link-tools .vote-select { flex: 1 1 150px; }
+  .vote-link-tools .btn { flex: 1 1 auto; }
+  .vote-link-tools--row .btn { flex: 1 1 120px; }
+}
+
+/* ============================================================
    🎄 XMAS SEASON 2026 — 크리스마스·연말 시즌 에디션 (2026-12-26까지 한정)
    12/27 원복: 이 블록 전체를 삭제하면 원래 파스텔 화면으로 돌아갑니다.
    - 기존 밝은 핑크 파스텔 팔레트와 글자 대비는 그대로 유지합니다.

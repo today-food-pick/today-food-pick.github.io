@@ -13,6 +13,7 @@
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
   var LS_FAVORITES = "menuPicker.favorites.v1";
+  var LS_VOTE_CHOICE = "menuPicker.voteChoice.v1";
   var MAX_HISTORY = 12;
   var MAX_FAVORITES = 60;
   var photoCache = {};      /* 사진 경로 → 로드된 Image (결과 카드 PNG 저장시 재사용) */
@@ -86,7 +87,18 @@
     toastTimer: null,
     voteItems: null,
     voteCategory: null,
-    voteText: ""
+    voteText: "",
+    courseOpen: false,
+    courseSituation: "date",
+    courseBudget: "20to30",
+    courseResult: null,
+    courseText: "",
+    voteLinkOpen: false,
+    votePicks: [],
+    voteUrl: "",
+    voteLinkText: "",
+    voteEntry: null,
+    voteChoiceText: ""
   };
 
   /* ---------- 작은 도우미 ---------- */
@@ -1001,6 +1013,434 @@
     if (!state.voteText) return;
     var msgs = voteCopyMessages();
     copyToClipboard(state.voteText, msgs[0], msgs[1]);
+  }
+
+  /* ---------- 1차·2차 코스 뽑기 ----------
+     COURSE_DATA의 상황·예산 규칙으로 기존 MENU_DATA 메뉴를 골라
+     1차 식사 + 2차 카페·디저트/술집을 한 번에 묶습니다. */
+  function courseSituationChipsMarkup() {
+    return Core.courseSituations().map(function (s) {
+      var on = s.id === state.courseSituation;
+      return '<button type="button" class="course-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="course-situation" data-situation="' + esc(s.id) + '"' +
+        ' aria-pressed="' + (on ? "true" : "false") + '">' + esc(s.label) + "</button>";
+    }).join("");
+  }
+
+  function courseBudgetChipsMarkup() {
+    return Core.courseBudgets().map(function (b) {
+      var on = b.id === state.courseBudget;
+      return '<button type="button" class="course-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="course-budget" data-budget="' + esc(b.id) + '"' +
+        ' aria-pressed="' + (on ? "true" : "false") + '">' + esc(b.label) + "</button>";
+    }).join("");
+  }
+
+  function courseStepMarkup(modifier, label, row, extra) {
+    var it = row.item;
+    return '<li class="course-step' + (modifier ? " " + modifier : "") + '">' +
+      '<span class="course-step__label">' + esc(label) + "</span>" +
+      '<span class="course-step__emoji" aria-hidden="true">' + esc(it.emoji || "🍽️") + "</span>" +
+      '<span class="course-step__body"><b>' + esc(it.name) + "</b>" +
+        "<small>" + esc(extra) + " · " + esc(it.group) + " · " + esc(Core.priceLabel(it)) + "</small></span>" +
+      "</li>";
+  }
+
+  function courseResultMarkup(course) {
+    if (!course) return "";
+    return '<article class="course-result" aria-live="polite">' +
+      '<p class="course-result__kicker">' + esc(course.situationLabel) + " · " + esc(course.budgetLabel) + "</p>" +
+      '<ol class="course-steps">' +
+        courseStepMarkup("", "1차", course.first, "1차 식사") +
+        courseStepMarkup("course-step--second", "2차", course.second, course.secondTypeLabel) +
+      "</ol>" +
+      '<p class="course-total"><span>예상 1인 총액</span><b>약 ' + esc(Core.courseTotalLabel(course)) + "</b></p>" +
+      '<p class="course-reason">' + esc(course.reason) + "</p>" +
+      (course.relaxed && course.note ? '<p class="course-card__note">' + esc(course.note) + "</p>" : "") +
+      (course.secondTypeNote ? '<p class="course-card__note">' + esc(course.secondTypeNote) + "</p>" : "") +
+      '<p class="course-card__note">예상 총액은 두 메뉴 가격 범위를 더한 대략값이에요. 예산대는 평균 가격으로 맞췄습니다.</p>' +
+      '<pre class="course-card__preview" aria-label="복사할 문구">' + esc(state.courseText) + "</pre>" +
+      '<div class="course-card__actions">' +
+        '<button type="button" class="btn btn--primary btn--sm" data-act="course-copy">단톡방 복사</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="course-draw">다시 뽑기</button>' +
+      "</div>" +
+    "</article>";
+  }
+
+  function renderCourse() {
+    var slot = $("course-slot");
+    if (!slot) return;
+    if (!state.courseOpen) {
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    var sit = Core.courseSituationById(state.courseSituation) || Core.courseSituations()[0];
+    html(slot,
+      '<section class="course-card" aria-label="1차·2차 코스 뽑기">' +
+        '<div class="course-card__head">' +
+          '<p class="course-card__kicker">1차·2차 코스 뽑기</p>' +
+          '<button type="button" class="linkbtn" data-act="course-close">닫기</button>' +
+        "</div>" +
+        (sit ? '<p class="course-card__lead">' + esc(sit.label) + " — " + esc(sit.lead) + "</p>" : "") +
+        '<p class="course-group__label">상황</p>' +
+        '<div class="course-chips" role="group" aria-label="상황">' + courseSituationChipsMarkup() + "</div>" +
+        '<p class="course-group__label">1인 예산대</p>' +
+        '<div class="course-chips" role="group" aria-label="예산대">' + courseBudgetChipsMarkup() + "</div>" +
+        '<p class="course-card__hint">상황과 예산대를 고르고 ‘코스 뽑기’를 누르면 1차·2차를 한 번에 정해 드려요.</p>' +
+        (state.courseResult ? "" : '<button type="button" class="btn btn--primary" data-act="course-draw">코스 뽑기</button>') +
+        (state.courseResult ? courseResultMarkup(state.courseResult) : "") +
+      "</section>"
+    );
+    show(slot, true);
+  }
+
+  function openCourse() {
+    state.courseOpen = true;
+    renderCourse();
+    if ($("course-slot") && $("course-slot").scrollIntoView) {
+      try { $("course-slot").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* 무시 */ }
+    }
+  }
+
+  function clearCourse() {
+    if (!state.courseOpen && !state.courseResult) return;
+    state.courseOpen = false;
+    state.courseResult = null;
+    state.courseText = "";
+    renderCourse();
+  }
+
+  function setCourseSituation(id) {
+    if (!Core.courseSituationById(id) || id === state.courseSituation) return;
+    state.courseSituation = id;
+    state.courseResult = null;
+    state.courseText = "";
+    renderCourse();
+  }
+
+  function setCourseBudget(id) {
+    if (!Core.courseBudgetById(id) || id === state.courseBudget) return;
+    state.courseBudget = id;
+    state.courseResult = null;
+    state.courseText = "";
+    renderCourse();
+  }
+
+  function drawCourse() {
+    state.courseOpen = true;
+    var course = Core.coursePick(state.courseSituation, state.courseBudget, Math.random);
+    if (!course) {
+      renderCourse();
+      toast("조건에 맞는 코스가 없어요. 상황이나 예산대를 바꿔 보세요");
+      return null;
+    }
+    state.courseResult = course;
+    state.courseText = Core.courseText(course, SITE_URL);
+    renderCourse();
+    toast(course.situationLabel + " 코스로 " + course.first.item.name + " + " + course.second.item.name + " 뽑았어요");
+    return course;
+  }
+
+  function copyCourse() {
+    if (!state.courseText) return;
+    copyToClipboard(state.courseText,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  /* ---------- 단톡방 투표 링크 만들기 ----------
+     후보 2~4개를 URL의 ?vote= 쿼리에 담아 공유합니다.
+     링크를 연 사람은 상단 투표 카드에서 하나를 골라 '내 선택 문구'를 복사합니다. */
+  function votePickListMarkup() {
+    var picks = state.votePicks || [];
+    if (!picks.length) {
+      return '<li class="vote-pick-empty">아직 담은 후보가 없어요. 아래에서 메뉴를 고르거나 랜덤 3종을 채워 보세요.</li>';
+    }
+    return picks.map(function (p, i) {
+      var it = Core.itemById(p.category, p.id);
+      if (!it) return "";
+      var cat = Core.categoryById(p.category);
+      return '<li class="vote-pick-item">' +
+        '<span class="vote-item__num" aria-hidden="true">' + (i + 1) + "</span>" +
+        '<span class="vote-item__emoji" aria-hidden="true">' + esc(it.emoji || "🍽️") + "</span>" +
+        '<span class="vote-item__body"><b>' + esc(it.name) + "</b>" +
+          "<small>" + esc(cat ? cat.shareLabel : p.category) + " · " + esc(it.group) + " · " + esc(Core.priceLabel(it)) + "</small></span>" +
+        '<button type="button" class="vote-pick-item__remove" data-act="vote-pick-remove" data-index="' + i + '"' +
+          ' aria-label="' + esc((i + 1) + "번 " + it.name + " 후보 빼기") + '">×</button>' +
+      "</li>";
+    }).join("");
+  }
+
+  function voteSelectOptionsMarkup() {
+    return '<option value="">메뉴 직접 고르기</option>' + Core.categories().map(function (cat) {
+      var opts = (cat.items || []).map(function (it) {
+        return '<option value="' + esc(cat.id + "." + it.id) + '">' + esc(it.name + " (" + it.group + ")") + "</option>";
+      }).join("");
+      return '<optgroup label="' + esc(cat.label + " " + (cat.items || []).length + "종") + '">' + opts + "</optgroup>";
+    }).join("");
+  }
+
+  function voteLinkResultMarkup() {
+    if (!state.voteUrl) return "";
+    var payload = Core.voteEncode(state.votePicks);
+    var href = "?vote=" + payload;
+    return '<div class="vote-link-result__url">' +
+        '<p class="vote-link-result__label">공유 URL</p>' +
+        '<p class="vote-link-result__link">' + esc(state.voteUrl) + "</p>" +
+      "</div>" +
+      '<pre class="vote-link-card__preview" aria-label="후보 목록과 링크 문구">' + esc(state.voteLinkText) + "</pre>" +
+      '<div class="vote-link-card__actions">' +
+        '<button type="button" class="btn btn--primary btn--sm" data-act="vote-url-copy">투표 링크 복사</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="vote-link-text-copy">후보 목록+링크 복사</button>' +
+        '<a class="btn btn--ghost btn--sm" href="' + esc(href) + '" target="_blank" rel="noopener">참여 화면 미리 보기</a>' +
+      "</div>";
+  }
+
+  function voteLinkNoteText() {
+    var n = (state.votePicks || []).length;
+    if (n < 2) return "후보 " + n + "/" + Core.VOTE_MAX + " · 후보 2개 이상 담으면 링크를 만들 수 있어요.";
+    if (state.voteUrl) return "후보 " + n + "/" + Core.VOTE_MAX + " · 링크를 만들었어요. 단톡방에 붙여넣으면 끝.";
+    return "후보 " + n + "/" + Core.VOTE_MAX + " · ‘투표 링크 만들기’를 누르면 링크가 복사돼요.";
+  }
+
+  function renderVoteLink() {
+    var slot = $("vote-link-slot");
+    if (!slot) return;
+    show(slot, state.voteLinkOpen);
+    if (!state.voteLinkOpen) return;
+    var list = $("vote-pick-list");
+    if (list) html(list, votePickListMarkup());
+    txt($("vote-pick-count"), "후보 " + (state.votePicks || []).length + " / " + Core.VOTE_MAX);
+    var sel = $("vote-add-select");
+    if (sel && !sel._filled) {
+      html(sel, voteSelectOptionsMarkup());
+      sel._filled = true;
+    }
+    txt($("vote-link-note"), voteLinkNoteText());
+    var makeBtn = $("vote-link-make");
+    if (makeBtn) {
+      var tooFew = (state.votePicks || []).length < Core.VOTE_MIN;
+      makeBtn.disabled = tooFew;
+      toggleClass(makeBtn, "is-muted", tooFew);
+    }
+    var result = $("vote-link-result");
+    if (result) html(result, voteLinkResultMarkup());
+  }
+
+  function resetVoteLinkResult() {
+    state.voteUrl = "";
+    state.voteLinkText = "";
+  }
+
+  function openVoteLink() {
+    state.voteLinkOpen = true;
+    renderVoteLink();
+    if ($("vote-link-slot") && $("vote-link-slot").scrollIntoView) {
+      try { $("vote-link-slot").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* 무시 */ }
+    }
+  }
+
+  function clearVoteLink() {
+    if (!state.voteLinkOpen) return;
+    state.voteLinkOpen = false;
+    renderVoteLink();
+  }
+
+  function addVotePick(catId, itemId) {
+    var found = Core.voteCleanPicks([{ category: catId, id: itemId }]);
+    if (!found.length) {
+      toast("메뉴를 찾지 못했어요");
+      return false;
+    }
+    var key = catId + "." + itemId;
+    var exists = (state.votePicks || []).some(function (p) { return p.category + "." + p.id === key; });
+    if (exists) {
+      toast("이미 담은 후보예요");
+      return false;
+    }
+    if ((state.votePicks || []).length >= Core.VOTE_MAX) {
+      toast("후보는 " + Core.VOTE_MAX + "개까지 담을 수 있어요. 하나를 빼고 다시 담아 주세요");
+      return false;
+    }
+    state.votePicks = (state.votePicks || []).concat(found);
+    resetVoteLinkResult();
+    renderVoteLink();
+    toast("후보 " + state.votePicks.length + "/" + Core.VOTE_MAX + " · " + Core.itemById(catId, itemId).name + " 담았어요");
+    return true;
+  }
+
+  function addVotePickFromSelect() {
+    var sel = $("vote-add-select");
+    var raw = sel ? String(sel.value || "") : "";
+    var dot = raw.indexOf(".");
+    if (dot <= 0) {
+      toast("담을 메뉴를 먼저 골라 주세요");
+      return;
+    }
+    addVotePick(raw.slice(0, dot), raw.slice(dot + 1));
+  }
+
+  function removeVotePick(index) {
+    var i = parseInt(index, 10);
+    if (isNaN(i) || i < 0 || i >= (state.votePicks || []).length) return;
+    state.votePicks.splice(i, 1);
+    resetVoteLinkResult();
+    renderVoteLink();
+  }
+
+  function fillRandomVotePicks() {
+    var pool = currentPool();
+    if (pool.length < Core.VOTE_MIN) {
+      renderPool();
+      toast("지금 조건에 맞는 후보가 " + Core.VOTE_MIN + "개보다 적어요. 필터를 풀거나 직접 골라 주세요");
+      return;
+    }
+    var cat = category();
+    var items = Core.voteCandidates(pool, 3, Math.random);
+    state.votePicks = items.map(function (it) { return { category: cat.id, id: it.id }; });
+    resetVoteLinkResult();
+    renderVoteLink();
+    toast("지금 조건에서 후보 " + state.votePicks.length + "개를 담았어요");
+  }
+
+  function clearVotePicks() {
+    if (!(state.votePicks || []).length) return;
+    state.votePicks = [];
+    resetVoteLinkResult();
+    renderVoteLink();
+  }
+
+  function makeVoteLink() {
+    var clean = Core.voteCleanPicks(state.votePicks || []).slice(0, Core.VOTE_MAX);
+    if (clean.length < Core.VOTE_MIN) {
+      toast("후보를 2개 이상 담아 주세요");
+      renderVoteLink();
+      return "";
+    }
+    state.votePicks = clean;
+    state.voteUrl = Core.voteUrl(clean, SITE_URL);
+    state.voteLinkText = Core.voteLinkText(clean, state.voteUrl);
+    renderVoteLink();
+    copyToClipboard(state.voteUrl,
+      "투표 링크를 복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 링크를 길게 눌러 복사해 주세요");
+    return state.voteUrl;
+  }
+
+  function copyVoteUrl() {
+    if (!state.voteUrl) return;
+    copyToClipboard(state.voteUrl,
+      "투표 링크를 복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 링크를 길게 눌러 복사해 주세요");
+  }
+
+  function copyVoteLinkText() {
+    if (!state.voteLinkText) return;
+    copyToClipboard(state.voteLinkText,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  /* ---------- ?vote= 링크로 들어왔을 때: 상단 단톡방 투표 카드 ---------- */
+  function voteEntryUrl(picks) {
+    return Core.voteUrl(picks, SITE_URL);
+  }
+
+  function renderVoteEntry() {
+    var box = $("vote-entry");
+    if (!box) return;
+    var entry = state.voteEntry;
+    if (!entry || !entry.picks || !entry.picks.length) {
+      html(box, "");
+      show(box, false);
+      return;
+    }
+    var chosen = entry.chosen;
+    var rows = entry.picks.map(function (p, i) {
+      var it = Core.itemById(p.category, p.id);
+      if (!it) return "";
+      var on = chosen === i;
+      return '<button type="button" class="vote-choice' + (on ? " is-chosen" : "") + '"' +
+        ' data-act="vote-pick" data-index="' + i + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span class="vote-choice__num" aria-hidden="true">' + (i + 1) + "</span>" +
+        '<span class="vote-choice__emoji" aria-hidden="true">' + esc(it.emoji || "🍽️") + "</span>" +
+        '<span class="vote-choice__body"><b>' + esc(it.name) + "</b>" +
+          "<small>" + esc(it.group) + " · " + esc(Core.priceLabel(it)) + "</small></span>" +
+        '<span class="vote-choice__check" aria-hidden="true">' + (on ? "선택" : "") + "</span>" +
+      "</button>";
+    }).join("");
+    var chosenItem = chosen >= 0 && chosen < entry.picks.length
+      ? Core.itemById(entry.picks[chosen].category, entry.picks[chosen].id) : null;
+    var status = chosenItem
+      ? "내 선택: " + (chosen + 1) + "번 " + chosenItem.name + " — ‘내 선택 문구 복사’로 단톡방에 알려 주세요."
+      : "아직 고르지 않았어요. 아래 후보 중 하나를 눌러 주세요.";
+    html(box,
+      '<div class="vote-entry__card">' +
+        '<div class="vote-entry__head">' +
+          '<p class="vote-entry__kicker">단톡방 투표 · ' + esc(Core.votePollLabel(entry.picks)) + "</p>" +
+          '<button type="button" class="linkbtn" data-act="vote-entry-close">닫기</button>' +
+        "</div>" +
+        '<h2 class="vote-entry__title">하나만 골라 주세요</h2>' +
+        '<p class="vote-entry__lead">누르면 이 기기에 바로 저장돼요. 고른 뒤 ‘내 선택 문구 복사’로 단톡방에 붙여넣으면 끝.</p>' +
+        '<div class="vote-choices" role="group" aria-label="투표 후보">' + rows + "</div>" +
+        '<p class="vote-entry__status" role="status">' + esc(status) + "</p>" +
+        '<div class="vote-entry__actions">' +
+          '<button type="button" class="btn btn--primary btn--sm" data-act="vote-choice-copy"' + (chosenItem ? "" : " disabled") + ">내 선택 문구 복사</button>" +
+        "</div>" +
+        (state.voteChoiceText && chosenItem
+          ? '<pre class="vote-entry__preview" aria-label="복사할 문구">' + esc(state.voteChoiceText) + "</pre>"
+          : "") +
+        '<p class="vote-entry__note">선택은 이 기기의 브라우저에만 저장되고 서버로 보내지 않아요.</p>' +
+      "</div>"
+    );
+    show(box, true);
+  }
+
+  function loadVoteChoice(payload) {
+    try {
+      var raw = lsGet(LS_VOTE_CHOICE);
+      if (!raw) return -1;
+      var obj = JSON.parse(raw);
+      if (obj && obj.payload === payload && typeof obj.index === "number") return obj.index;
+    } catch (e) { /* 무시 */ }
+    return -1;
+  }
+
+  function saveVoteChoice(payload, index) {
+    lsSet(LS_VOTE_CHOICE, JSON.stringify({ payload: payload, index: index, at: new Date().toISOString() }));
+  }
+
+  function chooseVote(index) {
+    var entry = state.voteEntry;
+    if (!entry || !entry.picks) return;
+    var i = parseInt(index, 10);
+    if (isNaN(i) || i < 0 || i >= entry.picks.length) return;
+    entry.chosen = i;
+    state.voteChoiceText = Core.voteChoiceText(entry.picks[i], i, voteEntryUrl(entry.picks));
+    saveVoteChoice(entry.payload, i);
+    renderVoteEntry();
+    var it = Core.itemById(entry.picks[i].category, entry.picks[i].id);
+    toast((i + 1) + "번 " + (it ? it.name : "") + " 선택을 저장했어요. ‘내 선택 문구 복사’로 단톡방에 알려 주세요");
+  }
+
+  function copyVoteChoice() {
+    var entry = state.voteEntry;
+    if (!entry || !entry.picks || entry.chosen < 0 || entry.chosen >= entry.picks.length) {
+      toast("먼저 후보 중 하나를 골라 주세요");
+      return;
+    }
+    state.voteChoiceText = Core.voteChoiceText(entry.picks[entry.chosen], entry.chosen, voteEntryUrl(entry.picks));
+    copyToClipboard(state.voteChoiceText,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  function closeVoteEntry() {
+    if (!state.voteEntry) return;
+    state.voteEntry = null;
+    state.voteChoiceText = "";
+    renderVoteEntry();
   }
 
   /* ---------- 월~금 5일 점심 식단 뽑기 ----------
@@ -2252,6 +2692,7 @@
     if (!window.history || !history.replaceState || !window.location) return;
     try {
       var params = [];
+      if (state.voteEntry) params.push("vote=" + state.voteEntry.payload);
       if (state.categoryId !== "lunch") params.push("tab=" + encodeURIComponent(state.categoryId));
       if (menuId) params.push("menu=" + encodeURIComponent(menuId));
       var url = location.pathname + (params.length ? "?" + params.join("&") : "") + location.hash;
@@ -2381,6 +2822,9 @@
     renderWeek();
     renderLadder();
     renderRoulette();
+    renderCourse();
+    renderVoteLink();
+    renderVoteEntry();
     var toggle = $("exclude-recent");
     if (toggle) toggle.checked = state.excludeRecent;
     if (state.mode === "random") renderRandomIdle();
@@ -2484,6 +2928,42 @@
       copyVote();
     } else if (act === "vote-close") {
       clearVote();
+    } else if (act === "course") {
+      openCourse();
+    } else if (act === "course-close") {
+      clearCourse();
+    } else if (act === "course-situation") {
+      setCourseSituation(el.getAttribute("data-situation"));
+    } else if (act === "course-budget") {
+      setCourseBudget(el.getAttribute("data-budget"));
+    } else if (act === "course-draw") {
+      drawCourse();
+    } else if (act === "course-copy") {
+      copyCourse();
+    } else if (act === "vote-link") {
+      openVoteLink();
+    } else if (act === "vote-link-close") {
+      clearVoteLink();
+    } else if (act === "vote-pick-add") {
+      addVotePickFromSelect();
+    } else if (act === "vote-pick-remove") {
+      removeVotePick(el.getAttribute("data-index"));
+    } else if (act === "vote-pick-random") {
+      fillRandomVotePicks();
+    } else if (act === "vote-pick-clear") {
+      clearVotePicks();
+    } else if (act === "vote-link-make") {
+      makeVoteLink();
+    } else if (act === "vote-url-copy") {
+      copyVoteUrl();
+    } else if (act === "vote-link-text-copy") {
+      copyVoteLinkText();
+    } else if (act === "vote-pick") {
+      chooseVote(el.getAttribute("data-index"));
+    } else if (act === "vote-choice-copy") {
+      copyVoteChoice();
+    } else if (act === "vote-entry-close") {
+      closeVoteEntry();
     } else if (act === "week") {
       drawWeek();
     } else if (act === "week-redraw") {
@@ -2606,6 +3086,24 @@
     return found;
   }
 
+  /* ?vote=... 링크로 들어오면 후보를 풀어 상단 투표 카드를 띄웁니다. */
+  function applyVoteQuery() {
+    var q = Core.parseQuery(window.location ? location.search : "");
+    if (!q.vote) return false;
+    var picks = Core.voteDecode(q.vote);
+    if (picks.length < Core.VOTE_MIN) return false;
+    var payload = Core.voteEncode(picks);
+    var chosen = loadVoteChoice(payload);
+    if (chosen < 0 || chosen >= picks.length) chosen = -1;
+    state.voteEntry = { payload: payload, picks: picks, chosen: chosen };
+    var firstCat = Core.categoryById(picks[0].category);
+    if (firstCat) state.categoryId = firstCat.id;
+    state.voteChoiceText = chosen >= 0
+      ? Core.voteChoiceText(picks[chosen], chosen, voteEntryUrl(picks))
+      : "";
+    return true;
+  }
+
   function init() {
     var prefs = loadPrefs();
     if (prefs) {
@@ -2619,7 +3117,8 @@
     state.history = loadHistory();
     state.favorites = loadFavorites();
 
-    var deepItem = applyQuery();
+    var voteActive = applyVoteQuery();
+    var deepItem = voteActive ? null : applyQuery();
 
     if (document.addEventListener) {
       document.addEventListener("click", onDocumentClick);
@@ -2671,6 +3170,28 @@
     drawVote: drawVote,
     copyVote: copyVote,
     clearVote: clearVote,
+    openCourse: openCourse,
+    clearCourse: clearCourse,
+    setCourseSituation: setCourseSituation,
+    setCourseBudget: setCourseBudget,
+    drawCourse: drawCourse,
+    copyCourse: copyCourse,
+    courseResultMarkup: courseResultMarkup,
+    openVoteLink: openVoteLink,
+    clearVoteLink: clearVoteLink,
+    addVotePick: addVotePick,
+    addVotePickFromSelect: addVotePickFromSelect,
+    removeVotePick: removeVotePick,
+    fillRandomVotePicks: fillRandomVotePicks,
+    clearVotePicks: clearVotePicks,
+    makeVoteLink: makeVoteLink,
+    copyVoteUrl: copyVoteUrl,
+    copyVoteLinkText: copyVoteLinkText,
+    renderVoteLink: renderVoteLink,
+    renderVoteEntry: renderVoteEntry,
+    chooseVote: chooseVote,
+    copyVoteChoice: copyVoteChoice,
+    closeVoteEntry: closeVoteEntry,
     drawFromFavorites: drawFromFavorites,
     toggleFav: toggleFav,
     removeFav: removeFav,
