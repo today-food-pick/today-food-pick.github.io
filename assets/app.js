@@ -1862,7 +1862,6 @@
         ? "가능한 메뉴 " + possible.length + "가지 중 하나 뽑기"
         : "가능한 메뉴 중 하나 뽑기";
       drawBtn.textContent = label;
-      drawBtn.setAttribute("aria-disabled", possible.length ? "false" : "true");
       toggleClass(drawBtn, "is-muted", possible.length === 0);
     }
 
