@@ -287,10 +287,10 @@ button { font: inherit; color: inherit; }
   position: relative;
   isolation: isolate;
   max-width: 660px;
-  margin: 0 auto 24px;
-  padding: 26px 20px 24px;
+  margin: 0 auto 10px;
+  padding: 8px 16px 10px;
   border: 1.5px solid var(--accent-line);
-  border-radius: 30px;
+  border-radius: 26px;
   background-image:
     radial-gradient(circle, rgba(255, 150, 176, .30) 1.5px, transparent 1.6px),
     radial-gradient(115% 120% at 50% -35%, #fffafd 0%, #fff1f5 48%, #fff9f5 100%);
@@ -341,13 +341,13 @@ button { font: inherit; color: inherit; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin: 0 0 12px;
-  padding: .34rem .85rem;
+  margin: 0 0 5px;
+  padding: .17rem .62rem;
   border: 1.5px solid var(--butter-line);
   border-radius: var(--radius-pill);
   background: linear-gradient(100deg, var(--butter), var(--accent-soft));
   color: var(--accent-dark);
-  font-size: .78rem;
+  font-size: .68rem;
   font-weight: 800;
   box-shadow: 0 2px 0 rgba(255, 224, 130, .55);
 }
@@ -788,8 +788,8 @@ button { font: inherit; color: inherit; }
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 5px;
-  margin: 18px 0 16px;
-  padding: 5px;
+  margin: 10px 0 8px;
+  padding: 4px;
   border: 1.5px solid var(--accent-line);
   border-radius: var(--radius-pill);
   background: var(--accent-soft);
@@ -798,7 +798,7 @@ button { font: inherit; color: inherit; }
 .mode-btn {
   --m-soft: var(--accent-soft);
   --m-ink: var(--accent-dark);
-  min-height: 44px;
+  min-height: 40px;
   padding: .4rem .6rem;
   border: 1.5px solid transparent;
   border-radius: var(--radius-pill);
@@ -1731,7 +1731,7 @@ button { font: inherit; color: inherit; }
 .stage { min-height: 100px; }
 
 .stage__note {
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   text-align: center;
   color: var(--muted);
   font-size: .78rem;
@@ -1744,7 +1744,7 @@ button { font: inherit; color: inherit; }
   position: relative;
   display: grid;
   gap: 0;
-  padding: 10px;
+  padding: 8px;
   border: 2px dashed var(--accent-line);
   border-radius: 24px;
   background:
@@ -1771,8 +1771,8 @@ button { font: inherit; color: inherit; }
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 152px;
-  padding: 18px 8px;
+  min-height: 100px;
+  padding: 8px 8px;
   border-radius: 18px;
   background:
     radial-gradient(circle, rgba(255, 150, 176, .22) 1.4px, transparent 1.5px) 0 0 / 18px 18px,
@@ -1781,14 +1781,14 @@ button { font: inherit; color: inherit; }
 }
 
 .slot__emoji {
-  font-size: 3rem;
+  font-size: 2.1rem;
   line-height: 1.1;
   filter: drop-shadow(0 8px 12px rgba(240, 100, 135, .22));
   transition: transform .12s ease;
 }
 
 .slot__name {
-  font-size: clamp(1.45rem, 6vw, 1.95rem);
+  font-size: clamp(1.3rem, 5vw, 1.72rem);
   font-weight: 850;
   letter-spacing: -0.04em;
   color: var(--ink);
@@ -1809,7 +1809,7 @@ button { font: inherit; color: inherit; }
   display: flex;
   justify-content: center;
   gap: 8px;
-  padding: 9px 0 2px;
+  padding: 4px 0 1px;
 }
 
 .slot__lights i {
@@ -1881,8 +1881,8 @@ button { font: inherit; color: inherit; }
 .btn--draw {
   display: flex;
   width: 100%;
-  margin-top: 12px;
-  min-height: 56px;
+  margin-top: 10px;
+  min-height: 54px;
   font-size: 1.04rem;
   letter-spacing: -0.01em;
 }
@@ -3553,38 +3553,41 @@ button { font: inherit; color: inherit; }
    ============================================================ */
 
 /* ---------- 여백·위계 정돈 ---------- */
-.page { padding: 18px 0 40px; }
+/* ROUND 10 — 첫 화면 슬림화: 히어로는 제목·한 줄 설명만 남기고 아래 여백을 줄입니다. */
+.page { padding: 10px 0 40px; }
 
 .hero {
   max-width: 640px;
-  margin: 0 auto 16px;
-  padding: 22px 20px 20px;
+  margin: 0 auto 10px;
+  padding: 8px 16px 10px;
 }
 
 .hero h1 {
-  margin: 0 0 8px;
-  font-size: clamp(1.85rem, 5.2vw, 2.5rem);
+  margin: 0 0 3px;
+  font-size: clamp(1.42rem, 4.8vw, 1.86rem);
+  letter-spacing: -0.035em;
 }
 
 .hero .lede {
-  max-width: 30em;
+  max-width: 40em;
   margin: 0 auto;
-  font-size: clamp(.94rem, 2.4vw, 1.02rem);
-  line-height: 1.6;
+  font-size: clamp(.82rem, 2.2vw, .92rem);
+  line-height: 1.45;
+  word-break: keep-all;
 }
 
-.app { padding-top: 14px; }
+.app { padding-top: 10px; }
 
 .section { margin-top: 48px; }
 
-.themes { margin: 10px 0 12px; }
+.themes { margin: 18px 0 12px; }
 
 /* ---------- 뽑기 모드 전환 ---------- */
 .app-switch {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
-  margin: 0 0 14px;
+  margin: 0 0 8px;
   padding: 4px;
   border: 1.5px solid var(--line-strong);
   border-radius: var(--radius-pill);
@@ -4761,6 +4764,108 @@ button { font: inherit; color: inherit; }
 }
 
 /* ============================================================
+   ROUND 10 — 첫 화면 슬림화 · 빠른 바로가기
+   ------------------------------------------------------------
+   · 히어로 바로 아래 한 줄 바: 뽑기 모드 전환 + 모임 도구로 바로 이동
+   · 좁은 화면에서도 페이지 전체가 넘치지 않고, 바 안에서만 가로로 스크롤
+   · 뽑기 아래로 옮긴 조건 필터 블록의 제목
+   ============================================================ */
+.quick-bar {
+  min-width: 0;
+  margin: 2px 0 3px;
+}
+
+.quick-bar__row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-pill);
+  background: #fffdfe;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.quick-bar__row::-webkit-scrollbar { display: none; }
+
+.quick-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: .16rem .6rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+
+.quick-chip:hover { border-color: var(--accent); color: var(--accent-deep); }
+.quick-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.quick-chip.is-active {
+  background: var(--ink);
+  color: #fff;
+}
+
+.quick-bar__sep {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 16px;
+  margin: 0 1px;
+  background: var(--accent-line);
+}
+
+.filter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  margin: 2px 2px 0;
+}
+
+.filter-head__title {
+  margin: 0;
+  color: var(--accent-deep);
+  font-size: .92rem;
+  font-weight: 850;
+  letter-spacing: -.01em;
+}
+
+.filter-head__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+@media (max-width: 560px) {
+  .quick-chip { min-height: 28px; font-size: .74rem; padding: .14rem .55rem; }
+  /* 좁은 화면에서는 오른쪽에 더 있다는 것만 은은하게 보여 줍니다(페이지 넓이는 그대로). */
+  .quick-bar__row {
+    padding-right: 10px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
+  }
+}
+
+/* ============================================================
    🎄 XMAS SEASON 2026 — 크리스마스·연말 시즌 에디션 (2026-12-26까지 한정)
    12/27 원복: 이 블록 전체를 삭제하면 원래 파스텔 화면으로 돌아갑니다.
    - 기존 밝은 핑크 파스텔 팔레트와 글자 대비는 그대로 유지합니다.
@@ -4772,7 +4877,7 @@ button { font: inherit; color: inherit; }
 .xmas-bar {
   position: relative;
   overflow: hidden;
-  padding: 9px 0;
+  padding: 6px 0;
   border-top: 1px solid var(--accent-line);
   border-bottom: 1px solid var(--accent-line);
   background:
@@ -4859,6 +4964,12 @@ button { font: inherit; color: inherit; }
 
 /* 전구 가랜드 — 전구는 CSS, 줄은 인라인 SVG (이미지·스크립트 없음) */
 .xmas-lights { position: relative; height: 52px; }
+
+/* 슬림 히어로용 얇은 가렌드 (12/27 원복 대상) */
+.hero .xmas-lights { height: 15px; margin: 0 0 4px; }.hero .xmas-lights__wire { height: 8px; }
+.hero .xmas-lights__bulb { top: 3px; width: 8px; height: 11px; }
+.hero .xmas-lights__bulb::before { top: -3px; width: 5px; height: 4px; margin-left: -2.5px; }
+.hero .xmas-lights__bulb::after { height: 4px; }
 .xmas-lights__wire { position: absolute; top: 0; left: 0; width: 100%; height: 24px; }
 .xmas-lights__bulb {
   position: absolute;
@@ -4916,20 +5027,20 @@ button { font: inherit; color: inherit; }
   align-items: flex-end;
   justify-content: center;
   gap: 2px;
-  margin: 12px 0 -8px;
+  margin: 2px 0 0;
   pointer-events: none;
 }
 .hero__xmas-scene svg { display: block; height: auto; }
-.hero__xmas-rudolph { width: 82px; margin-bottom: 4px; }
-.hero__xmas-chef { width: 146px; }
+.hero__xmas-rudolph { width: 32px; margin-bottom: 2px; }
+.hero__xmas-chef { width: 44px; }
 .hero__xmas-gifts {
   display: flex;
   align-items: flex-end;
   gap: 1px;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
 }
-.hero__xmas-gifts svg:first-child { width: 50px; }
-.hero__xmas-gifts svg:last-child { width: 38px; margin-bottom: -2px; }
+.hero__xmas-gifts svg:first-child { width: 19px; }
+.hero__xmas-gifts svg:last-child { width: 14px; margin-bottom: -1px; }
 
 @media (max-width: 560px) {
   .xmas-bar { padding: 8px 0; }
@@ -4940,10 +5051,20 @@ button { font: inherit; color: inherit; }
   .game-bar__season { font-size: .7rem; }
 }
 
+@media (min-width: 561px) {
+  /* 넓은 화면에서는 문장 옆 빈 자리에 작게 놓아 히어로 높이를 쓰지 않습니다. */
+  .hero__xmas-scene { position: absolute; top: 30px; right: 8px; margin: 0; }
+  .hero__xmas-rudolph { width: 30px; }
+  .hero__xmas-chef { width: 42px; }
+  .hero__xmas-gifts { margin-bottom: 6px; }
+  .hero__xmas-gifts svg:first-child { width: 18px; }
+  .hero__xmas-gifts svg:last-child { width: 13px; }
+}
+
 @media (max-width: 560px) {
-  .hero__xmas-scene { margin: 10px 0 -6px; gap: 0; }
-  .hero__xmas-rudolph { width: 64px; }
-  .hero__xmas-chef { width: 116px; }
-  .hero__xmas-gifts svg:first-child { width: 40px; }
-  .hero__xmas-gifts svg:last-child { width: 30px; }
+  .hero__xmas-scene { margin: 2px 0 0; gap: 0; }
+  .hero__xmas-rudolph { width: 28px; }
+  .hero__xmas-chef { width: 38px; }
+  .hero__xmas-gifts svg:first-child { width: 16px; }
+  .hero__xmas-gifts svg:last-child { width: 12px; }
 }

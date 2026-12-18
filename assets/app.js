@@ -2052,13 +2052,36 @@
     var btns = [
       { el: $("app-switch-menu"), on: isMenu },
       { el: $("app-switch-brand"), on: isBrand },
-      { el: $("app-switch-fridge"), on: isFridge }
+      { el: $("app-switch-fridge"), on: isFridge },
+      { el: $("quick-menu"), on: isMenu },
+      { el: $("quick-brand"), on: isBrand },
+      { el: $("quick-fridge"), on: isFridge }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
       b.el.setAttribute("aria-selected", b.on ? "true" : "false");
+      if (b.el.getAttribute("data-act") === "quick-mode") {
+        b.el.setAttribute("aria-pressed", b.on ? "true" : "false");
+      }
       toggleClass(b.el, "is-active", b.on);
     });
+  }
+
+  /* 첫 화면 빠른 바로가기에서 섹션으로 부드럽게 이동 */
+  function jumpToSection(id) {
+    var target = id ? $(id) : null;
+    if (!target || typeof target.scrollIntoView !== "function") return;
+    try { target.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { /* 무시 */ }
+  }
+
+  /* 빠른 바로가기로 모드를 바꿨을 때, 뽑기 화면이 화면 밖이면 그쪽으로 시선을 보내 준다 */
+  function revealAppSwitch() {
+    var el = $("app-switch");
+    if (!el || typeof el.getBoundingClientRect !== "function") return;
+    var rect = el.getBoundingClientRect();
+    var vh = (typeof window !== "undefined" && window.innerHeight) || 0;
+    if (!vh) return;
+    if (rect.top < 0 || rect.bottom > vh) jumpToSection("app-switch");
   }
 
   function setAppMode(mode) {
@@ -2892,6 +2915,12 @@
       setCategory(el.getAttribute("data-cat"));
     } else if (act === "app-mode") {
       setAppMode(el.getAttribute("data-app"));
+    } else if (act === "quick-mode") {
+      setAppMode(el.getAttribute("data-app"));
+      revealAppSwitch();
+    } else if (act === "quick-jump") {
+      if (state.appMode !== "menu") setAppMode("menu");
+      jumpToSection(el.getAttribute("data-target"));
     } else if (act === "brand-group") {
       setBrandGroup(el.getAttribute("data-group"));
     } else if (act === "brand-draw") {

@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=29">
+<link rel="stylesheet" href="assets/style.css?v=30">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -356,7 +356,21 @@
       </div>
       <p class="eyebrow">회원가입 없이 · 무료 · 3초 결정</p>
       <h1>오늘 뭐 먹지?</h1>
-      <p class="lede">점심, 카페, 야식. 빼고 싶은 재료만 빼고 조건만 고르면 메뉴는 알아서 정해집니다. 치킨·피자 브랜드와 편의점 조합도 같이 뽑아 드려요.</p>
+      <p class="lede">점심·야식 메뉴, 조건만 고르면 3초에 정해 드려요.</p>
+
+      <!-- 첫 화면 빠른 바로가기: 뽑기 모드 전환 + 모임 도구 이동 (한 줄, 넘치면 가로 스와이프) -->
+      <nav class="quick-bar" id="quick-bar" aria-label="빠른 바로가기">
+        <div class="quick-bar__row" role="group" aria-label="뽑기 모드와 모임 도구 바로가기">
+          <button type="button" class="quick-chip is-active" id="quick-menu" data-act="quick-mode" data-app="menu" aria-pressed="true">메뉴 뽑기</button>
+          <button type="button" class="quick-chip" id="quick-brand" data-act="quick-mode" data-app="brand" aria-pressed="false">브랜드·꿀조합</button>
+          <button type="button" class="quick-chip" id="quick-fridge" data-act="quick-mode" data-app="fridge" aria-pressed="false">냉장고 재료</button>
+          <span class="quick-bar__sep" aria-hidden="true"></span>
+          <button type="button" class="quick-chip" id="quick-course" data-act="quick-jump" data-target="course-bar">1차·2차 코스</button>
+          <button type="button" class="quick-chip" id="quick-vote" data-act="quick-jump" data-target="vote-link-bar">단톡방 투표</button>
+          <button type="button" class="quick-chip" id="quick-ladder" data-act="quick-jump" data-target="ladder-bar">사다리</button>
+          <button type="button" class="quick-chip" id="quick-roulette" data-act="quick-jump" data-target="roulette-bar">룰렛</button>
+        </div>
+      </nav>
 
       <!-- 🎄 XMAS-SEASON-START: 산타 셰프·루돌프·선물상자 (12/27 삭제) -->
       <div class="hero__xmas-scene xmas-season" aria-hidden="true">
@@ -493,37 +507,6 @@
         </button>
       </div>
 
-      <div class="themes" id="theme-chips" role="group" aria-label="원클릭 테마 바로가기">
-        <p class="themes__label">원클릭 테마<small>누르면 조건이 걸리고 바로 한 가지를 뽑아요</small></p>
-        <div class="themes__row">
-          <button type="button" class="theme-chip" data-act="theme" data-theme="haejang" aria-pressed="false">해장</button>
-          <button type="button" class="theme-chip" data-act="theme" data-theme="light" aria-pressed="false">다이어트·가볍게</button>
-          <button type="button" class="theme-chip" data-act="theme" data-theme="spicy" aria-pressed="false">매운맛</button>
-          <button type="button" class="theme-chip" data-act="theme" data-theme="rainy" aria-pressed="false">비 오는 날</button>
-          <button type="button" class="theme-chip" data-act="theme" data-theme="cheap" aria-pressed="false">만원 이하</button>
-        </div>
-      </div>
-
-      <div id="category-panel" role="tabpanel" aria-labelledby="tab-lunch">
-        <p class="cat-desc" id="category-desc">한식부터 아시안까지 92가지 점심 후보. 상황·기분 칩으로 오늘에 딱 맞게 좁히세요.</p>
-
-        <div class="filters" id="filter-groups"><!-- 필터 칩은 app.js가 그립니다 --></div>
-
-        <div class="filter-foot">
-          <label class="switch" for="exclude-recent">
-            <span class="switch__text">
-              <b>어제 뽑은 메뉴 제외</b>
-              <small>어제·오늘 결정한 메뉴는 후보에서 빼요</small>
-            </span>
-            <input type="checkbox" id="exclude-recent" checked>
-          </label>
-          <div class="pool-info">
-            <span class="pool-count" id="pool-count" role="status">후보 92개</span>
-            <button type="button" class="linkbtn" id="reset-filters" data-act="reset">필터 초기화</button>
-          </div>
-        </div>
-      </div>
-
       <div class="mode-switch" id="mode-switch" role="group" aria-label="선택 방식">
         <button type="button" class="mode-btn is-active" id="mode-random" aria-pressed="true"
                 data-act="mode" data-mode="random">랜덤 뽑기</button>
@@ -569,12 +552,50 @@
         </div>
       </div>
 
+      <!-- 결과 카드: 뽑기 버튼(또는 월드컵 결승) 바로 아래에 뜹니다 -->
+      <div class="result-slot" id="result-slot" aria-live="polite"></div>
+
       <!-- 월~금 5일 점심 식단 뽑기 (점심 탭에서만 보임) -->
       <div class="week-bar" id="week-bar" hidden>
         <button type="button" class="btn btn--week" id="week-btn" data-act="week">월~금 5일 점심 뽑기</button>
         <p class="week-bar__note">지금 조건 그대로, 월요일부터 금요일까지 겹치지 않는 점심 5개를 한 번에.</p>
       </div>
       <div class="week-slot" id="week-slot" hidden></div>
+
+      <div class="themes" id="theme-chips" role="group" aria-label="원클릭 테마 바로가기">
+        <p class="themes__label">원클릭 테마<small>누르면 조건이 걸리고 바로 한 가지를 뽑아요</small></p>
+        <div class="themes__row">
+          <button type="button" class="theme-chip" data-act="theme" data-theme="haejang" aria-pressed="false">해장</button>
+          <button type="button" class="theme-chip" data-act="theme" data-theme="light" aria-pressed="false">다이어트·가볍게</button>
+          <button type="button" class="theme-chip" data-act="theme" data-theme="spicy" aria-pressed="false">매운맛</button>
+          <button type="button" class="theme-chip" data-act="theme" data-theme="rainy" aria-pressed="false">비 오는 날</button>
+          <button type="button" class="theme-chip" data-act="theme" data-theme="cheap" aria-pressed="false">만원 이하</button>
+        </div>
+      </div>
+
+      <div id="category-panel" role="tabpanel" aria-labelledby="tab-lunch">
+        <div class="filter-head">
+          <h3 class="filter-head__title">조건 필터</h3>
+          <p class="filter-head__note">상황·기분·예산을 고르면 위 뽑기 후보가 바로 줄어요. 빼고 싶은 재료는 제외 줄에서 고르세요.</p>
+        </div>
+        <p class="cat-desc" id="category-desc">한식부터 아시안까지 92가지 점심 후보. 상황·기분 칩으로 오늘에 딱 맞게 좁히세요.</p>
+
+        <div class="filters" id="filter-groups"><!-- 필터 칩은 app.js가 그립니다 --></div>
+
+        <div class="filter-foot">
+          <label class="switch" for="exclude-recent">
+            <span class="switch__text">
+              <b>어제 뽑은 메뉴 제외</b>
+              <small>어제·오늘 결정한 메뉴는 후보에서 빼요</small>
+            </span>
+            <input type="checkbox" id="exclude-recent" checked>
+          </label>
+          <div class="pool-info">
+            <span class="pool-count" id="pool-count" role="status">후보 92개</span>
+            <button type="button" class="linkbtn" id="reset-filters" data-act="reset">필터 초기화</button>
+          </div>
+        </div>
+      </div>
 
       <!-- 모임 도구: 1차·2차 코스 · 투표 링크 · 모임 게임 · 후보 3종 -->
       <div class="tools" id="tools">
@@ -643,9 +664,6 @@
         </div>
         <div class="vote-slot" id="vote-slot" hidden></div>
       </div>
-
-      <!-- 결과 -->
-      <div class="result-slot" id="result-slot" aria-live="polite"></div>
 
       <!-- 내 찜·기록 -->
       <section class="mypanel" aria-labelledby="mypanel-title">
