@@ -3770,7 +3770,11 @@ button { font: inherit; color: inherit; }
 }
 
 @media (max-width: 560px) {
-  .app-switch__btn { font-size: .78rem; padding: .4rem .2rem; }
+  .app-switch__btn {
+    font-size: clamp(.66rem, 2.9vw, .84rem);
+    padding: .4rem .18rem;
+    letter-spacing: -.01em;
+  }
   .brand-slot { padding: 22px 12px; }
   .brand-tab { min-height: 38px; padding: .34rem .78rem; font-size: .82rem; }
 }
@@ -4108,8 +4112,9 @@ button { font: inherit; color: inherit; }
 @media (max-width: 560px) {
   .fridge-group { padding: 10px 10px 11px; }
   .fridge-chip { min-height: 36px; padding: .3rem .7rem; font-size: .8rem; }
-  .fridge-facts > div { grid-template-columns: 78px minmax(0, 1fr); }
+  .fridge-facts > div { grid-template-columns: 84px minmax(0, 1fr); }
   .fridge-card { padding: 14px 12px; }
+  .fridge-pick { padding: 16px 12px; }
 }
 
 /* ============================================================
