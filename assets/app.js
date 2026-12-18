@@ -75,9 +75,12 @@
     rouletteSpinData: null,
     rouletteSpinTimer: null,
     rouletteText: "",
-    appMode: "menu",       /* menu | brand */
+    appMode: "menu",       /* menu | brand | fridge */
     brandGroup: "chicken", /* chicken | pizza | cvs | all */
     brandResult: null,
+    fridgeSelected: [],    /* 고른 냉장고 재료 id (고른 순서) */
+    fridgePick: null,      /* 가능한 메뉴 중 뽑힌 레시피 (FRIDGE_DATA) */
+    fridgeShowAll: false,
     clearArmed: false,
     clearTimer: null,
     toastTimer: null,
@@ -1600,29 +1603,34 @@
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
   function renderAppMode() {
-    var isMenu = state.appMode !== "brand";
+    var isMenu = state.appMode === "menu";
+    var isBrand = state.appMode === "brand";
+    var isFridge = state.appMode === "fridge";
     show($("menu-pane"), isMenu);
-    show($("brand-pane"), !isMenu);
-    var menuBtn = $("app-switch-menu");
-    var brandBtn = $("app-switch-brand");
-    if (menuBtn) {
-      menuBtn.setAttribute("aria-selected", isMenu ? "true" : "false");
-      toggleClass(menuBtn, "is-active", isMenu);
-    }
-    if (brandBtn) {
-      brandBtn.setAttribute("aria-selected", isMenu ? "false" : "true");
-      toggleClass(brandBtn, "is-active", !isMenu);
-    }
+    show($("brand-pane"), isBrand);
+    show($("fridge-pane"), isFridge);
+    var btns = [
+      { el: $("app-switch-menu"), on: isMenu },
+      { el: $("app-switch-brand"), on: isBrand },
+      { el: $("app-switch-fridge"), on: isFridge }
+    ];
+    btns.forEach(function (b) {
+      if (!b.el) return;
+      b.el.setAttribute("aria-selected", b.on ? "true" : "false");
+      toggleClass(b.el, "is-active", b.on);
+    });
   }
 
   function setAppMode(mode) {
-    state.appMode = mode === "brand" ? "brand" : "menu";
+    state.appMode = (mode === "brand" || mode === "fridge") ? mode : "menu";
     renderAppMode();
     if (state.appMode === "brand") {
       renderBrand();
       if (state.brandResult && $("brand-result") && $("brand-result").scrollIntoView) {
         try { $("brand-result").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { /* 무시 */ }
       }
+    } else if (state.appMode === "fridge") {
+      renderFridge();
     }
   }
 
@@ -1732,6 +1740,202 @@
     copyToClipboard(Core.brandShareText(state.brandResult, SITE_URL),
       "복사했어요. 단톡방에 붙여넣으면 끝.",
       "자동 복사가 안 됐어요. 아래 카드를 길게 눌러 주세요");
+  }
+
+  /* ---------- 냉장고 재료로 메뉴 찾기 ('냉장고 파먹기') 모드 ----------
+     MENU_DATA(273종)·BRAND_DATA와 분리된 FRIDGE_DATA를 씁니다.
+     고른 재료는 localStorage에 저장하지 않고, 모드를 오갈 때만 기억합니다. */
+  var FRIDGE_PAGE = 8;
+
+  function fridgeGroupMarkup() {
+    return Core.fridgeGroups().map(function (g) {
+      var chips = g.items.map(function (it) {
+        var on = state.fridgeSelected.indexOf(it.id) > -1;
+        return '<button type="button" class="fridge-chip' + (on ? " is-on" : "") + '"' +
+          ' data-act="fridge-ing" data-ing="' + esc(it.id) + '"' +
+          ' aria-pressed="' + (on ? "true" : "false") + '">' + esc(it.label) + "</button>";
+      }).join("");
+      return '<div class="fridge-group" data-cat="' + esc(g.id) + '">' +
+        '<p class="fridge-group__label">' + esc(g.label) +
+          '<small>' + g.items.length + '</small></p>' +
+        '<div class="fridge-chips">' + chips + "</div>" +
+      "</div>";
+    }).join("");
+  }
+
+  function fridgeTagList(ids, emptyText) {
+    if (!ids || !ids.length) return '<span class="fridge-tag is-empty">' + esc(emptyText) + "</span>";
+    return ids.map(function (id) {
+      return '<span class="fridge-tag">' + esc(Core.fridgeIngredientLabel(id)) + "</span>";
+    }).join("");
+  }
+
+  function fridgeStepsMarkup(recipe) {
+    var steps = (recipe && recipe.steps) || [];
+    return '<ol class="fridge-steps">' + steps.map(function (s) {
+      return "<li>" + esc(s) + "</li>";
+    }).join("") + "</ol>";
+  }
+
+  function fridgeCardMarkup(row) {
+    var r = row.recipe;
+    var m = row.match;
+    var extra = m.extra.length
+      ? '<div><dt>있으면 좋은 재료</dt><dd>' + fridgeTagList(m.extra, "") + "</dd></div>"
+      : "";
+    return '<article class="fridge-card' + (m.missing.length === 0 ? " is-ready" : "") + '"' +
+        ' data-recipe="' + esc(r.id) + '">' +
+      '<div class="fridge-card__head">' +
+        '<div class="fridge-card__title">' +
+          '<h4 class="fridge-card__name">' + esc(r.name) + "</h4>" +
+          '<p class="fridge-card__note">' + esc(r.note || "") + "</p>" +
+        "</div>" +
+        '<span class="fridge-rate">' + m.rate + "<small>%</small></span>" +
+      "</div>" +
+      '<div class="fridge-bar" aria-hidden="true"><span style="width:' + m.rate + '%"></span></div>' +
+      '<p class="fridge-card__meta">' +
+        '<span class="pill">' + esc(Core.fridgeTimeLabel(r)) + "</span>" +
+        '<span class="pill">' + esc(r.level || "") + "</span>" +
+        '<span class="pill pill--kcal">' + esc(Core.fridgeKcalLabel(r)) + "</span>" +
+        '<span class="fridge-card__count">재료 ' + m.matched.length + "/" + m.needCount + "</span>" +
+      "</p>" +
+      '<dl class="fridge-facts">' +
+        "<div><dt>일치하는 재료</dt><dd>" + fridgeTagList(m.matched, "없음") + "</dd></div>" +
+        "<div><dt>부족한 재료</dt><dd>" + fridgeTagList(m.missing, "없음") + "</dd></div>" +
+        extra +
+      "</dl>" +
+      fridgeStepsMarkup(r) +
+      '<div class="fridge-card__actions">' +
+        '<button type="button" class="btn btn--ghost btn--share" data-act="fridge-copy" data-id="' + esc(r.id) + '">' +
+          "부족 재료·레시피 복사</button>" +
+        (m.missing.length === 0 ? '<span class="fridge-ready">바로 만들 수 있어요</span>' : "") +
+      "</div>" +
+    "</article>";
+  }
+
+  function fridgePickMarkup(recipe) {
+    if (!recipe) return "";
+    var m = Core.fridgeMatch(recipe, state.fridgeSelected);
+    var head = m.missing.length === 0
+      ? "지금 재료로 바로 만들 수 있어요"
+      : "부족한 재료 " + m.missing.length + "개만 더 있으면 돼요";
+    return '<article class="fridge-pick">' +
+      '<p class="fridge-pick__kicker">' + esc(head) + "</p>" +
+      '<h3 class="fridge-pick__name">' + esc(recipe.name) + "</h3>" +
+      '<p class="fridge-pick__meta">' + esc(Core.fridgeTimeLabel(recipe)) + " · " + esc(recipe.level || "") +
+        " · 재료 " + m.matched.length + "/" + m.needCount + " (" + m.rate + "%)" +
+        " · " + esc(Core.fridgeKcalLabel(recipe)) + "</p>" +
+      '<p class="fridge-pick__missing">부족한 재료: ' + esc(m.missing.length ? Core.fridgeIngredientLabels(m.missing).join(", ") : "없음") + "</p>" +
+      fridgeStepsMarkup(recipe) +
+      (recipe.tip ? '<p class="fridge-pick__tip">' + esc(recipe.tip) + "</p>" : "") +
+      '<div class="fridge-card__actions">' +
+        '<button type="button" class="btn btn--ghost btn--share" data-act="fridge-copy" data-id="' + esc(recipe.id) + '">단톡방·메모로 복사</button>' +
+        '<button type="button" class="btn btn--primary" data-act="fridge-draw">다른 메뉴 뽑기</button>' +
+      "</div>" +
+    "</article>";
+  }
+
+  function fridgeNoteText(possibleCount) {
+    if (!state.fridgeSelected.length) {
+      return "냉장고에 있는 재료를 눈에 보이는 대로 누르면, 지금 만들 수 있는 메뉴부터 순서대로 나옵니다.";
+    }
+    if (possibleCount) {
+      return "지금 재료로 바로 만들 수 있는 메뉴 " + possibleCount + "가지. 일치율이 높은 순서대로 보여 드려요.";
+    }
+    return "바로 만들 수 있는 메뉴는 아직 없어요. 부족한 재료가 적은 메뉴부터 보여 드리니, 하나만 더 고르면 바로 가능해집니다.";
+  }
+
+  function renderFridge() {
+    var groups = $("fridge-ingredients");
+    if (groups) html(groups, fridgeGroupMarkup());
+
+    var selectedCount = state.fridgeSelected.length;
+    txt($("fridge-count"), "고른 재료 " + selectedCount + "개");
+    var clearBtn = $("fridge-reset");
+    if (clearBtn) show(clearBtn, selectedCount > 0);
+
+    var possible = Core.fridgePossible(state.fridgeSelected);
+    txt($("fridge-note"), fridgeNoteText(possible.length));
+    var drawBtn = $("fridge-draw-btn");
+    if (drawBtn) {
+      var label = possible.length
+        ? "가능한 메뉴 " + possible.length + "가지 중 하나 뽑기"
+        : "가능한 메뉴 중 하나 뽑기";
+      drawBtn.textContent = label;
+      drawBtn.setAttribute("aria-disabled", possible.length ? "false" : "true");
+      toggleClass(drawBtn, "is-muted", possible.length === 0);
+    }
+
+    var slot = $("fridge-slot");
+    if (slot) {
+      html(slot, state.fridgePick ? fridgePickMarkup(state.fridgePick) : "");
+      show(slot, !!state.fridgePick);
+      toggleClass(slot, "is-shown", !!state.fridgePick);
+    }
+
+    var rank = Core.fridgeRank(state.fridgeSelected);
+    var shown = state.fridgeShowAll ? rank : rank.slice(0, FRIDGE_PAGE);
+    var results = $("fridge-results");
+    if (results) {
+      html(results, shown.length
+        ? shown.map(fridgeCardMarkup).join("")
+        : '<p class="fridge-empty">고른 재료로 만들 수 있는 메뉴가 여기에 모입니다. 재료를 하나 골라 보세요.</p>');
+    }
+    var titleN = $("fridge-results-n");
+    if (titleN) txt(titleN, rank.length ? rank.length + "가지" : "");
+    var more = $("fridge-more");
+    if (more) {
+      show(more, rank.length > FRIDGE_PAGE);
+      more.textContent = state.fridgeShowAll
+        ? "접기"
+        : "나머지 " + (rank.length - FRIDGE_PAGE) + "개 더 보기";
+      more.setAttribute("aria-expanded", state.fridgeShowAll ? "true" : "false");
+    }
+  }
+
+  function toggleFridgeIngredient(id) {
+    var before = state.fridgeSelected.length;
+    state.fridgeSelected = Core.toggleFridgeIngredient(state.fridgeSelected, id);
+    if (state.fridgeSelected.length === before) return;
+    renderFridge();
+  }
+
+  function resetFridge() {
+    state.fridgeSelected = [];
+    state.fridgePick = null;
+    state.fridgeShowAll = false;
+    renderFridge();
+  }
+
+  function drawFridge() {
+    var possible = Core.fridgePossible(state.fridgeSelected);
+    if (!possible.length) {
+      toast(state.fridgeSelected.length
+        ? "지금 재료로 바로 만들 수 있는 메뉴가 없어요. 같은 메뉴의 부족한 재료를 보면 하나만 더 고르면 됩니다"
+        : "재료를 먼저 골라 주세요");
+      return null;
+    }
+    var recipe = Core.fridgePick(state.fridgeSelected, Math.random);
+    if (!recipe) return null;
+    state.fridgePick = recipe;
+    renderFridge();
+    if ($("fridge-slot") && $("fridge-slot").scrollIntoView) {
+      try { $("fridge-slot").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { /* 무시 */ }
+    }
+    return recipe;
+  }
+
+  function copyFridge(id) {
+    var recipe = id ? Core.fridgeRecipeById(id) : state.fridgePick;
+    if (!recipe) return;
+    copyToClipboard(Core.fridgeShareText(recipe, state.fridgeSelected, SITE_URL),
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 카드를 길게 눌러 주세요");
+  }
+
+  function toggleFridgeMore() {
+    state.fridgeShowAll = !state.fridgeShowAll;
+    renderFridge();
   }
 
   /* ---------- 결과 카드 이미지 (canvas) ----------
@@ -2251,6 +2455,16 @@
       drawBrand();
     } else if (act === "brand-share") {
       copyBrand();
+    } else if (act === "fridge-ing") {
+      toggleFridgeIngredient(el.getAttribute("data-ing"));
+    } else if (act === "fridge-reset") {
+      resetFridge();
+    } else if (act === "fridge-draw") {
+      drawFridge();
+    } else if (act === "fridge-copy") {
+      copyFridge(el.getAttribute("data-id"));
+    } else if (act === "fridge-more") {
+      toggleFridgeMore();
     } else if (act === "filter") {
       setFilter(el.getAttribute("data-group"), el.getAttribute("data-value") || "");
     } else if (act === "theme") {
@@ -2440,6 +2654,13 @@
     drawBrand: drawBrand,
     copyBrand: copyBrand,
     brandCardMarkup: brandCardMarkup,
+    toggleFridgeIngredient: toggleFridgeIngredient,
+    resetFridge: resetFridge,
+    drawFridge: drawFridge,
+    copyFridge: copyFridge,
+    toggleFridgeMore: toggleFridgeMore,
+    renderFridge: renderFridge,
+    FRIDGE_PAGE: FRIDGE_PAGE,
     setFilter: setFilter,
     resetFilters: resetFilters,
     setMode: setMode,

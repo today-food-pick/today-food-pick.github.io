@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘 뭐 먹지? 점심·야식 메뉴 뽑기와 치킨·피자 브랜드 | 푸드픽</title>
-<meta name="description" content="점심·음료·저녁·야식 273가지 메뉴 고민을 3초에 끝내세요. 해산물·고기·매운맛·면·유제품·계란을 빼고 고르는 제외 필터, 상황·기분 필터, 랜덤 뽑기와 16강 월드컵, 메뉴별 대략 칼로리와 배달·매장·집밥 배지, 찜한 메뉴 모아보기, 월~금 5일 점심 식단, 2~6명 사다리타기와 2~8명 밥값 복불복 룰렛, 치킨·피자 브랜드 시그니처와 편의점 꿀조합 뽑기까지 무료.">
+<meta name="description" content="점심·음료·저녁·야식 273가지 메뉴 고민을 3초에 끝내세요. 해산물·고기·매운맛·면·유제품·계란을 빼고 고르는 제외 필터, 상황·기분 필터, 랜덤 뽑기와 16강 월드컵, 메뉴별 대략 칼로리와 배달·매장·집밥 배지, 찜한 메뉴 모아보기, 월~금 5일 점심 식단, 2~6명 사다리타기와 2~8명 밥값 복불복 룰렛, 치킨·피자 브랜드 시그니처와 편의점 꿀조합 뽑기, 냉장고 재료로 집밥 찾기까지 무료.">
 <link rel="canonical" href="https://today-food-pick.github.io/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=26">
+<link rel="stylesheet" href="assets/style.css?v=27">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -68,6 +68,8 @@
         "단톡방 투표용 후보 3종 한 번에 뽑아 복사",
         "치킨·피자 브랜드 시그니처 메뉴 뽑기(브랜드별 예상 금액)",
         "편의점 꿀조합 22가지 뽑기(구성·예상 합계·칼로리)",
+        "냉장고 재료 28종을 골라 만들 수 있는 집밥·자취요리 45가지 추천(재료 일치율·부족한 재료·조리법)",
+        "고른 재료로 가능한 메뉴 중 하나 뽑기와 부족 재료·레시피 복사",
         "쿠팡에서 밀키트·재료 검색",
         "최근 결정 기록 저장"
       ]
@@ -202,6 +204,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "2026년 수도권 기준 대략적인 범위입니다. 배달 앱 할인, 지점, 사이즈, 행사에 따라 실제 금액은 달라집니다. 브랜드명은 메뉴를 설명하기 위해서만 쓰고, 어떤 브랜드와도 제휴나 보증 관계는 없습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "냉장고 재료로 메뉴를 찾을 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "뽑기 위의 ‘냉장고 재료’를 누르면 단백질·채소·밥·양념 4묶음 28가지 재료 칩이 나옵니다. 가진 재료를 여러 개 누르면 집밥·자취요리 45가지 중 재료 일치율이 높은 순서로 추천하고, 카드마다 일치하는 재료와 부족한 재료, 조리시간, 난이도, 대략 칼로리, 3줄 조리법을 보여 줍니다. 부족 재료·레시피 복사로 단톡방이나 메모에 붙여 넣을 수 있고, 지금 재료로 바로 만들 수 있는 메뉴 중 하나를 뽑을 수도 있습니다."
           }
         },
         {
@@ -422,6 +432,8 @@
                 aria-selected="true" data-act="app-mode" data-app="menu">메뉴 뽑기</button>
         <button type="button" class="app-switch__btn" id="app-switch-brand" role="tab"
                 aria-selected="false" data-act="app-mode" data-app="brand">브랜드 · 꿀조합</button>
+        <button type="button" class="app-switch__btn" id="app-switch-fridge" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="fridge">냉장고 재료</button>
       </div>
 
       <div class="menu-pane" id="menu-pane">
@@ -623,6 +635,27 @@
         <div class="brand-result" id="brand-result" aria-live="polite"></div>
       </div>
 
+      <!-- 냉장고 재료로 메뉴 찾기 ('냉장고 파먹기', 세 번째 모드) -->
+      <div class="fridge-pane" id="fridge-pane" hidden>
+        <p class="brand-pane__lead">냉장고에 있는 재료를 눈에 보이는 대로 누르면, 지금 바로 만들 수 있는 집밥·자취요리부터 일치율 순으로 보여 드려요. 재료는 여러 개 고를 수 있고, 많이 고를수록 추천이 정확해집니다.</p>
+        <div class="fridge-tools">
+          <p class="fridge-count" id="fridge-count" role="status">고른 재료 0개</p>
+          <button type="button" class="linkbtn" id="fridge-reset" data-act="fridge-reset" hidden>선택 비우기</button>
+        </div>
+        <div class="fridge-groups" id="fridge-ingredients" role="group" aria-label="냉장고 재료 고르기"><!-- 재료 칩은 app.js가 그립니다 --></div>
+        <div class="fridge-draw">
+          <button type="button" class="btn btn--primary" id="fridge-draw-btn" data-act="fridge-draw">가능한 메뉴 중 하나 뽑기</button>
+          <p class="fridge-draw__note" id="fridge-note">냉장고에 있는 재료를 눈에 보이는 대로 누르면, 지금 만들 수 있는 메뉴부터 순서대로 나옵니다.</p>
+        </div>
+        <div class="fridge-slot" id="fridge-slot" hidden></div>
+        <section class="fridge-results-wrap" aria-labelledby="fridge-results-title">
+          <h3 class="fridge-results__title" id="fridge-results-title">재료에 맞는 메뉴 <span id="fridge-results-n"></span></h3>
+          <div class="fridge-results" id="fridge-results" aria-live="polite"></div>
+          <button type="button" class="btn btn--ghost btn--sm fridge-more" id="fridge-more" data-act="fridge-more" aria-expanded="false" hidden>더 보기</button>
+        </section>
+        <p class="fridge-foot">조리법은 자취·1인 가구 기준의 간단한 방법이고, 칼로리는 1인분 대략값입니다. 양념은 집에 있는 것으로 바꿔도 됩니다. 고른 재료는 이 화면에서만 쓰이고 저장되지 않습니다.</p>
+      </div>
+
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
         <!-- AdSense Slot: 기록 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
         <span class="ad-slot__label">AD</span>
@@ -662,6 +695,11 @@
           <span class="step__num">5</span>
           <h3>브랜드까지 정해졌다면</h3>
           <p>뽑기 위의 ‘브랜드 · 꿀조합’을 누르면 치킨·피자 브랜드 시그니처와 편의점 조합을 뽑습니다. 결과 카드에 예상 금액·칼로리·특징·주문 팁이 함께 나오고, ‘단톡방에 공유’ 한 번이면 그대로 복사됩니다.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">6</span>
+          <h3>냉장고에 있는 재료로 해먹을 때</h3>
+          <p>뽑기 위의 ‘냉장고 재료’를 누르고 냉장고에 있는 재료 칩을 여러 개 고르세요. 재료 일치율이 높은 순서로 집밥 후보가 나오고, 카드마다 <strong>일치하는 재료·부족한 재료</strong>, 조리시간, 난이도, 대략 칼로리, 3줄 조리법이 함께 나옵니다. 부족한 재료를 확인한 뒤 ‘가능한 메뉴 중 하나 뽑기’로 바로 만들 수 있는 메뉴 하나를 정하고, ‘부족 재료·레시피 복사’로 장볼 목록과 조리법을 메모에 옮기세요.</p>
         </li>
       </ol>
     </section>
@@ -749,6 +787,11 @@
           <h3>브랜드까지 정해졌다면</h3>
           <p>배달 브랜드가 이미 정해진 날은 뽑기 위의 ‘브랜드 · 꿀조합’으로. 시그니처 메뉴와 예상 금액이 같이 나옵니다.</p>
           <p class="pick__menu">BHC 뿌링클 · 교촌 허니콤보 · 파파존스 존스페이버릿 · 편의점 불닭 조합</p>
+        </article>
+        <article class="pick">
+          <h3>냉장고에 있는 재료로</h3>
+          <p>장을 안 본 날은 ‘냉장고 재료’ 모드로. 계란·김치·밥처럼 있는 것만 눌러도 만들 수 있는 메뉴와 부족한 재료가 한 번에 나옵니다.</p>
+          <p class="pick__menu">김치볶음밥 · 계란볶음밥 · 두부조림 · 간장버터밥</p>
         </article>
         <article class="pick">
           <h3>월~금 점심 한 번에</h3>
@@ -932,6 +975,14 @@
           <p class="faq-a">2026년 수도권 기준 대략적인 범위입니다. 배달 앱 할인, 지점, 사이즈, 행사에 따라 실제 금액은 달라집니다. 1마리·L 1판 단위로 적어 두었으니 인원에 맞춰 계산해 보세요. 브랜드명은 메뉴를 설명하기 위해서만 쓰고, 어떤 브랜드와도 제휴나 보증 관계는 없습니다.</p>
         </details>
         <details>
+          <summary>냉장고 재료로 메뉴를 찾을 수 있나요?</summary>
+          <p class="faq-a">뽑기 위의 ‘냉장고 재료’를 누르면 단백질·고기, 채소·두부, 밥·면·빵, 냉장고 기본 4묶음 28가지 재료 칩이 나옵니다. 가진 재료를 여러 개 누르면 집밥·자취요리 45가지 중 재료 일치율이 높은 순서로 보여 주고, 카드마다 일치하는 재료와 부족한 재료, 조리시간, 난이도, 대략 칼로리, 3줄 조리법이 함께 나옵니다. ‘부족 재료·레시피 복사’로 장볼 목록과 조리법을 단톡방이나 메모에 옮기고, ‘가능한 메뉴 중 하나 뽑기’로 지금 바로 만들 수 있는 메뉴 하나를 정할 수 있습니다.</p>
+        </details>
+        <details>
+          <summary>냉장고 재료 추천은 어떻게 고르나요?</summary>
+          <p class="faq-a">고른 재료와 레시피에 필요한 재료가 겹치는 비율을 계산해 일치율로 보여 줍니다. 일치율이 높은 순서, 같은 일치율이면 부족한 재료가 적은 순서, 조리시간이 짧은 순서로 정렬합니다. 선택한 재료가 하나도 없는 메뉴는 목록에 넣지 않고, ‘가능한 메뉴’는 부족한 재료가 0개인 메뉴만 뜻합니다. 조리법과 칼로리는 1인 가구 기준의 간단한 참고값이라 집에 있는 양념으로 바꿔도 됩니다.</p>
+        </details>
+        <details>
           <summary>사다리타기는 어떻게 하나요?</summary>
           <p class="faq-a">점심 탭에서 조건을 고른 뒤 ‘점심 메뉴 사다리타기’를 누르면 2~6칸 사다리에 지금 조건의 후보 메뉴가 도착 칸으로 채워집니다. 출발 칸 이름과 도착 메뉴는 직접 고칠 수 있고, 인원 칩으로 2~6명을 바꿀 때마다 사다리를 새로 놓습니다. 내 칸을 누르면 그 줄이 발판을 타고 내려가 도착 메뉴가 표시되고, ‘✨ 전체 결과 보기’로 모든 결과를 한 번에 볼 수 있습니다. ‘📋 단톡방 복사’를 누르면 ‘나 → 🥖 반미’처럼 정리된 결과가 클립보드에 복사됩니다.</p>
         </details>
@@ -998,8 +1049,9 @@
 
 <script src="assets/menu-data.js?v=23"></script>
 <script src="assets/brand-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=20"></script>
-<script src="assets/app.js?v=22"></script>
+<script src="assets/fridge-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=21"></script>
+<script src="assets/app.js?v=23"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');

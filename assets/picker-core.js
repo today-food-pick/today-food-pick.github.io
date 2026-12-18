@@ -1486,6 +1486,158 @@
     return lines.join("\n");
   }
 
+  /* ---------- 냉장고 재료로 메뉴 찾기 ('냉장고 파먹기') ----------
+     MENU_DATA·BRAND_DATA와 분리된 FRIDGE_DATA를 읽습니다.
+     고른 재료(ingredient id 배열)와 레시피의 필요한 재료를 비교해
+     일치율(%)·부족한 재료·바로 만들 수 있는지를 계산합니다. */
+  function fridgeCategories() {
+    return (global.FRIDGE_DATA && global.FRIDGE_DATA.categories) || [];
+  }
+
+  function fridgeIngredients() {
+    return (global.FRIDGE_DATA && global.FRIDGE_DATA.ingredients) || [];
+  }
+
+  function fridgeRecipes() {
+    return (global.FRIDGE_DATA && global.FRIDGE_DATA.recipes) || [];
+  }
+
+  function fridgeIngredientById(id) {
+    var list = fridgeIngredients();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function fridgeIngredientLabel(id) {
+    var it = fridgeIngredientById(id);
+    return it ? it.label : String(id || "");
+  }
+
+  function fridgeIngredientLabels(ids) {
+    return (ids || []).map(fridgeIngredientLabel);
+  }
+
+  /* 카테고리별 재료 묶음 (칩을 그릴 때 씁니다) */
+  function fridgeGroups() {
+    return fridgeCategories().map(function (c) {
+      return {
+        id: c.id,
+        label: c.label,
+        hint: c.hint || "",
+        items: fridgeIngredients().filter(function (it) { return it.cat === c.id; })
+      };
+    });
+  }
+
+  function fridgeRecipeById(id) {
+    var list = fridgeRecipes();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  /* 고른 재료와 레시피 한 개를 비교 */
+  function fridgeMatch(recipe, selected) {
+    var has = {};
+    (selected || []).forEach(function (id) { has[id] = 1; });
+    var needs = (recipe && recipe.needs) || [];
+    var matched = [];
+    var missing = [];
+    needs.forEach(function (id) { (has[id] ? matched : missing).push(id); });
+    var extra = ((recipe && recipe.opt) || []).filter(function (id) { return has[id]; });
+    var rate = needs.length ? Math.round((matched.length * 100) / needs.length) : 100;
+    return {
+      matched: matched,
+      missing: missing,
+      extra: extra,
+      rate: rate,
+      needCount: needs.length,
+      possible: needs.length > 0 && missing.length === 0
+    };
+  }
+
+  /* 일치하는 메뉴를 일치율 → 부족한 재료 수 → 조리시간 순으로 정렬 */
+  function fridgeRank(selected) {
+    var out = [];
+    fridgeRecipes().forEach(function (r) {
+      var m = fridgeMatch(r, selected);
+      if (!m.matched.length) return;
+      out.push({ recipe: r, match: m });
+    });
+    out.sort(function (a, b) {
+      if (b.match.rate !== a.match.rate) return b.match.rate - a.match.rate;
+      if (a.match.missing.length !== b.match.missing.length) return a.match.missing.length - b.match.missing.length;
+      if (a.recipe.time !== b.recipe.time) return a.recipe.time - b.recipe.time;
+      return a.recipe.name < b.recipe.name ? -1 : (a.recipe.name > b.recipe.name ? 1 : 0);
+    });
+    return out;
+  }
+
+  /* 지금 재료로 바로 만들 수 있는 레시피 */
+  function fridgePossible(selected) {
+    return fridgeRecipes().filter(function (r) {
+      return fridgeMatch(r, selected).possible;
+    });
+  }
+
+  /* 가능한 메뉴 중 하나 뽑기 (가능한 메뉴가 없으면 null) */
+  function fridgePick(selected, rng) {
+    var pool = fridgePossible(selected);
+    if (!pool.length) return null;
+    var random = typeof rng === "function" ? rng : Math.random;
+    var idx = Math.floor(random() * pool.length);
+    if (idx < 0) idx = 0;
+    if (idx >= pool.length) idx = pool.length - 1;
+    return pool[idx];
+  }
+
+  /* 재료 선택 토글 (선택 순서 유지, 중복 없음) */
+  function toggleFridgeIngredient(selected, id) {
+    if (!fridgeIngredientById(id)) return (selected || []).slice();
+    var list = (selected || []).slice();
+    var i = list.indexOf(id);
+    if (i > -1) list.splice(i, 1);
+    else list.push(id);
+    return list;
+  }
+
+  function fridgeTimeLabel(recipe) {
+    return recipe ? recipe.time + "분" : "";
+  }
+
+  function fridgeKcalLabel(recipe) {
+    return recipe && recipe.kcal ? "약 " + comma(recipe.kcal) + "kcal" : "";
+  }
+
+  /* 레시피 한 줄 요약: "김치볶음밥 · 15분 · 초간단 · 3/3 재료" */
+  function fridgeMatchLine(recipe, match) {
+    if (!recipe) return "";
+    var m = match || { rate: 0, matched: [], missing: (recipe.needs || []) };
+    var parts = [recipe.name, fridgeTimeLabel(recipe), recipe.level || ""].filter(Boolean);
+    parts.push("재료 " + m.matched.length + "/" + (m.needCount || (recipe.needs || []).length) + " (" + m.rate + "%)");
+    return parts.join(" · ");
+  }
+
+  /* 단톡방·메모에 붙여넣을 문구: 부족한 재료가 먼저 보이게 */
+  function fridgeShareText(recipe, selected, url) {
+    if (!recipe) return "";
+    var link = url || "https://today-food-pick.github.io/";
+    var m = fridgeMatch(recipe, selected);
+    var lines = [];
+    lines.push("[푸드픽] 냉장고 재료로 " + recipe.name);
+    lines.push(fridgeMatchLine(recipe, m) + " · " + fridgeKcalLabel(recipe));
+    lines.push("있는 재료: " + (m.matched.length ? fridgeIngredientLabels(m.matched).join(", ") : "없음"));
+    lines.push("부족한 재료: " + (m.missing.length ? fridgeIngredientLabels(m.missing).join(", ") : "없음 — 바로 만들 수 있어요"));
+    if (m.extra.length) lines.push("더 있으면 좋은 재료: " + fridgeIngredientLabels(m.extra).join(", "));
+    (recipe.steps || []).forEach(function (s, i) { lines.push((i + 1) + ") " + s); });
+    if (recipe.tip) lines.push("팁: " + recipe.tip);
+    lines.push(link);
+    return lines.join("\n");
+  }
+
   /* ---------- 쿼리 파라미터 ---------- */
   function parseQuery(search) {
     var out = {};
@@ -1611,6 +1763,23 @@
     brandKicker: brandKicker,
     brandTitle: brandTitle,
     brandShareText: brandShareText,
+    fridgeCategories: fridgeCategories,
+    fridgeIngredients: fridgeIngredients,
+    fridgeRecipes: fridgeRecipes,
+    fridgeIngredientById: fridgeIngredientById,
+    fridgeIngredientLabel: fridgeIngredientLabel,
+    fridgeIngredientLabels: fridgeIngredientLabels,
+    fridgeGroups: fridgeGroups,
+    fridgeRecipeById: fridgeRecipeById,
+    fridgeMatch: fridgeMatch,
+    fridgeRank: fridgeRank,
+    fridgePossible: fridgePossible,
+    fridgePick: fridgePick,
+    toggleFridgeIngredient: toggleFridgeIngredient,
+    fridgeTimeLabel: fridgeTimeLabel,
+    fridgeKcalLabel: fridgeKcalLabel,
+    fridgeMatchLine: fridgeMatchLine,
+    fridgeShareText: fridgeShareText,
     parseQuery: parseQuery
   };
 })(typeof window !== "undefined" ? window : globalThis);

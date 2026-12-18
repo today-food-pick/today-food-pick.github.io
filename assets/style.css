@@ -3582,7 +3582,7 @@ button { font: inherit; color: inherit; }
 /* ---------- 뽑기 모드 전환 ---------- */
 .app-switch {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   margin: 0 0 14px;
   padding: 4px;
@@ -3770,9 +3770,346 @@ button { font: inherit; color: inherit; }
 }
 
 @media (max-width: 560px) {
-  .app-switch__btn { font-size: .84rem; }
+  .app-switch__btn { font-size: .78rem; padding: .4rem .2rem; }
   .brand-slot { padding: 22px 12px; }
   .brand-tab { min-height: 38px; padding: .34rem .78rem; font-size: .82rem; }
+}
+
+/* ---------- 냉장고 재료로 메뉴 찾기 ('냉장고 파먹기') ---------- */
+.menu-pane, .brand-pane, .fridge-pane { min-width: 0; }
+
+.fridge-pane { padding: 2px 0 0; }
+
+.fridge-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+
+.fridge-count {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: .84rem;
+  font-weight: 800;
+}
+
+.fridge-groups {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.fridge-group {
+  padding: 12px 12px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.fridge-group__label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: var(--ink-2);
+  font-size: .78rem;
+  font-weight: 800;
+}
+
+.fridge-group__label small {
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 700;
+}
+
+.fridge-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fridge-chip {
+  min-height: 38px;
+  padding: .34rem .82rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: .84rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.fridge-chip:hover { border-color: var(--accent); color: var(--accent-deep); }
+
+.fridge-chip.is-on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(255, 107, 139, .22);
+}
+
+.fridge-draw {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.btn.is-muted { opacity: .55; }
+
+.fridge-draw__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* 뽑힌 메뉴 */
+.fridge-slot:empty { display: none; }
+
+.fridge-pick {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 18px 16px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #fffdfe 0%, var(--surface-2) 100%);
+  box-shadow: var(--shadow-sm);
+}
+
+.fridge-pick__kicker {
+  margin: 0;
+  color: var(--accent-dark);
+  font-size: .74rem;
+  font-weight: 800;
+}
+
+.fridge-pick__name {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.2rem, 4.8vw, 1.5rem);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.fridge-pick__meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+.fridge-pick__missing {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: .8rem;
+  line-height: 1.55;
+}
+
+.fridge-pick__tip {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--butter);
+  color: var(--butter-ink);
+  font-size: .76rem;
+  line-height: 1.55;
+}
+
+/* 추천 목록 */
+.fridge-results-wrap { display: grid; gap: 12px; }
+
+.fridge-results__title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 850;
+}
+
+.fridge-results__title span {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.fridge-results { display: grid; gap: 12px; }
+
+.fridge-empty {
+  margin: 0;
+  padding: 18px 14px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.fridge-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.fridge-card.is-ready { border-color: var(--mint-line); }
+
+.fridge-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fridge-card__title { min-width: 0; }
+
+.fridge-card__name {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 850;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.fridge-card__note {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.55;
+}
+
+.fridge-rate {
+  flex: 0 0 auto;
+  color: var(--accent-dark);
+  font-size: 1.25rem;
+  font-weight: 850;
+  line-height: 1;
+}
+
+.fridge-rate small { font-size: .7rem; font-weight: 800; }
+
+.fridge-bar {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.fridge-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent-line) 100%);
+}
+
+.fridge-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: .76rem;
+}
+
+.fridge-card__count {
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 700;
+}
+
+.fridge-facts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.fridge-facts > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.fridge-facts dt {
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 800;
+  line-height: 1.9;
+}
+
+.fridge-facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  min-width: 0;
+}
+
+.fridge-tag {
+  padding: .12rem .5rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: .74rem;
+  font-weight: 750;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+
+.fridge-tag.is-empty {
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.fridge-steps {
+  margin: 0;
+  padding-left: 1.15em;
+  color: var(--ink-2);
+  font-size: .8rem;
+  line-height: 1.65;
+}
+
+.fridge-steps li { margin: .12em 0; }
+
+.fridge-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fridge-ready {
+  color: var(--mint-ink);
+  font-size: .74rem;
+  font-weight: 800;
+}
+
+.fridge-more { justify-self: center; }
+
+.fridge-foot {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 560px) {
+  .fridge-group { padding: 10px 10px 11px; }
+  .fridge-chip { min-height: 36px; padding: .3rem .7rem; font-size: .8rem; }
+  .fridge-facts > div { grid-template-columns: 78px minmax(0, 1fr); }
+  .fridge-card { padding: 14px 12px; }
 }
 
 /* ============================================================
