@@ -2281,8 +2281,14 @@
   function setSettleTotal(value) {
     state.settleTotal = String(value == null ? "" : value).slice(0, 12);
     if (!state.settleOpen) return;
-    if (Core.settleParseAmount(state.settleTotal)) refreshSettleResult();
-    else { state.settleResult = null; state.settleText = ""; }
+    if (Core.settleParseAmount(state.settleTotal)) {
+      /* 금액을 지우다가 다시 입력해 결과가 비워졌으면 새로 계산합니다. */
+      if (state.settleResult) refreshSettleResult();
+      else computeSettle();
+    } else {
+      state.settleResult = null;
+      state.settleText = "";
+    }
     renderSettleResultBox();
   }
 
