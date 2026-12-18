@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>390px 가로 넘침 점검 (임시)</title>
+<style>
+  body { margin: 0; font: 13px/1.5 system-ui, sans-serif; background: #fff9f5; color: #3b282c; }
+  .row { display: flex; gap: 14px; padding: 12px; align-items: flex-start; flex-wrap: wrap; }
+  .col { display: flex; flex-direction: column; gap: 6px; }
+  .col h2 { font-size: 12px; margin: 0; color: #7e6369; }
+  iframe { border: 1px solid #f6cbd5; border-radius: 10px; background: #fff; display: block; }
+  #out { padding: 12px; white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: 12px; }
+  h1 { font-size: 14px; margin: 12px 12px 0; }
+</style>
+</head>
+<body>
+<h1>390px 가로 넘침 점검용 임시 페이지 (확인 후 삭제)</h1>
+<div class="row">
+  <div class="col"><h2>폭 405px iframe (내부 390px)</h2><iframe id="f390" width="405" height="1500" src="index.html?v=9"></iframe></div>
+  <div class="col"><h2>폭 375px iframe (내부 360px)</h2><iframe id="f360" width="375" height="1500" src="index.html?v=9"></iframe></div>
+  <div class="col"><h2>?vote= 진입 화면 (내부 390px)</h2><iframe id="fv390" width="405" height="900" src="index.html?vote=lunch.kimchi-jjigae~lunch.bibimbap~drinks.americano"></iframe></div>
+</div>
+<div id="out">측정 중…</div>
+<script>
+(function () {
+  var lines = [];
+  var pending = 3;
+
+  function report(tag, win) {
+    var d = win.document;
+    var de = d.documentElement;
+    var sw = Math.max(de.scrollWidth, d.body.scrollWidth);
+    var cw = de.clientWidth;
+    var bad = [];
+    var all = d.querySelectorAll("body *");
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      var r = el.getBoundingClientRect();
+      if (!r.width && !r.height) continue;
+      if (r.right > cw + 0.5) bad.push(el.tagName.toLowerCase() + "." + ((el.className || "") + "").split(" ")[0] + " right=" + Math.round(r.right));
+    }
+    lines.push("[" + tag + "] inner=" + cw + " scrollWidth=" + sw + " overflow=" + (sw - cw) + " 넘침요소=" + bad.length + (bad.length ? " → " + bad.slice(0, 6).join(", ") : ""));
+    document.getElementById("out").textContent = lines.join("\n");
+  }
+
+  function runFrame(id, label) {
+    var f = document.getElementById(id);
+    f.addEventListener("load", function () {
+      var win = f.contentWindow;
+      setTimeout(function () {
+        try {
+          var App = win.MenuPickerApp;
+          report(label + " 메뉴 기본", win);
+          App.openCourse();
+          report(label + " 코스 카드(선택 전)", win);
+          App.drawCourse();
+          report(label + " 코스 데이트 2~3만", win);
+          App.setCourseSituation("group");
+          App.setCourseBudget("over40");
+          App.drawCourse();
+          report(label + " 코스 회식·모임 4만+", win);
+          App.setCourseSituation("solo");
+          App.setCourseBudget("30to40");
+          App.drawCourse();
+          report(label + " 코스 혼밥 대체안내", win);
+          App.clearCourse();
+          App.openVoteLink();
+          report(label + " 투표 링크 빈 목록", win);
+          App.fillRandomVotePicks();
+          report(label + " 투표 링크 3종", win);
+          App.makeVoteLink();
+          report(label + " 투표 링크 결과", win);
+          App.addVotePick("late", "late-gambas");
+          App.makeVoteLink();
+          report(label + " 투표 링크 4개", win);
+          App.clearVoteLink();
+          App.clearVotePicks();
+        } catch (e) {
+          lines.push(label + " 오류: " + (e && e.message));
+        }
+        pending -= 1;
+        document.getElementById("out").textContent = lines.join("\n");
+      }, 1200);
+    });
+  }
+
+  function runVoteFrame() {
+    var f = document.getElementById("fv390");
+    f.addEventListener("load", function () {
+      var win = f.contentWindow;
+      setTimeout(function () {
+        try {
+          var App = win.MenuPickerApp;
+          report("390 ?vote= 진입", win);
+          App.chooseVote(1);
+          report("390 ?vote= 선택 후", win);
+        } catch (e) {
+          lines.push("투표 오류: " + (e && e.message));
+        }
+        pending -= 1;
+        document.getElementById("out").textContent = lines.join("\n");
+      }, 1200);
+    });
+  }
+
+  runFrame("f390", "390");
+  runFrame("f360", "360");
+  runVoteFrame();
+})();
+</script>
+</body>
+</html>
