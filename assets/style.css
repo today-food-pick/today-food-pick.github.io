@@ -5505,3 +5505,345 @@ button { font: inherit; color: inherit; }
   .hero__xmas-gifts svg:first-child { width: 16px; }
   .hero__xmas-gifts svg:last-child { width: 12px; }
 }
+
+/* ============================================================
+   ROUND 12 — 모임·회식 2차·3차 풀코스 · 밥값·커피 정산 도우미
+   ------------------------------------------------------------
+   · 풀코스 카드의 1·2·3차 단계와 인원 칩, 모임 총액 표시
+   · 정산 도우미 바·카드·금액 입력·정산 방식 칩·결과 목록
+   · 390px에서도 넘치지 않도록 고정 px 폭 없이 flex/grid만 씁니다.
+   ============================================================ */
+
+/* ---------- 풀코스 3차 단계 · 인원별 총액 ---------- */
+.course-step--third .course-step__label {
+  background: var(--butter);
+  color: var(--butter-ink);
+}
+
+.course-total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.course-total__group {
+  display: block;
+  color: var(--ink-2);
+  font-size: .76rem;
+  font-weight: 750;
+}
+
+.course-total__group b { font-size: .9rem; }
+
+/* ---------- 🧾 밥값·커피 정산 도우미 바 ---------- */
+.settle-bar {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.btn--settle {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  border: 1.5px solid var(--butter-line);
+  background: linear-gradient(160deg, var(--butter) 0%, #fffdf2 100%);
+  color: var(--butter-ink);
+  font-size: .96rem;
+  font-weight: 850;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--settle:hover {
+  border-color: #f5c84b;
+  background: #fff0b0;
+  color: var(--butter-ink);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.settle-bar__note {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.settle-slot { margin-top: 12px; }
+.settle-slot:empty { display: none; }
+.settle-slot[hidden] { display: none; }
+
+.settle-card {
+  padding: 16px 14px 14px;
+  border: 1.5px dashed var(--butter-line);
+  border-radius: 22px;
+  background:
+    radial-gradient(100% 90% at 100% 0%, var(--butter), transparent 62%),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+  animation: pop-bounce .4s var(--spring) both;
+}
+
+.settle-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.settle-card__kicker {
+  margin: 0;
+  color: var(--butter-ink);
+  font-size: .88rem;
+  font-weight: 850;
+  word-break: keep-all;
+}
+
+.settle-card__lead {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font-size: .82rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.settle-total__label {
+  display: block;
+  margin: 2px 0 5px;
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 800;
+}
+
+.settle-total {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: .35rem .7rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.settle-total:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.settle-total__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: .25rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1.1rem;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.settle-total__unit {
+  flex: none;
+  color: var(--muted);
+  font-size: .86rem;
+  font-weight: 800;
+}
+
+.settle-chips,
+.settle-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.settle-chip {
+  min-height: 36px;
+  padding: .25rem .62rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: .78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.settle-chip:hover { border-color: #f5c84b; color: var(--butter-ink); }
+
+.settle-chip.is-active {
+  border-color: #e8b93c;
+  background: var(--butter);
+  color: var(--butter-ink);
+}
+
+.settle-mode {
+  flex: 1 1 140px;
+  min-height: 40px;
+  padding: .32rem .6rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 15px;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: .78rem;
+  font-weight: 800;
+  line-height: 1.25;
+  cursor: pointer;
+  word-break: keep-all;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.settle-mode:hover { border-color: #f5c84b; color: var(--butter-ink); }
+
+.settle-mode.is-active {
+  border-color: #e8b93c;
+  background: var(--butter);
+  color: var(--butter-ink);
+}
+
+.settle-card__hint {
+  margin: 8px 0 2px;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.settle-fields { margin-top: 4px; }
+
+.settle-result {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--line-strong);
+}
+
+.settle-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.settle-result__head {
+  margin-bottom: 8px;
+}
+
+.settle-result__kicker {
+  margin: 0 0 3px;
+  color: var(--butter-ink);
+  font-size: .78rem;
+  font-weight: 850;
+  word-break: keep-all;
+}
+
+.settle-result__headline {
+  margin: 0;
+  color: var(--ink);
+  font-size: .95rem;
+  font-weight: 850;
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.settle-ladder {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 4px auto 8px;
+}
+
+.settle-rows {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: .45rem .65rem;
+  border: 1.5px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.settle-row.is-payer {
+  border-color: var(--butter-line);
+  background: #fffdf4;
+  color: var(--ink);
+}
+
+.settle-row__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 800;
+}
+
+.settle-row__role {
+  margin-left: 4px;
+  padding: .05rem .35rem;
+  border-radius: var(--radius-pill);
+  background: var(--butter);
+  color: var(--butter-ink);
+  font-size: .66rem;
+  font-weight: 800;
+}
+
+.settle-row__amount {
+  flex: none;
+  font-size: .88rem;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+
+.settle-preview {
+  margin: 10px 0 0;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .78rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.settle-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.settle-actions .btn { flex: 1 1 120px; }
+
+@media (max-width: 560px) {
+  .settle-card { padding: 14px 12px 12px; }
+  .settle-chip { min-height: 34px; padding: .22rem .56rem; font-size: .76rem; }
+  .settle-mode { flex: 1 1 120px; min-height: 38px; font-size: .75rem; padding: .28rem .5rem; }
+  .settle-actions .btn { font-size: .82rem; }
+}
+
+@media print {
+  .settle-bar, .settle-slot { display: none !important; }
+}

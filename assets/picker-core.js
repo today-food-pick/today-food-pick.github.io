@@ -889,6 +889,15 @@
     return v;
   }
 
+  /* 정산 도우미의 사다리 내기처럼 8명까지 칸이 필요할 때 쓰는 넓은 범위(2~8) */
+  function ladderPlanSize(n) {
+    var v = parseInt(n, 10);
+    if (isNaN(v)) v = LADDER_DEFAULT_SIZE;
+    if (v < LADDER_MIN) v = LADDER_MIN;
+    if (v > 8) v = 8;
+    return v;
+  }
+
   /* 기본 출발 칸 이름: 1번, 2번 … */
   function ladderDefaultNames(n) {
     var size = ladderCount(n);
@@ -902,7 +911,7 @@
   /* 발판 생성: 같은 높이에서 이웃한 발판이 겹치지 않도록 한 칸 걸러 놓습니다. */
   function createLadder(size, opts, rng) {
     opts = opts || {};
-    var n = ladderCount(size);
+    var n = opts.wide ? ladderPlanSize(size) : ladderCount(size);
     var levels = Math.max(1, parseInt(opts.levels, 10) || LADDER_LEVELS);
     var density = typeof opts.density === "number" ? opts.density : 0.55;
     var rand = rng || Math.random;
@@ -938,7 +947,7 @@
   function ladderTrace(plan, start) {
     var size = plan ? plan.size : 0;
     if (!size) return { start: 0, end: 0, steps: [] };
-    var n = ladderCount(size);
+    var n = ladderPlanSize(size);
     var col = parseInt(start, 10);
     if (isNaN(col) || col < 0) col = 0;
     if (col > n - 1) col = n - 1;
@@ -979,7 +988,7 @@
   /* 화면에 그릴 좌표: 세로줄 위치, 발판 위치, 위아래 칸 상자 위치
      양쪽 끝 칸 상자가 그림 밖으로 나가지 않도록 상자 폭에서 여백을 정합니다. */
   function ladderGeometry(plan) {
-    var n = plan ? ladderCount(plan.size) : LADDER_DEFAULT_SIZE;
+    var n = plan ? ladderPlanSize(plan.size) : LADDER_DEFAULT_SIZE;
     var levels = Math.max(1, (plan && plan.levels) || LADDER_LEVELS);
     var boxW = Math.min(104, round1((LADDER_VIEW_WIDTH - 16) / n * 0.86));
     var padX = round1(boxW / 2 + 4);
@@ -1638,17 +1647,22 @@
     return lines.join("\n");
   }
 
-  /* ---------- 1차·2차 코스 뽑기 ----------
-     COURSE_DATA(상황·예산 규칙)와 기존 MENU_DATA 메뉴를 연결해
-     1차 식사 + 2차 카페·디저트/술집 조합을 만듭니다.
-     예산 비교는 두 메뉴 가격 범위의 평균(1인 기준 대략값)을 더해 합니다. */
+  /* ---------- 1차·2차·3차 모임·회식 풀코스 뽑기 ----------
+     COURSE_DATA(상황·예산·인원 규칙)와 기존 MENU_DATA 메뉴를 연결해
+     1차 식사 + 2차 술집·안주/카페 + 3차 카페·디저트/해장 조합을 만듭니다.
+     · 예산 비교는 1인 기준 평균 가격(2차 공유 안주는 2명 1접시 기준)으로 합니다.
+     · 조합 수가 너무 커지지 않도록 각 후보 풀에서 가격대를 고르게 훑은
+       표본(COURSE_POOL_CAP개)만 조합합니다. */
+  var COURSE_POOL_CAP = 14;
+
   function courseData() {
-    return global.COURSE_DATA || { budgets: [], secondTypes: [], situations: [] };
+    return global.COURSE_DATA || { budgets: [], secondTypes: [], thirdTypes: [], situations: [] };
   }
 
   function courseSituations() { return courseData().situations || []; }
   function courseBudgets() { return courseData().budgets || []; }
   function courseSecondTypes() { return courseData().secondTypes || []; }
+  function courseThirdTypes() { return courseData().thirdTypes || []; }
 
   function courseFindById(list, id) {
     var arr = list || [];
@@ -1659,6 +1673,34 @@
   function courseSituationById(id) { return courseFindById(courseSituations(), id); }
   function courseBudgetById(id) { return courseFindById(courseBudgets(), id); }
   function courseSecondTypeById(id) { return courseFindById(courseSecondTypes(), id); }
+  function courseThirdTypeById(id) { return courseFindById(courseThirdTypes(), id); }
+
+  /* 코스 인원(2~8명) */
+  function coursePeopleOptions() {
+    var p = courseData().people || {};
+    var min = typeof p.min === "number" ? p.min : 2;
+    var max = typeof p.max === "number" ? p.max : 8;
+    var out = [];
+    for (var n = min; n <= max; n++) out.push(n);
+    return out;
+  }
+
+  function coursePeopleCount(n) {
+    var p = courseData().people || {};
+    var min = typeof p.min === "number" ? p.min : 2;
+    var max = typeof p.max === "number" ? p.max : 8;
+    var def = typeof p.def === "number" ? p.def : 4;
+    var v = parseInt(n, 10);
+    if (isNaN(v)) v = def;
+    if (v < min) v = min;
+    if (v > max) v = max;
+    return v;
+  }
+
+  function courseSharedPlatePeople() {
+    var v = parseInt(courseData().sharedPlatePeople, 10);
+    return (isNaN(v) || v < 1) ? 2 : v;
+  }
 
   function coursePriceMid(item) {
     if (!item || !item.price || item.price.length < 2) return 0;
@@ -1681,13 +1723,11 @@
     return out;
   }
 
-  /* 상황의 1차 식사 후보 [{ category, item }] */
-  function courseFirstPool(situation) {
-    if (!situation) return [];
+  function courseMergeRows(lists) {
     var out = [];
     var seen = {};
-    (situation.firstPools || []).forEach(function (rule) {
-      coursePoolMatches(rule).forEach(function (row) {
+    (lists || []).forEach(function (rows) {
+      (rows || []).forEach(function (row) {
         var key = row.category + "." + row.item.id;
         if (seen[key]) return;
         seen[key] = 1;
@@ -1697,43 +1737,121 @@
     return out;
   }
 
+  /* 상황의 1차 식사 후보 [{ category, item }] */
+  function courseFirstPool(situation) {
+    if (!situation) return [];
+    return courseMergeRows((situation.firstPools || []).map(coursePoolMatches));
+  }
+
   /* 2차 유형 하나의 후보 [{ category, item }] */
   function courseSecondPool(type) {
     if (!type) return [];
-    var out = [];
-    itemsOf(type.category).forEach(function (it) {
-      if (type.anyTags && type.anyTags.length) {
-        var anyOk = type.anyTags.some(function (t) { return hasTag(it, t); });
-        if (!anyOk) return;
-      }
-      if (type.excludeTags && type.excludeTags.some(function (t) { return hasTag(it, t); })) return;
-      out.push({ category: type.category, item: it });
+    return courseMergeRows([coursePoolMatches(type)]);
+  }
+
+  /* 3차 유형 하나의 후보 — pools(여러 카테고리) 또는 단일 category */
+  function courseThirdPool(type) {
+    if (!type) return [];
+    if (type.pools && type.pools.length) return courseMergeRows(type.pools.map(coursePoolMatches));
+    return courseMergeRows([coursePoolMatches(type)]);
+  }
+
+  /* 후보가 많으면 가격순으로 고르게 훑어 cap개만 남깁니다(최저·최고가 포함). */
+  function courseSpreadSample(pool, cap) {
+    var arr = (pool || []).slice().sort(function (a, b) {
+      var d = coursePriceMid(a.item) - coursePriceMid(b.item);
+      if (d) return d;
+      if (a.item.id < b.item.id) return -1;
+      if (a.item.id > b.item.id) return 1;
+      return 0;
     });
+    var limit = Math.max(2, parseInt(cap, 10) || COURSE_POOL_CAP);
+    if (arr.length <= limit) return arr;
+    var out = [], seen = {};
+    for (var i = 0; i < limit; i++) {
+      var idx = Math.round(i * (arr.length - 1) / (limit - 1));
+      var key = arr[idx].category + "." + arr[idx].item.id;
+      if (seen[key]) continue;
+      seen[key] = 1;
+      out.push(arr[idx]);
+    }
     return out;
   }
 
-  /* 상황 하나의 모든 (1차+2차) 조합. 예산 필터 전 단계 */
-  function courseComboList(situation) {
+  function courseIsShared(type) { return !!(type && type.share); }
+
+  /* 공유 안주는 2명당 1접시 기준: 접시 수 = ceil(인원 / 2) */
+  function courseSharePlates(people, type) {
+    var n = coursePeopleCount(people);
+    if (!courseIsShared(type)) return n;
+    return Math.ceil(n / courseSharedPlatePeople());
+  }
+
+  function courseStepPriceMid(row, type, people) {
+    var mid = coursePriceMid(row && row.item);
+    if (!courseIsShared(type)) return mid;
+    var n = coursePeopleCount(people);
+    return mid * courseSharePlates(n, type) / n;
+  }
+
+  /* 단계별 1인 가격 표기 — 공유 안주는 "2명 1접시 기준 1인 약 …원" */
+  function courseStepPriceLabel(row, type, people) {
+    if (!row || !row.item) return "";
+    if (!courseIsShared(type)) return priceLabel(row.item);
+    var n = coursePeopleCount(people);
+    var plates = courseSharePlates(n, type);
+    var lo = Math.round(row.item.price[0] * plates / n);
+    var hi = Math.round(row.item.price[1] * plates / n);
+    var pp = courseSharedPlatePeople();
+    var label = lo === hi ? comma(lo) + "원" : comma(lo) + "~" + comma(hi) + "원";
+    return pp + "명 1접시 기준 1인 " + label;
+  }
+
+  /* 상황 하나의 모든 (1차+2차+3차) 조합. 예산 필터 전 단계 */
+  function courseComboList(situation, people) {
     if (!situation) return [];
-    var firsts = courseFirstPool(situation);
+    var n = coursePeopleCount(people);
+    var firsts = courseSpreadSample(courseFirstPool(situation), COURSE_POOL_CAP);
     var seconds = [];
     (situation.seconds || []).forEach(function (typeId) {
       var type = courseSecondTypeById(typeId);
       if (!type) return;
-      courseSecondPool(type).forEach(function (row) {
-        seconds.push({ type: type, category: row.category, item: row.item });
+      courseSpreadSample(courseSecondPool(type), COURSE_POOL_CAP).forEach(function (row) {
+        seconds.push({ type: type, row: row });
+      });
+    });
+    var thirds = [];
+    (situation.thirds || []).forEach(function (typeId) {
+      var type = courseThirdTypeById(typeId);
+      if (!type) return;
+      courseSpreadSample(courseThirdPool(type), COURSE_POOL_CAP).forEach(function (row) {
+        thirds.push({ type: type, row: row });
       });
     });
     var out = [];
     firsts.forEach(function (f) {
       seconds.forEach(function (s) {
-        out.push({
-          first: f,
-          second: { category: s.category, item: s.item },
-          secondType: s.type,
-          min: f.item.price[0] + s.item.price[0],
-          max: f.item.price[1] + s.item.price[1],
-          mid: coursePriceMid(f.item) + coursePriceMid(s.item)
+        var sPlates = courseSharePlates(n, s.type);
+        var sMid = coursePriceMid(s.row.item) * sPlates / n;
+        thirds.forEach(function (t) {
+          /* 2차와 3차가 같은 메뉴(예: 카페 음료끼리)면 건너뜁니다. */
+          if (s.row.category === t.row.category && s.row.item.id === t.row.item.id) return;
+          var gMin = f.item.price[0] * n + s.row.item.price[0] * sPlates + t.row.item.price[0] * n;
+          var gMax = f.item.price[1] * n + s.row.item.price[1] * sPlates + t.row.item.price[1] * n;
+          var mid = coursePriceMid(f.item) + sMid + coursePriceMid(t.row.item);
+          out.push({
+            first: f,
+            second: s.row,
+            third: t.row,
+            secondType: s.type,
+            thirdType: t.type,
+            secondPlates: sPlates,
+            min: Math.round(gMin / n),
+            max: Math.round(gMax / n),
+            groupMin: Math.round(gMin),
+            groupMax: Math.round(gMax),
+            mid: mid
+          });
         });
       });
     });
@@ -1750,17 +1868,18 @@
   }
 
   /* 예산대에 맞는 조합 목록. 딱 맞는 조합이 없으면 예산 경계에 가장 가까운 조합으로 채웁니다. */
-  function courseCombos(situationId, budgetId) {
+  function courseCombos(situationId, budgetId, people) {
     var situation = typeof situationId === "string" ? courseSituationById(situationId) : situationId;
     if (!situation) return null;
+    var n = coursePeopleCount(people);
     var budget = typeof budgetId === "string" ? courseBudgetById(budgetId) : budgetId;
-    var all = courseComboList(situation);
-    if (!all.length) return { situation: situation, budget: budget || null, combos: [], relaxed: false, note: "" };
-    if (!budget) return { situation: situation, budget: null, combos: all, relaxed: false, note: "" };
+    var all = courseComboList(situation, n);
+    if (!all.length) return { situation: situation, budget: budget || null, people: n, combos: [], relaxed: false, note: "" };
+    if (!budget) return { situation: situation, budget: null, people: n, combos: all, relaxed: false, note: "" };
 
     var inBand = all.filter(function (c) { return courseInBudget(c, budget); });
     if (inBand.length) {
-      return { situation: situation, budget: budget, combos: inBand, relaxed: false, note: "" };
+      return { situation: situation, budget: budget, people: n, combos: inBand, relaxed: false, note: "" };
     }
 
     var min = typeof budget.min === "number" ? budget.min : 0;
@@ -1779,6 +1898,7 @@
     return {
       situation: situation,
       budget: budget,
+      people: n,
       combos: near,
       relaxed: true,
       note: budget.short + " 예산에 딱 맞는 조합이 없어, 예산에 가장 가까운 조합으로 골랐어요."
@@ -1798,80 +1918,93 @@
     return w + (useWith ? withBatchim : withoutBatchim);
   }
 
-  /* 두 메뉴를 묶은 한 줄 이유 */
+  /* 세 메뉴를 묶은 한 줄 이유 */
   function courseReason(combo, situation) {
-    if (!combo || !combo.first || !combo.second) return "";
+    if (!combo || !combo.first || !combo.second || !combo.third) return "";
     var f = combo.first.item;
     var s = combo.second.item;
+    var t = combo.third.item;
     var typeId = combo.secondType && combo.secondType.id;
+    var thirdId = combo.thirdType && combo.thirdType.id;
     var sitId = (situation && situation.id) || "";
     var spicy = hasTag(f, "매운 거") || hasTag(f, "매운맛");
+    var thirdWord = thirdId === "haejang" ? "해장" : (thirdId === "dessert" ? "디저트" : "카페");
 
-    if (sitId === "group" || typeId === "pub") {
+    if (sitId === "work") {
       if (spicy) {
-        return "매콤한 " + josa(f.name, "을", "를") + " 여럿이 나눠 먹고, 2차로 " + josa(s.name, "을", "를") +
-          " 곁들이면 술 한 잔이 잘 넘어가요.";
+        return "매콤한 " + josa(f.name, "을", "를") + " 여럿이 나눠 먹고 " + josa(s.name, "을", "를") + " 곁들인 뒤, " +
+          josa(t.name, "으로", "로") + " 3차 " + thirdWord + "까지 이어지는 회식 풀코스예요.";
       }
       if (f.group === "회·초밥") {
-        return "신선한 " + josa(f.name, "으로", "로") + " 회식 분위기를 열고, 2차는 " + josa(s.name, "으로", "로") +
-          " 한 잔 곁들이는 코스예요.";
+        return "신선한 " + josa(f.name, "으로", "로") + " 회식 분위기를 열고, 2차 " + s.name +
+          " 한 잔 뒤 " + josa(t.name, "으로", "로") + " 마무리하는 풀코스예요.";
       }
-      if (f.group === "찌개·전골") {
-        return "여럿이 둘러앉아 " + josa(f.name, "을", "를") + " 나눠 먹고, 2차로 " + josa(s.name, "을", "를") +
-          " 곁들이기 좋은 모임 코스예요.";
-      }
-      return josa(f.name, "으로", "로") + " 회식을 시작하고, 2차는 " + josa(s.name, "으로", "로") +
-        " 술 한 잔 마무리하는 코스예요.";
+      return "여럿이 둘러앉아 " + josa(f.name, "을", "를") + " 나눠 먹고, 2차로 " + josa(s.name, "을", "를") +
+        " 곁들인 다음 " + josa(t.name, "으로", "로") + " 3차까지 깔끔하게 마무리하는 회식 코스예요.";
     }
-    if (sitId === "date") {
-      if (spicy) {
-        return "매운맛이 당기는 날, " + josa(f.name, "으로", "로") + " 한 끼를 채우고 " + josa(s.name, "으로", "로") +
-          " 깔끔하게 마무리하는 코스예요.";
+    if (sitId === "friends") {
+      if (typeId === "pub") {
+        return josa(f.name, "으로", "로") + " 가볍게 수다를 시작하고, 2차 " + josa(s.name, "을", "를") +
+          " 나눠 먹은 뒤 " + josa(t.name, "으로", "로") + " " + thirdWord + "까지 이어 가는 친구 술자리 코스예요.";
       }
-      if (hasTag(f, "국물")) {
-        return "뜨끈한 " + f.name + " 한 그릇 뒤에 " + josa(s.name, "이", "가") + " 잘 어울리는 데이트 코스예요.";
-      }
-      return josa(f.name, "으로", "로") + " 여유롭게 한 끼를 먹고, 2차는 " + josa(s.name, "으로", "로") +
-        " 달콤하게 마무리하는 코스예요.";
+      return josa(f.name, "으로", "로") + " 한 끼를 채우고 " + josa(s.name, "으로", "로") + " 수다를 이어 가는 친구 코스예요.";
     }
-    if (sitId === "solo") {
-      if (spicy) {
-        return "혼자 매콤하게 " + josa(f.name, "을", "를") + " 먹고 " + josa(s.name, "으로", "로") +
-          " 입을 달래는 혼밥+혼카페 코스예요.";
-      }
-      if (hasTag(f, "든든한")) {
-        return "든든하게 " + josa(f.name, "을", "를") + " 먹고 " + s.name +
-          " 한 잔으로 여유를 즐기는 혼밥+혼카페 코스예요.";
-      }
-      return "혼자서도 부담 없는 " + f.name + ", 그다음 " + s.name +
-        " 한 잔이면 혼밥+혼카페가 한 번에 해결돼요.";
+    if (sitId === "team") {
+      return "팀 점심으로 " + josa(f.name, "을", "를") + " 먹고, 2차 " + josa(s.name, "으로", "로") +
+        " 커피를 마신 뒤 " + josa(t.name, "으로", "로") + " 디저트까지 곁들이는 낮 코스예요.";
     }
-    /* friends */
+    /* date */
     if (spicy) {
-      return "매콤한 " + f.name + " 뒤에 " + josa(s.name, "이", "가") + " 입안을 달래 주는 수다 코스예요.";
+      return "매운맛이 당기는 날, " + josa(f.name, "으로", "로") + " 한 끼를 채우고 " + josa(s.name, "으로", "로") +
+        " 쉬어 간 뒤 " + josa(t.name, "으로", "로") + " 마무리하는 데이트 코스예요.";
     }
-    return josa(f.name, "으로", "로") + " 가볍게 수다를 시작하고, " + s.name +
-      " 한 잔 들고 이야기를 이어 가기 좋은 조합이에요.";
+    if (hasTag(f, "국물")) {
+      return "뜨끈한 " + f.name + " 한 그릇 뒤에 " + josa(s.name, "이", "가") + " 잘 어울리고, " + t.name +
+        " 한 잔으로 달콤하게 마무리하는 데이트·기념일 코스예요.";
+    }
+    return josa(f.name, "으로", "로") + " 여유롭게 한 끼를 먹고, 2차 " + josa(s.name, "으로", "로") +
+      " 분위기를 이어 간 뒤 " + josa(t.name, "으로", "로") + " 마무리하는 데이트·기념일 코스예요.";
   }
 
-  function coursePick(situationId, budgetId, rng) {
-    var res = courseCombos(situationId, budgetId);
+  function coursePick(situationId, budgetId, people, rng) {
+    /* 예전처럼 (상황, 예산, rng) 세 번째 인자로 rng를 넘겨도 동작합니다. */
+    if (typeof people === "function") { rng = people; people = undefined; }
+    if (people && typeof people === "object") { rng = people.rng || rng; people = people.people; }
+    var n = coursePeopleCount(people);
+    var res = courseCombos(situationId, budgetId, n);
     if (!res || !res.combos.length) return null;
     var combo = pickRandom(res.combos, rng);
     if (!combo) return null;
+    var shared = courseIsShared(combo.secondType);
     return {
       situationId: res.situation.id,
       situationLabel: res.situation.label,
       budgetId: res.budget ? res.budget.id : "",
       budgetLabel: res.budget ? res.budget.label : "",
+      people: n,
+      peopleLabel: n + "명",
       first: combo.first,
       second: combo.second,
+      third: combo.third,
       secondTypeId: combo.secondType.id,
       secondTypeLabel: combo.secondType.label,
       secondTypeNote: combo.secondType.note || "",
+      thirdTypeId: combo.thirdType.id,
+      thirdTypeLabel: combo.thirdType.label,
+      thirdTypeNote: combo.thirdType.note || "",
+      secondPlates: combo.secondPlates,
+      secondShared: shared,
       totalMin: combo.min,
       totalMax: combo.max,
       totalMid: Math.round(combo.mid),
+      groupTotalMin: combo.groupMin,
+      groupTotalMax: combo.groupMax,
+      groupTotalMid: Math.round(combo.mid * n),
+      secondShareNote: shared
+        ? "2차 " + josa(combo.secondType.label, "은", "는") + " " + courseSharedPlatePeople() + "명이 1접시를 나눠 먹는 기준이라 " +
+          n + "명이면 " + combo.secondPlates + "접시를 시켜요. 1인 부담은 약 " +
+          comma(Math.round(coursePriceMid(combo.second.item) * combo.secondPlates / n)) + "원이에요."
+        : "",
       reason: courseReason(combo, res.situation),
       relaxed: !!res.relaxed,
       note: res.note || ""
@@ -1884,20 +2017,295 @@
     return comma(course.totalMin) + "~" + comma(course.totalMax) + "원";
   }
 
-  /* 단톡방에 붙여넣을 코스 문구 */
+  function courseGroupTotalLabel(course) {
+    if (!course) return "";
+    if (course.groupTotalMin === course.groupTotalMax) return comma(course.groupTotalMin) + "원";
+    return comma(course.groupTotalMin) + "~" + comma(course.groupTotalMax) + "원";
+  }
+
+  /* 단톡방에 붙여넣을 모임 일정표 문구 */
   function courseText(course, url) {
-    if (!course || !course.first || !course.second) return "";
-    var f = course.first.item, s = course.second.item;
+    if (!course || !course.first || !course.second || !course.third) return "";
+    var f = course.first.item, s = course.second.item, t = course.third.item;
+    var n = coursePeopleCount(course.people);
     var lines = [
-      "[푸드픽] " + course.situationLabel + " 1차·2차 코스" + (course.budgetLabel ? " (" + course.budgetLabel + ")" : ""),
+      "[푸드픽] " + course.situationLabel + " 풀코스 일정표" + (course.budgetLabel ? " (" + course.budgetLabel + ")" : ""),
+      "인원: " + n + "명 · 예상 예산: 1인 약 " + courseTotalLabel(course) + " / " + n + "명 총 약 " + courseGroupTotalLabel(course),
       "",
-      "1차: " + (f.emoji ? f.emoji + " " : "") + f.name + " (" + f.group + " · " + priceLabel(f) + ")",
-      "2차: " + (s.emoji ? s.emoji + " " : "") + s.name + " (" + course.secondTypeLabel + " · " + s.group + " · " + priceLabel(s) + ")",
+      "1차 식사 | " + (f.emoji ? f.emoji + " " : "") + f.name + " (" + f.group + " · " + priceLabel(f) + ")",
+      "2차 " + course.secondTypeLabel + " | " + (s.emoji ? s.emoji + " " : "") + s.name + " (" + s.group + " · " +
+        (course.secondShared ? courseStepPriceLabel(course.second, { share: true }, n) : priceLabel(s)) + ")",
+      "3차 " + course.thirdTypeLabel + " | " + (t.emoji ? t.emoji + " " : "") + t.name + " (" + t.group + " · " + priceLabel(t) + ")",
+      "",
       "예상 1인 총액: 약 " + courseTotalLabel(course),
+      "예상 모임 총액: 약 " + courseGroupTotalLabel(course),
       "이유: " + course.reason
     ];
+    if (course.secondShareNote) lines.push("※ " + course.secondShareNote);
     if (course.relaxed) lines.push("※ " + course.note);
     lines.push(url || "https://today-food-pick.github.io/");
+    return lines.join("\n");
+  }
+
+  /* ---------- 🧾 밥값·커피 내기 & 정산 도우미 ----------
+     총 결제 금액과 인원(2~8명)을 넣고 1인 N빵 / 몰빵 1명 뽑기 /
+     사다리 당첨자 / 랜덤 1등·꼴찌 반반 중 하나를 고르면
+     각자 낼 금액과 단톡방 정산 안내 문구를 만듭니다.
+     · 몰빵은 기존 원판 룰렛(rouletteSpin), 사다리 당첨자는 기존 사다리
+       엔진(createLadder·ladderResults)을 그대로 씁니다. */
+  var SETTLE_MIN = 2;
+  var SETTLE_MAX = 8;
+  var SETTLE_DEFAULT_PEOPLE = 4;
+  var SETTLE_MAX_AMOUNT = 99999999;
+
+  var SETTLE_MODES = [
+    { id: "split", emoji: "🍽️", label: "1인 N빵", short: "N빵",
+      hint: "총액을 인원수로 똑같이 나눠요." },
+    { id: "allin", emoji: "💸", label: "몰빵 1명 뽑기", short: "몰빵",
+      hint: "원판 룰렛처럼 한 명을 뽑아 그 사람이 전액 부담해요." },
+    { id: "ladder", emoji: "🪜", label: "사다리 당첨자", short: "사다리",
+      hint: "사다리를 타서 당첨 칸에 걸린 한 명이 전액 부담해요." },
+    { id: "half", emoji: "🎲", label: "랜덤 1등·꼴찌 반반", short: "반반",
+      hint: "무작위로 뽑은 1등과 꼴찌 두 명이 반씩 나눠 내요." }
+  ];
+
+  function settleModeList() { return SETTLE_MODES.slice(); }
+
+  function settleMode(id) {
+    for (var i = 0; i < SETTLE_MODES.length; i++) if (SETTLE_MODES[i].id === id) return SETTLE_MODES[i];
+    return SETTLE_MODES[0];
+  }
+
+  function settlePeopleCount(n) {
+    var v = parseInt(n, 10);
+    if (isNaN(v)) v = SETTLE_DEFAULT_PEOPLE;
+    if (v < SETTLE_MIN) v = SETTLE_MIN;
+    if (v > SETTLE_MAX) v = SETTLE_MAX;
+    return v;
+  }
+
+  function settlePeopleOptions() {
+    var out = [];
+    for (var n = SETTLE_MIN; n <= SETTLE_MAX; n++) out.push(n);
+    return out;
+  }
+
+  function settleDefaultNames(n) {
+    var size = settlePeopleCount(n);
+    var out = [];
+    for (var i = 0; i < size; i++) out.push(i === 0 ? "나" : "동료" + i);
+    return out;
+  }
+
+  /* 금액 문자열("48,000원", "48000")을 정수 원으로 */
+  function settleParseAmount(value) {
+    if (typeof value === "number") {
+      if (!isFinite(value)) return null;
+      var nv = Math.floor(value);
+      if (nv <= 0 || nv > SETTLE_MAX_AMOUNT) return null;
+      return nv;
+    }
+    var digits = String(value == null ? "" : value).replace(/[^\d]/g, "");
+    if (!digits) return null;
+    var v = parseInt(digits, 10);
+    if (isNaN(v) || v <= 0 || v > SETTLE_MAX_AMOUNT) return null;
+    return v;
+  }
+
+  function settleAmountLabel(v) { return comma(v) + "원"; }
+
+  function settleNames(names, people) {
+    var want = people == null ? (names ? names.length : undefined) : people;
+    var n = settlePeopleCount(want);
+    var out = [];
+    for (var i = 0; i < n; i++) {
+      var raw = names && names[i] != null ? String(names[i]).replace(/\s+/g, " ").trim() : "";
+      out.push(raw || (i === 0 ? "나" : "동료" + i));
+    }
+    return out;
+  }
+
+  /* 뽑힌 정보(pick)와 금액으로 정산 결과를 만듭니다. */
+  function settleBuild(modeId, total, names, pick) {
+    var m = settleMode(modeId);
+    var amount = settleParseAmount(total);
+    if (!amount) return null;
+    var list = settleNames(names);
+    var n = list.length;
+    pick = pick || {};
+    var amounts = [];
+    var i, perPerson = 0, remainder = 0;
+    var winnerIndex = null, firstIndex = null, lastIndex = null;
+
+    if (m.id === "split") {
+      var base = Math.floor(amount / n);
+      remainder = amount - base * n;
+      perPerson = base;
+      for (i = 0; i < n; i++) {
+        var extra = i < remainder ? 1 : 0;
+        amounts.push({ index: i, name: list[i], amount: base + extra, role: extra ? "나머지 1원" : "" });
+      }
+    } else if (m.id === "allin" || m.id === "ladder") {
+      winnerIndex = parseInt(pick.winnerIndex, 10);
+      if (isNaN(winnerIndex) || winnerIndex < 0 || winnerIndex >= n) winnerIndex = 0;
+      for (i = 0; i < n; i++) {
+        amounts.push({ index: i, name: list[i], amount: i === winnerIndex ? amount : 0, role: i === winnerIndex ? "당첨" : "" });
+      }
+    } else { /* half */
+      firstIndex = parseInt(pick.firstIndex, 10);
+      lastIndex = parseInt(pick.lastIndex, 10);
+      if (isNaN(firstIndex) || firstIndex < 0 || firstIndex >= n) firstIndex = 0;
+      if (isNaN(lastIndex) || lastIndex < 0 || lastIndex >= n || lastIndex === firstIndex) lastIndex = (firstIndex + 1) % n;
+      var firstAmt = Math.ceil(amount / 2);
+      var lastAmt = amount - firstAmt;
+      for (i = 0; i < n; i++) {
+        var amt = 0, role = "";
+        if (i === firstIndex) { amt = firstAmt; role = "1등"; }
+        else if (i === lastIndex) { amt = lastAmt; role = "꼴찌"; }
+        amounts.push({ index: i, name: list[i], amount: amt, role: role });
+      }
+    }
+
+    var winnerName = winnerIndex == null ? "" : list[winnerIndex];
+    var first = firstIndex == null ? null : { index: firstIndex, name: list[firstIndex], amount: amounts[firstIndex].amount };
+    var last = lastIndex == null ? null : { index: lastIndex, name: list[lastIndex], amount: amounts[lastIndex].amount };
+
+    return {
+      mode: m.id,
+      modeEmoji: m.emoji,
+      modeLabel: m.label,
+      total: amount,
+      people: n,
+      names: list,
+      amounts: amounts,
+      perPerson: perPerson,
+      remainder: remainder,
+      winnerIndex: winnerIndex,
+      winnerName: winnerName,
+      first: first,
+      last: last,
+      ladder: pick.ladder || null,
+      ladderEnds: pick.ladderEnds || null,
+      prizeIndex: pick.prizeIndex == null ? null : pick.prizeIndex,
+      spin: pick.spin || null
+    };
+  }
+
+  /* 모드별로 한 명(또는 두 명)을 뽑아 정산 결과까지 만듭니다. */
+  function settlePick(modeId, total, names, rng) {
+    var m = settleMode(modeId);
+    var rand = rng || Math.random;
+    var list = settleNames(names);
+    var n = list.length;
+    var pick = {};
+    if (m.id === "allin") {
+      /* 기존 원판 룰렛의 회전·당첨 로직을 그대로 사용 */
+      var spin = rouletteSpin(n, rand, 0);
+      pick.winnerIndex = spin.index;
+      pick.spin = spin;
+    } else if (m.id === "ladder") {
+      /* 기존 사다리 엔진: 도착 칸 하나를 '당첨'으로 정하고 그 칸에 닿은 사람이 당첨 */
+      var plan = createLadder(n, { levels: 6, wide: true }, rand);
+      var ends = ladderResults(plan);
+      var prizeIndex = Math.floor(rand() * n);
+      if (prizeIndex >= n) prizeIndex = n - 1;
+      var winnerIndex = 0;
+      for (var j = 0; j < n; j++) if (ends[j] === prizeIndex) { winnerIndex = j; break; }
+      pick.winnerIndex = winnerIndex;
+      pick.ladder = plan;
+      pick.ladderEnds = ends;
+      pick.prizeIndex = prizeIndex;
+    } else if (m.id === "half") {
+      var order = [];
+      for (var k = 0; k < n; k++) order.push(k);
+      for (var a = n - 1; a > 0; a--) {
+        var b = Math.floor(rand() * (a + 1));
+        if (b > a) b = a;
+        var tmp = order[a]; order[a] = order[b]; order[b] = tmp;
+      }
+      pick.firstIndex = order[0];
+      pick.lastIndex = order[n - 1];
+    }
+    return settleBuild(m.id, total, list, pick);
+  }
+
+  /* 금액이나 이름만 바뀌었을 때 뽑힌 결과(당첨자·사다리)는 유지한 채 다시 계산 */
+  function settleUpdate(result, total, names) {
+    if (!result) return null;
+    var pick = {
+      winnerIndex: result.winnerIndex,
+      firstIndex: result.first ? result.first.index : null,
+      lastIndex: result.last ? result.last.index : null,
+      ladder: result.ladder,
+      ladderEnds: result.ladderEnds,
+      prizeIndex: result.prizeIndex,
+      spin: result.spin
+    };
+    return settleBuild(result.mode, total == null ? result.total : total, names || result.names, pick);
+  }
+
+  function settleHeadline(result) {
+    if (!result) return "";
+    var m = settleMode(result.mode);
+    if (m.id === "split") {
+      if (result.remainder) {
+        return "인당 " + settleAmountLabel(result.perPerson) + " · 나머지 " + result.remainder + "원은 " +
+          result.names.slice(0, result.remainder).join(", ") + "이 1원씩 더 내요";
+      }
+      return "인당 " + settleAmountLabel(result.perPerson) + "씩 " + result.people + "명이 똑같이 나눠요";
+    }
+    if (m.id === "allin") return result.winnerName + "님이 " + settleAmountLabel(result.total) + " 전액 몰빵!";
+    if (m.id === "ladder") return "🪜 사다리 당첨 " + result.winnerName + "님이 " + settleAmountLabel(result.total) + " 전액!";
+    if (result.first.amount === result.last.amount) {
+      return "1등 " + result.first.name + " · 꼴찌 " + result.last.name + " — 반반 각 " + settleAmountLabel(result.first.amount);
+    }
+    return "1등 " + result.first.name + " · 꼴찌 " + result.last.name + " — 반반 " +
+      settleAmountLabel(result.first.amount) + " / " + settleAmountLabel(result.last.amount);
+  }
+
+  /* 단톡방에 붙여넣을 정산 안내 문구 — 총액·인당 금액·당첨자 포함 */
+  function settleText(result, url) {
+    if (!result) return "";
+    var m = settleMode(result.mode);
+    var lines = [
+      "🧾 푸드픽 정산 안내 — " + m.emoji + " " + m.label,
+      "총 결제 금액: " + settleAmountLabel(result.total) + " · " + result.people + "명",
+      ""
+    ];
+    var rest;
+    if (m.id === "split") {
+      if (result.remainder) {
+        lines.push("• 인당 금액: " + settleAmountLabel(result.perPerson) + " (나머지 " + result.remainder + "원은 " +
+          result.names.slice(0, result.remainder).join(", ") + "이 1원씩 더)");
+      } else {
+        lines.push("• 인당 금액: " + settleAmountLabel(result.perPerson));
+      }
+      lines.push("• 정산: " + result.names.map(function (name, idx) {
+        return name + " " + settleAmountLabel(result.amounts[idx].amount);
+      }).join(" · "));
+      lines.push("• 참여자: " + result.names.join(", "));
+    } else if (m.id === "allin" || m.id === "ladder") {
+      var tag = m.id === "ladder" ? "🪜 사다리 당첨" : "💸 몰빵 당첨";
+      rest = result.names.filter(function (name, idx) { return idx !== result.winnerIndex; });
+      lines.push("• " + tag + ": " + result.winnerName);
+      lines.push("• 인당 금액: " + settleAmountLabel(result.total) + " (당첨자 1명 전액 부담, 나머지 " + rest.length + "명 0원)");
+      lines.push("• 정산: " + result.winnerName + " " + settleAmountLabel(result.total) + " / " + rest.join(", ") + " 0원");
+      lines.push("• 참여자: " + result.names.join(", "));
+    } else {
+      rest = result.names.filter(function (name, idx) {
+        return idx !== result.first.index && idx !== result.last.index;
+      });
+      lines.push("• 1등: " + result.first.name + " · 꼴찌: " + result.last.name);
+      lines.push("• 인당 금액: " + (result.first.amount === result.last.amount
+        ? "1등·꼴찌 각 " + settleAmountLabel(result.first.amount)
+        : "1등 " + settleAmountLabel(result.first.amount) + " / 꼴찌 " + settleAmountLabel(result.last.amount)) +
+        " (나머지 " + rest.length + "명 0원)");
+      lines.push("• 정산: " + result.first.name + " " + settleAmountLabel(result.first.amount) + " · " +
+        result.last.name + " " + settleAmountLabel(result.last.amount) + " / 나머지 0원");
+      lines.push("• 참여자: " + result.names.join(", "));
+    }
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
     return lines.join("\n");
   }
 
@@ -2359,16 +2767,38 @@
     courseSituations: courseSituations,
     courseBudgets: courseBudgets,
     courseSecondTypes: courseSecondTypes,
+    courseThirdTypes: courseThirdTypes,
     courseSituationById: courseSituationById,
     courseBudgetById: courseBudgetById,
     courseSecondTypeById: courseSecondTypeById,
+    courseThirdTypeById: courseThirdTypeById,
+    coursePeopleOptions: coursePeopleOptions,
+    coursePeopleCount: coursePeopleCount,
     courseFirstPool: courseFirstPool,
     courseSecondPool: courseSecondPool,
+    courseThirdPool: courseThirdPool,
+    courseIsShared: courseIsShared,
+    courseSharePlates: courseSharePlates,
+    courseStepPriceLabel: courseStepPriceLabel,
     courseCombos: courseCombos,
     coursePick: coursePick,
     courseReason: courseReason,
     courseTotalLabel: courseTotalLabel,
+    courseGroupTotalLabel: courseGroupTotalLabel,
     courseText: courseText,
+    SETTLE_MIN: SETTLE_MIN,
+    SETTLE_MAX: SETTLE_MAX,
+    settleModeList: settleModeList,
+    settleMode: settleMode,
+    settlePeopleCount: settlePeopleCount,
+    settlePeopleOptions: settlePeopleOptions,
+    settleDefaultNames: settleDefaultNames,
+    settleParseAmount: settleParseAmount,
+    settleAmountLabel: settleAmountLabel,
+    settlePick: settlePick,
+    settleUpdate: settleUpdate,
+    settleHeadline: settleHeadline,
+    settleText: settleText,
     dietMeals: dietMeals,
     dietGoals: dietGoals,
     dietActivities: dietActivities,

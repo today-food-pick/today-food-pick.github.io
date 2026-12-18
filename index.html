@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘 뭐 먹지? 메뉴 뽑기, 다이어트·칼로리 계산 | 푸드픽</title>
-<meta name="description" content="점심·저녁·야식 273가지 메뉴 고민을 3초에 끝내세요. 해산물·고기·매운맛·면·유제품·계란을 빼고 고르는 제외 필터, 상황·기분 필터, 랜덤 뽑기와 16강 월드컵, 메뉴별 대략 칼로리와 배달·매장·집밥 배지, 찜한 메뉴 모아보기, 1차·2차 코스 뽑기와 단톡방 투표 링크, 월~금 5일 점심 식단, 2~6명 사다리타기와 2~8명 밥값 복불복 룰렛, 치킨·피자 브랜드와 편의점 꿀조합, 냉장고 재료 집밥 찾기, 1일 칼로리·단백질 계산과 다이어트·고단백 한 끼까지 무료.">
+<meta name="description" content="점심·저녁·야식 273가지 메뉴 고민을 3초에 끝내세요. 해산물·고기·매운맛·면·유제품·계란을 빼고 고르는 제외 필터, 상황·기분 필터, 랜덤 뽑기와 16강 월드컵, 메뉴별 대략 칼로리와 배달·매장·집밥 배지, 찜한 메뉴 모아보기, 회식·모임 2차·3차 풀코스 추천과 단톡방 투표 링크, 월~금 5일 점심 식단, 2~6명 사다리타기와 2~8명 밥값 복불복 룰렛, 총액·인원으로 1인 N빵·몰빵·사다리 당첨·1등·꼴찌 반반 정산 복사, 치킨·피자 브랜드와 편의점 꿀조합, 냉장고 재료 집밥 찾기, 1일 칼로리·단백질 계산과 다이어트·고단백 한 끼까지 무료.">
 <link rel="canonical" href="https://today-food-pick.github.io/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -13,7 +13,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오늘 뭐 먹지">
 <meta property="og:title" content="오늘 뭐 먹지? 점심·카페·야식 메뉴 뽑기">
-<meta property="og:description" content="조건 필터 + 랜덤 뽑기 + 16강 메뉴 월드컵 + 음료·디저트 페어링 추천 + 1차·2차 코스와 단톡방 투표 링크. 점심·음료·야식 고민을 3초에 끝내는 무료 메뉴 선택기.">
+<meta property="og:description" content="조건 필터 + 랜덤 뽑기 + 16강 메뉴 월드컵 + 음료·디저트 페어링 추천 + 회식·모임 2차·3차 풀코스 + 밥값·커피 정산 도우미 + 단톡방 투표 링크. 점심·음료·야식 고민을 3초에 끝내는 무료 메뉴 선택기.">
 <meta property="og:url" content="https://today-food-pick.github.io/">
 <meta property="og:image" content="https://today-food-pick.github.io/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -22,14 +22,14 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="오늘 뭐 먹지? 점심·카페·야식 메뉴 뽑기">
-<meta name="twitter:description" content="조건 필터 + 랜덤 뽑기 + 메뉴 월드컵 + 페어링 추천 + 1차·2차 코스와 단톡방 투표 링크로 오늘의 메뉴를 정하세요.">
+<meta name="twitter:description" content="조건 필터 + 랜덤 뽑기 + 메뉴 월드컵 + 페어링 추천 + 회식·모임 2차·3차 풀코스 + 밥값·커피 정산 도우미 + 단톡방 투표 링크로 오늘의 메뉴를 정하세요.">
 <meta name="twitter:image" content="https://today-food-pick.github.io/assets/og.png">
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=31">
+<link rel="stylesheet" href="assets/style.css?v=32">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -61,12 +61,13 @@
         "월~금 5일 점심 식단 한 번에 뽑기와 요일별 다시 뽑기",
         "2~6명 점심 메뉴 사다리타기(일대일 매핑·단톡방 복사)",
         "2~8명 밥값·커피 쏘기 복불복 원판 룰렛",
+        "총 결제 금액·인원별 1인 N빵·몰빵 1명 뽑기·사다리 당첨자·랜덤 1등·꼴찌 반반 정산 도우미와 단톡방 정산 안내 복사",
         "결과 카드와 5일 식단을 단톡방·메모장으로 복사",
         "네이버 지도·카카오맵 내 근처 식당 검색",
         "결과 카드 이미지(PNG) 저장과 공유",
         "오늘의 음료·디저트 페어링 추천, 야식엔 곁들일 한 잔 추천",
         "단톡방 투표용 후보 3종 한 번에 뽑아 복사",
-        "1차·2차 코스 뽑기(상황·예산별 1차 식사 + 2차 카페·디저트·술집, 예상 1인 총액)",
+        "모임·회식 2차·3차 풀코스 뽑기(직장인 회식·친구 술자리·데이트·기념일·팀 점심+카페 → 1차 식사 + 2차 술집·안주/카페 + 3차 카페·디저트·해장, 인원별 1인·총 예상 예산, 단톡방 일정표 복사)",
         "단톡방 투표 링크 만들기(?vote= 공유 URL)와 링크로 바로 투표·내 선택 문구 복사",
         "치킨·피자 브랜드 시그니처 메뉴 뽑기(브랜드별 예상 금액)",
         "편의점 꿀조합 22가지 뽑기(구성·예상 합계·칼로리)",
@@ -278,10 +279,18 @@
         },
         {
           "@type": "Question",
-          "name": "1차·2차 코스 뽑기는 어떻게 쓰나요?",
+          "name": "모임·회식 2차·3차 풀코스는 어떻게 뽑나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "모임 도구의 ‘1차·2차 코스 뽑기’를 누르고 상황(데이트·회식·모임·친구랑 수다·혼밥+혼카페)과 1인 예산대(2만 원 이하 / 2~3만 원 / 3~4만 원 / 4만 원 이상)를 고른 뒤 ‘코스 뽑기’를 누르면 1차 식사와 2차 카페·디저트(회식·모임은 술집·한 잔)를 한 번에 골라 줍니다. 예상 1인 총액과 어울리는 이유 한 줄이 함께 나오고, ‘단톡방 복사’로 코스 전체를 공유할 수 있습니다. 예상 총액은 두 메뉴 가격 범위를 더한 대략값이고, 예산대는 두 메뉴 평균 가격의 합으로 맞춥니다."
+            "text": "모임 도구의 ‘모임·회식 풀코스 뽑기’를 누르고 상황(직장인 회식 / 친구 술자리 / 데이트·기념일 / 팀 점심+카페), 1인 예산대(3만 원 이하 / 3~5만 원 / 5~7만 원 / 7만 원 이상), 인원(2~8명)을 고른 뒤 ‘풀코스 뽑기’를 누르면 1차 식사 → 2차 술집·안주 또는 카페 → 3차 카페·디저트·해장까지 한 번에 골라 줍니다. 인원에 따른 1인 예상 예산과 모임 총액, 어울리는 이유 한 줄이 함께 나오고, ‘단톡방 일정표 복사’로 1·2·3차 코스를 공유할 수 있습니다. 2차 술집 안주는 2명이 1접시를 나눠 먹는 기준으로 계산하며, 예상 금액은 기존 메뉴 가격 범위를 더한 대략값입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "밥값·커피 정산 도우미는 어떻게 쓰나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "모임 도구의 ‘밥값·커피 정산 도우미’에서 총 결제 금액(예: 48,000원)과 인원(2~8명)을 넣고 1인 N빵 / 몰빵 1명 뽑기 / 사다리 당첨자 / 랜덤 1등·꼴찌 반반 중 하나를 고르면 각자 낼 금액이 바로 계산됩니다. 몰빵은 복불복 원판 룰렛의 뽑기 로직을, 사다리 당첨자는 사다리타기 엔진을 그대로 쓰고, 참여자 이름은 복불복 룰렛과 함께 씁니다. ‘정산 안내 복사’로 총액·인당 금액·당첨자가 담긴 문구를 단톡방에 바로 붙여넣을 수 있습니다. 금액과 이름은 브라우저 밖으로 전송되지 않습니다."
           }
         },
         {
@@ -386,10 +395,11 @@
           <button type="button" class="quick-chip" id="quick-fridge" data-act="quick-mode" data-app="fridge" aria-pressed="false">냉장고 재료</button>
           <button type="button" class="quick-chip" id="quick-diet" data-act="quick-mode" data-app="diet" aria-pressed="false">다이어트·칼로리</button>
           <span class="quick-bar__sep" aria-hidden="true"></span>
-          <button type="button" class="quick-chip" id="quick-course" data-act="quick-jump" data-target="course-bar">1차·2차 코스</button>
+          <button type="button" class="quick-chip" id="quick-course" data-act="quick-jump" data-target="course-bar">회식 풀코스</button>
           <button type="button" class="quick-chip" id="quick-vote" data-act="quick-jump" data-target="vote-link-bar">단톡방 투표</button>
           <button type="button" class="quick-chip" id="quick-ladder" data-act="quick-jump" data-target="ladder-bar">사다리</button>
           <button type="button" class="quick-chip" id="quick-roulette" data-act="quick-jump" data-target="roulette-bar">룰렛</button>
+          <button type="button" class="quick-chip" id="quick-settle" data-act="quick-jump" data-target="settle-bar">정산</button>
         </div>
       </nav>
 
@@ -620,15 +630,15 @@
         </div>
       </div>
 
-      <!-- 모임 도구: 1차·2차 코스 · 투표 링크 · 모임 게임 · 후보 3종 -->
+      <!-- 모임 도구: 2차·3차 풀코스 · 투표 링크 · 모임 게임 · 정산 도우미 · 후보 3종 -->
       <div class="tools" id="tools">
         <p class="tools__title">모임 도구</p>
-        <p class="tools__lead">1차·2차 코스부터 단톡방 투표 링크, 사다리타기·복불복까지 여럿이 먹을 때 쓰는 도구를 모았어요.</p>
+        <p class="tools__lead">모임·회식 2차·3차 풀코스부터 단톡방 투표 링크, 사다리타기·복불복 룰렛, 밥값·커피 정산 복사까지 여럿이 먹을 때 쓰는 도구를 모았어요.</p>
 
-        <!-- 1차·2차 코스 뽑기 -->
+        <!-- 모임·회식 2차·3차 풀코스 뽑기 -->
         <div class="course-bar" id="course-bar">
-          <button type="button" class="btn btn--course" id="course-btn" data-act="course">1차·2차 코스 뽑기</button>
-          <p class="course-bar__note">상황과 예산대만 고르면 1차 식사에 2차 카페·디저트·술집까지 한 번에 정해 드려요.</p>
+          <button type="button" class="btn btn--course" id="course-btn" data-act="course">모임·회식 풀코스 뽑기 (1·2·3차)</button>
+          <p class="course-bar__note">상황·예산·인원만 고르면 1차 식사 → 2차 술집·안주/카페 → 3차 카페·디저트·해장까지 한 번에 정해 드려요. 단톡방 일정표 복사까지.</p>
         </div>
         <div class="course-slot" id="course-slot" hidden></div>
 
@@ -679,6 +689,13 @@
         </div>
         <div class="ladder-slot" id="ladder-slot" hidden></div>
         <div class="roulette-slot" id="roulette-slot" hidden></div>
+
+        <!-- 밥값·커피 내기 & 정산 도우미 -->
+        <div class="settle-bar" id="settle-bar">
+          <button type="button" class="btn btn--settle" id="settle-btn" data-act="settle">밥값·커피 정산 도우미</button>
+          <p class="settle-bar__note">총 결제 금액과 인원만 넣으면 1인 N빵 · 몰빵 1명 뽑기 · 사다리 당첨자 · 랜덤 1등·꼴찌 반반으로 정산 금액과 단톡방 안내 문구를 바로 만들어 드려요.</p>
+        </div>
+        <div class="settle-slot" id="settle-slot" hidden><div class="settle-result" id="settle-result-box"></div></div>
 
         <!-- 단톡방 투표용 후보 3종 -->
         <div class="vote-bar" id="vote-bar">
@@ -851,7 +868,7 @@
         <li class="step">
           <span class="step__num">4</span>
           <h3>한 주·여러 명이면</h3>
-          <p>점심 탭의 ‘월~금 5일 점심 뽑기’로 겹치지 않는 한 주 점심을 한 번에 정하고, 마음에 안 드는 요일만 다시 뽑으세요. 여럿이면 ‘점심 메뉴 사다리타기(2~6명)’와 ‘밥값 내기 복불복(2~8명)’을 쓰고, 결과는 단톡방 복사로 바로 공유합니다.</p>
+          <p>점심 탭의 ‘월~금 5일 점심 뽑기’로 겹치지 않는 한 주 점심을 한 번에 정하고, 마음에 안 드는 요일만 다시 뽑으세요. 여럿이면 ‘점심 메뉴 사다리타기(2~6명)’와 ‘밥값 내기 복불복(2~8명)’을 쓰고, ‘밥값·커피 정산 도우미’로 각자 낼 금액과 단톡방 정산 안내를 복사합니다.</p>
         </li>
         <li class="step">
           <span class="step__num">5</span>
@@ -865,8 +882,8 @@
         </li>
         <li class="step">
           <span class="step__num">7</span>
-          <h3>1차·2차 코스와 단톡방 투표 링크</h3>
-          <p>모임 도구의 ‘1차·2차 코스 뽑기’는 상황(데이트·회식·모임·친구랑 수다·혼밥+혼카페)과 예산대만 고르면 1차 식사와 2차 카페·디저트·술집을 한 번에 묶어 예상 1인 총액·어울리는 이유와 함께 보여 줍니다. ‘단톡방 투표 링크 만들기’는 후보 2~4개를 담아 <strong>?vote= 링크</strong>를 만들고, 링크를 연 사람은 화면 상단 투표 카드에서 하나를 눌러 ‘내 선택 문구 복사’로 단톡방에 바로 알릴 수 있습니다.</p>
+          <h3>모임·회식 2차·3차 풀코스와 단톡방 투표 링크</h3>
+          <p>모임 도구의 ‘모임·회식 풀코스 뽑기’는 상황(직장인 회식·친구 술자리·데이트·기념일·팀 점심+카페)과 예산대·인원만 고르면 1차 식사에 2차 술집·안주/카페, 3차 카페·디저트·해장까지 한 번에 묶어 1인·모임 총 예상 예산과 어울리는 이유를 보여 줍니다. ‘단톡방 일정표 복사’로 1·2·3차 코스를 그대로 공유하세요. ‘단톡방 투표 링크 만들기’는 후보 2~4개를 담아 <strong>?vote= 링크</strong>를 만들고, 링크를 연 사람은 화면 상단 투표 카드에서 하나를 눌러 ‘내 선택 문구 복사’로 단톡방에 바로 알릴 수 있습니다.</p>
         </li>
         <li class="step">
           <span class="step__num">8</span>
@@ -952,8 +969,8 @@
         </article>
         <article class="pick">
           <h3>팀 점심·밥값 내기</h3>
-          <p>여럿이 메뉴를 정할 때는 사다리타기, 밥값을 정할 때는 복불복 룰렛. 결과는 단톡방 복사로 바로 공유합니다.</p>
-          <p class="pick__menu">2~6명 사다리 · 2~8명 룰렛 · 단톡방 복사</p>
+          <p>여럿이 메뉴를 정할 때는 사다리타기, 밥값을 정할 때는 복불복 룰렛. 내기 결과가 나오면 ‘밥값·커피 정산 도우미’에 총액과 인원을 넣어 1인 N빵·몰빵·사다리 당첨·1등·꼴찌 반반 정산 금액과 단톡방 안내 문구를 바로 복사하세요.</p>
+          <p class="pick__menu">2~6명 사다리 · 2~8명 룰렛 · 정산 안내 복사</p>
         </article>
         <article class="pick">
           <h3>브랜드까지 정해졌다면</h3>
@@ -1139,8 +1156,12 @@
           <p class="faq-a">‘후보 3종 뽑아 단톡방 투표’ 버튼을 한 번 누르면 현재 필터 조건의 후보 중 겹치지 않는 3개를 무작위로 뽑아 ‘오늘 점심 후보 1/2/3 뭐 먹을래?’ 문구와 사이트 링크를 클립보드에 복사합니다. 단톡방에 붙여넣어 투표를 받으면 됩니다. 조건에 맞는 후보가 3개보다 적으면 있는 만큼만 뽑습니다.</p>
         </details>
         <details>
-          <summary>1차·2차 코스 뽑기는 어떻게 쓰나요?</summary>
-          <p class="faq-a">모임 도구의 ‘1차·2차 코스 뽑기’를 누르고 상황(데이트·회식·모임·친구랑 수다·혼밥+혼카페)과 1인 예산대(2만 원 이하 / 2~3만 원 / 3~4만 원 / 4만 원 이상)를 고른 뒤 ‘코스 뽑기’를 누르면 1차 식사와 2차 카페·디저트(회식·모임은 술집·한 잔)를 한 번에 골라 줍니다. 예상 1인 총액과 어울리는 이유 한 줄이 함께 나오고, ‘단톡방 복사’로 코스 전체를 공유할 수 있습니다. 예상 총액은 두 메뉴 가격 범위를 더한 대략값이고, 예산대는 두 메뉴 평균 가격의 합으로 맞춥니다.</p>
+          <summary>모임·회식 2차·3차 풀코스는 어떻게 뽑나요?</summary>
+          <p class="faq-a">모임 도구의 ‘모임·회식 풀코스 뽑기’를 누르고 상황(직장인 회식 / 친구 술자리 / 데이트·기념일 / 팀 점심+카페), 1인 예산대(3만 원 이하 / 3~5만 원 / 5~7만 원 / 7만 원 이상), 인원(2~8명)을 고른 뒤 ‘풀코스 뽑기’를 누르면 1차 식사 → 2차 술집·안주 또는 카페 → 3차 카페·디저트·해장까지 한 번에 골라 줍니다. 인원에 따른 1인 예상 예산과 모임 총액, 어울리는 이유 한 줄이 함께 나오고, ‘📋 단톡방 일정표 복사’로 1·2·3차 코스를 공유할 수 있습니다. 2차 술집 안주는 2명이 1접시를 나눠 먹는 기준으로 계산하고, 예상 금액은 기존 메뉴 가격 범위를 더한 대략값입니다.</p>
+        </details>
+        <details>
+          <summary>밥값·커피 정산 도우미는 어떻게 쓰나요?</summary>
+          <p class="faq-a">모임 도구의 ‘밥값·커피 정산 도우미’에서 총 결제 금액(예: 48,000원)과 인원(2~8명)을 넣고 1인 N빵 / 몰빵 1명 뽑기 / 사다리 당첨자 / 랜덤 1등·꼴찌 반반 중 하나를 고르면 각자 낼 금액이 바로 계산됩니다. 1인 N빵은 나눠 떨어지지 않는 1원까지 공정하게 나누고, 몰빵은 복불복 원판 룰렛의 뽑기 로직을, 사다리 당첨자는 사다리타기 엔진을 그대로 씁니다. 참여자 이름은 복불복 룰렛과 함께 쓰고, ‘📋 정산 안내 복사’로 총액·인당 금액·당첨자가 담긴 문구를 단톡방에 바로 붙여넣을 수 있습니다. 금액과 이름은 브라우저 밖으로 전송되지 않습니다.</p>
         </details>
         <details>
           <summary>단톡방 투표 링크는 어떻게 만들고 참여하나요?</summary>
@@ -1238,10 +1259,10 @@
 <script src="assets/menu-data.js?v=23"></script>
 <script src="assets/brand-data.js?v=1"></script>
 <script src="assets/fridge-data.js?v=1"></script>
-<script src="assets/course-data.js?v=1"></script>
+<script src="assets/course-data.js?v=2"></script>
 <script src="assets/diet-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=23"></script>
-<script src="assets/app.js?v=25"></script>
+<script src="assets/picker-core.js?v=24"></script>
+<script src="assets/app.js?v=26"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');

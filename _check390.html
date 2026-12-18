@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>390px 가로 넘침 점검 (임시)</title>
+<style>body{margin:0;background:#ddd;font:12px system-ui}iframe{border:0;display:block;background:#fff}#out{white-space:pre-wrap;padding:8px;font:14px monospace}</style>
+</head>
+<body>
+<pre id="out">measuring…</pre>
+<iframe id="f" src="index.html" width="390" height="1400" title="푸드픽 390px 점검"></iframe>
+<script>
+(function(){
+  var f=document.getElementById('f'), out=document.getElementById('out');
+  function measure(label){
+    var d=f.contentDocument, de=d.documentElement, b=d.body;
+    var sw=Math.max(de.scrollWidth,b.scrollWidth), cw=de.clientWidth;
+    return label+': scrollWidth='+sw+' clientWidth='+cw+' overflow='+(sw-cw);
+  }
+  function clickIn(sel){
+    var d=f.contentDocument, el=d.querySelector(sel); if(!el) return 'no '+sel; el.click(); return 'ok';
+  }
+  f.addEventListener('load', function(){
+    setTimeout(function(){
+      var lines=[measure('initial')];
+      var qb=f.contentDocument.getElementById('quick-bar');
+      lines.push('quick-bar: '+ (qb ? (qb.scrollWidth+'>'+qb.clientWidth+' (bar only scroll)') : 'none'));
+      clickIn('[data-act="course"]'); lines.push(measure('course-open'));
+      clickIn('[data-act="course-draw"]'); lines.push(measure('course-result'));
+      clickIn('[data-act="course-close"]');
+      clickIn('[data-act="roulette"]'); lines.push(measure('roulette-open'));
+      clickIn('[data-act="settle"]'); lines.push(measure('settle-open'));
+      clickIn('[data-act="settle-mode"][data-mode="ladder"]'); lines.push(measure('settle-ladder'));
+      clickIn('[data-act="settle-mode"][data-mode="half"]'); lines.push(measure('settle-half'));
+      clickIn('[data-act="settle-people"][data-people="8"]'); lines.push(measure('settle-8'));
+      clickIn('[data-act="settle-close"]');
+      clickIn('[data-act="quick-jump"][data-target="settle-bar"]'); lines.push(measure('quick-jump-settle'));
+      var tools=f.contentDocument.getElementById('tools');
+      lines.push('tools: clientWidth='+tools.clientWidth+' scrollWidth='+tools.scrollWidth);
+      out.textContent=lines.join('\n');
+    }, 400);
+  });
+})();
+</script>
+</body>
+</html>

@@ -77,6 +77,12 @@
     rouletteSpinData: null,
     rouletteSpinTimer: null,
     rouletteText: "",
+    settleOpen: false,
+    settleTotal: "48000",
+    settlePeople: 4,
+    settleMode: "split",
+    settleResult: null,
+    settleText: "",
     appMode: "menu",       /* menu | brand | fridge | diet */
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
@@ -94,8 +100,9 @@
     voteCategory: null,
     voteText: "",
     courseOpen: false,
-    courseSituation: "date",
-    courseBudget: "20to30",
+    courseSituation: "work",
+    courseBudget: "30to50",
+    coursePeople: 4,
     courseResult: null,
     courseText: "",
     voteLinkOpen: false,
@@ -1020,9 +1027,9 @@
     copyToClipboard(state.voteText, msgs[0], msgs[1]);
   }
 
-  /* ---------- 1차·2차 코스 뽑기 ----------
-     COURSE_DATA의 상황·예산 규칙으로 기존 MENU_DATA 메뉴를 골라
-     1차 식사 + 2차 카페·디저트/술집을 한 번에 묶습니다. */
+  /* ---------- 모임·회식 2차·3차 풀코스 뽑기 ----------
+     COURSE_DATA의 상황·예산·인원 규칙으로 기존 MENU_DATA 메뉴를 골라
+     1차 식사 → 2차 술집·안주/카페 → 3차 카페·디저트/해장을 한 번에 묶습니다. */
   function courseSituationChipsMarkup() {
     return Core.courseSituations().map(function (s) {
       var on = s.id === state.courseSituation;
@@ -1041,32 +1048,50 @@
     }).join("");
   }
 
-  function courseStepMarkup(modifier, label, row, extra) {
+  function coursePeopleChipsMarkup() {
+    var now = Core.coursePeopleCount(state.coursePeople);
+    return Core.coursePeopleOptions().map(function (n) {
+      var on = n === now;
+      return '<button type="button" class="course-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="course-people" data-people="' + n + '"' +
+        ' aria-pressed="' + (on ? "true" : "false") + '">' + n + "명</button>";
+    }).join("");
+  }
+
+  function courseStepMarkup(modifier, label, row, extra, type, people) {
     var it = row.item;
+    var price = Core.courseStepPriceLabel(row, type, people);
     return '<li class="course-step' + (modifier ? " " + modifier : "") + '">' +
       '<span class="course-step__label">' + esc(label) + "</span>" +
       '<span class="course-step__emoji" aria-hidden="true">' + esc(it.emoji || "🍽️") + "</span>" +
       '<span class="course-step__body"><b>' + esc(it.name) + "</b>" +
-        "<small>" + esc(extra) + " · " + esc(it.group) + " · " + esc(Core.priceLabel(it)) + "</small></span>" +
+        "<small>" + esc(extra) + " · " + esc(it.group) + " · " + esc(price) + "</small></span>" +
       "</li>";
   }
 
   function courseResultMarkup(course) {
     if (!course) return "";
+    var n = Core.coursePeopleCount(course.people);
     return '<article class="course-result" aria-live="polite">' +
-      '<p class="course-result__kicker">' + esc(course.situationLabel) + " · " + esc(course.budgetLabel) + "</p>" +
+      '<p class="course-result__kicker">' + esc(course.situationLabel) + " · " + esc(course.peopleLabel) +
+        " · " + esc(course.budgetLabel) + "</p>" +
       '<ol class="course-steps">' +
-        courseStepMarkup("", "1차", course.first, "1차 식사") +
-        courseStepMarkup("course-step--second", "2차", course.second, course.secondTypeLabel) +
+        courseStepMarkup("", "1차", course.first, "1차 식사", null, n) +
+        courseStepMarkup("course-step--second", "2차", course.second, course.secondTypeLabel,
+          { share: course.secondShared }, n) +
+        courseStepMarkup("course-step--third", "3차", course.third, course.thirdTypeLabel, null, n) +
       "</ol>" +
-      '<p class="course-total"><span>예상 1인 총액</span><b>약 ' + esc(Core.courseTotalLabel(course)) + "</b></p>" +
+      '<p class="course-total"><span>예상 1인 총액 <b>약 ' + esc(Core.courseTotalLabel(course)) + "</b></span>" +
+        '<span class="course-total__group">' + n + "명 총액 <b>약 " + esc(Core.courseGroupTotalLabel(course)) + "</b></span></p>" +
       '<p class="course-reason">' + esc(course.reason) + "</p>" +
       (course.relaxed && course.note ? '<p class="course-card__note">' + esc(course.note) + "</p>" : "") +
+      (course.secondShareNote ? '<p class="course-card__note">' + esc(course.secondShareNote) + "</p>" : "") +
       (course.secondTypeNote ? '<p class="course-card__note">' + esc(course.secondTypeNote) + "</p>" : "") +
-      '<p class="course-card__note">예상 총액은 두 메뉴 가격 범위를 더한 대략값이에요. 예산대는 평균 가격으로 맞췄습니다.</p>' +
+      (course.thirdTypeNote ? '<p class="course-card__note">' + esc(course.thirdTypeNote) + "</p>" : "") +
+      '<p class="course-card__note">예상 금액은 기존 메뉴 273종의 가격 범위를 더한 대략값이에요. 예산대는 1인 평균 가격(2차 공유 안주는 2명 1접시 기준)으로 맞췄습니다.</p>' +
       '<pre class="course-card__preview" aria-label="복사할 문구">' + esc(state.courseText) + "</pre>" +
       '<div class="course-card__actions">' +
-        '<button type="button" class="btn btn--primary btn--sm" data-act="course-copy">단톡방 복사</button>' +
+        '<button type="button" class="btn btn--primary btn--sm" data-act="course-copy">📋 단톡방 일정표 복사</button>' +
         '<button type="button" class="btn btn--ghost btn--sm" data-act="course-draw">다시 뽑기</button>' +
       "</div>" +
     "</article>";
@@ -1082,9 +1107,9 @@
     }
     var sit = Core.courseSituationById(state.courseSituation) || Core.courseSituations()[0];
     html(slot,
-      '<section class="course-card" aria-label="1차·2차 코스 뽑기">' +
+      '<section class="course-card" aria-label="모임·회식 2차·3차 풀코스">' +
         '<div class="course-card__head">' +
-          '<p class="course-card__kicker">1차·2차 코스 뽑기</p>' +
+          '<p class="course-card__kicker">모임·회식 2차·3차 풀코스</p>' +
           '<button type="button" class="linkbtn" data-act="course-close">닫기</button>' +
         "</div>" +
         (sit ? '<p class="course-card__lead">' + esc(sit.label) + " — " + esc(sit.lead) + "</p>" : "") +
@@ -1092,8 +1117,10 @@
         '<div class="course-chips" role="group" aria-label="상황">' + courseSituationChipsMarkup() + "</div>" +
         '<p class="course-group__label">1인 예산대</p>' +
         '<div class="course-chips" role="group" aria-label="예산대">' + courseBudgetChipsMarkup() + "</div>" +
-        '<p class="course-card__hint">상황과 예산대를 고르고 ‘코스 뽑기’를 누르면 1차·2차를 한 번에 정해 드려요.</p>' +
-        (state.courseResult ? "" : '<button type="button" class="btn btn--primary" data-act="course-draw">코스 뽑기</button>') +
+        '<p class="course-group__label">인원</p>' +
+        '<div class="course-chips" role="group" aria-label="인원">' + coursePeopleChipsMarkup() + "</div>" +
+        '<p class="course-card__hint">상황·예산대·인원을 고르고 ‘풀코스 뽑기’를 누르면 1차 식사 → 2차 술집·안주/카페 → 3차 카페·디저트·해장까지 한 번에 정해 드려요.</p>' +
+        (state.courseResult ? "" : '<button type="button" class="btn btn--primary" data-act="course-draw">풀코스 뽑기</button>') +
         (state.courseResult ? courseResultMarkup(state.courseResult) : "") +
       "</section>"
     );
@@ -1132,9 +1159,18 @@
     renderCourse();
   }
 
+  function setCoursePeople(people) {
+    var n = Core.coursePeopleCount(people);
+    if (Core.coursePeopleOptions().indexOf(n) === -1 || n === state.coursePeople) return;
+    state.coursePeople = n;
+    state.courseResult = null;
+    state.courseText = "";
+    renderCourse();
+  }
+
   function drawCourse() {
     state.courseOpen = true;
-    var course = Core.coursePick(state.courseSituation, state.courseBudget, Math.random);
+    var course = Core.coursePick(state.courseSituation, state.courseBudget, state.coursePeople, Math.random);
     if (!course) {
       renderCourse();
       toast("조건에 맞는 코스가 없어요. 상황이나 예산대를 바꿔 보세요");
@@ -1143,7 +1179,8 @@
     state.courseResult = course;
     state.courseText = Core.courseText(course, SITE_URL);
     renderCourse();
-    toast(course.situationLabel + " 코스로 " + course.first.item.name + " + " + course.second.item.name + " 뽑았어요");
+    toast(course.situationLabel + " 풀코스로 " + course.first.item.name + " + " + course.second.item.name +
+      " + " + course.third.item.name + " 뽑았어요");
     return course;
   }
 
@@ -1871,6 +1908,10 @@
     state.roulettePeople[i] = v || (i === 0 ? "나" : "동료" + i);
     rouletteTextNow();
     renderRoulette();
+    if (state.settleOpen) {
+      refreshSettleResult();
+      renderSettleResultBox();
+    }
   }
 
   /* 원판을 돌립니다. 당선자는 미리 정해지고, 그 조각이 포인터 아래 멈추도록 회전합니다. */
@@ -2042,6 +2083,255 @@
     if (slot.style && typeof slot.style.setProperty === "function") {
       slot.style.setProperty("--roulette-rotation", state.rouletteRotation + "deg");
     }
+  }
+
+  /* ---------- 🧾 밥값·커피 내기 & 정산 도우미 ----------
+     총 결제 금액과 인원(2~8명)을 넣고 1인 N빵·몰빵 1명 뽑기·사다리 당첨자·
+     랜덤 1등·꼴찌 반반 중 하나를 고르면 정산 금액을 계산하고
+     단톡방 정산 안내 문구를 복사합니다. 참여자 이름은 복불복 룰렛
+     (state.roulettePeople)과 함께 쓰고, 몰빵은 룰렛 엔진, 사다리 당첨은
+     사다리 엔진을 그대로 씁니다. */
+  function settleNamesNow() {
+    return state.roulettePeople.slice(0, state.settlePeople);
+  }
+
+  function settleTextNow() {
+    if (!state.settleResult) { state.settleText = ""; return ""; }
+    state.settleText = Core.settleText(state.settleResult, SITE_URL);
+    return state.settleText;
+  }
+
+  function computeSettle() {
+    var res = Core.settlePick(state.settleMode, state.settleTotal, settleNamesNow(), Math.random);
+    state.settleResult = res;
+    settleTextNow();
+    return res;
+  }
+
+  function refreshSettleResult() {
+    if (!state.settleResult) return null;
+    state.settleResult = Core.settleUpdate(state.settleResult, state.settleTotal, settleNamesNow());
+    settleTextNow();
+    return state.settleResult;
+  }
+
+  function settleModeChipsMarkup() {
+    return Core.settleModeList().map(function (m) {
+      var on = m.id === state.settleMode;
+      return '<button type="button" class="settle-mode' + (on ? " is-active" : "") + '"' +
+        ' data-act="settle-mode" data-mode="' + esc(m.id) + '"' +
+        ' aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span aria-hidden="true">' + esc(m.emoji) + "</span> " + esc(m.label) + "</button>";
+    }).join("");
+  }
+
+  function settlePeopleChipsMarkup() {
+    var now = Core.settlePeopleCount(state.settlePeople);
+    return Core.settlePeopleOptions().map(function (n) {
+      var on = n === now;
+      return '<button type="button" class="settle-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="settle-people" data-people="' + n + '"' +
+        ' aria-pressed="' + (on ? "true" : "false") + '">' + n + "명</button>";
+    }).join("");
+  }
+
+  function settleLadderMarkup(res) {
+    var plan = res.ladder;
+    var geo = Core.ladderGeometry(plan);
+    var n = plan.size;
+    var maxChars = n >= 6 ? 4 : (n >= 5 ? 5 : 6);
+    var out = [];
+    var i;
+    out.push('<svg class="settle-ladder" viewBox="0 0 ' + geo.width + " " + geo.height + '" role="img" aria-label="' +
+      esc("사다리 당첨 " + res.winnerName) + '" preserveAspectRatio="xMidYMid meet">');
+    for (i = 0; i < n; i++) {
+      out.push('<line class="ladder-rail" x1="' + geo.colX[i] + '" y1="' + geo.railTop +
+        '" x2="' + geo.colX[i] + '" y2="' + geo.railBottom + '"/>');
+    }
+    geo.rungs.forEach(function (rung) {
+      out.push('<line class="ladder-rung" x1="' + rung.x1 + '" y1="' + rung.y + '" x2="' + rung.x2 +
+        '" y2="' + rung.y + '"/>');
+    });
+    out.push('<path class="ladder-trace ladder-trace--c0" d="' + Core.ladderTracePath(plan, geo, res.winnerIndex) +
+      '" pathLength="1"/>');
+    for (i = 0; i < n; i++) {
+      var x = geo.colX[i];
+      out.push('<g class="ladder-start' + (i === res.winnerIndex ? " is-done" : "") + '">' +
+        '<rect x="' + r1(x - geo.boxW / 2) + '" y="' + geo.topBoxY + '" width="' + geo.boxW +
+          '" height="' + geo.topBoxH + '" rx="13"/>' +
+        '<text class="ladder-start__name" x="' + x + '" y="' + r1(geo.topBoxY + geo.topBoxH / 2 + 4) + '">' +
+          esc(Core.shortenText(res.names[i] || "", maxChars)) + "</text></g>");
+    }
+    for (i = 0; i < n; i++) {
+      var cx = geo.colX[i];
+      var isPrize = i === res.prizeIndex;
+      out.push('<g class="ladder-end' + (isPrize ? " is-hit" : "") + '">' +
+        '<rect x="' + r1(cx - geo.boxW / 2) + '" y="' + geo.endBoxY + '" width="' + geo.boxW +
+          '" height="' + geo.endBoxH + '" rx="14"/>' +
+        '<text class="ladder-end__name" x="' + cx + '" y="' + r1(geo.endBoxY + 20) + '">' +
+          (isPrize ? "당첨" : "꽝") + "</text></g>");
+    }
+    out.push("</svg>");
+    return out.join("");
+  }
+
+  function settleResultMarkup(res) {
+    if (!res) return '<p class="settle-empty">총 결제 금액을 숫자로 넣으면 정산 금액이 바로 계산돼요.</p>';
+    var rows = res.amounts.map(function (a) {
+      return '<li class="settle-row' + (a.amount > 0 ? " is-payer" : "") + '">' +
+        '<span class="settle-row__name">' + esc(a.name) +
+          (a.role ? ' <small class="settle-row__role">' + esc(a.role) + "</small>" : "") + "</span>" +
+        '<b class="settle-row__amount">' + esc(Core.settleAmountLabel(a.amount)) + "</b></li>";
+    }).join("");
+    var ladderHtml = (res.mode === "ladder" && res.ladder) ? settleLadderMarkup(res) : "";
+    return '<div class="settle-result__head" role="status">' +
+        '<p class="settle-result__kicker">' + esc(res.modeEmoji + " " + res.modeLabel) + " · 총 " +
+          esc(Core.settleAmountLabel(res.total)) + " · " + res.people + "명</p>" +
+        '<p class="settle-result__headline">' + esc(Core.settleHeadline(res)) + "</p>" +
+      "</div>" +
+      ladderHtml +
+      '<ul class="settle-rows">' + rows + "</ul>" +
+      '<pre class="settle-preview" aria-label="복사할 정산 안내">' + esc(state.settleText) + "</pre>" +
+      '<div class="settle-actions">' +
+        '<button type="button" class="btn btn--primary btn--sm" data-act="settle-copy">📋 정산 안내 복사</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="settle-draw">' +
+          (res.mode === "split" ? "다시 계산" : "다시 뽑기") + "</button>" +
+      "</div>";
+  }
+
+  function renderSettleResultBox() {
+    var box = $("settle-result-box");
+    if (!box) return;
+    html(box, settleResultMarkup(state.settleResult));
+  }
+
+  function renderSettle() {
+    var slot = $("settle-slot");
+    if (!slot) return;
+    if (!state.settleOpen) {
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    var mode = Core.settleMode(state.settleMode);
+    var n = Core.settlePeopleCount(state.settlePeople);
+    var names = state.roulettePeople.slice(0, n);
+    var rows = names.map(function (name, i) {
+      return '<li class="ladder-field">' +
+        '<span class="ladder-field__num" aria-hidden="true">' + (i + 1) + "</span>" +
+        '<input type="text" class="ladder-input" data-act="settle-person" data-index="' + i + '"' +
+          ' value="' + esc(name) + '" maxlength="10" aria-label="' + esc((i + 1) + "번 참여자 이름") + '">' +
+        "</li>";
+    }).join("");
+    html(slot,
+      '<section class="settle-card" aria-label="밥값·커피 정산 도우미">' +
+        '<div class="settle-card__head">' +
+          '<p class="settle-card__kicker">밥값·커피 내기 &amp; 정산 도우미</p>' +
+          '<button type="button" class="linkbtn" data-act="settle-close">닫기</button>' +
+        "</div>" +
+        '<p class="settle-card__lead">총 결제 금액과 인원을 넣고 정산 방식을 고르면 각자 낼 금액과 단톡방 안내 문구를 바로 만들어 드려요.</p>' +
+        '<label class="settle-total__label" for="settle-total">총 결제 금액</label>' +
+        '<div class="settle-total">' +
+          '<input type="text" inputmode="numeric" class="settle-total__input" id="settle-total" data-act="settle-total"' +
+            ' value="' + esc(state.settleTotal) + '" maxlength="12" placeholder="예: 48,000" aria-label="총 결제 금액">' +
+          '<span class="settle-total__unit">원</span>' +
+        "</div>" +
+        '<p class="course-group__label">인원</p>' +
+        '<div class="settle-chips" role="group" aria-label="인원">' + settlePeopleChipsMarkup() + "</div>" +
+        '<p class="course-group__label">정산 방식</p>' +
+        '<div class="settle-modes" role="group" aria-label="정산 방식">' + settleModeChipsMarkup() + "</div>" +
+        '<p class="settle-card__hint">' + esc(mode.emoji + " " + mode.label + " — " + mode.hint) + "</p>" +
+        '<p class="course-group__label">참여자 이름 <small>(복불복 룰렛과 함께 써요)</small></p>' +
+        '<ul class="ladder-fields settle-fields">' + rows + "</ul>" +
+        '<div class="settle-result" id="settle-result-box">' + settleResultMarkup(state.settleResult) + "</div>" +
+      "</section>"
+    );
+    show(slot, true);
+    renderSettleResultBox();
+  }
+
+  function openSettle() {
+    state.settleOpen = true;
+    if (!state.settleResult) computeSettle();
+    renderSettle();
+    if ($("settle-slot") && $("settle-slot").scrollIntoView) {
+      try { $("settle-slot").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* 무시 */ }
+    }
+  }
+
+  function clearSettle() {
+    if (!state.settleOpen) return;
+    state.settleOpen = false;
+    renderSettle();
+  }
+
+  function drawSettle() {
+    state.settleOpen = true;
+    var res = computeSettle();
+    if (!res) {
+      renderSettle();
+      toast("총 결제 금액을 숫자로 먼저 넣어 주세요");
+      return null;
+    }
+    renderSettle();
+    toast(Core.settleHeadline(res));
+    return res;
+  }
+
+  function setSettleTotal(value) {
+    state.settleTotal = String(value == null ? "" : value).slice(0, 12);
+    if (!state.settleOpen) return;
+    if (Core.settleParseAmount(state.settleTotal)) refreshSettleResult();
+    else { state.settleResult = null; state.settleText = ""; }
+    renderSettleResultBox();
+  }
+
+  function setSettlePeople(people) {
+    var n = Core.settlePeopleCount(people);
+    if (Core.settlePeopleOptions().indexOf(n) === -1 || n === state.settlePeople) return;
+    state.settlePeople = n;
+    if (!state.settleOpen) return;
+    var res = computeSettle();
+    renderSettle();
+    if (res) toast(n + "명 기준으로 정산했어요 · " + Core.settleHeadline(res));
+  }
+
+  function setSettleMode(modeId) {
+    var info = Core.settleMode(modeId);
+    if (info.id === state.settleMode && state.settleResult) return;
+    state.settleMode = info.id;
+    if (!state.settleOpen) return;
+    var res = computeSettle();
+    if (res) {
+      renderSettle();
+      toast(info.emoji + " " + info.label + " · " + Core.settleHeadline(res));
+    } else {
+      renderSettle();
+    }
+  }
+
+  function setSettlePerson(index, value) {
+    var i = parseInt(index, 10);
+    if (isNaN(i) || i < 0 || i >= state.roulettePeople.length) return;
+    var v = String(value == null ? "" : value).replace(/\s+/g, " ").trim().slice(0, 10);
+    state.roulettePeople[i] = v || (i === 0 ? "나" : "동료" + i);
+    rouletteTextNow();
+    if (state.rouletteOpen) renderRoulette();
+    if (state.settleOpen) {
+      refreshSettleResult();
+      renderSettleResultBox();
+    }
+  }
+
+  function copySettle() {
+    if (!state.settleResult) {
+      toast("총 결제 금액을 숫자로 먼저 넣어 주세요");
+      return;
+    }
+    var text = settleTextNow();
+    copyToClipboard(text,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
   }
 
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
@@ -3200,6 +3490,8 @@
       setCourseSituation(el.getAttribute("data-situation"));
     } else if (act === "course-budget") {
       setCourseBudget(el.getAttribute("data-budget"));
+    } else if (act === "course-people") {
+      setCoursePeople(parseInt(el.getAttribute("data-people"), 10));
     } else if (act === "course-draw") {
       drawCourse();
     } else if (act === "course-copy") {
@@ -3262,6 +3554,18 @@
       copyRoulette();
     } else if (act === "roulette-close") {
       clearRoulette();
+    } else if (act === "settle") {
+      openSettle();
+    } else if (act === "settle-close") {
+      clearSettle();
+    } else if (act === "settle-mode") {
+      setSettleMode(el.getAttribute("data-mode"));
+    } else if (act === "settle-people") {
+      setSettlePeople(parseInt(el.getAttribute("data-people"), 10));
+    } else if (act === "settle-draw") {
+      drawSettle();
+    } else if (act === "settle-copy") {
+      copySettle();
     } else if (act === "save-card") {
       saveResultCard();
     } else if (act === "cup-start") {
@@ -3309,6 +3613,7 @@
     if (act === "ladder-person") setLadderPerson(el.getAttribute("data-index"), el.value);
     else if (act === "ladder-menu") setLadderMenu(el.getAttribute("data-index"), el.value);
     else if (act === "roulette-person") setRoulettePerson(el.getAttribute("data-index"), el.value);
+    else if (act === "settle-person") setSettlePerson(el.getAttribute("data-index"), el.value);
     else if (act === "diet-input") setDietField(el.getAttribute("data-field"), el.value);
     else if (act === "diet-activity") setDietActivity(el.value);
   }
@@ -3321,6 +3626,7 @@
     var act = el.getAttribute("data-act");
     if (act === "diet-input") setDietField(el.getAttribute("data-field"), event.target.value);
     else if (act === "diet-activity") setDietActivity(event.target.value);
+    else if (act === "settle-total") setSettleTotal(event.target.value);
   }
 
   /* 사다리 출발 칸은 Enter·스페이스로도 태울 수 있게 */
@@ -3467,6 +3773,7 @@
     clearCourse: clearCourse,
     setCourseSituation: setCourseSituation,
     setCourseBudget: setCourseBudget,
+    setCoursePeople: setCoursePeople,
     drawCourse: drawCourse,
     copyCourse: copyCourse,
     courseResultMarkup: courseResultMarkup,
@@ -3516,6 +3823,16 @@
     finishRoulette: finishRoulette,
     copyRoulette: copyRoulette,
     clearRoulette: clearRoulette,
+    openSettle: openSettle,
+    clearSettle: clearSettle,
+    setSettleTotal: setSettleTotal,
+    setSettlePeople: setSettlePeople,
+    setSettleMode: setSettleMode,
+    setSettlePerson: setSettlePerson,
+    drawSettle: drawSettle,
+    copySettle: copySettle,
+    renderSettle: renderSettle,
+    settleResultMarkup: settleResultMarkup,
     saveResultCard: saveResultCard,
     resultCardCanvas: resultCardCanvas,
     paintResultCard: paintResultCard,
