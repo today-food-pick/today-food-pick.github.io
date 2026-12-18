@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>오늘 뭐 먹지? 점심·야식 메뉴 뽑기와 치킨·피자 브랜드 | 푸드픽</title>
-<meta name="description" content="점심·음료·저녁·야식 273가지 메뉴 고민을 3초에 끝내세요. 해산물·고기·매운맛·면·유제품·계란을 빼고 고르는 제외 필터, 상황·기분 필터, 랜덤 뽑기와 16강 월드컵, 메뉴별 대략 칼로리와 배달·매장·집밥 배지, 찜한 메뉴 모아보기, 1차·2차 코스 뽑기와 단톡방 투표 링크, 월~금 5일 점심 식단, 2~6명 사다리타기와 2~8명 밥값 복불복 룰렛, 치킨·피자 브랜드 시그니처와 편의점 꿀조합 뽑기, 냉장고 재료로 집밥 찾기까지 무료.">
+<title>오늘 뭐 먹지? 메뉴 뽑기, 다이어트·칼로리 계산 | 푸드픽</title>
+<meta name="description" content="점심·저녁·야식 273가지 메뉴 고민을 3초에 끝내세요. 해산물·고기·매운맛·면·유제품·계란을 빼고 고르는 제외 필터, 상황·기분 필터, 랜덤 뽑기와 16강 월드컵, 메뉴별 대략 칼로리와 배달·매장·집밥 배지, 찜한 메뉴 모아보기, 1차·2차 코스 뽑기와 단톡방 투표 링크, 월~금 5일 점심 식단, 2~6명 사다리타기와 2~8명 밥값 복불복 룰렛, 치킨·피자 브랜드와 편의점 꿀조합, 냉장고 재료 집밥 찾기, 1일 칼로리·단백질 계산과 다이어트·고단백 한 끼까지 무료.">
 <link rel="canonical" href="https://today-food-pick.github.io/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=30">
+<link rel="stylesheet" href="assets/style.css?v=31">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -72,6 +72,10 @@
         "편의점 꿀조합 22가지 뽑기(구성·예상 합계·칼로리)",
         "냉장고 재료 28종을 골라 만들 수 있는 집밥·자취요리 45가지 추천(재료 일치율·부족한 재료·조리법)",
         "고른 재료로 가능한 메뉴 중 하나 뽑기와 부족 재료·레시피 복사",
+        "키·나이·몸무게·활동량·목표로 기초대사량(BMR)·하루 소비 칼로리(TDEE)·목표 섭취 칼로리·하루 단백질·한 끼 기준 계산",
+        "저칼로리 400kcal 이하·고단백 30g 이상·저탄수 25g 이하 필터와 정렬, 다이어트·고단백 한 끼 35가지 추천",
+        "편의점 고단백 조합·외식·배달 다이어트 메뉴·집밥 저칼로리 메뉴별 칼로리·단백질·탄수·지방·예상 가격·포만감 팁",
+        "오늘의 식단 메뉴 뽑기와 식단 기록·단톡방 복사",
         "쿠팡에서 밀키트·재료 검색",
         "최근 결정 기록 저장"
       ]
@@ -214,6 +218,22 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "뽑기 위의 ‘냉장고 재료’를 누르면 단백질·채소·밥·양념 4묶음 28가지 재료 칩이 나옵니다. 가진 재료를 여러 개 누르면 집밥·자취요리 45가지 중 재료 일치율이 높은 순서로 추천하고, 카드마다 일치하는 재료와 부족한 재료, 조리시간, 난이도, 대략 칼로리, 3줄 조리법을 보여 줍니다. 부족 재료·레시피 복사로 단톡방이나 메모에 붙여 넣을 수 있고, 지금 재료로 바로 만들 수 있는 메뉴 중 하나를 뽑을 수도 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "하루 칼로리와 단백질은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "뽑기 위의 ‘다이어트·칼로리’를 누르고 성별·나이·키·몸무게·활동량·목표(체중 감량·유지·근성장)를 넣으면 기초대사량(BMR)과 하루 소비 칼로리(TDEE), 목표 섭취 칼로리, 하루 권장 단백질, 한 끼 적정 칼로리·단백질을 바로 계산합니다. 기초대사량은 Mifflin-St Jeor 공식을, 하루 소비 칼로리는 표준 활동 계수(1.2~1.725)를 씁니다. 감량은 소비 칼로리에서 20%, 벌크업은 10%를 더하고, 단백질은 체중 1kg당 1.6g·1.2g·1.8g으로 잡습니다. 하루 1,200kcal(여성)·1,500kcal(남성)보다 낮게 나오면 그 아래로 줄이지 않도록 목표를 올려 계산합니다. 참고값이므로 의학적 조언은 아닙니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "다이어트·고단백 한 끼는 어떤 기준으로 추천하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "편의점 고단백 조합·외식·배달 다이어트 메뉴·집밥 저칼로리 메뉴 35가지를 목표에 맞춰 걸러 정렬합니다. 저칼로리는 400kcal 이하를 칼로리 낮은 순서로, 고단백은 단백질 30g 이상을 많은 순서로, 저탄수는 탄수화물 25g 이하를 적은 순서로 보여 줍니다. 전체는 100kcal당 단백질이 많은 순서입니다. 카드마다 칼로리, 단백질·탄수화물·지방(g), 예상 가격, 포만감 팁이 함께 나오고, ‘오늘의 식단 메뉴 뽑기’로 하나를 정해 ‘식단 기록 복사’로 단톡방·메모장에 옮길 수 있습니다. 영양값과 금액은 1인분 기준의 대략값입니다."
           }
         },
         {
@@ -364,6 +384,7 @@
           <button type="button" class="quick-chip is-active" id="quick-menu" data-act="quick-mode" data-app="menu" aria-pressed="true">메뉴 뽑기</button>
           <button type="button" class="quick-chip" id="quick-brand" data-act="quick-mode" data-app="brand" aria-pressed="false">브랜드·꿀조합</button>
           <button type="button" class="quick-chip" id="quick-fridge" data-act="quick-mode" data-app="fridge" aria-pressed="false">냉장고 재료</button>
+          <button type="button" class="quick-chip" id="quick-diet" data-act="quick-mode" data-app="diet" aria-pressed="false">다이어트·칼로리</button>
           <span class="quick-bar__sep" aria-hidden="true"></span>
           <button type="button" class="quick-chip" id="quick-course" data-act="quick-jump" data-target="course-bar">1차·2차 코스</button>
           <button type="button" class="quick-chip" id="quick-vote" data-act="quick-jump" data-target="vote-link-bar">단톡방 투표</button>
@@ -469,6 +490,8 @@
                 aria-selected="false" data-act="app-mode" data-app="brand">브랜드 · 꿀조합</button>
         <button type="button" class="app-switch__btn" id="app-switch-fridge" role="tab"
                 aria-selected="false" data-act="app-mode" data-app="fridge">냉장고 재료</button>
+        <button type="button" class="app-switch__btn" id="app-switch-diet" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="diet">다이어트·칼로리</button>
       </div>
 
       <div class="menu-pane" id="menu-pane">
@@ -737,6 +760,64 @@
         <p class="fridge-foot">조리법은 자취·1인 가구 기준의 간단한 방법이고, 칼로리는 1인분 대략값입니다. 양념은 집에 있는 것으로 바꿔도 됩니다. 고른 재료는 이 화면에서만 쓰이고 저장되지 않습니다.</p>
       </div>
 
+      <!-- 다이어트·고단백 한 끼 추천 + 하루 칼로리·단백질 계산 (네 번째 모드) -->
+      <div class="diet-pane" id="diet-pane" hidden>
+        <p class="brand-pane__lead">키·몸무게·활동량과 목표를 넣으면 기초대사량(BMR)과 하루 소비 칼로리(TDEE), 목표 섭취 칼로리와 단백질, 한 끼 기준을 계산합니다. 아래 목록은 편의점·외식·집밥 식단 35가지 중에서 고른 목표에 맞춰 정렬합니다.</p>
+
+        <section class="diet-calc" aria-labelledby="diet-calc-title">
+          <div class="diet-calc__head">
+            <h3 class="diet-calc__title" id="diet-calc-title">하루 목표 칼로리·단백질 계산</h3>
+            <p class="diet-calc__lead">숫자를 바꾸면 결과가 바로 바뀝니다. 연령 14~90세, 키 130~220cm, 몸무게 30~250kg 범위로 계산합니다.</p>
+          </div>
+          <div class="diet-form">
+            <div class="diet-field diet-field--sex">
+              <span class="diet-field__label" id="diet-sex-label">성별</span>
+              <div class="diet-seg" role="group" aria-labelledby="diet-sex-label">
+                <button type="button" class="diet-seg__btn is-active" id="diet-sex-female" data-act="diet-sex" data-sex="female" aria-pressed="true">여성</button>
+                <button type="button" class="diet-seg__btn" id="diet-sex-male" data-act="diet-sex" data-sex="male" aria-pressed="false">남성</button>
+              </div>
+            </div>
+            <label class="diet-field" for="diet-age">
+              <span class="diet-field__label">나이</span>
+              <span class="diet-input"><input id="diet-age" type="number" inputmode="numeric" min="14" max="90" step="1" value="30" data-act="diet-input" data-field="age"><em>세</em></span>
+            </label>
+            <label class="diet-field" for="diet-height">
+              <span class="diet-field__label">키</span>
+              <span class="diet-input"><input id="diet-height" type="number" inputmode="numeric" min="130" max="220" step="1" value="165" data-act="diet-input" data-field="height"><em>cm</em></span>
+            </label>
+            <label class="diet-field" for="diet-weight">
+              <span class="diet-field__label">몸무게</span>
+              <span class="diet-input"><input id="diet-weight" type="number" inputmode="decimal" min="30" max="250" step="0.1" value="60" data-act="diet-input" data-field="weight"><em>kg</em></span>
+            </label>
+            <label class="diet-field diet-field--wide" for="diet-activity">
+              <span class="diet-field__label">활동량</span>
+              <select id="diet-activity" data-act="diet-activity"><!-- 활동량은 app.js가 채웁니다 --></select>
+            </label>
+          </div>
+          <div class="diet-goal-row">
+            <span class="diet-field__label" id="diet-goal-label">목표</span>
+            <div class="diet-goal" id="diet-goal" role="group" aria-labelledby="diet-goal-label"><!-- 목표 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="diet-summary" id="diet-summary" role="status" aria-live="polite"><!-- 계산 결과는 app.js가 그립니다 --></div>
+          <p class="diet-calc__note" id="diet-calc-note"></p>
+        </section>
+
+        <section class="diet-meals" aria-labelledby="diet-meals-title">
+          <div class="diet-meals__head">
+            <h3 class="diet-meals__title" id="diet-meals-title">다이어트·고단백 한 끼 추천</h3>
+            <p class="diet-meals__note" id="diet-meals-note">지금 조건의 식단을 보여 줍니다.</p>
+          </div>
+          <div class="diet-filter" id="diet-filter" role="group" aria-label="식단 목표 필터"><!-- 필터 칩은 app.js가 그립니다 --></div>
+          <div class="diet-actions">
+            <button type="button" class="btn btn--primary" id="diet-draw-btn" data-act="diet-draw">오늘의 식단 메뉴 뽑기</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="diet-copy-btn" data-act="diet-copy">식단 기록 복사</button>
+          </div>
+          <div class="diet-pick" id="diet-pick" aria-live="polite" hidden></div>
+          <ul class="diet-list" id="diet-list"><!-- 식단 목록은 app.js가 그립니다 --></ul>
+          <p class="diet-foot">칼로리·영양값과 예상 금액은 1인분 기준의 대략값입니다. 조리법·양·브랜드에 따라 달라질 수 있고, 의학적 조언이 아닙니다. 질환이 있거나 임신 중이라면 전문가와 상담하세요. 입력한 값은 이 브라우저에만 저장됩니다.</p>
+        </section>
+      </div>
+
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
         <!-- AdSense Slot: 기록 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
         <span class="ad-slot__label">AD</span>
@@ -786,6 +867,11 @@
           <span class="step__num">7</span>
           <h3>1차·2차 코스와 단톡방 투표 링크</h3>
           <p>모임 도구의 ‘1차·2차 코스 뽑기’는 상황(데이트·회식·모임·친구랑 수다·혼밥+혼카페)과 예산대만 고르면 1차 식사와 2차 카페·디저트·술집을 한 번에 묶어 예상 1인 총액·어울리는 이유와 함께 보여 줍니다. ‘단톡방 투표 링크 만들기’는 후보 2~4개를 담아 <strong>?vote= 링크</strong>를 만들고, 링크를 연 사람은 화면 상단 투표 카드에서 하나를 눌러 ‘내 선택 문구 복사’로 단톡방에 바로 알릴 수 있습니다.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">8</span>
+          <h3>식단을 챙기는 날</h3>
+          <p>뽑기 위의 ‘다이어트·칼로리’를 누르고 나이·키·몸무게·활동량·목표를 넣으면 하루 목표 칼로리와 단백질, 한 끼 기준이 바로 나옵니다. 아래 목록은 저칼로리·고단백·저탄수 필터로 좁히고, ‘오늘의 식단 메뉴 뽑기’로 한 끼를 정한 뒤 ‘식단 기록 복사’로 계산 결과와 메뉴를 함께 단톡방·메모장에 옮기세요.</p>
         </li>
       </ol>
     </section>
@@ -1077,6 +1163,14 @@
           <p class="faq-a">고른 재료와 레시피에 필요한 재료가 겹치는 비율을 계산해 일치율로 보여 줍니다. 일치율이 높은 순서, 같은 일치율이면 부족한 재료가 적은 순서, 조리시간이 짧은 순서로 정렬합니다. 선택한 재료가 하나도 없는 메뉴는 목록에 넣지 않고, ‘가능한 메뉴’는 부족한 재료가 0개인 메뉴만 뜻합니다. 조리법과 칼로리는 1인 가구 기준의 간단한 참고값이라 집에 있는 양념으로 바꿔도 됩니다.</p>
         </details>
         <details>
+          <summary>하루 칼로리와 단백질은 어떻게 계산하나요?</summary>
+          <p class="faq-a">뽑기 위의 ‘다이어트·칼로리’를 누르고 성별·나이·키·몸무게·활동량·목표(체중 감량 / 유지 / 근성장·벌크업)를 넣으면 기초대사량(BMR), 하루 소비 칼로리(TDEE), 목표 섭취 칼로리, 하루 권장 단백질, 한 끼 적정 칼로리·단백질을 바로 계산합니다. 기초대사량은 Mifflin-St Jeor 공식을, 하루 소비 칼로리는 표준 활동 계수(1.2 / 1.375 / 1.55 / 1.725)를 씁니다. 감량은 소비 칼로리에서 20%를 덜고, 벌크업은 10%를 더하며, 단백질은 체중 1kg당 1.6g / 1.2g / 1.8g으로 잡습니다. 계산 결과가 하루 1,200kcal(여성)·1,500kcal(남성)보다 낮으면 그 아래로 줄이지 않도록 목표를 올려 보여 줍니다. 참고값이며 의학적 조언은 아니니, 질환이 있거나 임신 중이라면 전문가와 상담하세요.</p>
+        </details>
+        <details>
+          <summary>다이어트·고단백 한 끼는 어떤 기준으로 추천하나요?</summary>
+          <p class="faq-a">편의점 고단백 조합, 외식·배달 다이어트 메뉴, 집밥 저칼로리 메뉴까지 35가지를 목표에 맞춰 걸러 정렬합니다. 저칼로리는 400kcal 이하를 칼로리 낮은 순서로, 고단백은 단백질 30g 이상을 많은 순서로, 저탄수는 탄수화물 25g 이하를 적은 순서로 보여 주고, 전체는 100kcal당 단백질이 많은 순서입니다. 카드마다 칼로리, 단백질·탄수화물·지방(g), 예상 가격, 포만감 팁이 함께 나오고, ‘오늘의 식단 메뉴 뽑기’로 하나를 정해 ‘식단 기록 복사’로 계산 결과와 함께 단톡방·메모장에 옮길 수 있습니다. 영양값과 금액은 1인분 기준의 대략값이라 브랜드·양·조리법에 따라 달라집니다.</p>
+        </details>
+        <details>
           <summary>사다리타기는 어떻게 하나요?</summary>
           <p class="faq-a">점심 탭에서 조건을 고른 뒤 ‘점심 메뉴 사다리타기’를 누르면 2~6칸 사다리에 지금 조건의 후보 메뉴가 도착 칸으로 채워집니다. 출발 칸 이름과 도착 메뉴는 직접 고칠 수 있고, 인원 칩으로 2~6명을 바꿀 때마다 사다리를 새로 놓습니다. 내 칸을 누르면 그 줄이 발판을 타고 내려가 도착 메뉴가 표시되고, ‘✨ 전체 결과 보기’로 모든 결과를 한 번에 볼 수 있습니다. ‘📋 단톡방 복사’를 누르면 ‘나 → 🥖 반미’처럼 정리된 결과가 클립보드에 복사됩니다.</p>
         </details>
@@ -1145,8 +1239,9 @@
 <script src="assets/brand-data.js?v=1"></script>
 <script src="assets/fridge-data.js?v=1"></script>
 <script src="assets/course-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=22"></script>
-<script src="assets/app.js?v=24"></script>
+<script src="assets/diet-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=23"></script>
+<script src="assets/app.js?v=25"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');

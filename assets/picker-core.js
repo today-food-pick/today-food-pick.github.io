@@ -1993,6 +1993,227 @@
     return lines.join("\n");
   }
 
+  /* ---------- 다이어트·고단백 한 끼와 하루 칼로리 계산 ----------
+     DIET_DATA(별도 파일)만 읽습니다. MENU_DATA(273종)·BRAND_DATA·
+     FRIDGE_DATA·COURSE_DATA와 섞이지 않아 기존 추천·사진은 그대로입니다.
+     계산은 Mifflin-St Jeor 기초대사량식 + 표준 활동 계수입니다. */
+  function dietData() {
+    return global.DIET_DATA || { activities: [], goals: [], filters: [], kinds: [], meals: [] };
+  }
+
+  function dietMeals() { return dietData().meals || []; }
+  function dietGoals() { return dietData().goals || []; }
+  function dietActivities() { return dietData().activities || []; }
+  function dietFilters() { return dietData().filters || []; }
+  function dietKinds() { return dietData().kinds || []; }
+
+  function dietFind(list, id) {
+    var arr = list || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return null;
+  }
+
+  function dietGoalById(id) { return dietFind(dietGoals(), id); }
+  function dietActivityById(id) { return dietFind(dietActivities(), id); }
+  function dietFilterById(id) { return dietFind(dietFilters(), id); }
+  function dietKindById(id) { return dietFind(dietKinds(), id); }
+  function dietMealById(id) { return dietFind(dietMeals(), id); }
+
+  function dietKindLabel(meal) {
+    var kind = meal ? dietKindById(meal.kind) : null;
+    return kind ? kind.label : "";
+  }
+
+  function dietKcalLabel(meal) {
+    return meal ? comma(meal.kcal) + "kcal" : "";
+  }
+
+  function dietMacroLine(meal) {
+    if (!meal) return "";
+    return "단백질 " + meal.protein + "g · 탄수 " + meal.carb + "g · 지방 " + meal.fat + "g";
+  }
+
+  function dietPriceLabel(meal) {
+    return meal ? "약 " + comma(meal.price) + "원" : "";
+  }
+
+  /* 100kcal당 단백질(g) — 같은 칼로리에서 단백질이 많은 순서를 매길 때 씁니다. */
+  function dietDensity(meal) {
+    if (!meal || !meal.kcal) return 0;
+    return Math.round((meal.protein / meal.kcal) * 1000) / 10;
+  }
+
+  function dietMatchesFilter(meal, filterId) {
+    var filter = dietFilterById(filterId) || dietFilterById("all");
+    if (!filter || !meal) return false;
+    if (typeof filter.maxKcal === "number" && meal.kcal > filter.maxKcal) return false;
+    if (typeof filter.minProtein === "number" && meal.protein < filter.minProtein) return false;
+    if (typeof filter.maxCarb === "number" && meal.carb > filter.maxCarb) return false;
+    return true;
+  }
+
+  function dietFilterCount(filterId) {
+    return dietMeals().filter(function (m) { return dietMatchesFilter(m, filterId); }).length;
+  }
+
+  function dietFilterCounts() {
+    var out = {};
+    dietFilters().forEach(function (f) { out[f.id] = dietFilterCount(f.id); });
+    return out;
+  }
+
+  /* 목표 필터에 맞는 한 끼를 골라 정렬한 새 배열
+     전체 — 단백질 밀도 → 단백질 → 칼로리
+     저칼로리 — 칼로리 → 단백질 / 고단백 — 단백질 → 칼로리 / 저탄수 — 탄수 → 단백질 */
+  function dietMealsFor(filterId) {
+    var rows = dietMeals().filter(function (m) { return dietMatchesFilter(m, filterId); });
+    var id = (dietFilterById(filterId) || dietFilterById("all") || {}).id || "all";
+    rows.sort(function (a, b) {
+      if (id === "low") {
+        if (a.kcal !== b.kcal) return a.kcal - b.kcal;
+        return b.protein - a.protein;
+      }
+      if (id === "protein") {
+        if (a.protein !== b.protein) return b.protein - a.protein;
+        return a.kcal - b.kcal;
+      }
+      if (id === "lowcarb") {
+        if (a.carb !== b.carb) return a.carb - b.carb;
+        return b.protein - a.protein;
+      }
+      var da = dietDensity(a), db = dietDensity(b);
+      if (da !== db) return db - da;
+      if (a.protein !== b.protein) return b.protein - a.protein;
+      return a.kcal - b.kcal;
+    });
+    return rows;
+  }
+
+  function dietFilterNote(filterId) {
+    var filter = dietFilterById(filterId) || dietFilterById("all");
+    return filter && filter.note ? filter.note : "";
+  }
+
+  function dietPick(filterId, rng) {
+    var pool = dietMealsFor(filterId);
+    if (!pool.length) return null;
+    var rand = typeof rng === "function" ? rng : Math.random;
+    var i = Math.floor(rand() * pool.length);
+    if (i < 0) i = 0;
+    if (i >= pool.length) i = pool.length - 1;
+    return pool[i];
+  }
+
+  function dietBmiLabel(bmi) {
+    if (!bmi) return "";
+    if (bmi < 18.5) return "저체중";
+    if (bmi < 23) return "정상";
+    if (bmi < 25) return "과체중";
+    return "비만";
+  }
+
+  var DIET_LIMITS = { age: [14, 90], height: [130, 220], weight: [30, 250] };
+  var DIET_MIN_KCAL = { male: 1500, female: 1200 };
+
+  function dietNumber(value) {
+    var n = typeof value === "number" ? value : parseFloat(String(value == null ? "" : value).replace(/[^0-9.]/g, ""));
+    return isFinite(n) ? n : NaN;
+  }
+
+  /* 하루 목표 칼로리·단백질 계산
+     input: { sex:"female"|"male", age, height(cm), weight(kg), activity, goal }
+     반환: { ok:true, bmr, tdee, targetKcal, proteinG, perMealKcal, perMealProtein, bmi, bmiLabel, ... }
+         또는 { ok:false, error:"안내 문구" } */
+  function dietCalc(input) {
+    var src = input || {};
+    var sex = src.sex === "male" ? "male" : "female";
+    var age = dietNumber(src.age);
+    var height = dietNumber(src.height);
+    var weight = dietNumber(src.weight);
+    var activity = dietActivityById(src.activity) || dietActivityById("light") || dietActivities()[0];
+    var goal = dietGoalById(src.goal) || dietGoalById("keep") || dietGoals()[0];
+    if (!activity || !goal) return { ok: false, error: "계산 기준 데이터를 불러오지 못했습니다." };
+
+    var checks = [
+      { key: "age", value: age, label: "나이", unit: "세" },
+      { key: "height", value: height, label: "키", unit: "cm" },
+      { key: "weight", value: weight, label: "몸무게", unit: "kg" }
+    ];
+    for (var i = 0; i < checks.length; i++) {
+      var c = checks[i];
+      var range = DIET_LIMITS[c.key];
+      if (!isFinite(c.value)) return { ok: false, error: c.label + "를 숫자로 입력해 주세요." };
+      if (c.value < range[0] || c.value > range[1]) {
+        return { ok: false, error: c.label + "는 " + range[0] + "~" + range[1] + c.unit + " 사이로 입력해 주세요." };
+      }
+    }
+
+    /* Mifflin-St Jeor */
+    var bmr = 10 * weight + 6.25 * height - 5 * age + (sex === "male" ? 5 : -161);
+    bmr = Math.round(bmr);
+    var tdee = Math.round(bmr * activity.factor);
+    var rawTarget = tdee * goal.kcalFactor;
+    var floorKcal = DIET_MIN_KCAL[sex];
+    var targetKcal = Math.round(Math.max(rawTarget, floorKcal));
+    var floored = Math.round(rawTarget) < floorKcal;
+    var proteinG = Math.round(weight * goal.proteinPerKg);
+    var perMealKcal = Math.round(targetKcal / 3);
+    var perMealProtein = Math.round(proteinG / 3);
+    var bmi = Math.round((weight / Math.pow(height / 100, 2)) * 10) / 10;
+
+    var note = goal.note;
+    if (floored) note += " 하루 " + comma(floorKcal) + "kcal보다 적게 먹는 건 권하지 않아 목표를 " + comma(floorKcal) + "kcal로 맞췄습니다.";
+
+    return {
+      ok: true,
+      sex: sex,
+      age: age,
+      height: height,
+      weight: weight,
+      activity: activity.id,
+      activityLabel: activity.label,
+      goal: goal.id,
+      goalLabel: goal.label,
+      bmr: bmr,
+      tdee: tdee,
+      targetKcal: targetKcal,
+      proteinG: proteinG,
+      perMealKcal: perMealKcal,
+      perMealProtein: perMealProtein,
+      bmi: bmi,
+      bmiLabel: dietBmiLabel(bmi),
+      floored: floored,
+      floorKcal: floorKcal,
+      proteinPerKg: goal.proteinPerKg,
+      note: note
+    };
+  }
+
+  /* 계산 한 줄: 하루 1,743kcal · 단백질 96g · 한 끼 581kcal·32g */
+  function dietCalcLine(calc) {
+    if (!calc || !calc.ok) return "";
+    return "하루 " + comma(calc.targetKcal) + "kcal · 단백질 " + calc.proteinG + "g · 한 끼 " +
+      comma(calc.perMealKcal) + "kcal·" + calc.perMealProtein + "g";
+  }
+
+  /* 단톡방·메모장에 붙여넣을 식단 기록 */
+  function dietShareText(meal, calc, url, dateLabel) {
+    var lines = [];
+    lines.push("[푸드픽 식단]" + (dateLabel ? " " + dateLabel : ""));
+    if (calc && calc.ok) {
+      lines.push("목표: " + calc.goalLabel + " · 하루 " + comma(calc.targetKcal) + "kcal · 단백질 " + calc.proteinG + "g");
+      lines.push("한 끼 기준: " + comma(calc.perMealKcal) + "kcal · 단백질 " + calc.perMealProtein + "g");
+    }
+    if (meal) {
+      lines.push("");
+      lines.push("오늘의 한 끼: " + meal.name + " (" + dietKindLabel(meal) + ")");
+      lines.push(dietKcalLabel(meal) + " · " + dietMacroLine(meal) + " · " + dietPriceLabel(meal));
+      if (meal.tip) lines.push("포만감 팁: " + meal.tip);
+    }
+    lines.push(url || "https://today-food-pick.github.io/");
+    return lines.join("\n");
+  }
+
   /* ---------- 쿼리 파라미터 ---------- */
   function parseQuery(search) {
     var out = {};
@@ -2148,6 +2369,33 @@
     courseReason: courseReason,
     courseTotalLabel: courseTotalLabel,
     courseText: courseText,
+    dietMeals: dietMeals,
+    dietGoals: dietGoals,
+    dietActivities: dietActivities,
+    dietFilters: dietFilters,
+    dietKinds: dietKinds,
+    dietGoalById: dietGoalById,
+    dietActivityById: dietActivityById,
+    dietFilterById: dietFilterById,
+    dietKindById: dietKindById,
+    dietMealById: dietMealById,
+    dietKindLabel: dietKindLabel,
+    dietKcalLabel: dietKcalLabel,
+    dietMacroLine: dietMacroLine,
+    dietPriceLabel: dietPriceLabel,
+    dietDensity: dietDensity,
+    dietMatchesFilter: dietMatchesFilter,
+    dietFilterCount: dietFilterCount,
+    dietFilterCounts: dietFilterCounts,
+    dietMealsFor: dietMealsFor,
+    dietFilterNote: dietFilterNote,
+    dietPick: dietPick,
+    dietBmiLabel: dietBmiLabel,
+    dietCalc: dietCalc,
+    dietCalcLine: dietCalcLine,
+    dietShareText: dietShareText,
+    DIET_LIMITS: DIET_LIMITS,
+    DIET_MIN_KCAL: DIET_MIN_KCAL,
     VOTE_MIN: VOTE_MIN,
     VOTE_MAX: VOTE_MAX,
     voteCleanPicks: voteCleanPicks,

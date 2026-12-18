@@ -14,6 +14,7 @@
   var LS_PREFS = "menuPicker.prefs.v1";
   var LS_FAVORITES = "menuPicker.favorites.v1";
   var LS_VOTE_CHOICE = "menuPicker.voteChoice.v1";
+  var LS_DIET = "menuPicker.diet.v1";
   var MAX_HISTORY = 12;
   var MAX_FAVORITES = 60;
   var photoCache = {};      /* 사진 경로 → 로드된 Image (결과 카드 PNG 저장시 재사용) */
@@ -76,7 +77,11 @@
     rouletteSpinData: null,
     rouletteSpinTimer: null,
     rouletteText: "",
-    appMode: "menu",       /* menu | brand | fridge */
+    appMode: "menu",       /* menu | brand | fridge | diet */
+    diet: {
+      sex: "female", age: "30", height: "165", weight: "60",
+      activity: "light", goal: "lose", filter: "all", pickId: null
+    },
     brandGroup: "chicken", /* chicken | pizza | cvs | all */
     brandResult: null,
     fridgeSelected: [],    /* 고른 냉장고 재료 id (고른 순서) */
@@ -2046,16 +2051,20 @@
     var isMenu = state.appMode === "menu";
     var isBrand = state.appMode === "brand";
     var isFridge = state.appMode === "fridge";
+    var isDiet = state.appMode === "diet";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
+    show($("diet-pane"), isDiet);
     var btns = [
       { el: $("app-switch-menu"), on: isMenu },
       { el: $("app-switch-brand"), on: isBrand },
       { el: $("app-switch-fridge"), on: isFridge },
+      { el: $("app-switch-diet"), on: isDiet },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
-      { el: $("quick-fridge"), on: isFridge }
+      { el: $("quick-fridge"), on: isFridge },
+      { el: $("quick-diet"), on: isDiet }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -2085,7 +2094,7 @@
   }
 
   function setAppMode(mode) {
-    state.appMode = (mode === "brand" || mode === "fridge") ? mode : "menu";
+    state.appMode = (mode === "brand" || mode === "fridge" || mode === "diet") ? mode : "menu";
     renderAppMode();
     if (state.appMode === "brand") {
       renderBrand();
@@ -2094,6 +2103,8 @@
       }
     } else if (state.appMode === "fridge") {
       renderFridge();
+    } else if (state.appMode === "diet") {
+      renderDiet();
     }
   }
 
@@ -2398,6 +2409,220 @@
   function toggleFridgeMore() {
     state.fridgeShowAll = !state.fridgeShowAll;
     renderFridge();
+  }
+
+  /* ---------- 다이어트·고단백 한 끼와 하루 칼로리 계산 ----------
+     MENU_DATA(273종)와 분리된 DIET_DATA만 씁니다. 입력값은 이 브라우저
+     localStorage에만 저장하고, 계산은 입력할 때마다 화면에서 바로 합니다. */
+  function loadDiet() {
+    var raw = lsGet(LS_DIET);
+    if (!raw) return;
+    try {
+      var saved = JSON.parse(raw);
+      if (!saved || typeof saved !== "object") return;
+      ["age", "height", "weight"].forEach(function (k) {
+        if (saved[k] != null && String(saved[k]).length) state.diet[k] = String(saved[k]);
+      });
+      if (saved.sex === "male" || saved.sex === "female") state.diet.sex = saved.sex;
+      if (Core.dietActivityById(saved.activity)) state.diet.activity = saved.activity;
+      if (Core.dietGoalById(saved.goal)) state.diet.goal = saved.goal;
+      if (Core.dietFilterById(saved.filter)) state.diet.filter = saved.filter;
+    } catch (e) { /* 저장값이 깨졌으면 기본값으로 */ }
+  }
+
+  function saveDiet() {
+    lsSet(LS_DIET, JSON.stringify({
+      sex: state.diet.sex, age: state.diet.age, height: state.diet.height,
+      weight: state.diet.weight, activity: state.diet.activity,
+      goal: state.diet.goal, filter: state.diet.filter
+    }));
+  }
+
+  function dietMetricMarkup(label, value, unit, hint) {
+    return '<div class="diet-metric">' +
+      '<span class="diet-metric__label">' + esc(label) + "</span>" +
+      '<p class="diet-metric__value">' + esc(value) + (unit ? '<small>' + esc(unit) + "</small>" : "") + "</p>" +
+      (hint ? '<span class="diet-metric__hint">' + esc(hint) + "</span>" : "") +
+    "</div>";
+  }
+
+  function dietSummaryMarkup(calc) {
+    if (!calc || !calc.ok) {
+      return '<p class="diet-error" id="diet-summary-error">' + esc((calc && calc.error) || "값을 확인해 주세요") + "</p>";
+    }
+    return '<div class="diet-metrics">' +
+      dietMetricMarkup("기초대사량", Core.comma(calc.bmr), "kcal", "가만히 있어도 쓰는 양") +
+      dietMetricMarkup("하루 소비 칼로리", Core.comma(calc.tdee), "kcal", "활동량 포함(TDEE)") +
+      dietMetricMarkup("목표 섭취", Core.comma(calc.targetKcal), "kcal", calc.goalLabel + (calc.floored ? " · 하한 적용" : "")) +
+      dietMetricMarkup("하루 단백질", String(calc.proteinG), "g", "체중 1kg당 " + calc.proteinPerKg + "g") +
+      dietMetricMarkup("한 끼 기준", Core.comma(calc.perMealKcal), "kcal", "단백질 " + calc.perMealProtein + "g") +
+      dietMetricMarkup("BMI", String(calc.bmi), "", calc.bmiLabel) +
+    "</div>";
+  }
+
+  function dietGoalMarkup() {    return Core.dietGoals().map(function (g) {
+      var on = g.id === state.diet.goal;
+      return '<button type="button" class="diet-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="diet-goal" data-goal="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        esc(g.short) + "</button>";
+    }).join("");
+  }
+
+  function dietFilterMarkup() {
+    var counts = Core.dietFilterCounts();
+    return Core.dietFilters().map(function (f) {
+      var on = f.id === state.diet.filter;
+      return '<button type="button" class="diet-filter__btn' + (on ? " is-active" : "") + '"' +
+        ' data-act="diet-filter" data-filter="' + esc(f.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        esc(f.short) + '<span class="diet-filter__n">' + (counts[f.id] || 0) + "</span></button>";
+    }).join("");
+  }
+
+  function dietItemMarkup(meal) {
+    return '<li class="diet-item" data-meal="' + esc(meal.id) + '">' +
+      '<div class="diet-item__top">' +
+        '<span class="diet-kind diet-kind--' + esc(meal.kind) + '">' + esc(Core.dietKindLabel(meal)) + "</span>" +
+        '<strong class="diet-item__name">' + esc(meal.name) + "</strong>" +
+      "</div>" +
+      '<p class="diet-item__macros">' +
+        '<span class="diet-macro diet-macro--kcal">' + esc(Core.dietKcalLabel(meal)) + "</span>" +
+        '<span class="diet-macro diet-macro--protein">단백질 ' + meal.protein + "g</span>" +
+        "<span>탄수 " + meal.carb + "g</span><span>지방 " + meal.fat + "g</span>" +
+      "</p>" +
+      '<p class="diet-item__tip">' + esc(meal.tip) + "</p>" +
+      '<p class="diet-item__foot"><span>' + esc(Core.dietPriceLabel(meal)) + "</span>" +
+        "<span>100kcal당 단백질 " + Core.dietDensity(meal) + "g</span></p>" +
+    "</li>";
+  }
+
+  function dietPickMarkup(meal) {
+    if (!meal) return "";
+    return '<article class="diet-pick__card">' +
+      '<p class="diet-pick__kicker">오늘의 한 끼</p>' +
+      '<h4 class="diet-pick__title">' + esc(meal.name) + "</h4>" +
+      '<p class="diet-pick__figures"><strong>' + esc(Core.dietKcalLabel(meal)) + "</strong>" +
+        "<span>단백질 " + meal.protein + "g</span><span>탄수 " + meal.carb + "g</span><span>지방 " + meal.fat + "g</span>" +
+        "<span>" + esc(Core.dietPriceLabel(meal)) + "</span></p>" +
+      '<p class="diet-pick__tip">' + esc(meal.tip) + "</p>" +
+      '<p class="diet-pick__meta">' + esc(Core.dietKindLabel(meal)) + " · 지금 필터 " +
+        esc((Core.dietFilterById(state.diet.filter) || {}).short || "전체") + "</p>" +
+    "</article>";
+  }
+
+  function dietActivityOptionsMarkup() {
+    return Core.dietActivities().map(function (a) {
+      return '<option value="' + esc(a.id) + '">' + esc(a.label) + " (" + esc(a.hint) + ")</option>";
+    }).join("");
+  }
+
+  function renderDiet() {
+    var calc = Core.dietCalc(state.diet);
+    var activity = $("diet-activity");
+    if (activity) {
+      if (activity.getAttribute("data-filled") !== "1") {
+        html(activity, dietActivityOptionsMarkup());
+        activity.setAttribute("data-filled", "1");
+      }
+      activity.value = state.diet.activity;
+    }
+    html($("diet-summary"), dietSummaryMarkup(calc));
+    txt($("diet-calc-note"), calc && calc.ok ? calc.note : "");
+    html($("diet-goal"), dietGoalMarkup());
+    html($("diet-filter"), dietFilterMarkup());
+
+    var rows = Core.dietMealsFor(state.diet.filter);
+    txt($("diet-meals-note"), "지금 조건 " + rows.length + "가지 · " + Core.dietFilterNote(state.diet.filter));
+    html($("diet-list"), rows.map(dietItemMarkup).join(""));
+
+    var activeFilter = state.diet.filter;
+    var meal = state.diet.pickId ? Core.dietMealById(state.diet.pickId) : null;
+    if (meal && !Core.dietMatchesFilter(meal, activeFilter)) meal = null;
+    show($("diet-pick"), !!meal);
+    if (meal) html($("diet-pick"), dietPickMarkup(meal));
+    else html($("diet-pick"), "");
+    txt($("diet-draw-btn"), meal ? "다시 뽑기" : "오늘의 식단 메뉴 뽑기");
+
+    var sexBtns = [$("diet-sex-female"), $("diet-sex-male")];
+    ["female", "male"].forEach(function (sex, i) {
+      var el = sexBtns[i];
+      if (!el) return;
+      var on = state.diet.sex === sex;
+      el.setAttribute("aria-pressed", on ? "true" : "false");
+      toggleClass(el, "is-active", on);
+    });
+  }
+
+  function setDietSex(sex) {
+    if (sex !== "male" && sex !== "female") return;
+    state.diet.sex = sex;
+    saveDiet();
+    renderDiet();
+  }
+
+  function setDietField(field, value) {
+    if (["age", "height", "weight"].indexOf(field) === -1) return;
+    var next = String(value == null ? "" : value).trim();
+    if (next === state.diet[field]) return;
+    state.diet[field] = next;
+    saveDiet();
+    renderDiet();
+  }
+
+  function setDietActivity(id) {
+    if (!Core.dietActivityById(id)) return;
+    state.diet.activity = id;
+    saveDiet();
+    renderDiet();
+  }
+
+  function setDietGoal(id) {
+    if (!Core.dietGoalById(id)) return;
+    state.diet.goal = id;
+    saveDiet();
+    renderDiet();
+  }
+
+  function setDietFilter(id) {
+    if (!Core.dietFilterById(id)) return;
+    if (state.diet.filter === id) return;
+    state.diet.filter = id;
+    state.diet.pickId = null;
+    saveDiet();
+    renderDiet();
+  }
+
+  function drawDiet() {
+    var meal = Core.dietPick(state.diet.filter, Math.random);
+    if (!meal) {
+      toast("이 조건에 맞는 메뉴가 없어요. 필터를 바꿔 보세요");
+      return null;
+    }
+    state.diet.pickId = meal.id;
+    renderDiet();
+    var card = $("diet-pick");
+    if (card && card.scrollIntoView) {
+      try { card.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* 무시 */ }
+    }
+    return meal;
+  }
+
+  function dietDateLabel() {
+    var now = new Date();
+    var days = ["일", "월", "화", "수", "목", "금", "토"];
+    return now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate() + " " + days[now.getDay()] + "요일";
+  }
+
+  function copyDiet() {
+    var rows = Core.dietMealsFor(state.diet.filter);
+    var meal = state.diet.pickId ? Core.dietMealById(state.diet.pickId) : rows[0];
+    if (!meal) {
+      toast("복사할 식단이 없어요. 필터를 바꿔 보세요");
+      return;
+    }
+    var calc = Core.dietCalc(state.diet);
+    copyToClipboard(Core.dietShareText(meal, calc, SITE_URL, dietDateLabel()),
+      "복사했어요. 단톡방·메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 목록을 길게 눌러 주세요");
   }
 
   /* ---------- 결과 카드 이미지 (canvas) ----------
@@ -2921,6 +3146,16 @@
     } else if (act === "quick-jump") {
       if (state.appMode !== "menu") setAppMode("menu");
       jumpToSection(el.getAttribute("data-target"));
+    } else if (act === "diet-sex") {
+      setDietSex(el.getAttribute("data-sex"));
+    } else if (act === "diet-goal") {
+      setDietGoal(el.getAttribute("data-goal"));
+    } else if (act === "diet-filter") {
+      setDietFilter(el.getAttribute("data-filter"));
+    } else if (act === "diet-draw") {
+      drawDiet();
+    } else if (act === "diet-copy") {
+      copyDiet();
     } else if (act === "brand-group") {
       setBrandGroup(el.getAttribute("data-group"));
     } else if (act === "brand-draw") {
@@ -3074,6 +3309,18 @@
     if (act === "ladder-person") setLadderPerson(el.getAttribute("data-index"), el.value);
     else if (act === "ladder-menu") setLadderMenu(el.getAttribute("data-index"), el.value);
     else if (act === "roulette-person") setRoulettePerson(el.getAttribute("data-index"), el.value);
+    else if (act === "diet-input") setDietField(el.getAttribute("data-field"), el.value);
+    else if (act === "diet-activity") setDietActivity(el.value);
+  }
+
+  /* 숫자를 입력하는 동안에도 계산 결과가 바로 바뀌도록 */
+  function onDocumentInput(event) {
+    if (!event || !event.target) return;
+    var el = closestAction(event.target);
+    if (!el) return;
+    var act = el.getAttribute("data-act");
+    if (act === "diet-input") setDietField(el.getAttribute("data-field"), event.target.value);
+    else if (act === "diet-activity") setDietActivity(event.target.value);
   }
 
   /* 사다리 출발 칸은 Enter·스페이스로도 태울 수 있게 */
@@ -3145,6 +3392,12 @@
     }
     state.history = loadHistory();
     state.favorites = loadFavorites();
+    loadDiet();
+    ["age", "height", "weight"].forEach(function (k) {
+      var input = $("diet-" + k);
+      if (input) input.value = state.diet[k];
+    });
+    if ($("diet-activity")) $("diet-activity").value = state.diet.activity;
 
     var voteActive = applyVoteQuery();
     var deepItem = voteActive ? null : applyQuery();
@@ -3152,6 +3405,7 @@
     if (document.addEventListener) {
       document.addEventListener("click", onDocumentClick);
       document.addEventListener("change", onDocumentChange);
+      document.addEventListener("input", onDocumentInput);
       document.addEventListener("keydown", onDocumentKeydown);
     }
     var tabs = $("category-tabs");
@@ -3188,6 +3442,16 @@
     toggleFridgeMore: toggleFridgeMore,
     renderFridge: renderFridge,
     FRIDGE_PAGE: FRIDGE_PAGE,
+    renderDiet: renderDiet,
+    setDietSex: setDietSex,
+    setDietField: setDietField,
+    setDietActivity: setDietActivity,
+    setDietGoal: setDietGoal,
+    setDietFilter: setDietFilter,
+    drawDiet: drawDiet,
+    copyDiet: copyDiet,
+    dietSummaryMarkup: dietSummaryMarkup,
+    dietPickMarkup: dietPickMarkup,
     setFilter: setFilter,
     resetFilters: resetFilters,
     setMode: setMode,

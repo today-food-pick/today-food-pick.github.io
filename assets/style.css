@@ -3585,7 +3585,7 @@ button { font: inherit; color: inherit; }
 /* ---------- 뽑기 모드 전환 ---------- */
 .app-switch {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   margin: 0 0 8px;
   padding: 4px;
@@ -3774,9 +3774,9 @@ button { font: inherit; color: inherit; }
 
 @media (max-width: 560px) {
   .app-switch__btn {
-    font-size: clamp(.66rem, 2.9vw, .84rem);
-    padding: .4rem .18rem;
-    letter-spacing: -.01em;
+    font-size: clamp(.62rem, 2.5vw, .84rem);
+    padding: .4rem .12rem;
+    letter-spacing: -.02em;
   }
   .brand-slot { padding: 22px 12px; }
   .brand-tab { min-height: 38px; padding: .34rem .78rem; font-size: .82rem; }
@@ -4863,6 +4863,443 @@ button { font: inherit; color: inherit; }
     -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
     mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
   }
+}
+
+/* ============================================================
+   다이어트·고단백 한 끼 · 하루 칼로리 계산 (diet 모드)
+   - 390px에서도 넘치지 않도록 grid minmax(0,1fr)만 씁니다.
+   - 입력창은 iOS 자동 확대를 막기 위해 16px 이상.
+   ============================================================ */
+.menu-pane, .brand-pane, .fridge-pane, .diet-pane { min-width: 0; }
+
+.diet-pane { padding: 2px 0 0; }
+
+.diet-calc, .diet-meals {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 16px 14px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.diet-calc__head, .diet-meals__head { margin: 0 0 12px; }
+
+.diet-calc__title, .diet-meals__title {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 850;
+  letter-spacing: -.01em;
+}
+
+.diet-calc__lead, .diet-meals__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: .78rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.diet-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.diet-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+}
+
+.diet-field--wide { grid-column: 1 / -1; }
+
+.diet-field__label {
+  color: var(--ink-2);
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+.diet-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 .6rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  background: #fffdfe;
+}
+
+.diet-input input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.diet-input input:focus { outline: none; }
+
+.diet-input em {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: .74rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.diet-field select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 .6rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  background: #fffdfe;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: .92rem;
+  font-weight: 700;
+}
+
+.diet-seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  min-width: 0;
+  padding: 3px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.diet-seg__btn {
+  min-height: 36px;
+  padding: .2rem .4rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: .84rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.diet-seg__btn.is-active {
+  background: var(--ink);
+  color: #fff;
+}
+
+.diet-goal-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+  margin: 12px 0 0;
+}
+
+.diet-goal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.diet-chip {
+  min-height: 34px;
+  padding: .2rem .8rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: #fffdfe;
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.diet-chip.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.diet-summary { margin: 14px 0 0; min-width: 0; }
+
+.diet-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.diet-metric {
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.diet-metric__label {
+  display: block;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+.diet-metric__value {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: 1.28rem;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.diet-metric__value small {
+  margin-left: 2px;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+.diet-metric__hint {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: .7rem;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.diet-error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.diet-calc__note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: .76rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.diet-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  margin: 0 0 10px;
+}
+
+.diet-filter__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: .2rem .7rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: #fffdfe;
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .8rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.diet-filter__btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+
+.diet-filter__n {
+  padding: 0 .34rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: .68rem;
+  font-weight: 800;
+}
+
+.diet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 12px;
+}
+
+.diet-pick { margin: 0 0 12px; min-width: 0; }
+
+.diet-pick__card {
+  min-width: 0;
+  padding: 14px 14px 12px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, #fffdfe 0%, var(--accent-soft) 100%);
+  box-shadow: var(--shadow-sm);
+}
+
+.diet-pick__kicker {
+  margin: 0 0 2px;
+  color: var(--accent-deep);
+  font-size: .72rem;
+  font-weight: 850;
+  letter-spacing: .04em;
+}
+
+.diet-pick__title {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 1.06rem;
+  font-weight: 900;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.diet-pick__figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0 0 8px;
+  color: var(--ink-2);
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.diet-pick__figures strong { color: var(--accent-deep); font-size: .96rem; font-weight: 900; }
+
+.diet-pick__tip {
+  margin: 0 0 8px;
+  color: var(--ink-2);
+  font-size: .82rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.diet-pick__meta { margin: 0; color: var(--muted); font-size: .72rem; }
+
+.diet-list {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diet-item {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: #fffdfe;
+}
+
+.diet-item__top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  min-width: 0;
+}
+
+.diet-kind {
+  flex: 0 0 auto;
+  padding: .1rem .46rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: .68rem;
+  font-weight: 800;
+}
+
+.diet-kind--cvs { background: var(--mint-soft); color: var(--mint-ink); }
+.diet-kind--out { background: var(--lav-soft); color: var(--lav-ink); }
+.diet-kind--home { background: var(--butter); color: var(--butter-ink); }
+
+.diet-item__name {
+  min-width: 0;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 850;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.diet-item__macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 700;
+}
+
+.diet-macro--kcal { color: var(--accent-deep); font-weight: 850; }
+.diet-macro--protein { color: var(--mint-ink); font-weight: 850; }
+
+.diet-item__tip {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: .78rem;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.diet-item__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: .7rem;
+}
+
+.diet-foot {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+@media (max-width: 560px) {
+  .diet-calc, .diet-meals { padding: 14px 11px 12px; }
+  .diet-metric__value { font-size: 1.16rem; }
+  .diet-filter__btn { padding: .2rem .58rem; font-size: .76rem; }
 }
 
 /* ============================================================

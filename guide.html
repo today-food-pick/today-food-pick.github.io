@@ -28,7 +28,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=30">
+<link rel="stylesheet" href="assets/style.css?v=31">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -156,6 +156,7 @@
         <li><a href="#group-game">모임 게임(사다리·룰렛)</a></li>
         <li><a href="#fridge">냉장고 재료로 집밥 찾기</a></li>
         <li><a href="#course">1차·2차 코스·투표 링크</a></li>
+        <li><a href="#diet">다이어트·칼로리 계산</a></li>
         <li><a href="#guide-faq">가이드 FAQ</a></li>
       </ul>
     </nav>
@@ -652,10 +653,53 @@
       </div>
     </section>
 
-    <!-- ===================== 10. 가이드 FAQ ===================== -->
+    <!-- ===================== 10. 다이어트·칼로리 ===================== -->
+    <section class="section" id="diet" aria-labelledby="diet-guide-title">
+      <div class="card prose">
+        <h2 id="diet-guide-title">10. 다이어트·고단백 식단과 하루 칼로리 계산</h2>
+        <p>
+          식단을 챙기는 날에는 메뉴를 고르는 기준이 맛이 아니라 <strong>하루 목표 칼로리와 단백질</strong>입니다. 숫자부터 정해 두면
+          “오늘 뭐 먹지”가 “오늘 얼마나 먹지”로 바뀌고, 고민할 범위가 훨씬 좁아집니다. <a href="index.html#app">메뉴 뽑기</a> 위의
+          <strong>다이어트·칼로리</strong> 탭에서 이 계산과 한 끼 추천을 한 화면에서 쓸 수 있습니다.
+        </p>
+        <h3>기초대사량(BMR)과 하루 소비 칼로리(TDEE)</h3>
+        <p>
+          기초대사량은 가만히 있어도 몸이 쓰는 칼로리이고, Mifflin-St Jeor 공식(남성 10×체중 + 6.25×키 − 5×나이 + 5,
+          여성은 마지막 항이 −161)으로 계산합니다. 여기에 활동 계수(거의 없음 1.2 · 가볍게 1.375 · 보통 1.55 · 많음 1.725)를 곱한 것이
+          TDEE입니다. 목표 섭취 칼로리는 감량이면 TDEE에서 20%를 덜고, 유지면 그대로, 근성장·벌크업이면 10%를 더합니다.
+          하루 1,200kcal(여성)·1,500kcal(남성)보다 낮게 나오면 그 아래로 줄이지 않도록 목표를 올려 보여 줍니다.
+        </p>
+        <h3>단백질은 체중 1kg당으로</h3>
+        <p>
+          단백질은 감량 1.6g · 유지 1.2g · 근성장 1.8g(체중 1kg당)으로 잡고, 하루 권장량을 세 끼로 나눠 한 끼 기준을 보여 줍니다.
+          예를 들어 60kg·감량이면 하루 96g, 한 끼 32g이 기준입니다. 한 끼에 단백질 30g을 채우려면 닭가슴살 100g(약 23g)에
+          계란 2개(약 12g)를 더하는 식으로 두 가지 이상을 조합하는 편이 쉽습니다.
+        </p>
+        <h3>저칼로리·고단백·저탄수로 35가지 중에서</h3>
+        <p>
+          식단용 메뉴는 편의점 고단백 조합 12가지, 외식·배달 다이어트 메뉴 13가지, 집밥 저칼로리 메뉴 10가지로 모두 35가지입니다.
+          필터는 <strong>저칼로리 400kcal 이하·고단백 30g 이상·저탄수 25g 이하·전체</strong> 네 가지이고, 정렬은 저칼로리면 칼로리 낮은 순서,
+          고단백이면 단백질 많은 순서, 저탄수면 탄수화물 적은 순서, 전체는 100kcal당 단백질이 많은 순서입니다.
+          카드마다 칼로리, 단백질·탄수화물·지방(g), 예상 가격, 포만감 팁이 함께 나옵니다.
+        </p>
+        <h3>포만감은 양보다 조합</h3>
+        <ul>
+          <li>단백질과 채소를 먼저, 밥·면은 나중에 먹으면 같은 양으로도 배가 덜 꺼집니다.</li>
+          <li>국물·수프·샐러드처럼 부피가 큰 음식을 곁들이면 칼로리 대비 포만감이 커집니다.</li>
+          <li>드레싱·소스·마요는 따로 받아 반만 쓰세요. 100kcal는 소스 한 번으로도 쉽게 넘어갑니다.</li>
+          <li>배달 음식은 밥 양을 절반으로 줄여 달라고 요청하는 것만으로 100kcal 정도 차이가 납니다.</li>
+        </ul>
+        <p>
+          계산과 영양값은 일반적인 조리법·양을 가정한 참고값이고 의학적 조언이 아닙니다. 질환이 있거나 임신 중이라면 식단을 바꾸기 전에
+          전문가와 상담하세요. 입력한 키·몸무게·나이와 목표는 서버로 보내지 않고 그 브라우저(localStorage)에만 저장됩니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 11. 가이드 FAQ ===================== -->
     <section class="section" id="guide-faq" aria-labelledby="guide-faq-title">
       <div class="card prose">
-        <h2 id="guide-faq-title">10. 가이드 자주 묻는 질문</h2>
+        <h2 id="guide-faq-title">11. 가이드 자주 묻는 질문</h2>
         <div class="faq">
           <details>
             <summary>메뉴를 고를 때 가장 먼저 정해야 하는 기준은 무엇인가요?</summary>
