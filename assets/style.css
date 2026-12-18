@@ -3585,12 +3585,12 @@ button { font: inherit; color: inherit; }
 /* ---------- 뽑기 모드 전환 ---------- */
 .app-switch {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   margin: 0 0 8px;
   padding: 4px;
   border: 1.5px solid var(--line-strong);
-  border-radius: var(--radius-pill);
+  border-radius: 22px;
   background: #fffdfe;
 }
 
@@ -5846,4 +5846,492 @@ button { font: inherit; color: inherit; }
 
 @media print {
   .settle-bar, .settle-slot { display: none !important; }
+}
+
+/* ============================================================
+   주간 식단 (월~금 5일 / 월~일 7일 · 점심·저녁) — weekly 모드
+   - 390px에서도 넘치지 않도록 grid minmax(0,1fr)만 씁니다.
+   - 입력·칩은 iOS 자동 확대를 막기 위해 필요하면 16px 이상을 씁니다.
+   ============================================================ */
+@media (min-width: 720px) {
+  .app-switch {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    border-radius: var(--radius-pill);
+  }
+}
+
+.weekly-pane, .nutrition-pane { min-width: 0; padding: 2px 0 0; }
+
+.weekly-setup, .weekly-card, .nut-search {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 16px 14px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.weekly-setup__title, .nut-search__title {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 850;
+  letter-spacing: -.01em;
+}
+
+.weekly-opt {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  min-width: 0;
+}
+
+.weekly-opt__label, .nut-row__label {
+  color: var(--ink-2);
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  word-break: keep-all;
+}
+
+.weekly-chips, .nut-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.weekly-chip, .nut-chip {
+  min-height: 34px;
+  padding: .28rem .62rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: #fffdfe;
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+  word-break: keep-all;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease, border-color .16s ease;
+}
+
+.weekly-chip:hover, .nut-chip:hover { border-color: var(--accent); color: var(--accent-deep); }
+.weekly-chip:focus-visible, .nut-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.weekly-chip.is-active, .nut-chip.is-active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-dark); }
+
+.weekly-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.weekly-actions .btn { flex: 1 1 180px; }
+
+.weekly-slot { margin-top: 4px; min-width: 0; }
+.weekly-slot:empty, .weekly-slot[hidden] { display: none; }
+
+.weekly-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+
+.weekly-card__kicker {
+  margin: 0;
+  color: var(--accent-dark);
+  font-size: .88rem;
+  font-weight: 850;
+  word-break: keep-all;
+}
+
+.weekly-card__range {
+  margin-left: auto;
+  padding: .1rem .5rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.weekly-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 8px;
+  min-width: 0;
+}
+
+.weekly-metric {
+  min-width: 0;
+  padding: 9px 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #fffdfe;
+  text-align: center;
+}
+
+.weekly-metric__label {
+  display: block;
+  color: var(--muted);
+  font-size: .68rem;
+  font-weight: 750;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+.weekly-metric__value {
+  margin: 3px 0 1px;
+  color: var(--accent-deep);
+  font-size: .98rem;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.weekly-metric__value small { margin-left: 1px; font-size: .68rem; font-weight: 800; }
+
+.weekly-metric__hint {
+  display: block;
+  color: var(--muted);
+  font-size: .64rem;
+  line-height: 1.3;
+}
+
+.weekly-card__cond {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.weekly-card__note {
+  margin: 9px 0 0;
+  color: var(--accent-dark);
+  font-size: .74rem;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.weekly-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.weekly-day {
+  display: grid;
+  grid-template-columns: 34px 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: #fffdfe;
+}
+
+.weekly-day__tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 46px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+}
+
+.weekly-day__tag b { font-size: .95rem; font-weight: 900; line-height: 1.1; }
+.weekly-day__tag small { font-size: .6rem; font-weight: 700; color: var(--muted); }
+
+.weekly-day__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 76 / 54;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--bg-soft);
+}
+
+.weekly-day__photo--none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+.weekly-day__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.weekly-day__body b {
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 850;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.weekly-day__body small {
+  color: var(--muted);
+  font-size: .7rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.weekly-day__macro { color: var(--mint-ink) !important; font-weight: 750; }
+
+.weekly-day__again {
+  width: auto;
+  min-width: 0;
+  height: 32px;
+  padding: 0 .62rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--accent-dark);
+  font-family: var(--font);
+  font-size: .74rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.weekly-day__again:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+.weekly-day--empty { grid-template-columns: 34px minmax(0, 1fr); border-style: dashed; }
+.weekly-day--empty .weekly-day__body b { color: var(--muted); }
+
+.weekly-card__preview {
+  margin: 10px 0 0;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .78rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.weekly-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.weekly-card__actions .btn { flex: 1 1 130px; }
+
+.weekly-foot, .nut-foot {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+/* ---------- 음식 칼로리·단백질·탄수화물 사전/검색 — nutrition 모드 ---------- */
+.nut-search__label {
+  display: block;
+  margin: 0 0 5px;
+  color: var(--ink-2);
+  font-size: .76rem;
+  font-weight: 800;
+}
+
+.nut-search__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  min-width: 0;
+}
+
+.nut-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  padding: 0 .8rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 12px;
+  background: #fffdfe;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.nut-input:focus { outline: none; border-color: var(--accent); }
+
+.nut-search__row .linkbtn { flex: 0 0 auto; white-space: nowrap; }
+
+.nut-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  margin: 0 0 8px;
+  min-width: 0;
+}
+
+.nut-row__label { padding-top: 8px; }
+
+.nut-count {
+  margin: 6px 0 0;
+  color: var(--accent-deep);
+  font-size: .8rem;
+  font-weight: 850;
+}
+
+.nut-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+
+.nut-item {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: #fffdfe;
+}
+
+.nut-item__thumb {
+  display: block;
+  width: 56px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--bg-soft);
+}
+
+.nut-item__thumb--none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.nut-item__main { min-width: 0; }
+
+.nut-item__top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+.nut-item__name {
+  min-width: 0;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 850;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.nut-badge {
+  flex: 0 0 auto;
+  padding: .08rem .46rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: .66rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.nut-badge--lunch { background: var(--mint-soft); color: var(--mint-ink); }
+.nut-badge--drinks { background: var(--butter); color: var(--butter-ink); }
+.nut-badge--dinner { background: var(--lav-soft); color: var(--lav-ink); }
+.nut-badge--late { background: var(--accent-soft); color: var(--accent-dark); }
+.nut-badge--diet { background: var(--mint-soft); color: var(--mint-ink); }
+.nut-badge--brand { background: var(--butter); color: var(--butter-ink); }
+.nut-badge--cvs { background: var(--lav-soft); color: var(--lav-ink); }
+
+.nut-item__meta {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.nut-item__macros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 700;
+}
+
+.nut-macro b { font-weight: 900; }
+.nut-macro--p b { color: var(--mint-ink); }
+.nut-macro--c b { color: var(--butter-ink); }
+.nut-macro--f b { color: var(--lav-ink); }
+
+.nut-item__unit { color: var(--muted); font-size: .66rem; font-weight: 700; }
+
+.nut-empty {
+  margin: 0;
+  padding: 18px 12px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 14px;
+  color: var(--muted);
+  font-size: .82rem;
+  text-align: center;
+}
+
+.nut-more { display: block; width: 100%; margin: 10px 0 0; }
+.nut-more[hidden] { display: none; }
+
+@media (min-width: 720px) {
+  .nut-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 420px) {
+  .weekly-setup, .weekly-card, .nut-search { padding: 14px 11px 12px; }
+  .weekly-day { grid-template-columns: 30px 60px minmax(0, 1fr) auto; gap: 6px; padding: 7px 6px; }
+  .weekly-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .weekly-metric:first-child { grid-column: 1 / -1; }
+  .weekly-metric__value { font-size: .9rem; }
+  .weekly-opt, .nut-row { grid-template-columns: 44px minmax(0, 1fr); }
+  .weekly-chip, .nut-chip { min-height: 32px; padding: .24rem .54rem; font-size: .74rem; }
+  .nut-item { grid-template-columns: 48px minmax(0, 1fr); gap: 8px; padding: 8px; }
+  .nut-item__thumb { width: 48px; height: 36px; }
+  .weekly-card__actions .btn { font-size: .82rem; }
 }

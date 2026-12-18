@@ -83,7 +83,16 @@
     settleMode: "split",
     settleResult: null,
     settleText: "",
-    appMode: "menu",       /* menu | brand | fridge | diet */
+    appMode: "menu",       /* menu | brand | fridge | diet | weekly | nutrition */
+    weekly: { days: 5, meal: "lunch", budget: "normal", style: "balanced" },
+    weeklyPlan: null,
+    weeklyText: "",
+    nutQuery: "",
+    nutSource: "all",
+    nutKcal: "all",
+    nutProtein: 0,
+    nutSort: "default",
+    nutPage: 1,
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -1583,7 +1592,16 @@
     renderWeek();
     var day = state.weekPlan.days[index] && state.weekPlan.days[index].day;
     var item = state.weekPlan.days[index] && state.weekPlan.days[index].item;
-    toast((day || "") + "요일은 " + (item ? item.name : "후보 없음") + "으로 바꿨어요");
+    toast((day || "") + "요일은 " + (item ? item.name + roParticle(item.name) : "후보 없음") + " 바꿨어요");
+  }
+
+  /* 받침에 따라 '으로/로' 조사 선택: 찌개 → 찌개로, 김밥 → 김밥으로 */
+  function roParticle(name) {
+    var s = String(name || "");
+    if (!s) return "";
+    var code = s.charCodeAt(s.length - 1);
+    if (code < 0xAC00 || code > 0xD7A3) return "으로";
+    return (code - 0xAC00) % 28 === 0 ? "로" : "으로";
   }
 
   function copyWeek() {
@@ -1591,6 +1609,273 @@
     copyToClipboard(state.weekText,
       "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
       "자동 복사가 안 됐어요. 위 문구를 길게 눌러 선택해 주세요");
+  }
+
+  /* ---------- 주간 식단 (월~금 5일 / 월~일 7일 · 점심·저녁) 자동 짜기 ----------
+     기존 273종 데이터를 그대로 쓰는 새 모드입니다. 조건(기간·끼니·예산·스타일)을 고르면
+     겹치지 않게 한 주를 짜고, 요일 하나만 '다시' 돌리거나 카톡·텍스트로 한 번에 복사합니다. */
+  var WEEKLY_STYLE_VALUES = ["balanced", "diet", "soup", "noodle"];
+  var NUT_PAGE = 24;
+
+  function weeklyStateOpts() {
+    return {
+      days: state.weekly.days, meal: state.weekly.meal,
+      budget: state.weekly.budget, style: state.weekly.style
+    };
+  }
+
+  function weeklyChipsMarkup(act, list, current) {
+    return list.map(function (o) {
+      var on = String(current) === String(o.value);
+      return '<button type="button" class="weekly-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="' + act + '" data-value="' + esc(o.value) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        esc(o.label) + "</button>";
+    }).join("");
+  }
+
+  function weeklySummaryMarkup(plan) {
+    if (!plan || !plan.count) return "";
+    return '<div class="weekly-metrics">' +
+      '<div class="weekly-metric">' +
+        '<span class="weekly-metric__label">1주 예상 식비</span>' +
+        '<p class="weekly-metric__value">' + esc(Core.comma(plan.totalMin)) + "~" + esc(Core.comma(plan.totalMax)) + "<small>원</small></p>" +
+        '<span class="weekly-metric__hint">평균 ' + esc(Core.comma(plan.totalMid)) + "원</span>" +
+      "</div>" +
+      '<div class="weekly-metric">' +
+        '<span class="weekly-metric__label">한 끼 평균 칼로리</span>' +
+        '<p class="weekly-metric__value">' + esc(Core.comma(plan.avgKcal)) + "<small>kcal</small></p>" +
+        '<span class="weekly-metric__hint">' + esc(plan.mealLabel || "") + " 기준</span>" +
+      "</div>" +
+      '<div class="weekly-metric">' +
+        '<span class="weekly-metric__label">한 끼 평균 단백질</span>' +
+        '<p class="weekly-metric__value">' + esc(plan.avgProtein) + "<small>g</small></p>" +
+        '<span class="weekly-metric__hint">대략 추정값</span>' +
+      "</div>" +
+    "</div>";
+  }
+
+  function weeklyDayMarkup(d, i) {
+    if (!d.item) {
+      return '<li class="weekly-day weekly-day--empty">' +
+        '<span class="weekly-day__tag"><b>' + esc(d.day) + "</b><small>" + esc(d.monthDay) + "</small></span>" +
+        '<div class="weekly-day__body"><b>후보가 없어요</b><small>조건을 조금 풀어 주세요</small></div>' +
+      "</li>";
+    }
+    var it = d.item;
+    var n = Core.nutritionForMenu(it.id);
+    var photo = it.photo
+      ? '<img class="weekly-day__photo" src="' + esc(it.photo) + '" alt="" width="76" height="54" loading="lazy" decoding="async">'
+      : '<span class="weekly-day__photo weekly-day__photo--none" aria-hidden="true">' + esc(it.emoji || "🍽️") + "</span>";
+    return '<li class="weekly-day" data-id="' + esc(it.id) + '">' +
+      '<span class="weekly-day__tag"><b>' + esc(d.day) + "</b><small>" + esc(d.monthDay) + "</small></span>" +
+      photo +
+      '<div class="weekly-day__body">' +
+        "<b>" + esc(it.name) + "</b>" +
+        "<small>" + esc(it.group) + " · " + esc(Core.priceLabel(it)) + " · " + esc(Core.kcalLabel(it)) + "</small>" +
+        (n ? '<small class="weekly-day__macro">단백질 ' + n[0] + "g · 탄수 " + n[1] + "g</small>" : "") +
+      "</div>" +
+      '<button type="button" class="weekly-day__again" data-act="weekly-redraw" data-index="' + i + '"' +
+        ' aria-label="' + esc(d.day) + '요일 메뉴 다시 짜기" title="이 날만 다시 짜기">다시</button>' +
+    "</li>";
+  }
+
+  function renderWeekly() {
+    if ($("weekly-days")) html($("weekly-days"), weeklyChipsMarkup("weekly-days", Core.WEEKLY_DAY_OPTIONS, state.weekly.days));
+    if ($("weekly-meal")) html($("weekly-meal"), weeklyChipsMarkup("weekly-meal", Core.WEEKLY_MEAL_OPTIONS, state.weekly.meal));
+    if ($("weekly-budget")) html($("weekly-budget"), weeklyChipsMarkup("weekly-budget", Core.WEEKLY_BUDGET_OPTIONS, state.weekly.budget));
+    if ($("weekly-style")) html($("weekly-style"), weeklyChipsMarkup("weekly-style", Core.WEEKLY_STYLE_OPTIONS, state.weekly.style));
+    var slot = $("weekly-slot");
+    if (!slot) return;
+    var plan = state.weeklyPlan;
+    if (!plan) {
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    var rows = plan.days.map(weeklyDayMarkup).join("");
+    html(slot,
+      '<section class="weekly-card" aria-label="' + esc(plan.label) + " " + esc(plan.mealLabel) + ' 식단">' +
+        '<div class="weekly-card__head">' +
+          '<p class="weekly-card__kicker">📅 ' + esc(plan.label) + " " + esc(plan.mealLabel) + " 식단</p>" +
+          '<span class="weekly-card__range">' + esc(plan.range) + "</span>" +
+          '<button type="button" class="linkbtn" data-act="weekly-close">닫기</button>' +
+        "</div>" +
+        weeklySummaryMarkup(plan) +
+        '<p class="weekly-card__cond">' + esc(plan.budgetLabel || "") + " · " + esc(plan.styleLabel || "") + " · 겹치지 않게 " + esc(plan.dayCount) + "일</p>" +
+        '<ol class="weekly-list">' + rows + "</ol>" +
+        (plan.shortfall
+          ? '<p class="weekly-card__note">조건에 맞는 후보가 적어 ' + plan.count + "일만 채웠어요. 조건을 조금 풀어 보세요.</p>"
+          : "") +
+        '<pre class="weekly-card__preview" id="weekly-preview" aria-label="복사할 문구">' + esc(state.weeklyText) + "</pre>" +
+        '<div class="weekly-card__actions">' +
+          '<button type="button" class="btn btn--primary btn--sm" data-act="weekly-copy">카톡·텍스트 복사</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="weekly-draw">전체 다시 짜기</button>' +
+        "</div>" +
+      "</section>"
+    );
+    show(slot, true);
+  }
+
+  function setWeeklyOption(field, value) {
+    if (field === "days") {
+      state.weekly.days = parseInt(value, 10) === 7 ? 7 : 5;
+    } else if (field === "meal") {
+      state.weekly.meal = value === "dinner" ? "dinner" : "lunch";
+    } else if (field === "budget") {
+      state.weekly.budget = value === "under10" ? "under10" : "normal";
+    } else if (field === "style") {
+      state.weekly.style = WEEKLY_STYLE_VALUES.indexOf(value) > -1 ? value : "balanced";
+    } else return;
+    if (state.weeklyPlan) drawWeekly(); else renderWeekly();
+  }
+
+  function drawWeekly() {
+    var plan = Core.weeklyPlan(weeklyStateOpts(), new Date(), Math.random);
+    state.weeklyPlan = plan;
+    state.weeklyText = Core.weeklyPlanText(plan, SITE_URL);
+    renderWeekly();
+    if (!plan.count) {
+      toast("조건에 맞는 메뉴가 없어요. 조건을 바꿔 보세요");
+    } else if (plan.shortfall) {
+      toast("후보가 적어 " + plan.count + "일만 채웠어요");
+    } else {
+      toast(plan.mealLabel + " " + plan.dayCount + "일 식단을 짰습니다");
+    }
+    return plan;
+  }
+
+  function redrawWeekly(index) {
+    if (!state.weeklyPlan || isNaN(index)) return;
+    state.weeklyPlan = Core.redrawWeeklyDay(state.weeklyPlan, index, weeklyStateOpts(), Math.random);
+    state.weeklyText = Core.weeklyPlanText(state.weeklyPlan, SITE_URL);
+    renderWeekly();
+    var day = state.weeklyPlan.days[index] && state.weeklyPlan.days[index].day;
+    var item = state.weeklyPlan.days[index] && state.weeklyPlan.days[index].item;
+    toast((day || "") + "요일은 " + (item ? item.name + roParticle(item.name) : "후보 없음") + " 바꿨어요");
+  }
+
+  function copyWeekly() {
+    if (!state.weeklyText) return;
+    copyToClipboard(state.weeklyText,
+      "복사했어요. 카톡이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 위 문구를 길게 눌러 선택해 주세요");
+  }
+
+  function clearWeekly() {
+    if (!state.weeklyPlan && !state.weeklyText) return;
+    state.weeklyPlan = null;
+    state.weeklyText = "";
+    renderWeekly();
+  }
+
+  /* ---------- 음식 칼로리·단백질·탄수화물 사전/검색 ----------
+     273종 메뉴 + 다이어트·고단백 35종 + 브랜드·편의점 38종을 한 목록에서
+     음식명·카테고리·칼로리 범위로 바로 거르고 고단백 순 등으로 정렬합니다. */
+  function nutChipsMarkup(act, list, current) {
+    return list.map(function (o) {
+      var on = String(current) === String(o.value);
+      return '<button type="button" class="nut-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="' + act + '" data-value="' + esc(o.value) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        esc(o.label) + "</button>";
+    }).join("");
+  }
+
+  function nutritionRowMarkup(e) {
+    var thumb = e.photo
+      ? '<img class="nut-item__thumb" src="' + esc(e.photo) + '" alt="" width="56" height="42" loading="lazy" decoding="async">'
+      : '<span class="nut-item__thumb nut-item__thumb--none" aria-hidden="true">' + esc(e.emoji) + "</span>";
+    return '<li class="nut-item" data-uid="' + esc(e.uid) + '" data-source="' + esc(e.source) + '">' +
+      thumb +
+      '<div class="nut-item__main">' +
+        '<div class="nut-item__top">' +
+          '<span class="nut-item__name">' + esc(e.name) + "</span>" +
+          '<span class="nut-badge nut-badge--' + esc(e.source) + '">' + esc(e.sourceLabel) + "</span>" +
+        "</div>" +
+        '<p class="nut-item__meta">' + esc(e.kcalLabel) + (e.group ? " · " + esc(e.group) : "") + (e.priceLabel ? " · " + esc(e.priceLabel) : "") + "</p>" +
+        '<p class="nut-item__macros">' +
+          '<span class="nut-macro nut-macro--p">단백질 <b>' + esc(e.protein) + "g</b></span>" +
+          '<span class="nut-macro nut-macro--c">탄수 <b>' + esc(e.carb) + "g</b></span>" +
+          '<span class="nut-macro nut-macro--f">지방 <b>' + esc(e.fat) + "g</b></span>" +
+          '<span class="nut-item__unit">' + esc(e.unit) + " 기준" + (e.estimated ? " · 추정" : "") + "</span>" +
+        "</p>" +
+      "</div>" +
+    "</li>";
+  }
+
+  function nutritionOptsNow() {
+    return {
+      query: state.nutQuery, source: state.nutSource, kcalRange: state.nutKcal,
+      proteinMin: state.nutProtein, sort: state.nutSort
+    };
+  }
+
+  function nutritionResultsNow() {
+    return Core.nutritionSearch(nutritionOptsNow());
+  }
+
+  function renderNutrition() {
+    if ($("nut-source")) html($("nut-source"), nutChipsMarkup("nut-source", Core.NUT_SOURCES, state.nutSource));
+    if ($("nut-kcal")) html($("nut-kcal"), nutChipsMarkup("nut-kcal", Core.NUT_KCAL_RANGES, state.nutKcal));
+    if ($("nut-protein")) html($("nut-protein"), nutChipsMarkup("nut-protein", Core.NUT_PROTEIN_OPTIONS, state.nutProtein));
+    if ($("nut-sort")) html($("nut-sort"), nutChipsMarkup("nut-sort", Core.NUT_SORTS, state.nutSort));
+    var input = $("nut-query");
+    if (input && (typeof document === "undefined" || document.activeElement !== input) && input.value !== state.nutQuery) {
+      input.value = state.nutQuery;
+    }
+    var list = nutritionResultsNow();
+    var total = Core.nutritionEntries().length;
+    var q = String(state.nutQuery || "").trim();
+    var filtering = !!(q || state.nutSource !== "all" || state.nutKcal !== "all" || Number(state.nutProtein));
+    txt($("nut-count"), filtering ? ("검색 결과 " + list.length + "가지 / 전체 " + total + "가지") : ("전체 " + total + "가지"));
+    if (state.nutPage < 1) state.nutPage = 1;
+    var shown = list.slice(0, state.nutPage * NUT_PAGE);
+    if ($("nut-list")) {
+      html($("nut-list"), shown.length
+        ? shown.map(nutritionRowMarkup).join("")
+        : '<li class="nut-empty">검색 결과가 없어요. 다른 음식명이나 조건으로 찾아보세요.</li>');
+    }
+    var more = $("nut-more");
+    if (more) {
+      show(more, list.length > shown.length);
+      more.textContent = "더 보기 (" + (list.length - shown.length) + "가지 남음)";
+    }
+  }
+
+  function setNutFilter(field, value) {
+    if (field === "source") {
+      var okSource = Core.NUT_SOURCES.some(function (o) { return o.value === value; });
+      if (!okSource) return;
+      state.nutSource = value;
+    } else if (field === "kcal") {
+      var okKcal = Core.NUT_KCAL_RANGES.some(function (o) { return o.value === value; });
+      if (!okKcal) return;
+      state.nutKcal = value;
+    } else if (field === "protein") {
+      state.nutProtein = parseInt(value, 10) || 0;
+    } else if (field === "sort") {
+      var okSort = Core.NUT_SORTS.some(function (o) { return o.value === value; });
+      if (!okSort) return;
+      state.nutSort = value;
+    } else return;
+    state.nutPage = 1;
+    renderNutrition();
+  }
+
+  function resetNutrition() {
+    state.nutQuery = "";
+    state.nutSource = "all";
+    state.nutKcal = "all";
+    state.nutProtein = 0;
+    state.nutSort = "default";
+    state.nutPage = 1;
+    var input = $("nut-query");
+    if (input) input.value = "";
+    renderNutrition();
+  }
+
+  function moreNutrition() {
+    state.nutPage += 1;
+    renderNutrition();
   }
 
   /* ---------- 🪜 점심 메뉴 사다리타기 ----------
@@ -2348,19 +2633,27 @@
     var isBrand = state.appMode === "brand";
     var isFridge = state.appMode === "fridge";
     var isDiet = state.appMode === "diet";
+    var isWeekly = state.appMode === "weekly";
+    var isNutrition = state.appMode === "nutrition";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
     show($("diet-pane"), isDiet);
+    show($("weekly-pane"), isWeekly);
+    show($("nutrition-pane"), isNutrition);
     var btns = [
       { el: $("app-switch-menu"), on: isMenu },
       { el: $("app-switch-brand"), on: isBrand },
       { el: $("app-switch-fridge"), on: isFridge },
       { el: $("app-switch-diet"), on: isDiet },
+      { el: $("app-switch-weekly"), on: isWeekly },
+      { el: $("app-switch-nutrition"), on: isNutrition },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
-      { el: $("quick-diet"), on: isDiet }
+      { el: $("quick-diet"), on: isDiet },
+      { el: $("quick-weekly"), on: isWeekly },
+      { el: $("quick-nutrition"), on: isNutrition }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -2390,7 +2683,8 @@
   }
 
   function setAppMode(mode) {
-    state.appMode = (mode === "brand" || mode === "fridge" || mode === "diet") ? mode : "menu";
+    state.appMode = (mode === "brand" || mode === "fridge" || mode === "diet" ||
+      mode === "weekly" || mode === "nutrition") ? mode : "menu";
     renderAppMode();
     if (state.appMode === "brand") {
       renderBrand();
@@ -2401,6 +2695,10 @@
       renderFridge();
     } else if (state.appMode === "diet") {
       renderDiet();
+    } else if (state.appMode === "weekly") {
+      renderWeekly();
+    } else if (state.appMode === "nutrition") {
+      renderNutrition();
     }
   }
 
@@ -3364,6 +3662,8 @@
     renderPanel();
     renderHistory();
     renderWeek();
+    renderWeekly();
+    renderNutrition();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -3534,6 +3834,22 @@
       copyWeek();
     } else if (act === "week-close") {
       clearWeek();
+    } else if (act === "weekly-draw") {
+      drawWeekly();
+    } else if (act === "weekly-copy") {
+      copyWeekly();
+    } else if (act === "weekly-close") {
+      clearWeekly();
+    } else if (act === "weekly-redraw") {
+      redrawWeekly(parseInt(el.getAttribute("data-index"), 10));
+    } else if (act.indexOf("weekly-") === 0) {
+      setWeeklyOption(act.slice(7), el.getAttribute("data-value"));
+    } else if (act === "nut-source" || act === "nut-kcal" || act === "nut-protein" || act === "nut-sort") {
+      setNutFilter(act.slice(4), el.getAttribute("data-value"));
+    } else if (act === "nut-more") {
+      moreNutrition();
+    } else if (act === "nut-reset") {
+      resetNutrition();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -3622,6 +3938,11 @@
     else if (act === "settle-person") setSettlePerson(el.getAttribute("data-index"), el.value);
     else if (act === "diet-input") setDietField(el.getAttribute("data-field"), el.value);
     else if (act === "diet-activity") setDietActivity(el.value);
+    else if (act === "nut-query") {
+      state.nutQuery = el.value || "";
+      state.nutPage = 1;
+      renderNutrition();
+    }
   }
 
   /* 숫자를 입력하는 동안에도 계산 결과가 바로 바뀌도록 */
@@ -3633,6 +3954,11 @@
     if (act === "diet-input") setDietField(el.getAttribute("data-field"), event.target.value);
     else if (act === "diet-activity") setDietActivity(event.target.value);
     else if (act === "settle-total") setSettleTotal(event.target.value);
+    else if (act === "nut-query") {
+      state.nutQuery = event.target.value || "";
+      state.nutPage = 1;
+      renderNutrition();
+    }
   }
 
   /* 사다리 출발 칸은 Enter·스페이스로도 태울 수 있게 */
@@ -3811,6 +4137,21 @@
     copyWeek: copyWeek,
     clearWeek: clearWeek,
     weekPool: weekPool,
+    renderWeekly: renderWeekly,
+    drawWeekly: drawWeekly,
+    redrawWeekly: redrawWeekly,
+    copyWeekly: copyWeekly,
+    clearWeekly: clearWeekly,
+    setWeeklyOption: setWeeklyOption,
+    weeklySummaryMarkup: weeklySummaryMarkup,
+    weeklyDayMarkup: weeklyDayMarkup,
+    renderNutrition: renderNutrition,
+    nutritionResultsNow: nutritionResultsNow,
+    nutritionRowMarkup: nutritionRowMarkup,
+    setNutFilter: setNutFilter,
+    resetNutrition: resetNutrition,
+    moreNutrition: moreNutrition,
+    NUT_PAGE: NUT_PAGE,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,

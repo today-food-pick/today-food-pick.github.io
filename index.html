@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=32">
+<link rel="stylesheet" href="assets/style.css?v=33">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -77,6 +77,8 @@
         "저칼로리 400kcal 이하·고단백 30g 이상·저탄수 25g 이하 필터와 정렬, 다이어트·고단백 한 끼 35가지 추천",
         "편의점 고단백 조합·외식·배달 다이어트 메뉴·집밥 저칼로리 메뉴별 칼로리·단백질·탄수·지방·예상 가격·포만감 팁",
         "오늘의 식단 메뉴 뽑기와 식단 기록·단톡방 복사",
+        "월~금 5일·월~일 7일 점심·저녁 주간 식단 자동 짜기(골고루·다이어트·고단백·해장·국물·면·빵 최소, 만원 이하 위주 예산, 요일별 다시 짜기, 카톡·텍스트 복사, 1주 예상 식비·평균 칼로리 요약)",
+        "음식 칼로리·단백질·탄수화물 사전/검색 346종(273종 메뉴 + 다이어트·고단백 35종 + 브랜드·편의점 38종, 음식명·분류·칼로리 범위·단백질 필터, 고단백 순 정렬)",
         "쿠팡에서 밀키트·재료 검색",
         "최근 결정 기록 저장"
       ]
@@ -239,6 +241,22 @@
         },
         {
           "@type": "Question",
+          "name": "주간 식단은 어떻게 짜나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "뽑기 위의 ‘주간 식단’을 누르고 기간(월~금 5일 / 월~일 7일), 끼니(점심 / 저녁), 예산(만원 이하 위주 / 보통), 스타일(골고루 / 다이어트·고단백 / 해장·국물 / 면·빵 최소)을 고른 뒤 ‘주간 식단 짜기’를 누르면 273종 메뉴에서 겹치지 않게 한 주를 짜 줍니다. 마음에 안 드는 요일은 그 줄의 ‘다시’로 그 날만 바꾸고, ‘카톡·텍스트 복사’로 요일별 메뉴와 1주 예상 식비·한 끼 평균 칼로리를 한 번에 옮길 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "음식 칼로리·단백질은 어디서 검색하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "뽑기 위의 ‘칼로리 사전’에서 273종 메뉴, 다이어트·고단백 35종, 브랜드·편의점 38종까지 346가지를 한 목록에서 검색합니다. 음식명·카테고리로 바로 찾고 분류·칼로리 범위(300 이하 / 300~600 / 600~900 / 900 이상)·단백질(20g 이상 / 30g 이상)로 좁힌 뒤 기본 순·칼로리 순·고단백 순·탄수 낮은 순으로 정렬합니다. 단백질·탄수·지방은 kcal 범위와 음식 유형으로 추정한 대략값이고, 다이어트·고단백 35종은 식단 데이터의 값을 그대로 씁니다."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "‘집에서 밀키트·재료 보기’는 어떤 링크인가요?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -394,6 +412,8 @@
           <button type="button" class="quick-chip" id="quick-brand" data-act="quick-mode" data-app="brand" aria-pressed="false">브랜드·꿀조합</button>
           <button type="button" class="quick-chip" id="quick-fridge" data-act="quick-mode" data-app="fridge" aria-pressed="false">냉장고 재료</button>
           <button type="button" class="quick-chip" id="quick-diet" data-act="quick-mode" data-app="diet" aria-pressed="false">다이어트·칼로리</button>
+          <button type="button" class="quick-chip" id="quick-weekly" data-act="quick-mode" data-app="weekly" aria-pressed="false">주간 식단</button>
+          <button type="button" class="quick-chip" id="quick-nutrition" data-act="quick-mode" data-app="nutrition" aria-pressed="false">칼로리 사전</button>
           <span class="quick-bar__sep" aria-hidden="true"></span>
           <button type="button" class="quick-chip" id="quick-course" data-act="quick-jump" data-target="course-bar">회식 풀코스</button>
           <button type="button" class="quick-chip" id="quick-vote" data-act="quick-jump" data-target="vote-link-bar">단톡방 투표</button>
@@ -502,6 +522,10 @@
                 aria-selected="false" data-act="app-mode" data-app="fridge">냉장고 재료</button>
         <button type="button" class="app-switch__btn" id="app-switch-diet" role="tab"
                 aria-selected="false" data-act="app-mode" data-app="diet">다이어트·칼로리</button>
+        <button type="button" class="app-switch__btn" id="app-switch-weekly" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="weekly">주간 식단</button>
+        <button type="button" class="app-switch__btn" id="app-switch-nutrition" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="nutrition">칼로리 사전</button>
       </div>
 
       <div class="menu-pane" id="menu-pane">
@@ -835,6 +859,72 @@
         </section>
       </div>
 
+      <!-- 주간 식단: 월~금 5일 / 월~일 7일 · 점심·저녁 자동 짜기 (다섯 번째 모드) -->
+      <div class="weekly-pane" id="weekly-pane" hidden>
+        <p class="brand-pane__lead">월~금 5일 또는 월~일 7일 점심·저녁 식단을 조건에 맞춰 한 번에 짭니다. 기존 273종 메뉴 사진과 가격·칼로리 데이터를 그대로 쓰고, 겹치지 않게 골라요. 마음에 안 드는 요일만 다시 돌릴 수 있습니다.</p>
+
+        <section class="weekly-setup" aria-labelledby="weekly-setup-title">
+          <h3 class="weekly-setup__title" id="weekly-setup-title">주간 식단 조건</h3>
+          <div class="weekly-opt">
+            <span class="weekly-opt__label" id="weekly-days-label">기간</span>
+            <div class="weekly-chips" id="weekly-days" role="group" aria-labelledby="weekly-days-label"><!-- 기간 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="weekly-opt">
+            <span class="weekly-opt__label" id="weekly-meal-label">끼니</span>
+            <div class="weekly-chips" id="weekly-meal" role="group" aria-labelledby="weekly-meal-label"><!-- 끼니 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="weekly-opt">
+            <span class="weekly-opt__label" id="weekly-budget-label">예산</span>
+            <div class="weekly-chips" id="weekly-budget" role="group" aria-labelledby="weekly-budget-label"><!-- 예산 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="weekly-opt">
+            <span class="weekly-opt__label" id="weekly-style-label">스타일</span>
+            <div class="weekly-chips" id="weekly-style" role="group" aria-labelledby="weekly-style-label"><!-- 스타일 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="weekly-actions">
+            <button type="button" class="btn btn--primary" id="weekly-draw-btn" data-act="weekly-draw">주간 식단 짜기</button>
+          </div>
+        </section>
+
+        <div class="weekly-slot" id="weekly-slot" hidden></div>
+        <p class="weekly-foot">가격·칼로리·영양값은 1인분 기준의 대략값입니다. 조리법·양·브랜드에 따라 달라질 수 있고, 의학적 조언이 아닙니다. 식단표는 이 브라우저에서만 만들어지며 서버에 저장되지 않습니다.</p>
+      </div>
+
+      <!-- 음식 칼로리·단백질·탄수화물 사전/검색 (여섯 번째 모드) -->
+      <div class="nutrition-pane" id="nutrition-pane" hidden>
+        <p class="brand-pane__lead">273종 메뉴와 다이어트·고단백 35종, 브랜드·편의점 38종의 칼로리·단백질·탄수화물·지방을 한 목록에서 바로 검색하고 정렬합니다. 음식명·카테고리·칼로리 범위·단백질 기준으로 좁혀 보세요.</p>
+
+        <section class="nut-search" aria-labelledby="nut-search-title">
+          <h3 class="nut-search__title" id="nut-search-title">음식 영양 사전 검색</h3>
+          <label class="nut-search__label" for="nut-query">음식명·카테고리 검색</label>
+          <div class="nut-search__row">
+            <input class="nut-input" id="nut-query" type="search" placeholder="예: 김치찌개, 한식, 샐러드, 뿌링클" autocomplete="off" enterkeyhint="search" data-act="nut-query">
+            <button type="button" class="linkbtn" id="nut-reset" data-act="nut-reset">초기화</button>
+          </div>
+          <div class="nut-row">
+            <span class="nut-row__label" id="nut-source-label">분류</span>
+            <div class="nut-chips" id="nut-source" role="group" aria-labelledby="nut-source-label"><!-- 분류 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="nut-row">
+            <span class="nut-row__label" id="nut-kcal-label">칼로리</span>
+            <div class="nut-chips" id="nut-kcal" role="group" aria-labelledby="nut-kcal-label"><!-- 칼로리 범위 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="nut-row">
+            <span class="nut-row__label" id="nut-protein-label">단백질</span>
+            <div class="nut-chips" id="nut-protein" role="group" aria-labelledby="nut-protein-label"><!-- 단백질 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="nut-row">
+            <span class="nut-row__label" id="nut-sort-label">정렬</span>
+            <div class="nut-chips" id="nut-sort" role="group" aria-labelledby="nut-sort-label"><!-- 정렬 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="nut-count" id="nut-count" role="status" aria-live="polite">전체 346가지</p>
+        </section>
+
+        <ul class="nut-list" id="nut-list"><!-- 검색 결과는 app.js가 그립니다 --></ul>
+        <button type="button" class="btn btn--ghost btn--sm nut-more" id="nut-more" data-act="nut-more" hidden>더 보기</button>
+        <p class="nut-foot">칼로리 범위 필터와 정렬은 칼로리 범위의 중간값 기준입니다. 단백질·탄수·지방은 273종·브랜드·편의점 메뉴의 kcal 범위와 음식 유형으로 추정한 대략값(1인분, 음료 1잔, 치킨 1마리·피자 1판 기준)이고, 다이어트·고단백 35종은 식단 데이터의 값을 그대로 씁니다. 브랜드·매장·양에 따라 달라질 수 있습니다.</p>
+      </div>
+
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
         <!-- AdSense Slot: 기록 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
         <span class="ad-slot__label">AD</span>
@@ -889,6 +979,11 @@
           <span class="step__num">8</span>
           <h3>식단을 챙기는 날</h3>
           <p>뽑기 위의 ‘다이어트·칼로리’를 누르고 나이·키·몸무게·활동량·목표를 넣으면 하루 목표 칼로리와 단백질, 한 끼 기준이 바로 나옵니다. 아래 목록은 저칼로리·고단백·저탄수 필터로 좁히고, ‘오늘의 식단 메뉴 뽑기’로 한 끼를 정한 뒤 ‘식단 기록 복사’로 계산 결과와 메뉴를 함께 단톡방·메모장에 옮기세요.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">9</span>
+          <h3>한 주 식단과 칼로리 사전</h3>
+          <p>뽑기 위의 ‘주간 식단’을 누르면 월~금 5일 또는 월~일 7일 점심·저녁을 조건(만원 이하 위주·골고루·다이어트·고단백·해장·국물·면·빵 최소)에 맞춰 겹치지 않게 짜 줍니다. 요일별 ‘다시’로 그 날만 바꾸고 ‘카톡·텍스트 복사’로 한 번에 옮기세요. ‘칼로리 사전’에서는 346가지 음식의 칼로리·단백질·탄수화물·지방을 음식명·카테고리·칼로리 범위로 검색하고 고단백 순으로 정렬해 볼 수 있습니다.</p>
         </li>
       </ol>
     </section>
@@ -1192,6 +1287,14 @@
           <p class="faq-a">편의점 고단백 조합, 외식·배달 다이어트 메뉴, 집밥 저칼로리 메뉴까지 35가지를 목표에 맞춰 걸러 정렬합니다. 저칼로리는 400kcal 이하를 칼로리 낮은 순서로, 고단백은 단백질 30g 이상을 많은 순서로, 저탄수는 탄수화물 25g 이하를 적은 순서로 보여 주고, 전체는 100kcal당 단백질이 많은 순서입니다. 카드마다 칼로리, 단백질·탄수화물·지방(g), 예상 가격, 포만감 팁이 함께 나오고, ‘오늘의 식단 메뉴 뽑기’로 하나를 정해 ‘식단 기록 복사’로 계산 결과와 함께 단톡방·메모장에 옮길 수 있습니다. 영양값과 금액은 1인분 기준의 대략값이라 브랜드·양·조리법에 따라 달라집니다.</p>
         </details>
         <details>
+          <summary>주간 식단은 어떻게 짜나요?</summary>
+          <p class="faq-a">뽑기 위의 ‘주간 식단’을 누르고 기간(월~금 5일 / 월~일 7일), 끼니(점심 / 저녁), 예산(만원 이하 위주 / 보통), 스타일(골고루 / 다이어트·고단백 / 해장·국물 / 면·빵 최소)을 고른 뒤 ‘주간 식단 짜기’를 누르면 273종 메뉴에서 겹치지 않게 한 주를 짜 줍니다. ‘골고루’는 가능한 한 음식 그룹이 겹치지 않도록 고르고, ‘만원 이하 위주’는 1인분 중간 가격이 1만 원 이하인 메뉴만 씁니다(후보가 모자라면 1만 3천 원 이하까지 넓힙니다). 마음에 안 드는 요일은 그 줄의 ‘다시’로 그 날만 바꾸고, ‘카톡·텍스트 복사’로 요일별 메뉴와 1주 예상 식비·한 끼 평균 칼로리·평균 단백질을 한 번에 옮길 수 있습니다. 가격·칼로리·영양값은 대략값이고 식단표는 서버에 저장되지 않습니다.</p>
+        </details>
+        <details>
+          <summary>음식 칼로리·단백질은 어디서 검색하나요?</summary>
+          <p class="faq-a">뽑기 위의 ‘칼로리 사전’에서 273종 메뉴, 다이어트·고단백 35종, 브랜드·편의점 38종까지 346가지를 한 목록에서 검색합니다. 음식명·카테고리(점심·음료·저녁·야식·안주·다이어트·고단백·브랜드·편의점)로 바로 찾고, 칼로리 범위(300 이하 / 300~600 / 600~900 / 900 이상)와 단백질(20g 이상 / 30g 이상)로 좁힌 뒤 기본 순·칼로리 낮은 순·칼로리 높은 순·고단백 순·탄수 낮은 순으로 정렬합니다. 칼로리 범위 필터와 정렬은 칼로리 범위의 중간값 기준입니다. 단백질·탄수화물·지방은 273종 메뉴와 브랜드·편의점 메뉴의 kcal 범위와 음식 유형으로 추정한 대략값(1인분, 음료 1잔, 치킨 1마리·피자 1판 기준)이고 다이어트·고단백 35종은 식단 데이터의 값을 그대로 씁니다. 고단백 순은 1인분 기준 단백질 총량(g)이 많은 순입니다.</p>
+        </details>
+        <details>
           <summary>사다리타기는 어떻게 하나요?</summary>
           <p class="faq-a">점심 탭에서 조건을 고른 뒤 ‘점심 메뉴 사다리타기’를 누르면 2~6칸 사다리에 지금 조건의 후보 메뉴가 도착 칸으로 채워집니다. 출발 칸 이름과 도착 메뉴는 직접 고칠 수 있고, 인원 칩으로 2~6명을 바꿀 때마다 사다리를 새로 놓습니다. 내 칸을 누르면 그 줄이 발판을 타고 내려가 도착 메뉴가 표시되고, ‘✨ 전체 결과 보기’로 모든 결과를 한 번에 볼 수 있습니다. ‘📋 단톡방 복사’를 누르면 ‘나 → 🥖 반미’처럼 정리된 결과가 클립보드에 복사됩니다.</p>
         </details>
@@ -1261,8 +1364,9 @@
 <script src="assets/fridge-data.js?v=1"></script>
 <script src="assets/course-data.js?v=2"></script>
 <script src="assets/diet-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=24"></script>
-<script src="assets/app.js?v=27"></script>
+<script src="assets/nutrition-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=25"></script>
+<script src="assets/app.js?v=28"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');
