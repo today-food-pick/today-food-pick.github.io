@@ -123,13 +123,14 @@
     return true;
   }
 
-  function filterPool(items, category, filters, excludeIds) {
+  function filterPool(items, category, filters, excludeIds, dietFilters) {
     var ex = excludeIds || [];
     var out = [];
     for (var i = 0; i < items.length; i++) {
       var item = items[i];
       if (ex.indexOf(item.id) > -1) continue;
       if (!matchesFilters(item, category, filters)) continue;
+      if (!passesDietItem(item, dietFilters)) continue;
       out.push(item);
     }
     return out;
@@ -494,7 +495,7 @@
     return ids;
   }
 
-  function addHistory(history, item, categoryId, nowIso, max) {
+  function addHistory(history, item, categoryId, nowIso, max, source) {
     var limit = max || 12;
     var entry = {
       id: item.id,
@@ -503,10 +504,181 @@
       category: categoryId,
       at: nowIso || new Date().toISOString()
     };
+    if (source) entry.source = source;
     var rest = (history || []).filter(function (h) {
       return !(h.id === entry.id && h.category === entry.category);
     });
     return [entry].concat(rest).slice(0, limit);
+  }
+
+  /* ---------- 최근 먹은 메뉴 빼기 (최근 3일 / 7일 / 최근 5회) ----------
+     history 는 최신이 앞에 오는 [{ id, at, ... }] 목록입니다.
+     '3d' → 오늘·어제·그제(자정 기준 3일), '7d' → 오늘 포함 7일,
+     '5n' → 최근 기록 5개(중복 메뉴는 하나로). */
+  var RECENT_WINDOW_OPTIONS = [
+    { value: "3d", label: "최근 3일" },
+    { value: "7d", label: "최근 7일" },
+    { value: "5n", label: "최근 5회" }
+  ];
+
+  function recentWindowIds(history, now, mode) {
+    history = history || [];
+    var m = mode || "3d";
+    var out = [];
+    if (m === "5n") {
+      for (var i = 0; i < history.length && out.length < 5; i++) {
+        var e = history[i];
+        if (e && e.id && out.indexOf(e.id) === -1) out.push(e.id);
+      }
+      return out;
+    }
+    var days = m === "7d" ? 7 : 3;
+    var base = toDate(now) || new Date();
+    var cutoff = dayStart(base) - (days - 1) * DAY;
+    history.forEach(function (entry) {
+      if (!entry || !entry.id || !entry.at) return;
+      var at = toDate(entry.at);
+      if (!at) return;
+      if (at.getTime() >= cutoff && out.indexOf(entry.id) === -1) out.push(entry.id);
+    });
+    return out;
+  }
+
+  /* ---------- 식단 제한·알레르기 필터 & 당류·나트륨·카페인 뱃지 ----------
+     NUTRITION_DATA.flags(273종 메뉴 + 브랜드·편의점 38종 + 다이어트 35종)의
+     대략 추정치를 씁니다. 실제 조리법·제품·매장에 따라 다를 수 있습니다. */
+  var DIET_FILTERS = [
+    { key: "lowSugar", emoji: "🍬", label: "저당·담백", short: "저당·담백",
+      note: "당류가 낮고 지방이 적은 담백한 메뉴만 (매운맛 제외)" },
+    { key: "lowSodium", emoji: "🧂", label: "저염", short: "저염",
+      note: "나트륨이 높은 국물·면·분식·가공육 메뉴를 뺍니다" },
+    { key: "noSeafood", emoji: "🐟", label: "해산물 제외", short: "해산물",
+      note: "생선·조개·오징어·새우·게·어묵 등 해산물이 든 메뉴를 뺍니다" },
+    { key: "noDairyNoodle", emoji: "🥛", label: "유제품·면류 제외", short: "유제품·면류",
+      note: "우유·치즈·크림이나 면·밀가루가 든 메뉴를 뺍니다" },
+    { key: "noSpicy", emoji: "🌶️", label: "매운 음식 제외", short: "매운 음식",
+      note: "매운맛 태그가 있는 메뉴를 뺍니다" },
+    { key: "noCaffeine", emoji: "☕", label: "카페인 제외", short: "카페인",
+      note: "커피·홍차·녹차 등 카페인이 있는 음료를 뺍니다" }
+  ];
+
+  function dietFilterList() { return DIET_FILTERS; }
+
+  function dietFilterByKey(key) {
+    for (var i = 0; i < DIET_FILTERS.length; i++) {
+      if (DIET_FILTERS[i].key === key) return DIET_FILTERS[i];
+    }
+    return null;
+  }
+
+  function normalizeDietFilters(filters) {
+    var out = {};
+    if (!filters || typeof filters !== "object") return out;
+    DIET_FILTERS.forEach(function (f) { if (filters[f.key]) out[f.key] = true; });
+    return out;
+  }
+
+  function activeDietCount(filters) {
+    var n = 0;
+    DIET_FILTERS.forEach(function (f) { if (filters && filters[f.key]) n++; });
+    return n;
+  }
+
+  function dietFlagFor(source, id) {
+    var flags = nutritionData().flags || {};
+    if (source === "diet") return (flags.diet || {})[id] || null;
+    if (source === "brand" || source === "cvs") return (flags.brand || {})[id] || null;
+    return (flags.items || {})[id] || null;
+  }
+
+  function passesDietFlags(flag, ex, filters) {
+    if (!filters) return true;
+    var exList = ex || (flag && flag.ex) || [];
+    if (filters.noSeafood && exList.indexOf("seafood") > -1) return false;
+    if (filters.noDairyNoodle && (exList.indexOf("dairy") > -1 || exList.indexOf("noodle") > -1)) return false;
+    if (filters.noSpicy && exList.indexOf("spicy") > -1) return false;
+    if (filters.noCaffeine && (exList.indexOf("caffeine") > -1 || (flag && flag.caffeine && flag.caffeine !== "none"))) return false;
+    if (filters.lowSugar && flag && flag.light === false) return false;
+    if (filters.lowSodium && flag && flag.sodium === "high") return false;
+    return true;
+  }
+
+  function passesDietItem(item, filters) {
+    if (!item) return true;
+    return passesDietFlags(dietFlagFor("menu", item.id), item.ex, filters);
+  }
+
+  function passesDietBrand(item, filters) {
+    if (!item) return true;
+    var fl = dietFlagFor("brand", item.id);
+    return passesDietFlags(fl, fl ? fl.ex : [], filters);
+  }
+
+  function passesDietMeal(meal, filters) {
+    if (!meal) return true;
+    var fl = dietFlagFor("diet", meal.id);
+    return passesDietFlags(fl, fl ? fl.ex : [], filters);
+  }
+
+  function passesDietEntry(entry, filters) {
+    if (!entry) return true;
+    var source = entry.source;
+    if (source === "diet") return passesDietMeal(entry, filters);
+    if (source === "brand" || source === "cvs") return passesDietFlags(dietFlagFor("brand", entry.id), entry.ex, filters);
+    return passesDietItem(entry, filters);
+  }
+
+  function dietBadgesFor(flag, opts) {
+    opts = opts || {};
+    var out = [];
+    if (!flag) return out;
+    if (flag.sugar === "high") {
+      out.push({ key: "sugar", emoji: "🍬", label: "당류 주의", detail: "당류 약 " + flag.sugarG + "g" });
+    }
+    if (flag.caffeine === "high") {
+      out.push({ key: "caffeine", emoji: "☕", label: "카페인 주의", detail: "카페인 약 " + flag.caffeineMg + "mg" });
+    } else if (flag.caffeine === "mid") {
+      out.push({ key: "caffeine-mid", emoji: "☕", label: "카페인 함유", detail: "카페인 약 " + flag.caffeineMg + "mg" });
+    }
+    if (opts.includeSodium && flag.sodium === "high") {
+      out.push({ key: "sodium", emoji: "🧂", label: "나트륨 높음", detail: "나트륨 약 " + comma(flag.sodiumMg) + "mg" });
+    }
+    return out;
+  }
+
+  function dietBadges(source, id, opts) {
+    return dietBadgesFor(dietFlagFor(source, id), opts);
+  }
+
+  function dietBadgesForItem(item, opts) {
+    return item ? dietBadges("menu", item.id, opts) : [];
+  }
+
+  /* 페어링 추천(음료·디저트)은 규칙 문구라 메뉴 id가 없어 이름으로 대략 판정합니다. */
+  var PAIRING_DIET = {
+    "레몬에이드": { sugar: "high", sugarG: 36 },
+    "자몽에이드": { sugar: "high", sugarG: 36 },
+    "유자차": { sugar: "high", sugarG: 33 },
+    "복숭아 아이스티": { sugar: "high", sugarG: 28, caffeine: "mid", caffeineMg: 15 },
+    "바닐라 아이스크림": { sugar: "high", sugarG: 30 },
+    "바닐라 푸딩": { sugar: "high", sugarG: 28 },
+    "티라미수": { sugar: "high", sugarG: 25, caffeine: "mid", caffeineMg: 30 },
+    "요거트 스무디": { sugar: "high", sugarG: 38 },
+    "콜라": { sugar: "high", sugarG: 35 },
+    "사이다": { sugar: "high", sugarG: 33 },
+    "하이볼": { sugar: "mid", sugarG: 12 },
+    "아이스 아메리카노": { caffeine: "high", caffeineMg: 150 },
+    "녹차": { caffeine: "mid", caffeineMg: 30 }
+  };
+
+  function pairingBadges(name) {
+    return dietBadgesFor(PAIRING_DIET[name] || null, { includeSodium: false });
+  }
+
+  function favoritesOnlyPool(items, favorites, categoryId) {
+    return (items || []).filter(function (it) {
+      return isFavorite(favorites, categoryId, it.id);
+    });
   }
 
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
@@ -940,6 +1112,13 @@
       });
     });
     var pool = all.filter(function (it) { return weeklyStyleMatch(it, style); });
+    var exIds = opts.excludeIds || [];
+    if (exIds.length) {
+      pool = pool.filter(function (it) { return exIds.indexOf(it.id) === -1; });
+    }
+    if (opts.diet) {
+      pool = pool.filter(function (it) { return passesDietItem(it, opts.diet); });
+    }
     if (budget !== "under10") return pool;
     var cheap = pool.filter(function (it) { return priceMid(it) <= WEEKLY_UNDER_CAP; });
     if (cheap.length >= 7) return cheap;
@@ -1004,7 +1183,7 @@
     var style = opts.style || "balanced";
     var budget = opts.budget === "under10" ? "under10" : "normal";
     var dates = weeklyDates(now, dayCount);
-    var pool = weeklyPool({ meal: meal, style: style, budget: budget });
+    var pool = weeklyPool({ meal: meal, style: style, budget: budget, diet: opts.diet, excludeIds: opts.excludeIds });
     var picks = weeklySelect(pool, dates.length, rng);
     var days = dates.map(function (d, i) {
       return { day: d.label, monthDay: d.monthDay, item: picks[i] || null };
@@ -1029,7 +1208,8 @@
     if (!plan || !plan.days || index < 0 || index >= plan.days.length) return plan;
     var o = opts || { meal: plan.meal, budget: plan.budget, style: plan.style };
     var pool = weeklyPool({
-      meal: o.meal || plan.meal, budget: o.budget || plan.budget, style: o.style || plan.style
+      meal: o.meal || plan.meal, budget: o.budget || plan.budget, style: o.style || plan.style,
+      diet: o.diet, excludeIds: o.excludeIds
     });
     var used = {}, usedGroup = {};
     plan.days.forEach(function (d, i) {
@@ -1170,6 +1350,8 @@
           priceLabel: priceLabel(it),
           unit: cat.id === "drinks" ? "1잔" : "1인분",
           tags: it.tags || [],
+          ex: it.ex || [],
+          flag: dietFlagFor("menu", it.id),
           note: it.note || "",
           photo: it.photo || "",
           estimated: true
@@ -1198,6 +1380,8 @@
         priceLabel: "약 " + comma(m.price) + "원",
         unit: "1인분",
         tags: ["다이어트", "고단백", kindLabel],
+        ex: (dietFlagFor("diet", m.id) || {}).ex || [],
+        flag: dietFlagFor("diet", m.id),
         note: m.tip || "",
         photo: "",
         estimated: false
@@ -1228,6 +1412,8 @@
         priceLabel: brandPriceLabel(it),
         unit: it.unit || (isCombo ? "1세트" : "1개"),
         tags: it.tags || [],
+        ex: (dietFlagFor("brand", it.id) || {}).ex || [],
+        flag: dietFlagFor("brand", it.id),
         brand: it.brand || "",
         store: it.store || "",
         parts: it.parts || [],
@@ -1274,6 +1460,7 @@
     var rows = [];
     nutritionEntries().forEach(function (e, idx) {
       if (source !== "all" && e.source !== source) return;
+      if (!passesDietEntry(e, opts.diet)) return;
       if (range.lo != null && !(e.kcal > range.lo)) return;
       if (range.hi != null && !(e.kcal <= range.hi)) return;
       if (proteinMin && e.protein < proteinMin) return;
@@ -3180,12 +3367,17 @@
     return out;
   }
 
-  function situationPool(sitId, budget) {
+  function situationPool(sitId, budget, opts) {
     var sit = situationById(sitId);
     if (!sit) return [];
     var items = situationItems(sit);
-    if (!budget || budget === "all") return items;
-    return items.filter(function (it) { return situationBudgetKey(it) === budget; });
+    opts = opts || {};
+    var ex = opts.excludeIds || [];
+    return items.filter(function (it) {
+      if (ex.indexOf(it.id) > -1) return false;
+      if (!passesDietItem(it, opts.diet)) return false;
+      return !budget || budget === "all" || situationBudgetKey(it) === budget;
+    });
   }
 
   /* 추천 이유: 상황 설명(lead) + 메뉴 태그 중 우선순위가 가장 높은 문장 */
@@ -3210,8 +3402,8 @@
   }
 
   /* 1-tap 룰렛/다시 추천: 직전 메뉴(prevId)를 피해 후보 중 하나를 뽑습니다. */
-  function situationPick(sitId, budget, prevId, rng) {
-    var pool = situationPool(sitId, budget);
+  function situationPick(sitId, budget, prevId, rng, opts) {
+    var pool = situationPool(sitId, budget, opts);
     if (!pool.length) return null;
     var fresh = prevId ? pool.filter(function (it) { return it.id !== prevId; }) : pool;
     var list = fresh.length ? fresh : pool;
@@ -3489,8 +3681,26 @@
     roundLabel: roundLabel,
     isRecent: isRecent,
     recentIds: recentIds,
+    recentWindowIds: recentWindowIds,
+    RECENT_WINDOW_OPTIONS: RECENT_WINDOW_OPTIONS,
     addHistory: addHistory,
     historyLabel: historyLabel,
+    DIET_FILTERS: DIET_FILTERS,
+    dietFilterList: dietFilterList,
+    dietFilterByKey: dietFilterByKey,
+    normalizeDietFilters: normalizeDietFilters,
+    activeDietCount: activeDietCount,
+    dietFlagFor: dietFlagFor,
+    passesDietFlags: passesDietFlags,
+    passesDietItem: passesDietItem,
+    passesDietBrand: passesDietBrand,
+    passesDietMeal: passesDietMeal,
+    passesDietEntry: passesDietEntry,
+    dietBadgesFor: dietBadgesFor,
+    dietBadges: dietBadges,
+    dietBadgesForItem: dietBadgesForItem,
+    pairingBadges: pairingBadges,
+    favoritesOnlyPool: favoritesOnlyPool,
     mapUrls: mapUrls,
     mapSearchQuery: mapSearchQuery,
     coupangSearchUrl: coupangSearchUrl,

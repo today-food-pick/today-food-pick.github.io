@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=34">
+<link rel="stylesheet" href="assets/style.css?v=35">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -142,7 +142,7 @@
           "name": "상황·기분 태그에는 어떤 것이 있나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "해장, 혼밥, 다이어트/가벼운, 비 오는 날, 매운 거, 든든한 같은 상황 태그와 음료의 달달한 태그를 버튼으로 골라 예산 필터·어제 뽑은 메뉴 제외와 함께 적용할 수 있습니다. 랜덤 뽑기와 16강 메뉴 월드컵 모두 같은 후보를 사용합니다."
+            "text": "해장, 혼밥, 다이어트/가벼운, 비 오는 날, 매운 거, 든든한 같은 상황 태그와 음료의 달달한 태그를 버튼으로 골라 예산 필터·최근 먹은 메뉴 빼기·식단 필터와 함께 적용할 수 있습니다. 랜덤 뽑기와 16강 메뉴 월드컵 모두 같은 후보를 사용합니다."
           }
         },
         {
@@ -155,10 +155,18 @@
         },
         {
           "@type": "Question",
-          "name": "'어제 뽑은 메뉴 제외'는 어떻게 동작하나요?",
+          "name": "‘최근 먹은 메뉴 빼기’는 어떻게 동작하나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "이 브라우저에 저장된 최근 결정 기록을 읽어, 어제와 오늘 뽑은 메뉴를 후보에서 뺍니다. 자정을 기준으로 계산하며, 기록은 서버가 아니라 브라우저 저장소(localStorage)에만 남습니다."
+            "text": "이 브라우저에 저장된 최근 기록을 읽어, 오늘 포함 최근 3일(또는 7일·최근 5회) 동안 먹은 메뉴를 뽑기·월드컵·주간 식단·상황별 추천 후보에서 뺍니다. 결과 카드의 ‘🍚 오늘 먹음’이나 ‘이걸로 결정!’을 누르면 최근 이력에 저장되고, 기록은 서버가 아니라 브라우저 저장소(localStorage)에만 남습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "식단 제한·알레르기 필터와 당류·카페인 뱃지는 어떻게 쓰나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "식단·알레르기 필터 바에서 저당·담백, 저염, 해산물 제외, 유제품·면류 제외, 매운 음식 제외, 카페인 제외를 켜면 메뉴 뽑기·월드컵·주간 식단·상황별 추천·칼로리 사전 후보에 함께 적용됩니다. 영양 데이터의 대략 추정치를 바탕으로 하며, 음료·디저트와 칼로리 사전에는 당류 주의·카페인 주의·나트륨 높음 뱃지를 표시합니다. 실제 조리법·제품·매장에 따라 다를 수 있어 참고용입니다."
           }
         },
         {
@@ -552,6 +560,19 @@
                 aria-selected="false" data-act="app-mode" data-app="value">1인분 가성비</button>
       </div>
 
+      <!-- 식단 제한·알레르기 필터 (메뉴 뽑기·주간 식단·상황별 추천·칼로리 사전에 공통 적용) -->
+      <section class="dfilter" id="diet-filter-bar" aria-labelledby="diet-filter-title" hidden>
+        <div class="dfilter__head">
+          <div class="dfilter__titles">
+            <h3 class="dfilter__title" id="diet-filter-title">🍽️ 식단·알레르기 필터</h3>
+            <p class="dfilter__lead">켜 두면 메뉴 뽑기·월드컵·주간 식단·상황별 추천·칼로리 사전 후보에 함께 적용돼요.</p>
+          </div>
+          <button type="button" class="linkbtn" id="diet-filter-reset" data-act="dfilter-reset">초기화</button>
+        </div>
+        <div class="dfilter__chips" id="diet-filter-chips" role="group" aria-label="식단 제한·알레르기 필터"><!-- 필터 칩은 app.js가 그립니다 --></div>
+        <p class="dfilter__note" id="diet-filter-note" role="status" aria-live="polite"></p>
+      </section>
+
       <div class="menu-pane" id="menu-pane">
       <div class="cat-tabs" id="category-tabs" role="tablist" aria-label="메뉴 카테고리">
         <button class="cat-tab is-active" id="tab-lunch" type="button" role="tab"
@@ -664,14 +685,31 @@
         <div class="filters" id="filter-groups"><!-- 필터 칩은 app.js가 그립니다 --></div>
 
         <div class="filter-foot">
-          <label class="switch" for="exclude-recent">
-            <span class="switch__text">
-              <b>어제 뽑은 메뉴 제외</b>
-              <small>어제·오늘 결정한 메뉴는 후보에서 빼요</small>
-            </span>
-            <input type="checkbox" id="exclude-recent" checked>
-          </label>
+          <div class="filter-switches">
+            <label class="switch" for="exclude-recent">
+              <span class="switch__text">
+                <b>최근 먹은 메뉴 빼기</b>
+                <small>최근 3일(또는 고른 기간) 동안 먹은 메뉴는 후보에서 빼요</small>
+              </span>
+              <input type="checkbox" id="exclude-recent" checked>
+            </label>
+            <label class="switch switch--fav" for="fav-only">
+              <span class="switch__text">
+                <b>❤️ 내 즐겨찾기만 돌리기</b>
+                <small>찜한 메뉴만 후보로 남겨요</small>
+              </span>
+              <input type="checkbox" id="fav-only">
+            </label>
+          </div>
           <div class="pool-info">
+            <label class="recent-window" for="recent-window">
+              <span>빼는 기간</span>
+              <select id="recent-window" aria-label="최근 먹은 메뉴를 빼는 기간">
+                <option value="3d" selected>최근 3일</option>
+                <option value="7d">최근 7일</option>
+                <option value="5n">최근 5회</option>
+              </select>
+            </label>
             <span class="pool-count" id="pool-count" role="status">후보 92개</span>
             <button type="button" class="linkbtn" id="reset-filters" data-act="reset">필터 초기화</button>
           </div>
@@ -1189,8 +1227,8 @@
           후보가 16개보다 적으면 8강·4강·결승으로 자동 조정되고, 바뀐 사실을 화면에 알려 줍니다.
         </p>
         <p>
-          어느 쪽이든 마음에 들면 <strong>‘이걸로 결정!’</strong>을 눌러 기록해 두세요. 다음 선택이 빨라지고,
-          ‘어제 뽑은 메뉴 제외’가 같은 메뉴가 연달아 나오는 일을 막아 줍니다.
+          어느 쪽이든 마음에 들면 <strong>‘이걸로 결정!’</strong>이나 <strong>‘🍚 오늘 먹음’</strong>을 눌러 기록해 두세요. 다음 선택이 빨라지고,
+          ‘최근 먹은 메뉴 빼기’가 최근 3일 동안 먹은 메뉴가 연달아 나오는 일을 막아 줍니다.
         </p>
       </div>
     </section>
@@ -1209,7 +1247,7 @@
         </li>
         <li class="criterion">
           <h3>어제 먹은 종류는 피하기</h3>
-          <p>어제 국물을 먹었다면 오늘은 면이나 덮밥·샐러드로. ‘어제 뽑은 메뉴 제외’ 스위치를 켜 두면 어제·오늘 메뉴는 자동으로 빠져요.</p>
+          <p>어제 국물을 먹었다면 오늘은 면이나 덮밥·샐러드로. ‘최근 먹은 메뉴 빼기’ 스위치를 켜 두면 최근 3일(또는 7일·최근 5회) 동안 먹은 메뉴는 자동으로 빠져요.</p>
         </li>
         <li class="criterion">
           <h3>쓸 수 있는 시간 정하기</h3>
@@ -1281,7 +1319,7 @@
         </details>
         <details>
           <summary>상황·기분 태그에는 어떤 것이 있나요?</summary>
-          <p class="faq-a">해장, 혼밥, 다이어트/가벼운, 비 오는 날, 매운 거, 든든한 같은 상황 태그와 음료의 달달한 태그를 버튼으로 골라 예산 필터·어제 뽑은 메뉴 제외와 함께 적용할 수 있습니다. 랜덤 뽑기와 16강 메뉴 월드컵 모두 같은 후보를 사용합니다.</p>
+          <p class="faq-a">해장, 혼밥, 다이어트/가벼운, 비 오는 날, 매운 거, 든든한 같은 상황 태그와 음료의 달달한 태그를 버튼으로 골라 예산 필터·최근 먹은 메뉴 빼기·식단 필터와 함께 적용할 수 있습니다. 랜덤 뽑기와 16강 메뉴 월드컵 모두 같은 후보를 사용합니다.</p>
         </details>
         <details>
           <summary>내 근처 식당은 어떻게 찾나요?</summary>
@@ -1292,16 +1330,24 @@
           <p class="faq-a">해산물 빼고·고기 빼고·매운 거 빼고·면·밀가루 빼고·유제품 빼고·계란 빼고 중에서 고르면, 그 재료가 들어간 메뉴가 후보에서 빠집니다. 273종 모든 메뉴에 들어간 재료를 표시해 두어 칩 하나로 바로 걸러집니다. 여러 개를 고르면 모두 빼고(AND) 남은 메뉴만 후보가 되고, 상황·기분·예산 필터와도 함께 적용됩니다. 음료 탭에서는 우유 빼고·카페인 빼고를 고를 수 있어요. 알레르기·식단 참고용이며, 조리 방식이나 매장에 따라 실제 재료는 다를 수 있습니다.</p>
         </details>
         <details>
+          <summary>식단 제한·알레르기 필터(저당·담백·저염·카페인 제외)는 어떻게 쓰나요?</summary>
+          <p class="faq-a">메뉴 뽑기·주간 식단·상황별 추천·칼로리 사전 위에 있는 <strong>식단·알레르기 필터</strong> 바에서 저당·담백·저염·해산물 제외·유제품·면류 제외·매운 음식 제외·카페인 제외를 켜고 끌 수 있습니다. 켜 둔 필터는 랜덤 뽑기·월드컵·5일 식단·주간 식단·상황별 추천·칼로리 사전 후보에 한꺼번에 적용되고, 여러 개를 켜면 모두 만족하는 메뉴만 남습니다. 저당·담백은 당류가 낮고 지방이 적으며 맵지 않은 메뉴, 저염은 나트륨이 높은 국물·면·분식·가공육을 뺀 메뉴입니다. 영양값은 대략 추정치라 실제 제품·조리법·매장에 따라 다를 수 있으니 알레르기 대응의 유일한 근거로 쓰지 마세요.</p>
+        </details>
+        <details>
+          <summary>당류·카페인 주의 뱃지는 무엇을 기준으로 하나요?</summary>
+          <p class="faq-a">음료·디저트 카페 메뉴와 결과 카드, 칼로리 사전 결과에 🍬 당류 주의(1인분·1잔당 당류 약 25g 이상), ☕ 카페인 주의(약 100mg 이상)·카페인 함유(1~99mg), 🧂 나트륨 높음(약 1,300mg 이상) 뱃지를 표시합니다. 페어링으로 추천한 음료·디저트에도 같은 기준의 뱃지가 붙습니다. 273종 메뉴·브랜드·편의점·다이어트 메뉴의 칼로리와 음식 유형을 바탕으로 추정한 참고값이며, 브랜드·매장·양에 따라 달라질 수 있습니다.</p>
+        </details>
+        <details>
           <summary>표시되는 칼로리와 배달·매장 배지는 정확한가요?</summary>
           <p class="faq-a">칼로리는 1인분(음료는 1잔) 기준의 대략적인 범위로, 일반적인 조리법을 가정한 참고값입니다. 브랜드·양·조리법에 따라 달라질 수 있으니 식단 관리의 정확한 근거로 쓰기는 어렵습니다. 🛵 배달 추천은 배달로 주문하는 일이 많은 메뉴, 🍽️ 매장 식사는 매장에서 먹는 게 일반적인 메뉴, 🏠 집밥·간편은 집이나 편의점에서 간단히 해결하기 좋은 메뉴를 뜻합니다.</p>
         </details>
         <details>
           <summary>찜(즐겨찾기)은 어떻게 쓰고 어디에 저장되나요?</summary>
-          <p class="faq-a">결과 카드나 목록의 하트를 누르면 찜한 메뉴로 담기고, ‘내 찜·기록’의 찜한 메뉴 탭에 모입니다. 찜한 메뉴에서 바로 뽑기로 하나를 고르거나, 찜 항목을 눌러 결과 카드를 다시 열거나, 찜에서 뻬 수 있습니다. 찜은 최대 60개까지 이 브라우저 localStorage에만 저장되고 서버로 전송되지 않습니다.</p>
+          <p class="faq-a">결과 카드나 목록의 하트를 누르면 찜한 메뉴로 담기고, ‘내 찜·기록’의 찜한 메뉴 탭에 모입니다. 찜한 메뉴에서 바로 뽑기로 하나를 고르거나, 조건 필터 아래의 <strong>‘❤️ 내 즐겨찾기만 돌리기’</strong> 스위치를 켜면 현재 카테고리에서 찜한 메뉴만 후보로 남습니다. 찜 항목을 눌러 결과 카드를 다시 열거나 찜에서 뺄 수도 있습니다. 찜은 최대 60개까지 이 브라우저 localStorage에만 저장되고 서버로 전송되지 않습니다.</p>
         </details>
         <details>
-          <summary>‘어제 뽑은 메뉴 제외’는 어떻게 동작하나요?</summary>
-          <p class="faq-a">이 브라우저에 저장된 최근 결정 기록을 읽어, 어제와 오늘 뽑은 메뉴를 후보에서 뺍니다. 자정을 기준으로 계산하며, 기록은 서버가 아니라 브라우저 저장소(localStorage)에만 남습니다.</p>
+          <summary>‘최근 먹은 메뉴 빼기’와 ‘🍚 오늘 먹음’은 어떻게 동작하나요?</summary>
+          <p class="faq-a">결과 카드의 ‘🍚 오늘 먹음’(또는 ‘이걸로 결정!’)을 누르면 그 메뉴가 최근 이력에 저장되고, ‘최근 먹은 메뉴 빼기’가 켜져 있으면 최근 3일(또는 7일·최근 5회) 동안 먹은 메뉴가 뽑기·월드컵·5일 식단·주간 식단·상황별 추천 후보에서 빠집니다. 기간은 필터 아래 ‘빼는 기간’에서 최근 3일 / 최근 7일 / 최근 5회 중 고를 수 있습니다. 자정을 기준으로 계산하며, 기록은 서버가 아니라 브라우저 저장소(localStorage)에만 남습니다.</p>
         </details>
         <details>
           <summary>결정 기록이 서버에 저장되나요?</summary>
@@ -1461,11 +1507,11 @@
 <script src="assets/fridge-data.js?v=1"></script>
 <script src="assets/course-data.js?v=2"></script>
 <script src="assets/diet-data.js?v=1"></script>
-<script src="assets/nutrition-data.js?v=1"></script>
+<script src="assets/nutrition-data.js?v=2"></script>
 <script src="assets/situation-data.js?v=1"></script>
 <script src="assets/value-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=26"></script>
-<script src="assets/app.js?v=29"></script>
+<script src="assets/picker-core.js?v=27"></script>
+<script src="assets/app.js?v=30"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');

@@ -42,6 +42,9 @@
     categoryId: "lunch",
     filters: {},            /* { lunch: { type: ["한식"], budget: ["under10"] } } */
     excludeRecent: true,
+    recentWindow: "3d",     /* 최근 먹은 메뉴 빼기: 3d | 7d | 5n */
+    favOnly: false,         /* 내 즐겨찾기만 돌리기 */
+    dietFilters: {},        /* { lowSugar, lowSodium, noSeafood, noDairyNoodle, noSpicy, noCaffeine } */
     mode: "random",
     history: [],
     favorites: [],
@@ -249,6 +252,9 @@
     lsSet(LS_PREFS, JSON.stringify({
       categoryId: state.categoryId,
       excludeRecent: state.excludeRecent,
+      recentWindow: state.recentWindow,
+      favOnly: state.favOnly,
+      dietFilters: state.dietFilters,
       mode: state.mode,
       filters: state.filters
     }));
@@ -271,12 +277,20 @@
   /* ---------- 후보 ---------- */
   function recentExcludeIds() {
     if (!state.excludeRecent) return [];
-    return Core.recentIds(state.history, new Date());
+    return Core.recentWindowIds(state.history, new Date(), state.recentWindow);
+  }
+
+  function recentWindowLabel() {
+    var opts = Core.RECENT_WINDOW_OPTIONS || [];
+    for (var i = 0; i < opts.length; i++) if (opts[i].value === state.recentWindow) return opts[i].label;
+    return "최근 3일";
   }
 
   function currentPool() {
     var cat = category();
-    return Core.filterPool(cat.items, cat, filtersOf(cat.id), recentExcludeIds());
+    var pool = Core.filterPool(cat.items, cat, filtersOf(cat.id), recentExcludeIds(), state.dietFilters);
+    if (state.favOnly) pool = Core.favoritesOnlyPool(pool, state.favorites, cat.id);
+    return pool;
   }
 
   /* ---------- 렌더: 탭 ---------- */
@@ -351,16 +365,129 @@
     var pool = currentPool();
     state.pool = pool;
     var active = Core.activeFilterCount(filtersOf(state.categoryId));
+    var dietN = Core.activeDietCount(state.dietFilters);
     var label = "후보 " + pool.length + "개";
     if (active) label += " · 조건 " + active + "개";
+    if (dietN) label += " · 식단 " + dietN + "개";
+    if (state.favOnly) label += " · 찜만";
     txt($("pool-count"), label);
     var note = $("random-note");
     if (note) {
-      note.innerHTML = pool.length
-        ? "조건에 맞는 후보 <b>" + pool.length + "개</b>에서 같은 확률로 뽑아요."
-        : "조건에 맞는 후보가 <b>0개</b>예요. 필터를 하나 풀어 주세요.";
+      if (pool.length) {
+        note.innerHTML = "조건에 맞는 후보 <b>" + pool.length + "개</b>에서 같은 확률로 뽑아요.";
+      } else if (state.favOnly) {
+        note.innerHTML = "❤️ 내 즐겨찾기만 돌리기가 켜져 있는데 이 카테고리에 찜한 메뉴가 <b>없어요</b>. 결과 카드의 하트로 찜을 담거나 다른 카테고리에서 눌러 보세요.";
+      } else {
+        note.innerHTML = "조건에 맞는 후보가 <b>0개</b>예요. 필터를 하나 풀어 주세요.";
+      }
     }
+    var favToggle = $("fav-only");
+    if (favToggle) favToggle.checked = !!state.favOnly;
+    renderDietFilterBar();
     return pool;
+  }
+
+  /* ---------- 렌더: 식단·알레르기 필터 바 (공용) ---------- */
+  function renderDietFilterBar() {
+    var bar = $("diet-filter-bar");
+    if (!bar) return;
+    var chips = $("diet-filter-chips");
+    if (chips) {
+      chips.innerHTML = Core.dietFilterList().map(function (f) {
+        var on = !!state.dietFilters[f.key];
+        return '<button type="button" class="dfilter-chip' + (on ? " is-active" : "") + '"' +
+          ' data-act="dfilter" data-key="' + esc(f.key) + '" aria-pressed="' + (on ? "true" : "false") + '"' +
+          ' title="' + esc(f.note) + '">' +
+          '<span class="dfilter-chip__emoji" aria-hidden="true">' + f.emoji + "</span> " + esc(f.label) +
+          "</button>";
+      }).join("");
+    }
+    if (state.appMode === "menu" && $("pool-count")) {
+      /* 후보 수는 renderPool 이 먼저 갱신합니다 */
+    }
+    var n = Core.activeDietCount(state.dietFilters);
+    var msg;
+    if (!n) {
+      msg = "켜고 싶은 식단 제한·알레르기를 고르세요. 아무것도 고르지 않으면 전체 메뉴가 후보입니다.";
+    } else if (state.appMode === "nutrition") {
+      msg = "식단 필터 " + n + "개 적용 중 — 칼로리 사전 결과에 바로 반영돼요.";
+    } else if (state.appMode === "situation") {
+      msg = "식단 필터 " + n + "개 적용 중 — 상황별 추천 후보에 바로 반영돼요.";
+    } else if (state.appMode === "weekly") {
+      msg = "식단 필터 " + n + "개 적용 중 — 주간 식단 후보에 바로 반영돼요.";
+    } else if (state.appMode === "menu") {
+      msg = "식단 필터 " + n + "개 적용 중 · 현재 " + category().label + " 후보 " + currentPool().length + "개";
+    } else {
+      msg = "식단 필터 " + n + "개 적용 중";
+    }
+    txt($("diet-filter-note"), msg);
+  }
+
+  function setDietRule(key) {
+    if (!Core.dietFilterByKey(key)) return;
+    if (state.dietFilters[key]) delete state.dietFilters[key];
+    else state.dietFilters[key] = true;
+    state.cupActive = false;
+    state.tournament = null;
+    state.weeklyPlan = null;
+    state.weeklyText = "";
+    clearResult();
+    clearVote();
+    clearWeek();
+    clearLadder();
+    renderAll();
+    savePrefs();
+    var f = Core.dietFilterByKey(key);
+    toast((state.dietFilters[key] ? f.label + " 켬 · " : f.label + " 끔 · ") + "현재 후보 " + currentPool().length + "개");
+  }
+
+  function resetDietFilters() {
+    if (!Core.activeDietCount(state.dietFilters)) return;
+    state.dietFilters = {};
+    state.cupActive = false;
+    state.tournament = null;
+    state.weeklyPlan = null;
+    state.weeklyText = "";
+    clearResult();
+    clearVote();
+    clearWeek();
+    clearLadder();
+    renderAll();
+    savePrefs();
+    toast("식단·알레르기 필터를 초기화했어요");
+  }
+
+  function setFavOnly(on) {
+    state.favOnly = !!on;
+    state.cupActive = false;
+    state.tournament = null;
+    clearResult();
+    clearVote();
+    clearWeek();
+    clearLadder();
+    renderAll();
+    savePrefs();
+    if (state.favOnly) {
+      var n = currentPool().length;
+      toast(n ? "❤️ 내 즐겨찾기 " + n + "개만 후보로 돌려요" : "이 카테고리에는 찜한 메뉴가 없어요. 하트로 찜을 담아 보세요");
+    } else {
+      toast("내 즐겨찾기만 돌리기를 껐어요");
+    }
+  }
+
+  function setRecentWindow(value) {
+    var ok = false;
+    (Core.RECENT_WINDOW_OPTIONS || []).forEach(function (o) { if (o.value === value) ok = true; });
+    if (!ok) return;
+    state.recentWindow = value;
+    state.weeklyPlan = null;
+    state.weeklyText = "";
+    clearVote();
+    clearWeek();
+    clearLadder();
+    renderAll();
+    savePrefs();
+    toast("최근 먹은 메뉴 빼기: " + recentWindowLabel());
   }
 
   /* ---------- 렌더: 랜덤 스테이지 ---------- */
@@ -449,13 +576,24 @@
   }
 
   /* ---------- 렌더: 결과 카드 ---------- */
+  function dietBadgesMarkup(badges, cls) {
+    if (!badges || !badges.length) return "";
+    return '<span class="diet-badges' + (cls ? " " + cls : "") + '">' + badges.map(function (b) {
+      return '<span class="diet-badge diet-badge--' + esc(b.key) + '" title="' + esc(b.detail) + '">' +
+        (b.emoji ? '<span aria-hidden="true">' + b.emoji + "</span> " : "") + esc(b.label) +
+        ' <small>' + esc(b.detail) + "</small></span>";
+    }).join("") + "</span>";
+  }
+
   function pairingMarkup(cat, item) {
     var pair = Core.drinkPairing(cat, item);
     if (!pair) return "";
     var title = cat.pairingTitle || "오늘의 음료·디저트 페어링";
+    var pairBadges = Core.pairingBadges(pair.name);
     return '<div class="result-pairing">' +
       '<p class="result-pairing__label">' + esc(title) + '</p>' +
       '<p class="result-pairing__text">이 메뉴엔 <b class="result-pairing__pick"><span aria-hidden="true">' + pair.emoji + "</span> " + esc(pair.name) + "</b> 추천!</p>" +
+      (pairBadges.length ? '<p class="result-pairing__badges">' + dietBadgesMarkup(pairBadges) + "</p>" : "") +
       '<p class="result-pairing__reason">' + esc(pair.reason) + "</p>" +
     "</div>";
   }
@@ -469,6 +607,8 @@
     var form = Core.formLabel(item);
     var ingr = Core.ingredientsLine(item);
     var fav = Core.isFavorite(state.favorites, cat.id, item.id);
+    var badges = Core.dietBadgesForItem(item, { includeSodium: false });
+    var flag = Core.dietFlagFor("menu", item.id);
     var photo = item.photo
       ? '<figure class="result-card__photo"><img src="' + esc(item.photo) + '" alt="' + esc(item.name) + ' 실제 음식 사진" width="640" height="420" loading="eager" decoding="async"></figure>'
       : "";
@@ -487,11 +627,15 @@
           "</div>" +
         "</div>" +
         '<p class="result-card__note">“' + esc(item.note) + "”</p>" +
+        (badges.length ? '<p class="result-card__badges">' + dietBadgesMarkup(badges) + "</p>" : "") +
         '<dl class="result-facts">' +
           "<div><dt>" + esc(cat.pairingLabel) + "</dt><dd>" + esc(item.pairing) + "</dd></div>" +
           "<div><dt>칼로리(대략)</dt><dd>" + esc(kcal || "-") + " <small>참고용</small></dd></div>" +
           "<div><dt>식사 형태</dt><dd>" + esc(form || "-") + "</dd></div>" +
           (ingr ? "<div><dt>들어간 재료</dt><dd>" + esc(ingr) + "</dd></div>" : "") +
+          (flag && (flag.sugarG > 0 || flag.caffeineMg > 0 || flag.sodiumMg > 0)
+            ? "<div><dt>당류·카페인·나트륨(대략)</dt><dd>당류 " + esc(flag.sugarG) + "g · 카페인 " + esc(flag.caffeineMg) + "mg · 나트륨 " + esc(flag.sodiumMg) + "mg <small>추정</small></dd></div>"
+            : "") +
           "<div><dt>" + tasteLabel + "</dt><dd>" + esc(tags) + "</dd></div>" +
         "</dl>" +
         pairingMarkup(cat, item) +
@@ -512,11 +656,14 @@
           (confirmed
             ? '<span class="saved-badge">✓ 기록에 저장됨</span>'
             : '<button type="button" class="btn btn--primary" data-act="confirm">이걸로 결정!</button>') +
+          '<button type="button" class="btn btn--ate" data-act="ate" title="오늘 먹은 메뉴로 최근 이력에 기록">🍚 오늘 먹음</button>' +
           '<button type="button" class="btn btn--ghost" data-act="draw">다시 뽑기</button>' +
           '<button type="button" class="btn btn--card" data-act="save-card">결과 카드 저장</button>' +
           '<button type="button" class="btn btn--ghost btn--share" data-act="share">단톡방 공유하기</button>' +
         "</div>" +
-        (confirmed ? '<p class="result-card__savednote">최근 결정 기록에 저장했어요. 기록 지우기는 아래에서.</p>' : "") +
+        (confirmed
+          ? '<p class="result-card__savednote">최근 기록에 저장했어요. ‘최근 먹은 메뉴 빼기’가 켜져 있으면 ' + esc(recentWindowLabel()) + " 동안 뽑기에서 빠져요.</p>"
+          : '<p class="result-card__savednote">‘🍚 오늘 먹음’을 누르면 오늘 먹은 메뉴로 최근 이력에 기록돼요.</p>') +
       "</article>";
   }
 
@@ -752,6 +899,10 @@
     renderHistory();
     renderWeek();
     renderVote();
+    renderWeekly();
+    renderNutrition();
+    renderSituation();
+    renderPool();
     if (state.lastResult) {
       showResult(state.lastResult, {
         category: Core.categoryById(state.lastResultCategory) || category(),
@@ -770,6 +921,10 @@
     renderHistory();
     renderWeek();
     renderVote();
+    renderWeekly();
+    renderNutrition();
+    renderSituation();
+    renderPool();
     if (state.lastResult) {
       showResult(state.lastResult, {
         category: Core.categoryById(state.lastResultCategory) || category(),
@@ -806,6 +961,10 @@
     renderHistory();
     renderWeek();
     renderVote();
+    renderWeekly();
+    renderNutrition();
+    renderSituation();
+    renderPool();
     if (state.lastResult) {
       showResult(state.lastResult, {
         category: Core.categoryById(state.lastResultCategory) || category(),
@@ -927,6 +1086,25 @@
     clearLadder();
     updateUrl(item.id);
     toast(item.name + "으로 정했습니다. 기록에 남겨 뒀어요.");
+  }
+
+  /* 오늘 먹음: 뽑은 메뉴를 오늘 먹은 것으로 최근 이력에 기록합니다. */
+  function recordEaten() {
+    if (!state.lastResult) return;
+    var cat = Core.categoryById(state.lastResultCategory) || category();
+    var item = state.lastResult;
+    state.history = Core.addHistory(state.history, item, cat.id, new Date().toISOString(), MAX_HISTORY, "eaten");
+    state.confirmedKey = cat.id + ":" + item.id;
+    saveHistory();
+    renderHistory();
+    renderFavorites();
+    clearVote();
+    clearWeek();
+    clearLadder();
+    renderAll();
+    showResult(item, { category: cat, confirmed: true });
+    updateUrl(item.id);
+    toast("🍚 " + item.name + " 오늘 먹음으로 기록했어요" + (state.excludeRecent ? " · " + recentWindowLabel() + " 동안 뽑기에서 빠져요" : ""));
   }
 
   function fallbackCopy(text) {
@@ -1508,7 +1686,9 @@
      월·화·수·목·금 다섯 날을 겹치지 않게 한 번에 뽑습니다. */
   function weekPool() {
     var cat = Core.categoryById("lunch");
-    return Core.filterPool(cat.items, cat, filtersOf("lunch"), recentExcludeIds());
+    var pool = Core.filterPool(cat.items, cat, filtersOf("lunch"), recentExcludeIds(), state.dietFilters);
+    if (state.favOnly) pool = Core.favoritesOnlyPool(pool, state.favorites, "lunch");
+    return pool;
   }
 
   function renderWeek() {
@@ -1629,7 +1809,8 @@
   function weeklyStateOpts() {
     return {
       days: state.weekly.days, meal: state.weekly.meal,
-      budget: state.weekly.budget, style: state.weekly.style
+      budget: state.weekly.budget, style: state.weekly.style,
+      diet: state.dietFilters, excludeIds: recentExcludeIds()
     };
   }
 
@@ -1672,6 +1853,9 @@
     }
     var it = d.item;
     var n = Core.nutritionForMenu(it.id);
+    var found = Core.findItemAnywhere(it.id);
+    var itCat = found ? found.category.id : "lunch";
+    var wBadges = Core.dietBadgesForItem(it, { includeSodium: false });
     var photo = it.photo
       ? '<img class="weekly-day__photo" src="' + esc(it.photo) + '" alt="" width="76" height="54" loading="lazy" decoding="async">'
       : '<span class="weekly-day__photo weekly-day__photo--none" aria-hidden="true">' + esc(it.emoji || "🍽️") + "</span>";
@@ -1682,9 +1866,13 @@
         "<b>" + esc(it.name) + "</b>" +
         "<small>" + esc(it.group) + " · " + esc(Core.priceLabel(it)) + " · " + esc(Core.kcalLabel(it)) + "</small>" +
         (n ? '<small class="weekly-day__macro">단백질 ' + n[0] + "g · 탄수 " + n[1] + "g</small>" : "") +
+        (wBadges.length ? '<span class="weekly-day__badges">' + dietBadgesMarkup(wBadges) + "</span>" : "") +
       "</div>" +
-      '<button type="button" class="weekly-day__again" data-act="weekly-redraw" data-index="' + i + '"' +
-        ' aria-label="' + esc(d.day) + '요일 메뉴 다시 짜기" title="이 날만 다시 짜기">다시</button>' +
+      '<span class="weekly-day__side">' +
+        favBtn(itCat, it, "fav-btn--row") +
+        '<button type="button" class="weekly-day__again" data-act="weekly-redraw" data-index="' + i + '"' +
+          ' aria-label="' + esc(d.day) + '요일 메뉴 다시 짜기" title="이 날만 다시 짜기">다시</button>' +
+      "</span>" +
     "</li>";
   }
 
@@ -1813,16 +2001,28 @@
     }).join("");
   }
 
+  function sitPoolOpts() {
+    return { diet: state.dietFilters, excludeIds: recentExcludeIds() };
+  }
+
+  function sitPoolNow() {
+    var sit = sitCurrent();
+    if (!sit) return [];
+    return Core.situationPool(sit.id, state.sit.budget, sitPoolOpts());
+  }
+
   function sitNoteText() {
     var sit = sitCurrent();
     if (!sit) return "";
-    var pool = Core.situationPool(sit.id, state.sit.budget);
+    var pool = sitPoolNow();
     var budgetPart = state.sit.budget === "all" ? "" : " · " + sitBudgetLabelOf(state.sit.budget);
-    return (sit.desc ? sit.desc + " · " : "") + "후보 " + pool.length + "가지" + budgetPart;
+    var dietN = Core.activeDietCount(state.dietFilters);
+    return (sit.desc ? sit.desc + " · " : "") + "후보 " + pool.length + "가지" + budgetPart +
+      (dietN ? " · 식단 " + dietN : "") + (state.excludeRecent ? " · 최근 " + recentWindowLabel() + " 제외" : "");
   }
 
   function sitCandidateChipsMarkup() {
-    var pool = Core.situationPool(state.sit.id, state.sit.budget);
+    var pool = sitPoolNow();
     return pool.map(function (it) {
       var on = state.sitPick && state.sitPick.id === it.id;
       return '<button type="button" class="sit-cand' + (on ? " is-active" : "") + '"' +
@@ -1836,7 +2036,10 @@
     if (!sit || !item) return "";
     var reason = Core.situationReason(item, sit.id);
     var budget = Core.situationBudgetLabel(item);
-    var pool = Core.situationPool(sit.id, state.sit.budget);
+    var pool = sitPoolNow();
+    var sitFound = Core.findItemAnywhere(item.id);
+    var sitCatId = sitFound ? sitFound.category.id : "lunch";
+    var sitBadges = Core.dietBadgesForItem(item, { includeSodium: false });
     var photo = item.photo
       ? '<img class="sit-card__photo" src="' + esc(item.photo) + '" alt="' + esc(item.name) + ' 사진" width="640" height="420" loading="eager" decoding="async">'
       : '<span class="sit-card__photo sit-card__photo--none" aria-hidden="true">' + esc(item.emoji || "🍽️") + "</span>";
@@ -1851,6 +2054,7 @@
         '<span class="sit-card__emoji" aria-hidden="true">' + esc(item.emoji || "🍽️") + "</span>" +
         '<h4 class="sit-card__name">' + esc(item.name) + "</h4>" +
         '<p class="sit-card__meta">' + esc(item.group) + " · " + esc(Core.priceLabel(item)) + " · " + esc(Core.kcalLabel(item)) + "</p>" +
+        (sitBadges.length ? '<p class="sit-card__badges">' + dietBadgesMarkup(sitBadges) + "</p>" : "") +
       "</div>" +
       '<dl class="sit-facts">' +
         '<div class="sit-fact sit-fact--reason"><dt>추천 이유</dt><dd>' + esc(reason) + "</dd></div>" +
@@ -1862,6 +2066,7 @@
       '<div class="sit-card__actions">' +
         '<button type="button" class="btn btn--primary btn--sm" data-act="sit-again">다시 추천</button>' +
         '<button type="button" class="btn btn--ghost btn--sm" data-act="sit-copy">단톡방에 공유</button>' +
+        favBtn(sitCatId, item, "fav-btn--row") +
       "</div>" +
       '<div class="sit-candidates">' +
         '<p class="sit-candidates__title">이 상황 후보 ' + pool.length + "가지</p>" +
@@ -1878,12 +2083,16 @@
     if (!slot) return;
     var sit = sitCurrent();
     if (!sit) return;
-    var pool = Core.situationPool(sit.id, state.sit.budget);
+    var pool = sitPoolNow();
     if (!pool.length) {
       state.sitPick = null;
       state.sitText = "";
-      html(slot, '<p class="sit-empty">이 상황·예산대에 맞는 후보가 없어요. 예산대를 ‘전체’로 바꿔 보세요.</p>');
+      var emptyMsg = Core.activeDietCount(state.dietFilters)
+        ? "이 상황·예산대에 식단 필터를 더하니 맞는 후보가 없어요. 식단 필터나 예산대를 하나 풀어 보세요."
+        : "이 상황·예산대에 맞는 후보가 없어요. 예산대를 ‘전체’로 바꿔 보세요.";
+      html(slot, '<p class="sit-empty">' + esc(emptyMsg) + "</p>");
       show(slot, true);
+      renderDietFilterBar();
       return;
     }
     if (!state.sitPick || !pool.some(function (it) { return it.id === state.sitPick.id; })) {
@@ -1895,6 +2104,7 @@
     }
     html(slot, sitCardMarkup(state.sitPick));
     show(slot, true);
+    renderDietFilterBar();
   }
 
   function setSitOption(id) {
@@ -1927,14 +2137,16 @@
   function drawSituation() {
     var sit = sitCurrent();
     if (!sit) return null;
-    var pool = Core.situationPool(sit.id, state.sit.budget);
+    var pool = sitPoolNow();
     if (!pool.length) {
       renderSituation();
-      toast("이 상황·예산대에 맞는 후보가 없어요. 예산대를 ‘전체’로 바꿔 보세요");
+      toast(Core.activeDietCount(state.dietFilters)
+        ? "이 상황·예산대·식단 필터에 맞는 후보가 없어요. 필터를 하나 풀어 보세요"
+        : "이 상황·예산대에 맞는 후보가 없어요. 예산대를 ‘전체’로 바꿔 보세요");
       return null;
     }
     var prevId = state.sitPick ? state.sitPick.id : null;
-    var item = Core.situationPick(sit.id, state.sit.budget, prevId, Math.random);
+    var item = Core.situationPick(sit.id, state.sit.budget, prevId, Math.random, sitPoolOpts());
     if (!item) return null;
     if (hasTimeout()) {
       state.sitToken += 1;
@@ -1967,7 +2179,7 @@
   }
 
   function pickSituationById(id) {
-    var pool = Core.situationPool(state.sit.id, state.sit.budget);
+    var pool = sitPoolNow();
     var found = null;
     pool.forEach(function (it) { if (it.id === id) found = it; });
     if (!found) return null;
@@ -2224,12 +2436,16 @@
     var thumb = e.photo
       ? '<img class="nut-item__thumb" src="' + esc(e.photo) + '" alt="" width="56" height="42" loading="lazy" decoding="async">'
       : '<span class="nut-item__thumb nut-item__thumb--none" aria-hidden="true">' + esc(e.emoji) + "</span>";
+    var badges = Core.dietBadges(e.source, e.id, { includeSodium: true });
+    var isMenu = ["lunch", "drinks", "dinner", "late"].indexOf(e.source) > -1;
+    var menuItem = isMenu ? Core.itemById(e.source, e.id) : null;
     return '<li class="nut-item" data-uid="' + esc(e.uid) + '" data-source="' + esc(e.source) + '">' +
       thumb +
       '<div class="nut-item__main">' +
         '<div class="nut-item__top">' +
           '<span class="nut-item__name">' + esc(e.name) + "</span>" +
           '<span class="nut-badge nut-badge--' + esc(e.source) + '">' + esc(e.sourceLabel) + "</span>" +
+          (menuItem ? favBtn(e.source, menuItem, "fav-btn--row nut-item__fav") : "") +
         "</div>" +
         '<p class="nut-item__meta">' + esc(e.kcalLabel) + (e.group ? " · " + esc(e.group) : "") + (e.priceLabel ? " · " + esc(e.priceLabel) : "") + "</p>" +
         '<p class="nut-item__macros">' +
@@ -2238,6 +2454,7 @@
           '<span class="nut-macro nut-macro--f">지방 <b>' + esc(e.fat) + "g</b></span>" +
           '<span class="nut-item__unit">' + esc(e.unit) + " 기준" + (e.estimated ? " · 추정" : "") + "</span>" +
         "</p>" +
+        (badges.length ? '<p class="nut-item__badges">' + dietBadgesMarkup(badges) + "</p>" : "") +
       "</div>" +
     "</li>";
   }
@@ -2245,7 +2462,7 @@
   function nutritionOptsNow() {
     return {
       query: state.nutQuery, source: state.nutSource, kcalRange: state.nutKcal,
-      proteinMin: state.nutProtein, sort: state.nutSort
+      proteinMin: state.nutProtein, sort: state.nutSort, diet: state.dietFilters
     };
   }
 
@@ -2265,8 +2482,10 @@
     var list = nutritionResultsNow();
     var total = Core.nutritionEntries().length;
     var q = String(state.nutQuery || "").trim();
-    var filtering = !!(q || state.nutSource !== "all" || state.nutKcal !== "all" || Number(state.nutProtein));
-    txt($("nut-count"), filtering ? ("검색 결과 " + list.length + "가지 / 전체 " + total + "가지") : ("전체 " + total + "가지"));
+    var dietN = Core.activeDietCount(state.dietFilters);
+    var filtering = !!(q || state.nutSource !== "all" || state.nutKcal !== "all" || Number(state.nutProtein) || dietN);
+    txt($("nut-count"), (filtering ? ("검색 결과 " + list.length + "가지 / 전체 " + total + "가지") : ("전체 " + total + "가지")) +
+      (dietN ? " · 식단 필터 " + dietN + "개" : ""));
     if (state.nutPage < 1) state.nutPage = 1;
     var shown = list.slice(0, state.nutPage * NUT_PAGE);
     if ($("nut-list")) {
@@ -2279,6 +2498,7 @@
       show(more, list.length > shown.length);
       more.textContent = "더 보기 (" + (list.length - shown.length) + "가지 남음)";
     }
+    renderDietFilterBar();
   }
 
   function setNutFilter(field, value) {
@@ -3085,6 +3305,8 @@
     show($("nutrition-pane"), isNutrition);
     show($("situation-pane"), isSituation);
     show($("value-pane"), isValue);
+    /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
+    show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
       { el: $("app-switch-menu"), on: isMenu },
       { el: $("app-switch-brand"), on: isBrand },
@@ -3111,6 +3333,7 @@
       }
       toggleClass(b.el, "is-active", b.on);
     });
+    renderDietFilterBar();
   }
 
   /* 첫 화면 빠른 바로가기에서 섹션으로 부드럽게 이동 */
@@ -4073,6 +4296,8 @@
 
   function setExcludeRecent(on) {
     state.excludeRecent = !!on;
+    state.weeklyPlan = null;
+    state.weeklyText = "";
     clearVote();
     clearWeek();
     clearLadder();
@@ -4126,6 +4351,11 @@
     renderVoteEntry();
     var toggle = $("exclude-recent");
     if (toggle) toggle.checked = state.excludeRecent;
+    var favToggle = $("fav-only");
+    if (favToggle) favToggle.checked = !!state.favOnly;
+    var rw = $("recent-window");
+    if (rw) rw.value = state.recentWindow;
+    renderDietFilterBar();
     if (state.mode === "random") renderRandomIdle();
     renderCup();
   }
@@ -4235,6 +4465,12 @@
       startRandom();
     } else if (act === "confirm") {
       confirmPick();
+    } else if (act === "ate") {
+      recordEaten();
+    } else if (act === "dfilter") {
+      setDietRule(el.getAttribute("data-key"));
+    } else if (act === "dfilter-reset") {
+      resetDietFilters();
     } else if (act === "share") {
       shareResult();
     } else if (act === "vote") {
@@ -4504,6 +4740,11 @@
     if (prefs) {
       if (prefs.categoryId && Core.categoryById(prefs.categoryId)) state.categoryId = prefs.categoryId;
       if (typeof prefs.excludeRecent === "boolean") state.excludeRecent = prefs.excludeRecent;
+      if (prefs.recentWindow && Core.RECENT_WINDOW_OPTIONS.some(function (o) { return o.value === prefs.recentWindow; })) {
+        state.recentWindow = prefs.recentWindow;
+      }
+      if (typeof prefs.favOnly === "boolean") state.favOnly = prefs.favOnly;
+      state.dietFilters = Core.normalizeDietFilters(prefs.dietFilters);
       if (prefs.mode === "cup") state.mode = "cup";
       DATA.categories.forEach(function (c) {
         state.filters[c.id] = sanitizeFilters(c, prefs.filters && prefs.filters[c.id]);
@@ -4533,6 +4774,15 @@
     if (toggle && toggle.addEventListener) {
       toggle.addEventListener("change", function () { setExcludeRecent(toggle.checked); });
     }
+    var favToggle = $("fav-only");
+    if (favToggle && favToggle.addEventListener) {
+      favToggle.addEventListener("change", function () { setFavOnly(favToggle.checked); });
+    }
+    var rwSel = $("recent-window");
+    if (rwSel && rwSel.addEventListener) {
+      rwSel.addEventListener("change", function () { setRecentWindow(rwSel.value); });
+    }
+    if (rwSel) rwSel.value = state.recentWindow;
 
     renderAll();
 
@@ -4575,6 +4825,15 @@
     resetFilters: resetFilters,
     setMode: setMode,
     setExcludeRecent: setExcludeRecent,
+    setRecentWindow: setRecentWindow,
+    setFavOnly: setFavOnly,
+    setDietRule: setDietRule,
+    resetDietFilters: resetDietFilters,
+    renderDietFilterBar: renderDietFilterBar,
+    dietBadgesMarkup: dietBadgesMarkup,
+    recentExcludeIds: recentExcludeIds,
+    recordEaten: recordEaten,
+    sitPoolNow: sitPoolNow,
     currentPool: currentPool,
     startRandom: startRandom,
     confirmPick: confirmPick,

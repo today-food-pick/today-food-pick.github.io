@@ -5302,6 +5302,140 @@ button { font: inherit; color: inherit; }
   .diet-filter__btn { padding: .2rem .58rem; font-size: .76rem; }
 }
 
+
+/* ============================================================
+   식단·알레르기 필터 & 당류·카페인·나트륨 뱃지 & 최근 먹은 메뉴/찜 필터
+   ============================================================ */
+.dfilter {
+  min-width: 0;
+  margin: 10px 0 14px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--mint-line);
+  border-radius: 16px;
+  background: linear-gradient(150deg, #fffdf8 0%, var(--surface) 100%);
+  box-shadow: var(--shadow-sm);
+}
+.dfilter[hidden] { display: none; }
+.dfilter__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.dfilter__titles { min-width: 0; }
+.dfilter__title { margin: 0; color: var(--ink); font-size: .92rem; font-weight: 850; letter-spacing: -.01em; }
+.dfilter__lead { margin: 2px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.45; word-break: keep-all; }
+.dfilter__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; min-width: 0; }
+.dfilter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  min-width: 0;
+  padding: .28rem .68rem;
+  border: 1.5px dashed var(--mint-line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .15s ease, background .15s ease, transform .15s var(--spring);
+}
+.dfilter-chip:hover { border-color: var(--mint); background: var(--mint-soft); }
+.dfilter-chip:active { transform: scale(.96); }
+.dfilter-chip.is-active {
+  border-style: solid;
+  border-color: var(--mint);
+  background: var(--mint-soft);
+  color: var(--mint-ink);
+  box-shadow: 0 2px 0 0 color-mix(in srgb, var(--mint) 55%, transparent);
+}
+.dfilter-chip__emoji { font-size: .86rem; }
+.dfilter__note { margin: 7px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.4; word-break: keep-all; }
+
+.filter-switches { display: flex; flex-direction: column; gap: 8px; flex: 1 1 260px; min-width: 0; }
+.filter-switches .switch { flex: 0 0 auto; }
+.switch--fav input:checked { background: linear-gradient(120deg, var(--accent), var(--accent-deep)); }
+.pool-info { flex-wrap: wrap; justify-content: flex-end; }
+.recent-window {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: .72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.recent-window select {
+  max-width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: .76rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.diet-badges { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; min-width: 0; }
+.diet-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: .12rem .5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: .68rem;
+  font-weight: 850;
+  line-height: 1.35;
+  white-space: nowrap;
+  word-break: keep-all;
+}
+.diet-badge small { font-size: .62rem; font-weight: 700; opacity: .85; }
+.diet-badge--sugar { background: #fff0f6; color: #ad2d5e; border-color: #ffc8dd; }
+.diet-badge--caffeine, .diet-badge--caffeine-mid { background: var(--lav-soft); color: var(--lav-ink); border-color: var(--lav-line); }
+.diet-badge--sodium { background: var(--butter); color: var(--butter-ink); border-color: #ffe7a3; }
+
+.result-card__badges { margin: 8px 0 0; text-align: center; }
+.result-pairing__badges { margin: 5px 0 0; text-align: center; }
+.sit-card__badges { margin: 6px 0 0; }
+.weekly-day__badges { margin-top: 3px; }
+.weekly-day__side { display: inline-flex; align-items: center; gap: 4px; }
+.nut-item__badges { margin: 5px 0 0; }
+.nut-item__fav { margin-left: auto; align-self: center; flex: none; width: 30px; height: 30px; font-size: .82rem; }
+
+.result-card__actions .btn--ate { flex: 1 1 120px; }
+.btn--ate {
+  border: 1.5px solid var(--mint-line);
+  background: var(--mint-soft);
+  color: var(--mint-ink);
+  font-weight: 800;
+}
+.btn--ate:hover {
+  border-color: var(--mint);
+  background: #dff7ea;
+  color: var(--mint-ink);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+@media (max-width: 420px) {
+  .dfilter { padding: 10px 10px; }
+  .dfilter-chip { min-height: 32px; padding: .24rem .56rem; font-size: .74rem; }
+  .pool-info { width: 100%; justify-content: space-between; gap: 6px 8px; }
+  .recent-window { font-size: .7rem; }
+  .recent-window select { height: 30px; font-size: .72rem; }
+  .diet-badge { font-size: .64rem; padding: .1rem .44rem; }
+}
+
 /* ============================================================
    🎄 XMAS SEASON 2026 — 크리스마스·연말 시즌 에디션 (2026-12-26까지 한정)
    12/27 원복: 이 블록 전체를 삭제하면 원래 파스텔 화면으로 돌아갑니다.
