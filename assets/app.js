@@ -93,6 +93,15 @@
     nutProtein: 0,
     nutSort: "default",
     nutPage: 1,
+    sit: { id: "late-light", budget: "all" },
+    sitPick: null,
+    sitText: "",
+    sitRolling: false,
+    sitToken: 0,
+    val: { min: 15000, minInput: "15000", group: "all", mode: "delivery" },
+    valPickId: null,
+    valText: "",
+    valShowAll: false,
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -1768,6 +1777,437 @@
     renderWeekly();
   }
 
+  /* ---------- 상황별 추천 (야식·해장·비 오는 날·한파·혼밥) ----------
+     상황 칩과 예산대를 고르고 1-tap으로 뽑으면 추천 이유·칼로리·예산대를
+     보여 줍니다. 다시 추천/후보 칩을 누르면 바로 다른 메뉴로 바뀝니다. */
+  function sitCurrent() {
+    return Core.situationById(state.sit.id) || Core.situationList()[0] || null;
+  }
+
+  function sitBudgetLabelOf(value) {
+    var found = "";
+    Core.SIT_BUDGETS.forEach(function (o) { if (o.value === value) found = o.label; });
+    return found;
+  }
+
+  function sitChipsMarkup() {
+    return Core.situationGroups().map(function (g) {
+      var chips = (g.situations || []).map(function (s) {
+        var on = s.id === state.sit.id;
+        return '<button type="button" class="sit-chip' + (on ? " is-active" : "") + '"' +
+          ' data-act="sit-option" data-value="' + esc(s.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+          (s.emoji ? '<span class="sit-chip__emoji" aria-hidden="true">' + s.emoji + "</span>" : "") + esc(s.label) + "</button>";
+      }).join("");
+      return '<div class="sit-row">' +
+        '<span class="sit-row__label">' + esc(g.label) + "</span>" +
+        '<div class="sit-chips" role="group" aria-label="' + esc(g.label) + ' 상황">' + chips + "</div>" +
+      "</div>";
+    }).join("");
+  }
+
+  function sitBudgetMarkup() {
+    return Core.SIT_BUDGETS.map(function (o) {
+      var on = o.value === state.sit.budget;
+      return '<button type="button" class="sit-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="sit-budget" data-value="' + esc(o.value) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(o.label) + "</button>";
+    }).join("");
+  }
+
+  function sitNoteText() {
+    var sit = sitCurrent();
+    if (!sit) return "";
+    var pool = Core.situationPool(sit.id, state.sit.budget);
+    var budgetPart = state.sit.budget === "all" ? "" : " · " + sitBudgetLabelOf(state.sit.budget);
+    return (sit.desc ? sit.desc + " · " : "") + "후보 " + pool.length + "가지" + budgetPart;
+  }
+
+  function sitCandidateChipsMarkup() {
+    var pool = Core.situationPool(state.sit.id, state.sit.budget);
+    return pool.map(function (it) {
+      var on = state.sitPick && state.sitPick.id === it.id;
+      return '<button type="button" class="sit-cand' + (on ? " is-active" : "") + '"' +
+        ' data-act="sit-pick" data-id="' + esc(it.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        esc(it.name) + "</button>";
+    }).join("");
+  }
+
+  function sitCardMarkup(item) {
+    var sit = sitCurrent();
+    if (!sit || !item) return "";
+    var reason = Core.situationReason(item, sit.id);
+    var budget = Core.situationBudgetLabel(item);
+    var pool = Core.situationPool(sit.id, state.sit.budget);
+    var photo = item.photo
+      ? '<img class="sit-card__photo" src="' + esc(item.photo) + '" alt="' + esc(item.name) + ' 사진" width="640" height="420" loading="eager" decoding="async">'
+      : '<span class="sit-card__photo sit-card__photo--none" aria-hidden="true">' + esc(item.emoji || "🍽️") + "</span>";
+    return '<article class="sit-card" data-id="' + esc(item.id) + '">' +
+      '<div class="sit-card__head">' +
+        '<p class="sit-card__kicker">' + esc(sit.kicker || sit.label) + " 추천</p>" +
+        '<span class="sit-pill">' + esc(sit.label) + "</span>" +
+        '<button type="button" class="linkbtn" data-act="sit-close">닫기</button>' +
+      "</div>" +
+      photo +
+      '<div class="sit-card__title">' +
+        '<span class="sit-card__emoji" aria-hidden="true">' + esc(item.emoji || "🍽️") + "</span>" +
+        '<h4 class="sit-card__name">' + esc(item.name) + "</h4>" +
+        '<p class="sit-card__meta">' + esc(item.group) + " · " + esc(Core.priceLabel(item)) + " · " + esc(Core.kcalLabel(item)) + "</p>" +
+      "</div>" +
+      '<dl class="sit-facts">' +
+        '<div class="sit-fact sit-fact--reason"><dt>추천 이유</dt><dd>' + esc(reason) + "</dd></div>" +
+        '<div class="sit-fact"><dt>칼로리</dt><dd>' + esc(Core.kcalLabel(item) || "-") + "</dd><small>1인분 기준 · 대략</small></div>" +
+        '<div class="sit-fact"><dt>예산대</dt><dd>' + esc(budget || "-") + "</dd><small>" + esc(Core.priceLabel(item)) + "</small></div>" +
+      "</dl>" +
+      (sit.tip ? '<p class="sit-card__tip"><b>팁</b> ' + esc(sit.tip) + "</p>" : "") +
+      '<pre class="sit-card__preview" id="sit-preview" aria-label="복사할 문구">' + esc(state.sitText) + "</pre>" +
+      '<div class="sit-card__actions">' +
+        '<button type="button" class="btn btn--primary btn--sm" data-act="sit-again">다시 추천</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="sit-copy">단톡방에 공유</button>' +
+      "</div>" +
+      '<div class="sit-candidates">' +
+        '<p class="sit-candidates__title">이 상황 후보 ' + pool.length + "가지</p>" +
+        '<div class="sit-candidates__list">' + sitCandidateChipsMarkup() + "</div>" +
+      "</div>" +
+    "</article>";
+  }
+
+  function renderSituation() {
+    if ($("sit-groups")) html($("sit-groups"), sitChipsMarkup());
+    if ($("sit-budget")) html($("sit-budget"), sitBudgetMarkup());
+    txt($("sit-note"), sitNoteText());
+    var slot = $("sit-slot");
+    if (!slot) return;
+    var sit = sitCurrent();
+    if (!sit) return;
+    var pool = Core.situationPool(sit.id, state.sit.budget);
+    if (!pool.length) {
+      state.sitPick = null;
+      state.sitText = "";
+      html(slot, '<p class="sit-empty">이 상황·예산대에 맞는 후보가 없어요. 예산대를 ‘전체’로 바꿔 보세요.</p>');
+      show(slot, true);
+      return;
+    }
+    if (!state.sitPick || !pool.some(function (it) { return it.id === state.sitPick.id; })) {
+      state.sitPick = null;
+      state.sitText = "";
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    html(slot, sitCardMarkup(state.sitPick));
+    show(slot, true);
+  }
+
+  function setSitOption(id) {
+    if (!Core.situationById(id) || state.sit.id === id) return;
+    state.sit.id = id;
+    state.sitPick = null;
+    state.sitText = "";
+    renderSituation();
+  }
+
+  function setSitBudget(value) {
+    var ok = Core.SIT_BUDGETS.some(function (o) { return o.value === value; });
+    if (!ok || state.sit.budget === value) return;
+    state.sit.budget = value;
+    renderSituation();
+  }
+
+  function landSituation(item) {
+    state.sitRolling = false;
+    var btn = $("sit-draw-btn");
+    if (btn) btn.disabled = false;
+    state.sitPick = item;
+    state.sitText = Core.situationShareText(item, state.sit.id, SITE_URL);
+    renderSituation();
+    var sit = sitCurrent();
+    toast((sit ? sit.label + " 추천: " : "추천: ") + (item ? item.name : ""));
+    return item;
+  }
+
+  function drawSituation() {
+    var sit = sitCurrent();
+    if (!sit) return null;
+    var pool = Core.situationPool(sit.id, state.sit.budget);
+    if (!pool.length) {
+      renderSituation();
+      toast("이 상황·예산대에 맞는 후보가 없어요. 예산대를 ‘전체’로 바꿔 보세요");
+      return null;
+    }
+    var prevId = state.sitPick ? state.sitPick.id : null;
+    var item = Core.situationPick(sit.id, state.sit.budget, prevId, Math.random);
+    if (!item) return null;
+    if (hasTimeout()) {
+      state.sitToken += 1;
+      state.sitRolling = true;
+      var btn = $("sit-draw-btn");
+      if (btn) btn.disabled = true;
+      var token = state.sitToken;
+      var frames = 8;
+      var i = 0;
+      function tick() {
+        if (token !== state.sitToken) return;
+        var slot = $("sit-slot");
+        if (i < frames) {
+          var roll = pool[Math.floor(Math.random() * pool.length)];
+          if (slot) {
+            html(slot, '<div class="sit-rolling" role="status"><span aria-hidden="true">' + esc(roll.emoji || "🍽️") + "</span> " + esc(roll.name) + "…</div>");
+            show(slot, true);
+          }
+          i += 1;
+          window.setTimeout(tick, 35 + Math.pow(i / frames, 2) * 125);
+        } else {
+          landSituation(item);
+        }
+      }
+      tick();
+      return item;
+    }
+    landSituation(item);
+    return item;
+  }
+
+  function pickSituationById(id) {
+    var pool = Core.situationPool(state.sit.id, state.sit.budget);
+    var found = null;
+    pool.forEach(function (it) { if (it.id === id) found = it; });
+    if (!found) return null;
+    return landSituation(found);
+  }
+
+  function copySituation() {
+    if (!state.sitPick || !state.sitText) {
+      toast("먼저 상황에 맞게 뽑아 주세요");
+      return;
+    }
+    copyToClipboard(state.sitText,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  function clearSituation() {
+    if (!state.sitPick && !state.sitText) return;
+    state.sitPick = null;
+    state.sitText = "";
+    renderSituation();
+  }
+
+  /* ---------- 1인분 가성비 배달·포장 조합기 ----------
+     최소주문금액(12,000~18,000원 + 직접 입력)과 종류·주문 방식을 고르면
+     VALUE_DATA 조합 32가지를 계산해 '최소금액 충족/딱 맞음/조금 더 담기'로
+     정렬하고, 한 조합을 골라 구성·총액·칼로리·다음 날 남은 음식 팁을 보여 줍니다. */
+  var VAL_PAGE = 6;
+
+  function valOptsNow() {
+    return { min: state.val.min, group: state.val.group, mode: state.val.mode };
+  }
+
+  function valRowsNow() {
+    return Core.valueRows(valOptsNow());
+  }
+
+  function valChipsMarkup(act, list, current) {
+    return list.map(function (o) {
+      var on = String(current) === String(o.value);
+      return '<button type="button" class="val-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="' + act + '" data-value="' + esc(o.value) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        esc(o.label) + "</button>";
+    }).join("");
+  }
+
+  function valItemMarkup(row) {
+    var c = row.combo;
+    var pickup = row.mode === "pickup";
+    var pill = pickup
+      ? '<span class="val-pill val-pill--pickup">🥡 ' + esc(row.pickup.label) + "</span>"
+      : '<span class="val-pill val-pill--' + esc(row.fit.status) + '">' + esc(row.fit.label) + "</span>";
+    var meta = pickup
+      ? ("배달 " + Core.comma(row.min) + "원 기준 총 예상 " + Core.comma(row.totals.mid) + "원 · " + row.kcalLabel)
+      : (Core.comma(row.totals.min) + "~" + Core.comma(row.totals.max) + "원 · " + row.fit.sub + " · " + row.kcalLabel);
+    var on = state.valPickId === row.id;
+    return '<li class="val-item' + (on ? " is-active" : "") + '" data-id="' + esc(row.id) + '">' +
+      '<button type="button" class="val-item__btn" data-act="val-open" data-id="' + esc(row.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span class="val-item__top"><span class="val-badge">' + esc(Core.valueGroupLabel(c.group)) + "</span>" + pill + "</span>" +
+        '<b class="val-item__name">' + esc(c.name) + "</b>" +
+        '<span class="val-item__meta">' + esc(meta) + "</span>" +
+      "</button>" +
+    "</li>";
+  }
+
+  function valCardMarkup(row) {
+    var c = row.combo;
+    var pickup = row.mode === "pickup";
+    var parts = (c.parts || []).map(function (p) {
+      return '<li class="val-part"><span class="val-part__role">' + esc(p.role) + "</span>" +
+        '<span class="val-part__name">' + esc(p.name) + "</span>" +
+        '<span class="val-part__price">' + Core.comma(p.price[0]) + "~" + Core.comma(p.price[1]) + "원</span></li>";
+    }).join("");
+    var verdict = pickup
+      ? '<div class="val-verdict val-verdict--pickup"><b>🥡 포장이면 ' + esc(row.pickup.label) + "</b><span>" + esc(row.pickup.sub) + "</span></div>"
+      : '<div class="val-verdict val-verdict--' + esc(row.fit.status) + '"><b>🛵 최소주문 ' + Core.comma(row.min) + "원 기준 · " + esc(row.fit.label) + "</b><span>" + esc(row.fit.sub) + "</span></div>";
+    return '<article class="val-card" data-id="' + esc(row.id) + '">' +
+      '<div class="val-card__head">' +
+        '<p class="val-card__kicker">🍽️ 1인분 가성비 조합</p>' +
+        '<span class="val-badge">' + esc(Core.valueGroupLabel(c.group)) + "</span>" +
+        '<button type="button" class="linkbtn" data-act="val-close">닫기</button>' +
+      "</div>" +
+      '<h4 class="val-card__name">' + esc(c.name) + "</h4>" +
+      verdict +
+      '<ul class="val-parts">' + parts + "</ul>" +
+      '<dl class="val-facts">' +
+        '<div><dt>총 예상</dt><dd>' + Core.comma(row.totals.min) + "~" + Core.comma(row.totals.max) + "원</dd><small>평균 " + Core.comma(row.totals.mid) + "원</small></div>" +
+        '<div><dt>칼로리</dt><dd>' + esc(row.kcalLabel || "-") + "</dd><small>1인분 기준 · 대략</small></div>" +
+        '<div><dt>' + (pickup ? "포장 메인만" : "배달 최소주문") + "</dt><dd>" + (pickup ? esc(row.pickup.label.replace("메인만 ", "")) : Core.comma(row.min) + "원") + "</dd><small>" + esc(pickup ? "최소주문금액 없음" : row.fit.sub) + "</small></div>" +
+      "</dl>" +
+      '<p class="val-card__why">' + esc(c.why || "") + "</p>" +
+      (c.leftover ? '<div class="val-tip val-tip--leftover"><b>다음 날 남은 음식 활용 팁</b><p>' + esc(c.leftover) + "</p></div>" : "") +
+      (c.pickup ? '<div class="val-tip val-tip--pickup"><b>포장 팁</b><p>' + esc(c.pickup) + "</p></div>" : "") +
+      '<pre class="val-card__preview" id="val-preview" aria-label="복사할 문구">' + esc(state.valText) + "</pre>" +
+      '<div class="val-card__actions">' +
+        '<button type="button" class="btn btn--primary btn--sm" data-act="val-draw">최소금액에 맞게 다시 뽑기</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="val-copy">단톡방에 공유</button>' +
+      "</div>" +
+    "</article>";
+  }
+
+  function renderValue() {
+    if ($("val-min")) html($("val-min"), valChipsMarkup("val-min", Core.valueMinOptions(), state.val.min));
+    if ($("val-group")) {
+      html($("val-group"), valChipsMarkup("val-group", Core.valueGroups().map(function (g) {
+        return { value: g.id, label: g.label };
+      }), state.val.group));
+    }
+    if ($("val-mode")) html($("val-mode"), valChipsMarkup("val-mode", Core.valueModes(), state.val.mode));
+    var input = $("val-min-input");
+    if (input && (typeof document === "undefined" || document.activeElement !== input) &&
+        String(input.value) !== String(state.val.minInput)) {
+      input.value = state.val.minInput;
+    }
+    var hint = $("val-min-hint");
+    var valid = Core.valueMinValid(state.val.minInput);
+    if (hint) {
+      hint.textContent = valid ? "8,000~40,000원 사이" : "8,000~40,000원 사이로 입력해 주세요";
+      toggleClass(hint, "is-error", !valid);
+    }
+    var res = valRowsNow();
+    var sum = Core.valueSummary(res);
+    var cnt = $("val-count");
+    if (cnt) {
+      if (state.val.mode === "pickup") {
+        cnt.textContent = "포장은 최소주문금액이 없어요. 메인만 담으면 더 저렴 — 메인 가격이 낮은 순으로 " + res.rows.length + "가지";
+      } else {
+        cnt.textContent = Core.comma(state.val.min) + "원 기준 · 최소금액을 채우는 조합 " + sum.eligible + "가지 / 전체 " + sum.total + "가지 (딱 맞음 " + sum.exact + ")";
+      }
+    }
+    var list = $("val-list");
+    if (list) {
+      var shown = state.valShowAll ? res.rows : res.rows.slice(0, VAL_PAGE);
+      html(list, res.rows.length
+        ? shown.map(valItemMarkup).join("")
+        : '<li class="val-empty">이 조건에 맞는 조합이 없어요. 금액을 낮추거나 종류를 ‘전체’로 바꿔 보세요.</li>');
+    }
+    var more = $("val-more");
+    if (more) {
+      var rest = res.rows.length - Math.min(VAL_PAGE, res.rows.length);
+      show(more, rest > 0);
+      more.textContent = state.valShowAll ? "접기" : ("더 보기 (" + rest + "가지 남음)");
+      more.setAttribute("aria-expanded", state.valShowAll ? "true" : "false");
+    }
+    var slot = $("val-slot");
+    if (!slot) return;
+    if (!state.valPickId) {
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    var row = null;
+    res.rows.forEach(function (r) { if (r.id === state.valPickId) row = r; });
+    if (!row) {
+      state.valPickId = null;
+      state.valText = "";
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    state.valText = Core.valueComboText(row, SITE_URL);
+    html(slot, valCardMarkup(row));
+    show(slot, true);
+  }
+
+  function setValOption(field, value) {
+    if (field === "min") {
+      var n = Core.valueParseMin(value);
+      if (n == null) return;
+      state.val.min = n;
+      state.val.minInput = String(n);
+    } else if (field === "group") {
+      var okGroup = Core.valueGroups().some(function (g) { return g.id === value; });
+      if (!okGroup) return;
+      state.val.group = value;
+    } else if (field === "mode") {
+      var okMode = Core.valueModes().some(function (m) { return m.value === value; });
+      if (!okMode) return;
+      state.val.mode = value;
+    } else return;
+    renderValue();
+  }
+
+  function setValMinInput(raw) {
+    state.val.minInput = String(raw == null ? "" : raw).replace(/[^0-9]/g, "").slice(0, 6);
+    if (Core.valueMinValid(state.val.minInput)) {
+      state.val.min = Core.valueParseMin(state.val.minInput);
+    }
+    renderValue();
+  }
+
+  function drawValue() {
+    var res = valRowsNow();
+    if (!res.eligible.length) {
+      renderValue();
+      toast("조건에 맞는 조합이 없어요. 금액을 낮추거나 종류를 ‘전체’로 바꿔 보세요");
+      return null;
+    }
+    var row = Core.valuePick(valOptsNow(), state.valPickId, Math.random);
+    if (!row) return null;
+    state.valPickId = row.id;
+    state.valText = Core.valueComboText(row, SITE_URL);
+    renderValue();
+    toast(row.combo.name + " · " + row.fit.label);
+    return row;
+  }
+
+  function openValueCombo(id) {
+    var res = valRowsNow();
+    var row = null;
+    res.rows.forEach(function (r) { if (r.id === id) row = r; });
+    if (!row) return null;
+    state.valPickId = row.id;
+    state.valText = Core.valueComboText(row, SITE_URL);
+    renderValue();
+    return row;
+  }
+
+  function copyValue() {
+    if (!state.valPickId || !state.valText) {
+      toast("먼저 조합을 뽑거나 목록에서 하나 골라 주세요");
+      return;
+    }
+    copyToClipboard(state.valText,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  function closeValueCard() {
+    if (!state.valPickId && !state.valText) return;
+    state.valPickId = null;
+    state.valText = "";
+    renderValue();
+  }
+
+  function toggleValueMore() {
+    state.valShowAll = !state.valShowAll;
+    renderValue();
+  }
+
   /* ---------- 음식 칼로리·단백질·탄수화물 사전/검색 ----------
      273종 메뉴 + 다이어트·고단백 35종 + 브랜드·편의점 38종을 한 목록에서
      음식명·카테고리·칼로리 범위로 바로 거르고 고단백 순 등으로 정렬합니다. */
@@ -2635,12 +3075,16 @@
     var isDiet = state.appMode === "diet";
     var isWeekly = state.appMode === "weekly";
     var isNutrition = state.appMode === "nutrition";
+    var isSituation = state.appMode === "situation";
+    var isValue = state.appMode === "value";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
     show($("diet-pane"), isDiet);
     show($("weekly-pane"), isWeekly);
     show($("nutrition-pane"), isNutrition);
+    show($("situation-pane"), isSituation);
+    show($("value-pane"), isValue);
     var btns = [
       { el: $("app-switch-menu"), on: isMenu },
       { el: $("app-switch-brand"), on: isBrand },
@@ -2648,12 +3092,16 @@
       { el: $("app-switch-diet"), on: isDiet },
       { el: $("app-switch-weekly"), on: isWeekly },
       { el: $("app-switch-nutrition"), on: isNutrition },
+      { el: $("app-switch-situation"), on: isSituation },
+      { el: $("app-switch-value"), on: isValue },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
       { el: $("quick-diet"), on: isDiet },
       { el: $("quick-weekly"), on: isWeekly },
-      { el: $("quick-nutrition"), on: isNutrition }
+      { el: $("quick-nutrition"), on: isNutrition },
+      { el: $("quick-situation"), on: isSituation },
+      { el: $("quick-value"), on: isValue }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -2684,7 +3132,8 @@
 
   function setAppMode(mode) {
     state.appMode = (mode === "brand" || mode === "fridge" || mode === "diet" ||
-      mode === "weekly" || mode === "nutrition") ? mode : "menu";
+      mode === "weekly" || mode === "nutrition" ||
+      mode === "situation" || mode === "value") ? mode : "menu";
     renderAppMode();
     if (state.appMode === "brand") {
       renderBrand();
@@ -2699,6 +3148,10 @@
       renderWeekly();
     } else if (state.appMode === "nutrition") {
       renderNutrition();
+    } else if (state.appMode === "situation") {
+      renderSituation();
+    } else if (state.appMode === "value") {
+      renderValue();
     }
   }
 
@@ -3664,6 +4117,8 @@
     renderWeek();
     renderWeekly();
     renderNutrition();
+    renderSituation();
+    renderValue();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -3850,6 +4305,30 @@
       moreNutrition();
     } else if (act === "nut-reset") {
       resetNutrition();
+    } else if (act === "sit-option") {
+      setSitOption(el.getAttribute("data-value"));
+    } else if (act === "sit-budget") {
+      setSitBudget(el.getAttribute("data-value"));
+    } else if (act === "sit-draw" || act === "sit-again") {
+      drawSituation();
+    } else if (act === "sit-pick") {
+      pickSituationById(el.getAttribute("data-id"));
+    } else if (act === "sit-copy") {
+      copySituation();
+    } else if (act === "sit-close") {
+      clearSituation();
+    } else if (act === "val-min" || act === "val-group" || act === "val-mode") {
+      setValOption(act.slice(4), el.getAttribute("data-value"));
+    } else if (act === "val-draw") {
+      drawValue();
+    } else if (act === "val-open") {
+      openValueCombo(el.getAttribute("data-id"));
+    } else if (act === "val-more") {
+      toggleValueMore();
+    } else if (act === "val-copy") {
+      copyValue();
+    } else if (act === "val-close") {
+      closeValueCard();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -3943,6 +4422,7 @@
       state.nutPage = 1;
       renderNutrition();
     }
+    else if (act === "val-min-input") setValMinInput(el.value);
   }
 
   /* 숫자를 입력하는 동안에도 계산 결과가 바로 바뀌도록 */
@@ -3959,6 +4439,7 @@
       state.nutPage = 1;
       renderNutrition();
     }
+    else if (act === "val-min-input") setValMinInput(event.target.value);
   }
 
   /* 사다리 출발 칸은 Enter·스페이스로도 태울 수 있게 */
@@ -4152,6 +4633,27 @@
     resetNutrition: resetNutrition,
     moreNutrition: moreNutrition,
     NUT_PAGE: NUT_PAGE,
+    renderSituation: renderSituation,
+    setSitOption: setSitOption,
+    setSitBudget: setSitBudget,
+    drawSituation: drawSituation,
+    pickSituationById: pickSituationById,
+    copySituation: copySituation,
+    clearSituation: clearSituation,
+    sitCardMarkup: sitCardMarkup,
+    sitChipsMarkup: sitChipsMarkup,
+    renderValue: renderValue,
+    valRowsNow: valRowsNow,
+    valItemMarkup: valItemMarkup,
+    valCardMarkup: valCardMarkup,
+    setValOption: setValOption,
+    setValMinInput: setValMinInput,
+    drawValue: drawValue,
+    openValueCombo: openValueCombo,
+    copyValue: copyValue,
+    closeValueCard: closeValueCard,
+    toggleValueMore: toggleValueMore,
+    VAL_PAGE: VAL_PAGE,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,

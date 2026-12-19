@@ -28,7 +28,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=33">
+<link rel="stylesheet" href="assets/style.css?v=34">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -158,6 +158,7 @@
         <li><a href="#course">모임·회식 2차·3차 풀코스·투표 링크</a></li>
         <li><a href="#diet">다이어트·칼로리 계산</a></li>
         <li><a href="#weekly-nutrition">주간 식단·칼로리 사전</a></li>
+        <li><a href="#situation-value">상황별 추천·1인분 가성비</a></li>
         <li><a href="#guide-faq">가이드 FAQ</a></li>
       </ul>
     </nav>
@@ -744,10 +745,51 @@
       </div>
     </section>
 
-    <!-- ===================== 12. 가이드 FAQ ===================== -->
+    <!-- ===================== 12. 상황별 추천 · 1인분 가성비 ===================== -->
+    <section class="section" id="situation-value" aria-labelledby="situation-value-title">
+      <div class="card prose">
+        <h2 id="situation-value-title">12. 상황별 추천과 1인분 가성비 배달·포장 조합</h2>
+        <p>
+          메뉴를 고를 때는 ‘무엇이 땡기나’보다 <strong>지금 상황</strong>이 먼저 정해 주는 경우가 많습니다.
+          배달 앱을 열면 또 <strong>최소주문금액</strong> 앞에서 사이드를 억지로 얹게 되고요.
+          <a href="index.html#app">메뉴 뽑기</a> 위의 <strong>상황별 추천</strong>과 <strong>1인분 가성비</strong> 탭이 이 두 가지를 따로 풀어 줍니다.
+        </p>
+        <h3>상황별 추천 7가지</h3>
+        <ul>
+          <li><strong>야식</strong> — 가벼운 야식(죽·오차즈케·우동·물만두·쥐포구이처럼 1인분 700kcal 이하 위주 15가지)과 헤비 야식(치킨·피자·족발·곱창·닭발처럼 양이 넉넉한 22가지)을 나눴습니다.</li>
+          <li><strong>해장</strong> — 얼큰 국물(육개장·짬뽕·김치찌개·순두부·알탕·마라탕 등 16가지)과 담백 해장(설렁탕·갈비탕·북엇국·콩나물국밥·쌀국수·전복죽 등 14가지)으로 갈라 봅니다.</li>
+          <li><strong>비 오는 날</strong> — 해물파전·김치전·모둠전 같은 부침개와 칼국수·잔치국수·우동·라멘·짬뽕 같은 국물·면 28가지입니다.</li>
+          <li><strong>한파·추운 날</strong> — 김치찌개·부대찌개·감자탕·샤브샤브·곱창전골 같은 찌개·전골과 라멘·우동 27가지입니다.</li>
+          <li><strong>혼밥·간편식</strong> — 김밥·컵밥·토스트·편의점 도시락·컵라면·냉동만두부터 혼자 먹기 좋은 덮밥·국밥 30가지입니다.</li>
+        </ul>
+        <p>
+          예산대 칩(전체 / 1만 원 이하 / 1~2만 원 / 2만 원 이상)은 1인분 가격 범위의 중간값으로 나눕니다.
+          ‘상황에 맞게 뽑기’를 누르면 추천 이유(상황 설명 + 메뉴 태그), 1인분 대략 칼로리, 예산대와 가격 범위가 카드에 나오고,
+          ‘다시 추천’은 직전 메뉴를 피해 같은 상황 후보 중에서 다시 고릅니다. 아래 후보 칩을 눌러 직접 고를 수도 있습니다.
+        </p>
+        <h3>1인분 가성비 조합 계산</h3>
+        <p>
+          배달 최소주문금액 칩은 12,000원·15,000원·18,000원이고, 8,000~40,000원 사이는 직접 입력할 수 있습니다.
+          종류는 전체·치킨·튀김·중식·분식·한식·일식·패스트푸드 6갈래이며, 각 조합은 <strong>메인 + 사이드·음료</strong>로 꽉 차게 구성했습니다.
+          조합 가격 범위를 더해 중간값을 내고 최소주문금액과 비교해 <strong>딱 맞음</strong>(±1,000원), <strong>최소금액 충족</strong>(예상 초과액),
+          <strong>조금 더 담기</strong>(최소금액까지 모자란 금액), <strong>최소금액 부족</strong>으로 표시한 뒤 가까운 순으로 정렬합니다.
+        </p>
+        <ul>
+          <li><strong>배달</strong> — 최소주문금액을 채우는 조합을 위에서부터 보여 주고, ‘최소금액에 맞는 조합 뽑기’로 상위 5개 중 하나를 골라 줍니다.</li>
+          <li><strong>포장</strong> — 포장은 최소주문금액이 없어 메인만 담아도 됩니다. 메인만의 가격과 사이드·음료를 뺀 아끼는 금액을 보여 주고, 메인 가격이 낮은 순으로 정렬합니다.</li>
+          <li><strong>다음 날 남은 음식 활용 팁</strong> — 치킨은 치킨볶음밥, 짜장면은 물 2큰술 넣고 약불로 데우기, 떡볶이 소스에 밥·치즈 볶음, 초밥·연어덮밥은 생선이라 다음 날 남기지 않기처럼 조합마다 한 줄씩 적어 두었습니다.</li>
+        </ul>
+        <p>
+          가격은 2026년 서울·수도권 배달 앱 기준의 대략적인 범위라 배달비·쿠폰·가게 할인에 따라 최소주문금액과 결제액이 달라집니다.
+          주문 전에 장바구니에서 한 번 확인하고, 상온에 2시간 넘게 둔 음식은 버리고 남긴 음식은 바로 냉장 보관해 다음 날 안에 데워 드세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 13. 가이드 FAQ ===================== -->
     <section class="section" id="guide-faq" aria-labelledby="guide-faq-title">
       <div class="card prose">
-        <h2 id="guide-faq-title">12. 가이드 자주 묻는 질문</h2>
+        <h2 id="guide-faq-title">13. 가이드 자주 묻는 질문</h2>
         <div class="faq">
           <details>
             <summary>메뉴를 고를 때 가장 먼저 정해야 하는 기준은 무엇인가요?</summary>
@@ -772,6 +814,14 @@
           <details>
             <summary>사이트의 추천은 광고나 제휴와 관련이 있나요?</summary>
             <p class="faq-a">아니요. 랜덤 뽑기와 메뉴 월드컵은 현재 조건에 맞는 후보를 같은 확률로 다루며, 광고와 쿠팡 파트너스 링크는 메뉴 추천 결과에 영향을 주지 않습니다.</p>
+          </details>
+          <details>
+            <summary>상황별 추천의 ‘추천 이유’는 어떻게 정해지나요?</summary>
+            <p class="faq-a">상황마다 미리 정해 둔 설명 문장에 그 메뉴의 태그(국물·매운맛·담백함·가성비·든든한 등) 중 상황과 가장 잘 맞는 한 문장을 붙입니다. 같은 메뉴라도 상황이 달라지면 이유도 달라지고, 같은 상황에서는 항상 같은 이유가 나옵니다. 칼로리와 예산대는 기존 273종 메뉴의 대략 칼로리 범위와 가격 중간값을 그대로 씁니다.</p>
+          </details>
+          <details>
+            <summary>배달 최소주문금액이 12,000원이면 어떤 조합이 먼저 나오나요?</summary>
+            <p class="faq-a">조합 가격 범위의 중간값을 최소주문금액과 비교해 차이가 1,000원 이내면 ‘딱 맞음’, 중간값이 더 크면 ‘최소금액 충족’, 중간값은 낮지만 최고가로 최소금액을 넘길 수 있으면 ‘조금 더 담기’로 분류합니다. ‘딱 맞음’을 먼저, 그다음 초과 금액이 적은 순으로 보여 주고, 최고가로도 최소금액에 못 미치는 조합은 ‘최소금액 부족’으로 맨 뒤에 둡니다. 실제 결제액은 가게·쿠폰·배달비에 따라 달라지니 참고용으로 봐 주세요.</p>
           </details>
         </div>
       </div>

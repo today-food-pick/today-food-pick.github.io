@@ -3090,6 +3090,366 @@
     return out;
   }
 
+  /* ---------- 상황별 추천 (야식·해장·비 오는 날·한파·혼밥) ----------
+     SITUATION_DATA의 상황별 메뉴 id를 MENU_DATA(273종)에서 찾아 씁니다.
+     상황 7종 × 예산대 4구간으로 후보를 거르고, 추천 이유·칼로리·예산대를
+     함께 돌려줍니다. */
+  var SIT_BUDGETS = [
+    { value: "all", label: "전체" },
+    { value: "under10", label: "1만 원 이하" },
+    { value: "10to20", label: "1~2만 원" },
+    { value: "over20", label: "2만 원 이상" }
+  ];
+  var SIT_TAG_REASONS = {
+    "가벼움": "가볍게 한 그릇 먹기 좋아요.",
+    "다이어트/가벼운": "칼로리가 낮은 편이라 가볍게 먹기 좋아요.",
+    "담백함": "담백한 맛이라 속이 편해요.",
+    "국물": "뜨끈한 국물 한 숟갈이 속을 데워요.",
+    "매운맛": "얼큰한 매운맛이 기분까지 풀어 줘요.",
+    "매운 거": "매운맛이 당기는 날에 잘 맞아요.",
+    "해장": "해장으로 찾는 사람이 많은 메뉴예요.",
+    "든든한": "양이 넉넉해서 한 끼로 충분해요.",
+    "가성비": "가격 대비 양이 괜찮아요.",
+    "면": "면발이 당기는 날에 잘 어울려요.",
+    "밥": "밥이 들어가 한 끼로 든든해요.",
+    "튀김": "바삭하게 튀겨 낸 게 포인트예요.",
+    "혼밥": "혼자 먹기 편한 구성이에요.",
+    "술안주": "한 잔 곁들이는 날에도 잘 어울려요.",
+    "비 오는 날": "비 오는 날 생각나는 메뉴예요.",
+    "야식": "늦은 밤 야식으로 많이 찾아요.",
+    "회식": "여럿이 둘러앉기 좋은 메뉴예요."
+  };
+
+  function situationData() {
+    return global.SITUATION_DATA || { groups: [], situations: [] };
+  }
+
+  function situationList() {
+    return situationData().situations || [];
+  }
+
+  function situationById(id) {
+    var list = situationList();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  /* 화면용 묶음: [{ id, label, situations: [상황 객체...] }] */
+  function situationGroups() {
+    var list = situationList();
+    var byId = {};
+    list.forEach(function (s) { byId[s.id] = s; });
+    return (situationData().groups || []).map(function (g) {
+      return {
+        id: g.id,
+        label: g.label,
+        situations: (g.situations || []).map(function (id) { return byId[id]; }).filter(Boolean)
+      };
+    });
+  }
+
+  /* 가격 중간값 기준 예산대: 1만 원 이하 / 1~2만 원 / 2만 원 이상 */
+  function situationBudgetKey(item) {
+    if (!item || !item.price || item.price.length < 2) return "";
+    var mid = (item.price[0] + item.price[1]) / 2;
+    if (mid <= 10000) return "under10";
+    if (mid <= 20000) return "10to20";
+    return "over20";
+  }
+
+  function situationBudgetLabel(item) {
+    var key = situationBudgetKey(item);
+    for (var i = 0; i < SIT_BUDGETS.length; i++) {
+      if (SIT_BUDGETS[i].value === key) return SIT_BUDGETS[i].label;
+    }
+    return "";
+  }
+
+  function situationItems(sit) {
+    var out = [], seen = {};
+    ((sit && sit.ids) || []).forEach(function (id) {
+      if (seen[id]) return;
+      var found = findItemAnywhere(id);
+      if (found && found.item) {
+        seen[id] = 1;
+        out.push(found.item);
+      }
+    });
+    return out;
+  }
+
+  function situationPool(sitId, budget) {
+    var sit = situationById(sitId);
+    if (!sit) return [];
+    var items = situationItems(sit);
+    if (!budget || budget === "all") return items;
+    return items.filter(function (it) { return situationBudgetKey(it) === budget; });
+  }
+
+  /* 추천 이유: 상황 설명(lead) + 메뉴 태그 중 우선순위가 가장 높은 문장 */
+  function situationReason(item, sitId) {
+    var sit = situationById(sitId);
+    if (!sit || !item) return "";
+    var tags = item.tags || [];
+    var priority = sit.reasonTags || [];
+    var tail = "";
+    for (var i = 0; i < priority.length && !tail; i++) {
+      if (tags.indexOf(priority[i]) > -1 && SIT_TAG_REASONS[priority[i]]) {
+        tail = SIT_TAG_REASONS[priority[i]];
+      }
+    }
+    if (!tail) {
+      for (var j = 0; j < tags.length && !tail; j++) {
+        if (SIT_TAG_REASONS[tags[j]]) tail = SIT_TAG_REASONS[tags[j]];
+      }
+    }
+    if (!tail) tail = sit.fallback || "";
+    return [sit.lead || "", tail].filter(Boolean).join(" ");
+  }
+
+  /* 1-tap 룰렛/다시 추천: 직전 메뉴(prevId)를 피해 후보 중 하나를 뽑습니다. */
+  function situationPick(sitId, budget, prevId, rng) {
+    var pool = situationPool(sitId, budget);
+    if (!pool.length) return null;
+    var fresh = prevId ? pool.filter(function (it) { return it.id !== prevId; }) : pool;
+    var list = fresh.length ? fresh : pool;
+    return pickRandom(list, rng);
+  }
+
+  function situationShareText(item, sitId, url) {
+    var sit = situationById(sitId);
+    if (!sit || !item) return "";
+    var lines = [];
+    lines.push("[푸드픽 상황별 추천] " + (sit.emoji ? sit.emoji + " " : "") + sit.label);
+    lines.push("→ " + item.name + " (" + item.group + " · " + situationBudgetLabel(item) + " · " + kcalLabel(item) + ")");
+    lines.push("왜: " + situationReason(item, sitId));
+    if (sit.tip) lines.push("팁: " + sit.tip);
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* ---------- 1인분 가성비 배달·포장 조합기 ----------
+     VALUE_DATA의 조합 32가지(치킨·중식·분식·한식·일식·패스트푸드)를
+     최소주문금액과 비교해 '얼마 초과/부족인지' 계산하고, 배달이면 최소금액에
+     가까운 순, 포장이면 메인만 담은 가격이 낮은 순으로 정렬합니다. */
+  var VALUE_MODES = [
+    { value: "delivery", label: "🛵 배달", short: "배달" },
+    { value: "pickup", label: "🥡 포장", short: "포장" }
+  ];
+  var VALUE_DEFAULT_LIMITS = { min: 8000, max: 40000 };
+
+  function valueData() {
+    return global.VALUE_DATA || { minOptions: [], modes: [], groups: [], combos: [], minLimits: VALUE_DEFAULT_LIMITS };
+  }
+
+  function valueMinOptions() {
+    var opts = valueData().minOptions;
+    if (opts && opts.length) return opts;
+    return [12000, 15000, 18000].map(function (v) { return { value: v, label: comma(v) + "원" }; });
+  }
+
+  function valueModes() {
+    var m = valueData().modes;
+    return m && m.length ? m : VALUE_MODES;
+  }
+
+  function valueGroups() {
+    var g = valueData().groups;
+    return g && g.length ? g : [{ id: "all", label: "전체" }];
+  }
+
+  function valueGroupById(id) {
+    var list = valueGroups();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function valueGroupLabel(id) {
+    var g = valueGroupById(id);
+    return g ? g.label : "";
+  }
+
+  function valueCombos() {
+    return valueData().combos || [];
+  }
+
+  function valueComboById(id) {
+    var list = valueCombos();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function valueMinLimits() {
+    var l = valueData().minLimits;
+    return l && l.min && l.max ? l : VALUE_DEFAULT_LIMITS;
+  }
+
+  /* 직접 입력한 최소주문금액을 8,000~40,000원으로 맞춰 100원 단위로 반올림 */
+  function valueParseMin(value) {
+    var lim = valueMinLimits();
+    var digits = String(value == null ? "" : value).replace(/[^0-9]/g, "");
+    if (!digits) return null;
+    var n = parseInt(digits, 10);
+    if (!isFinite(n) || n <= 0) return null;
+    if (n < lim.min) return lim.min;
+    if (n > lim.max) return lim.max;
+    return Math.round(n / 100) * 100;
+  }
+
+  function valueMinValid(value) {
+    var lim = valueMinLimits();
+    var digits = String(value == null ? "" : value).replace(/[^0-9]/g, "");
+    if (!digits) return false;
+    var n = parseInt(digits, 10);
+    return isFinite(n) && n >= lim.min && n <= lim.max;
+  }
+
+  function valueComboTotals(combo) {
+    var min = 0, max = 0, mainMin = 0, mainMax = 0, extraMin = 0, extraMax = 0;
+    ((combo && combo.parts) || []).forEach(function (p) {
+      var lo = p.price[0], hi = p.price[1];
+      min += lo; max += hi;
+      if (p.role === "메인") { mainMin += lo; mainMax += hi; }
+      else { extraMin += lo; extraMax += hi; }
+    });
+    return {
+      min: min, max: max, mid: Math.round((min + max) / 2),
+      mainMin: mainMin, mainMax: mainMax, mainMid: Math.round((mainMin + mainMax) / 2),
+      extraMin: extraMin, extraMax: extraMax, extraMid: Math.round((extraMin + extraMax) / 2)
+    };
+  }
+
+  function valueKcalLabel(combo) {
+    if (!combo || !combo.kcal || combo.kcal.length < 2) return "";
+    if (combo.kcal[0] === combo.kcal[1]) return "약 " + comma(combo.kcal[0]) + "kcal";
+    return "약 " + comma(combo.kcal[0]) + "~" + comma(combo.kcal[1]) + "kcal";
+  }
+
+  /* 최소주문금액 대비 판정: 총액 중간값(mid) 기준
+     exact(딱 맞음, ±1,000원) / meets(최소금액 충족) / raise(조금 더 담으면) / short(부족) */
+  function valueFit(totals, min) {
+    var m = min;
+    if (totals.max < m) {
+      return {
+        status: "short", meets: false, over: 0, need: 0, shortBy: m - totals.max,
+        label: "최소금액 부족", sub: comma(m - totals.max) + "원 모자람", rank: 3, dist: m - totals.max
+      };
+    }
+    var diff = totals.mid - m;
+    if (Math.abs(diff) <= 1000) {
+      return {
+        status: "exact", meets: true, over: 0, need: 0, shortBy: 0,
+        label: "딱 맞음", sub: "예상 " + comma(totals.mid) + "원", rank: 0, dist: Math.abs(diff)
+      };
+    }
+    if (diff > 1000) {
+      return {
+        status: "meets", meets: true, over: diff, need: 0, shortBy: 0,
+        label: "최소금액 충족", sub: "예상 +" + comma(diff) + "원", rank: 1, dist: diff
+      };
+    }
+    return {
+      status: "raise", meets: true, over: 0, need: m - totals.mid, shortBy: 0,
+      label: "조금 더 담기", sub: "최소금액까지 약 " + comma(m - totals.mid) + "원", rank: 2, dist: m - totals.mid
+    };
+  }
+
+  function valueAnnotate(combo, min, mode) {
+    var totals = valueComboTotals(combo);
+    var fit = valueFit(totals, min);
+    var m = mode === "pickup" ? "pickup" : "delivery";
+    return {
+      id: combo.id, group: combo.group, combo: combo, totals: totals, fit: fit,
+      min: min, mode: m,
+      kcalLabel: valueKcalLabel(combo),
+      pickup: {
+        mainMid: totals.mainMid,
+        savingMin: totals.extraMin,
+        savingMax: totals.extraMax,
+        savingMid: totals.extraMid,
+        label: "메인만 " + comma(totals.mainMin) + "~" + comma(totals.mainMax) + "원",
+        sub: totals.extraMid
+          ? "사이드·음료 " + comma(totals.extraMin) + "~" + comma(totals.extraMax) + "원 아낌"
+          : "메인만 담으면 끝"
+      }
+    };
+  }
+
+  function valueRows(opts) {
+    opts = opts || {};
+    var mode = opts.mode === "pickup" ? "pickup" : "delivery";
+    var min = valueParseMin(opts.min) || 15000;
+    var group = (opts.group && opts.group !== "all" && valueGroupById(opts.group)) ? opts.group : "all";
+    var rows = valueCombos()
+      .filter(function (c) { return group === "all" || c.group === group; })
+      .map(function (c) { return valueAnnotate(c, min, mode); });
+    if (mode === "pickup") {
+      /* 포장은 최소주문금액이 없어 메인만 담으면 됩니다 → 메인 가격이 낮은 순 */
+      rows.sort(function (a, b) {
+        return (a.totals.mainMid - b.totals.mainMid) || (a.totals.mid - b.totals.mid);
+      });
+      rows.forEach(function (r) { r.eligible = true; });
+      return { min: min, mode: mode, group: group, rows: rows, eligible: rows, best: rows.slice(0, 5) };
+    }
+    rows.sort(function (a, b) {
+      if (a.fit.rank !== b.fit.rank) return a.fit.rank - b.fit.rank;
+      return a.fit.dist - b.fit.dist;
+    });
+    var eligible = rows.filter(function (r) { return r.fit.status !== "short"; });
+    return { min: min, mode: mode, group: group, rows: rows, eligible: eligible, best: eligible.slice(0, 5) };
+  }
+
+  /* 오늘의 조합 뽑기: 최소금액에 잘 맞는 상위 5개 중 무작위, 직전 조합(prevId)은 피함 */
+  function valuePick(opts, prevId, rng) {
+    var res = valueRows(opts);
+    var pool = res.eligible;
+    if (!pool.length) return null;
+    var top = pool.slice(0, Math.min(5, pool.length));
+    if (prevId && top.length > 1) {
+      var fresh = top.filter(function (r) { return r.id !== prevId; });
+      if (fresh.length) top = fresh;
+    }
+    return pickRandom(top, rng);
+  }
+
+  function valueSummary(res) {
+    var rows = (res && res.rows) || [];
+    var eligible = (res && res.eligible) || [];
+    var exact = 0, meets = 0, raise = 0;
+    rows.forEach(function (r) {
+      if (r.fit.status === "exact") exact++;
+      else if (r.fit.status === "meets") meets++;
+      else if (r.fit.status === "raise") raise++;
+    });
+    return { total: rows.length, eligible: eligible.length, exact: exact, meets: meets, raise: raise, short: rows.length - eligible.length };
+  }
+
+  function valueComboText(row, url) {
+    if (!row || !row.combo) return "";
+    var c = row.combo, t = row.totals, f = row.fit;
+    var pickup = row.mode === "pickup";
+    var lines = [];
+    lines.push(pickup
+      ? "[푸드픽 1인분 가성비] 🥡 포장"
+      : "[푸드픽 1인분 가성비] 🛵 배달 최소주문 " + comma(row.min) + "원 기준");
+    lines.push("→ " + c.name + " (" + valueGroupLabel(c.group) + ")");
+    lines.push("구성: " + (c.parts || []).map(function (p) { return p.name + " " + comma(p.price[0]) + "~" + comma(p.price[1]) + "원"; }).join(" + "));
+    lines.push("총 예상: " + comma(t.min) + "~" + comma(t.max) + "원 (평균 " + comma(t.mid) + "원)" + (pickup ? "" : " · " + f.label + " (" + f.sub + ")"));
+    if (pickup) lines.push("포장이면: " + row.pickup.label + " (" + row.pickup.sub + ")");
+    if (row.kcalLabel) lines.push("칼로리: " + row.kcalLabel + " (1인분 기준)");
+    if (c.why) lines.push("추천 이유: " + c.why);
+    if (c.leftover) lines.push("다음 날 팁: " + c.leftover);
+    if (c.pickup) lines.push("포장 팁: " + c.pickup);
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   global.MenuPickerCore = {
     categories: categories,
     categoryById: categoryById,
@@ -3314,6 +3674,37 @@
     votePollLabel: votePollLabel,
     voteLinkText: voteLinkText,
     voteChoiceText: voteChoiceText,
+    SIT_BUDGETS: SIT_BUDGETS,
+    SIT_TAG_REASONS: SIT_TAG_REASONS,
+    situationList: situationList,
+    situationById: situationById,
+    situationGroups: situationGroups,
+    situationBudgetKey: situationBudgetKey,
+    situationBudgetLabel: situationBudgetLabel,
+    situationItems: situationItems,
+    situationPool: situationPool,
+    situationReason: situationReason,
+    situationPick: situationPick,
+    situationShareText: situationShareText,
+    VALUE_MODES: VALUE_MODES,
+    valueMinOptions: valueMinOptions,
+    valueModes: valueModes,
+    valueGroups: valueGroups,
+    valueGroupById: valueGroupById,
+    valueGroupLabel: valueGroupLabel,
+    valueCombos: valueCombos,
+    valueComboById: valueComboById,
+    valueMinLimits: valueMinLimits,
+    valueParseMin: valueParseMin,
+    valueMinValid: valueMinValid,
+    valueComboTotals: valueComboTotals,
+    valueKcalLabel: valueKcalLabel,
+    valueFit: valueFit,
+    valueAnnotate: valueAnnotate,
+    valueRows: valueRows,
+    valuePick: valuePick,
+    valueSummary: valueSummary,
+    valueComboText: valueComboText,
     parseQuery: parseQuery
   };
 })(typeof window !== "undefined" ? window : globalThis);

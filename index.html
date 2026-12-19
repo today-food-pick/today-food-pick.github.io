@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>오늘 뭐 먹지? 메뉴 뽑기, 다이어트·칼로리 계산 | 푸드픽</title>
-<meta name="description" content="점심·저녁·야식 273가지 메뉴 고민을 3초에 끝내세요. 해산물·고기·매운맛·면·유제품·계란을 빼고 고르는 제외 필터, 상황·기분 필터, 랜덤 뽑기와 16강 월드컵, 메뉴별 대략 칼로리와 배달·매장·집밥 배지, 찜한 메뉴 모아보기, 회식·모임 2차·3차 풀코스 추천과 단톡방 투표 링크, 월~금 5일 점심 식단, 2~6명 사다리타기와 2~8명 밥값 복불복 룰렛, 총액·인원으로 1인 N빵·몰빵·사다리 당첨·1등·꼴찌 반반 정산 복사, 치킨·피자 브랜드와 편의점 꿀조합, 냉장고 재료 집밥 찾기, 1일 칼로리·단백질 계산과 다이어트·고단백 한 끼까지 무료.">
+<meta name="description" content="점심·저녁·야식 273가지 메뉴 고민을 3초에 끝내세요. 해산물·고기·매운맛·면·유제품·계란을 빼고 고르는 제외 필터, 상황·기분 필터, 랜덤 뽑기와 16강 월드컵, 메뉴별 대략 칼로리와 배달·매장·집밥 배지, 찜한 메뉴 모아보기, 회식·모임 2차·3차 풀코스 추천과 단톡방 투표 링크, 월~금 5일 점심 식단, 2~6명 사다리타기와 2~8명 밥값 복불복 룰렛, 총액·인원으로 1인 N빵·몰빵·사다리 당첨·1등·꼴찌 반반 정산 복사, 치킨·피자 브랜드와 편의점 꿀조합, 냉장고 재료 집밥 찾기, 1일 칼로리·단백질 계산과 다이어트·고단백 한 끼, 상황별 추천(야식·해장·비 오는 날·한파·혼밥), 배달 최소주문금액에 맞춘 1인분 가성비 조합까지 무료.">
 <link rel="canonical" href="https://today-food-pick.github.io/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=33">
+<link rel="stylesheet" href="assets/style.css?v=34">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -79,6 +79,8 @@
         "오늘의 식단 메뉴 뽑기와 식단 기록·단톡방 복사",
         "월~금 5일·월~일 7일 점심·저녁 주간 식단 자동 짜기(골고루·다이어트·고단백·해장·국물·면·빵 최소, 만원 이하 위주 예산, 요일별 다시 짜기, 카톡·텍스트 복사, 1주 예상 식비·평균 칼로리 요약)",
         "음식 칼로리·단백질·탄수화물 사전/검색 346종(273종 메뉴 + 다이어트·고단백 35종 + 브랜드·편의점 38종, 음식명·분류·칼로리 범위·단백질 필터, 고단백 순 정렬)",
+        "상황별 추천 7종(가벼운 야식·헤비 야식 / 얼큰 국물·담백 해장 / 비 오는 날 / 한파·추운 날 / 혼밥·간편식)과 예산대 필터, 추천 이유·칼로리·예산대 표시, 1-tap 뽑기·다시 추천",
+        "배달 최소주문금액(12,000·15,000·18,000원·직접 입력)에 맞춘 1인분 가성비 조합 32가지(치킨·중식·분식·한식·일식·패스트푸드) 계산·추천, 배달·포장 비교, 다음 날 남은 음식 활용 팁",
         "쿠팡에서 밀키트·재료 검색",
         "최근 결정 기록 저장"
       ]
@@ -318,6 +320,22 @@
             "@type": "Answer",
             "text": "모임 도구의 ‘단톡방 투표 링크 만들기’를 누르고 후보를 2~4개 담으세요. 메뉴를 직접 고르거나 ‘지금 조건에서 랜덤 3종 채우기’로 채울 수 있습니다. ‘투표 링크 만들기’를 누르면 ?vote= 쿼리가 붙은 공유 URL이 복사되고, 단톡방에 붙여넣으면 됩니다. 링크를 연 사람은 화면 상단에 바로 뜨는 투표 카드에서 후보 하나를 누르면 그 선택이 자기 브라우저(localStorage)에 저장되고, ‘내 선택 문구 복사’로 ‘나는 2번 ○○에 한 표!’ 문구를 단톡방에 붙여넣을 수 있습니다. 투표 결과는 서버로 모이지 않습니다."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "상황별 추천은 어떻게 쓰나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "뽑기 위의 ‘상황별 추천’을 누르고 야식(가벼운 야식·헤비 야식), 해장(얼큰 국물·담백 해장), 날씨·상황(비 오는 날·한파·추운 날·혼밥·간편식) 중 하나와 예산대(전체·1만 원 이하·1~2만 원·2만 원 이상)를 고른 뒤 ‘상황에 맞게 뽑기’를 누르면 후보 중 하나를 뽑아 줍니다. 결과 카드에는 추천 이유, 1인분 대략 칼로리, 예산대(가격 중간값 기준)와 가격 범위가 함께 나오고, ‘다시 추천’을 누르면 직전 메뉴를 피해 다른 메뉴를 뽑아 줍니다. 후보 칩을 눌러 직접 고르거나 ‘단톡방에 공유’로 문구를 복사할 수도 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "1인분 가성비 배달 조합은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "뽑기 위의 ‘1인분 가성비’를 누르고 배달 최소주문금액(12,000·15,000·18,000원 또는 8,000~40,000원 직접 입력), 종류(전체·치킨·튀김·중식·분식·한식·일식·패스트푸드), 주문 방식(배달·포장)을 고르면 메인 + 사이드·음료로 이루어진 1인분 조합 32가지를 계산합니다. 조합 가격 범위의 중간값을 최소주문금액과 비교해 딱 맞음(±1,000원), 최소금액 충족(+차액), 조금 더 담기, 최소금액 부족으로 표시하고, 가까운 순으로 정렬합니다. 조합 카드에는 구성과 가격 범위, 총 예상 금액, 대략 칼로리, 다음 날 남은 음식 활용 팁, 포장 팁이 나옵니다. 포장은 최소주문금액이 없어 메인만 담았을 때의 가격과 아끼는 금액을 따로 보여 줍니다. 가격은 2026년 수도권 배달 앱 기준의 대략값이라 실제 결제액은 달라질 수 있습니다."
+          }
         }
       ]
     }
@@ -414,6 +432,8 @@
           <button type="button" class="quick-chip" id="quick-diet" data-act="quick-mode" data-app="diet" aria-pressed="false">다이어트·칼로리</button>
           <button type="button" class="quick-chip" id="quick-weekly" data-act="quick-mode" data-app="weekly" aria-pressed="false">주간 식단</button>
           <button type="button" class="quick-chip" id="quick-nutrition" data-act="quick-mode" data-app="nutrition" aria-pressed="false">칼로리 사전</button>
+          <button type="button" class="quick-chip" id="quick-situation" data-act="quick-mode" data-app="situation" aria-pressed="false">상황별 추천</button>
+          <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <span class="quick-bar__sep" aria-hidden="true"></span>
           <button type="button" class="quick-chip" id="quick-course" data-act="quick-jump" data-target="course-bar">회식 풀코스</button>
           <button type="button" class="quick-chip" id="quick-vote" data-act="quick-jump" data-target="vote-link-bar">단톡방 투표</button>
@@ -526,6 +546,10 @@
                 aria-selected="false" data-act="app-mode" data-app="weekly">주간 식단</button>
         <button type="button" class="app-switch__btn" id="app-switch-nutrition" role="tab"
                 aria-selected="false" data-act="app-mode" data-app="nutrition">칼로리 사전</button>
+        <button type="button" class="app-switch__btn" id="app-switch-situation" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="situation">상황별 추천</button>
+        <button type="button" class="app-switch__btn" id="app-switch-value" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="value">1인분 가성비</button>
       </div>
 
       <div class="menu-pane" id="menu-pane">
@@ -925,6 +949,66 @@
         <p class="nut-foot">칼로리 범위 필터와 정렬은 칼로리 범위의 중간값 기준입니다. 단백질·탄수·지방은 273종·브랜드·편의점 메뉴의 kcal 범위와 음식 유형으로 추정한 대략값(1인분, 음료 1잔, 치킨 1마리·피자 1판 기준)이고, 다이어트·고단백 35종은 식단 데이터의 값을 그대로 씁니다. 브랜드·매장·양에 따라 달라질 수 있습니다.</p>
       </div>
 
+      <!-- 상황별 추천: 야식·해장·비 오는 날·한파·혼밥 (일곱 번째 모드) -->
+      <div class="situation-pane" id="situation-pane" hidden>
+        <p class="brand-pane__lead">야식, 해장, 비 오는 날, 한파, 혼밥처럼 지금 상황에 맞는 메뉴만 모아 뽑습니다. 추천 이유와 칼로리, 예산대를 한 번에 보고 마음에 안 들면 바로 다시 뽑으세요.</p>
+
+        <section class="sit-setup" aria-labelledby="sit-setup-title">
+          <h3 class="sit-setup__title" id="sit-setup-title">상황 고르기</h3>
+          <div class="sit-groups" id="sit-groups"><!-- 상황 칩은 app.js가 그립니다 --></div>
+          <div class="sit-opt">
+            <span class="sit-opt__label" id="sit-budget-label">예산대</span>
+            <div class="sit-chips" id="sit-budget" role="group" aria-labelledby="sit-budget-label"><!-- 예산대 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="sit-actions">
+            <button type="button" class="btn btn--primary" id="sit-draw-btn" data-act="sit-draw">상황에 맞게 뽑기</button>
+          </div>
+          <p class="sit-note" id="sit-note" role="status" aria-live="polite"></p>
+        </section>
+
+        <div class="sit-slot" id="sit-slot" hidden></div>
+        <p class="sit-foot">칼로리·가격·예산대는 1인분 기준의 대략값입니다. 조리법·양·브랜드에 따라 달라질 수 있고, 예산대는 가격 범위의 중간값(1만 원 이하 / 1~2만 원 / 2만 원 이상) 기준입니다.</p>
+      </div>
+
+      <!-- 1인분 가성비 배달·포장 조합기 (여덟 번째 모드) -->
+      <div class="value-pane" id="value-pane" hidden>
+        <p class="brand-pane__lead">배달 최소주문금액에 맞춰 메인 + 사이드·음료로 꽉 채우는 1인분 가성비 조합 32가지를 계산해 드립니다. 남은 음식은 다음 날 어떻게 먹을지 팁까지 챙겼어요.</p>
+
+        <section class="val-setup" aria-labelledby="val-setup-title">
+          <h3 class="val-setup__title" id="val-setup-title">최소주문금액·종류 고르기</h3>
+          <div class="val-opt">
+            <span class="val-opt__label" id="val-min-label">최소주문금액</span>
+            <div class="val-chips" id="val-min" role="group" aria-labelledby="val-min-label"><!-- 금액 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="val-custom">
+            <label class="val-custom__label" for="val-min-input">다른 금액 직접 입력</label>
+            <div class="val-custom__row">
+              <input class="val-input" id="val-min-input" type="number" inputmode="numeric" min="8000" max="40000" step="1000" value="15000" data-act="val-min-input" enterkeyhint="done">
+              <span class="val-custom__unit">원</span>
+              <span class="val-custom__hint" id="val-min-hint">8,000~40,000원 사이</span>
+            </div>
+          </div>
+          <div class="val-opt">
+            <span class="val-opt__label" id="val-group-label">종류</span>
+            <div class="val-chips" id="val-group" role="group" aria-labelledby="val-group-label"><!-- 종류 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="val-opt">
+            <span class="val-opt__label" id="val-mode-label">주문 방식</span>
+            <div class="val-chips" id="val-mode" role="group" aria-labelledby="val-mode-label"><!-- 배달·포장 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="val-actions">
+            <button type="button" class="btn btn--primary" id="val-draw-btn" data-act="val-draw">최소금액에 맞는 조합 뽑기</button>
+          </div>
+          <p class="val-count" id="val-count" role="status" aria-live="polite"></p>
+        </section>
+
+        <div class="val-slot" id="val-slot" hidden></div>
+        <h3 class="val-list-title" id="val-list-title">이런 조합도 있어요</h3>
+        <ul class="val-list" id="val-list"><!-- 조합 목록은 app.js가 그립니다 --></ul>
+        <button type="button" class="btn btn--ghost btn--sm val-more" id="val-more" data-act="val-more" aria-expanded="false" hidden>더 보기</button>
+        <p class="val-foot">가격은 2026년 서울·수도권 배달 앱 기준의 대략적인 범위입니다. 배달비·쿠폰·가게 할인에 따라 최소주문금액과 결제액이 달라질 수 있으니 주문 전에 장바구니에서 확인하세요. 포장 주문은 최소주문금액 없이 메인만 담아도 됩니다. 남은 음식은 상온에 2시간 넘게 둔 것은 버리고, 남긴 것은 바로 냉장 보관해 다음 날 안에 데워 드세요.</p>
+      </div>
+
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
         <!-- AdSense Slot: 기록 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
         <span class="ad-slot__label">AD</span>
@@ -984,6 +1068,11 @@
           <span class="step__num">9</span>
           <h3>한 주 식단과 칼로리 사전</h3>
           <p>뽑기 위의 ‘주간 식단’을 누르면 월~금 5일 또는 월~일 7일 점심·저녁을 조건(만원 이하 위주·골고루·다이어트·고단백·해장·국물·면·빵 최소)에 맞춰 겹치지 않게 짜 줍니다. 요일별 ‘다시’로 그 날만 바꾸고 ‘카톡·텍스트 복사’로 한 번에 옮기세요. ‘칼로리 사전’에서는 346가지 음식의 칼로리·단백질·탄수화물·지방을 음식명·카테고리·칼로리 범위로 검색하고 고단백 순으로 정렬해 볼 수 있습니다.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">10</span>
+          <h3>상황에 맞게, 배달 최소금액에 꽉 차게</h3>
+          <p>‘상황별 추천’에서 야식(가벼운·헤비), 해장(얼큰·담백), 비 오는 날, 한파·추운 날, 혼밥·간편식 중 하나를 고르면 추천 이유·칼로리·예산대와 함께 한 가지를 뽑아 줍니다. ‘다시 추천’으로 다른 메뉴로 바꾸세요. ‘1인분 가성비’에서는 배달 최소주문금액(12,000·15,000·18,000원 또는 직접 입력)을 넣고 메인 + 사이드·음료로 꽉 채우는 1인분 조합을 계산합니다. 조합마다 딱 맞음·충족·조금 더 담기 표시와 다음 날 남은 음식 활용 팁, 포장 시 아끼는 금액까지 나옵니다.</p>
         </li>
       </ol>
     </section>
@@ -1310,6 +1399,14 @@
           <summary>예산 필터는 어떤 기준인가요?</summary>
           <p class="faq-a">메뉴별 1인 기준 가격 범위의 평균으로 구간을 나눕니다. 점심·저녁은 1만 원 이하, 1~2만 원, 기분 낼 때(2만 원 초과)이고 음료는 5천 원 이하입니다. 실제 결제 금액과는 다를 수 있습니다.</p>
         </details>
+        <details>
+          <summary>상황별 추천은 어떻게 쓰나요?</summary>
+          <p class="faq-a">뽑기 위의 ‘상황별 추천’을 누르고 <strong>야식</strong>(가벼운 야식·헤비 야식), <strong>해장</strong>(얼큰 국물·담백 해장), <strong>날씨·상황</strong>(비 오는 날·한파·추운 날·혼밥·간편식) 중 하나와 예산대(전체·1만 원 이하·1~2만 원·2만 원 이상)를 고른 뒤 ‘상황에 맞게 뽑기’를 누르면 후보 중 하나를 뽑아 줍니다. 결과 카드에는 <strong>추천 이유</strong>, 1인분 대략 <strong>칼로리</strong>, <strong>예산대</strong>(가격 중간값 기준)와 가격 범위가 함께 나오고, ‘다시 추천’을 누르면 직전 메뉴를 피해 다른 메뉴를 뽑아 줍니다. 아래 후보 칩을 눌러 직접 고르거나 ‘단톡방에 공유’로 문구를 복사할 수도 있습니다.</p>
+        </details>
+        <details>
+          <summary>1인분 가성비 배달 조합은 어떻게 계산하나요?</summary>
+          <p class="faq-a">뽑기 위의 ‘1인분 가성비’를 누르고 <strong>배달 최소주문금액</strong>(12,000·15,000·18,000원 또는 8,000~40,000원 직접 입력), <strong>종류</strong>(전체·치킨·튀김·중식·분식·한식·일식·패스트푸드), <strong>주문 방식</strong>(배달·포장)을 고르면 메인 + 사이드·음료로 이루어진 1인분 조합 32가지를 계산합니다. 조합 가격 범위의 중간값을 최소주문금액과 비교해 <strong>딱 맞음</strong>(±1,000원), <strong>최소금액 충족</strong>(+차액), <strong>조금 더 담기</strong>, <strong>최소금액 부족</strong>으로 표시하고 가까운 순으로 정렬합니다. 조합 카드에는 구성과 가격 범위, 총 예상 금액, 대략 칼로리, <strong>다음 날 남은 음식 활용 팁</strong>, 포장 팁이 나옵니다. 포장은 최소주문금액이 없어 메인만 담았을 때의 가격과 아끼는 금액을 따로 보여 줍니다. 가격은 2026년 수도권 배달 앱 기준의 대략값이라 실제 결제액은 달라질 수 있으니 주문 전에 장바구니에서 확인하세요.</p>
+        </details>
       </div>
     </section>
 
@@ -1365,8 +1462,10 @@
 <script src="assets/course-data.js?v=2"></script>
 <script src="assets/diet-data.js?v=1"></script>
 <script src="assets/nutrition-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=25"></script>
-<script src="assets/app.js?v=28"></script>
+<script src="assets/situation-data.js?v=1"></script>
+<script src="assets/value-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=26"></script>
+<script src="assets/app.js?v=29"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');
