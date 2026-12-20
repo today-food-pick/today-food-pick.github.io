@@ -28,7 +28,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=36">
+<link rel="stylesheet" href="assets/style.css?v=37">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -160,6 +160,7 @@
         <li><a href="#weekly-nutrition">주간 식단·칼로리 사전</a></li>
         <li><a href="#situation-value">상황별 추천·1인분 가성비</a></li>
         <li><a href="#shopping-save">장보기 체크리스트·식비 절약</a></li>
+        <li><a href="#meal-anju">내 식사 달력·회식·안주</a></li>
         <li><a href="#guide-faq">가이드 FAQ</a></li>
       </ul>
     </nav>
@@ -837,10 +838,40 @@
       </div>
     </section>
 
-    <!-- ===================== 14. 가이드 FAQ ===================== -->
+    <!-- ===================== 14. 내 식사 달력 · 회식·안주 궁합 ===================== -->
+    <section class="section" id="meal-anju" aria-labelledby="meal-anju-title">
+      <div class="card prose">
+        <h2 id="meal-anju-title">14. 내 식사 달력·단골 메뉴 통계와 주종별 회식·안주 궁합</h2>
+        <p>
+          먹은 메뉴를 남겨 두면 다음에 고를 때 훨씬 수월합니다. 푸드픽의 <strong>식사 기록</strong> 탭은 메뉴 뽑기 결과의
+          <strong>‘🍚 오늘 먹음’</strong> 버튼과 직접 추가한 기록을 모아 <strong>내 식사 달력</strong>으로 보여 줍니다.
+          달력의 날짜를 누르면 그날 먹은 메뉴를 확인하고 지울 수 있고, 아래에서 날짜와 메뉴를 골라 지난 식사도 직접 추가할 수 있습니다.
+        </p>
+        <ul>
+          <li><strong>단골 메뉴 TOP 5</strong> — 최근 7일과 최근 30일 동안 가장 많이 먹은 메뉴를 횟수 순으로 보여 줍니다.</li>
+          <li><strong>음식 종류 비율</strong> — 한식·중식·일식·양식·분식·야식과 음료·카페 비율을 막대로 계산합니다. 아시안·이국적 메뉴는 양식에 포함합니다.</li>
+          <li><strong>평균 칼로리·예상 식비</strong> — 최근 30일 1끼 평균 칼로리와 예상 식비, 이번 달 예상 식비를 메뉴 가격·칼로리 범위의 중간값으로 계산합니다.</li>
+        </ul>
+        <p>
+          기록은 기존 ‘🍚 오늘 먹음’ 이력과 이어지고, 같은 날 같은 메뉴는 한 번만 쌓입니다. 모든 기록은 이 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다.
+        </p>
+        <h3>주종별 회식·안주 궁합</h3>
+        <p>
+          회식이나 술자리 안주를 정할 때는 <strong>회식·안주</strong> 탭에서 주종(<strong>소주·맥주·와인·막걸리·하이볼·위스키·논알콜</strong>), 인원(2~3명·4~6명·7명 이상), 분위기(조용한 대화·시끌벅적·가성비)를 고르고
+          <strong>‘안주 궁합 추천’</strong>을 누르면 <strong>대표 안주 + 서브 안주 + 해장·마무리</strong>(논알콜은 함께 마실 음료까지) 조합을 골라 줍니다.
+          인원에 맞춰 대표 안주 1~3접시, 서브 안주 1~2접시, 마무리 1인 1그릇으로 접시 수를 계산하고 1인·총 예상 금액(주류·음료 제외)을 보여 줍니다.
+        </p>
+        <p>
+          마음에 안 들면 <strong>‘다시 추천’</strong>으로 다른 조합을 받고, <strong>‘카톡 복사’</strong>로 안주 목록과 예상 금액을 단톡방에 붙여넣습니다.
+          <strong>‘투표 링크 만들기’</strong>는 뽑힌 안주들을 단톡방 투표 후보(?vote= 링크)로 바꿔 주고, <strong>‘N빵 정산’</strong>은 예상 금액과 인원을 밥값·커피 정산 도우미에 그대로 채워 줍니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 15. 가이드 FAQ ===================== -->
     <section class="section" id="guide-faq" aria-labelledby="guide-faq-title">
       <div class="card prose">
-        <h2 id="guide-faq-title">14. 가이드 자주 묻는 질문</h2>
+        <h2 id="guide-faq-title">15. 가이드 자주 묻는 질문</h2>
         <div class="faq">
           <details>
             <summary>메뉴를 고를 때 가장 먼저 정해야 하는 기준은 무엇인가요?</summary>

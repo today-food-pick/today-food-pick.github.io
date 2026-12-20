@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=36">
+<link rel="stylesheet" href="assets/style.css?v=37">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -81,6 +81,8 @@
         "음식 칼로리·단백질·탄수화물 사전/검색 346종(273종 메뉴 + 다이어트·고단백 35종 + 브랜드·편의점 38종, 음식명·분류·칼로리 범위·단백질 필터, 고단백 순 정렬)",
         "상황별 추천 7종(가벼운 야식·헤비 야식 / 얼큰 국물·담백 해장 / 비 오는 날 / 한파·추운 날 / 혼밥·간편식)과 예산대 필터, 추천 이유·칼로리·예산대 표시, 1-tap 뽑기·다시 추천",
         "배달 최소주문금액(12,000·15,000·18,000원·직접 입력)에 맞춘 1인분 가성비 조합 32가지(치킨·중식·분식·한식·일식·패스트푸드) 계산·추천, 배달·포장 비교, 다음 날 남은 음식 활용 팁",
+        "내 식사 달력과 단골 메뉴 통계(오늘 먹음·직접 기록 연동, 날짜별 메뉴 뱃지·추가·삭제, 최근 7일·30일 TOP 5, 한식·중식·일식·양식·분식·야식·음료·카페 비율, 평균 칼로리·예상 식비)",
+        "주종별 회식·안주 궁합 추천(소주·맥주·와인·막걸리·하이볼·위스키·논알콜 × 인원 3구간 × 분위기 3종, 대표 안주+서브 안주+해장·마무리, 다시 추천·투표 링크·N빵 정산·카톡 복사)",
         "쿠팡에서 밀키트·재료 검색",
         "최근 결정 기록 저장"
       ]
@@ -460,6 +462,8 @@
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
+          <button type="button" class="quick-chip" id="quick-meals" data-act="quick-mode" data-app="meals" aria-pressed="false">식사 기록</button>
+          <button type="button" class="quick-chip" id="quick-anju" data-act="quick-mode" data-app="anju" aria-pressed="false">회식·안주</button>
           <span class="quick-bar__sep" aria-hidden="true"></span>
           <button type="button" class="quick-chip" id="quick-course" data-act="quick-jump" data-target="course-bar">회식 풀코스</button>
           <button type="button" class="quick-chip" id="quick-vote" data-act="quick-jump" data-target="vote-link-bar">단톡방 투표</button>
@@ -580,6 +584,10 @@
                 aria-selected="false" data-act="app-mode" data-app="shopping">장보기 체크</button>
         <button type="button" class="app-switch__btn" id="app-switch-save" role="tab"
                 aria-selected="false" data-act="app-mode" data-app="saving">식비 절약</button>
+        <button type="button" class="app-switch__btn" id="app-switch-meals" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="meals">식사 기록</button>
+        <button type="button" class="app-switch__btn" id="app-switch-anju" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="anju">회식·안주</button>
       </div>
 
       <!-- 식단 제한·알레르기 필터 (메뉴 뽑기·주간 식단·상황별 추천·칼로리 사전에 공통 적용) -->
@@ -1180,6 +1188,87 @@
         <p class="sav-foot">한 달은 52주÷12(약 4.35주) 기준으로 계산합니다. 배달·외식 1회 비용에는 배달비·포장비를 포함한 평균값을, 집밥 1끼 재료비는 장보기 기준 대략값을 넣어 주세요. 커피·간식은 사 먹는 횟수를 줄이는 만큼 그대로 절약으로 계산합니다. 실제 금액은 메뉴·가게·장보기 방식에 따라 달라집니다.</p>
       </div>
 
+      <!-- 내 식사 달력 & 단골 메뉴 통계 (열한 번째 모드) -->
+      <div class="meals-pane" id="meals-pane" hidden>
+        <p class="brand-pane__lead">메뉴 뽑기에서 ‘🍚 오늘 먹음’을 누르거나 아래에서 직접 추가한 메뉴가 월간 달력에 차곡차곡 쌓여요. 날짜를 누르면 그날 먹은 메뉴를 보고 지울 수 있고, 최근 7일·30일 단골 메뉴와 음식 종류 비율, 평균 칼로리·예상 식비도 함께 계산합니다.</p>
+
+        <section class="meal-cal" aria-labelledby="meal-cal-title">
+          <div class="meal-cal__head">
+            <div class="meal-cal__titles">
+              <h3 class="meal-setup__title" id="meal-cal-title">내 식사 달력</h3>
+              <p class="meal-count" id="meal-count" role="status" aria-live="polite">이 달 0끼 · 전체 0끼 기록</p>
+            </div>
+            <div class="meal-nav" role="group" aria-label="달력 이동">
+              <button type="button" class="meal-nav__btn" id="meal-prev" data-act="meal-prev" aria-label="이전 달">‹</button>
+              <button type="button" class="meal-nav__today" id="meal-today" data-act="meal-today">오늘</button>
+              <button type="button" class="meal-nav__btn" id="meal-next" data-act="meal-next" aria-label="다음 달">›</button>
+            </div>
+          </div>
+          <p class="meal-month" id="meal-month-label">2026년 12월</p>
+          <div class="meal-weekdays" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+          <div class="meal-grid" id="meal-grid" role="group" aria-label="월간 식사 달력"></div>
+          <div class="meal-daybox" id="meal-daybox"></div>
+        </section>
+
+        <section class="meal-add" aria-labelledby="meal-add-title">
+          <h3 class="meal-setup__title" id="meal-add-title">직접 기록 추가</h3>
+          <div class="meal-addrow">
+            <label class="meal-addrow__label" for="meal-add-date">날짜</label>
+            <input class="meal-add__date" id="meal-add-date" type="date" data-act="meal-add-date" aria-label="기록할 날짜">
+            <label class="meal-addrow__label" for="meal-add-select">메뉴</label>
+            <select class="meal-add__select" id="meal-add-select" aria-label="기록할 메뉴"><!-- 273종 메뉴는 app.js가 채웁니다 --></select>
+            <button type="button" class="btn btn--primary btn--sm" id="meal-add-btn" data-act="meal-add">기록 추가</button>
+          </div>
+          <p class="meal-add__note">날짜 칸에서 하루를 고르면 그날의 기록을 볼 수 있어요. 같은 날 같은 메뉴는 한 번만 기록됩니다.</p>
+        </section>
+
+        <section class="meal-stats" aria-labelledby="meal-stats-title">
+          <h3 class="meal-setup__title" id="meal-stats-title">단골 메뉴 &amp; 식사 통계</h3>
+          <div class="meal-top-wrap">
+            <div class="meal-top">
+              <h4 class="meal-top__title">최근 7일 TOP 5</h4>
+              <ol class="meal-rank-list" id="meal-top-7"></ol>
+            </div>
+            <div class="meal-top">
+              <h4 class="meal-top__title">최근 30일 TOP 5</h4>
+              <ol class="meal-rank-list" id="meal-top-30"></ol>
+            </div>
+          </div>
+          <h4 class="meal-stats__sub">음식 종류 비율</h4>
+          <div class="meal-kinds" id="meal-kinds"></div>
+          <h4 class="meal-stats__sub">평균 칼로리 · 예상 식비</h4>
+          <div class="meal-metrics" id="meal-stats"></div>
+        </section>
+        <p class="meal-foot">칼로리·가격은 기존 메뉴 273종의 대략 범위 중간값으로 계산한 참고값이에요. 음료 탭 메뉴는 ‘음료·카페’로 따로 세고, 아시안·이국적 메뉴는 양식에 포함합니다. 기록은 이 브라우저(localStorage)에만 저장되고 서버로 전송되지 않습니다.</p>
+      </div>
+
+      <!-- 주종별 회식·안주 궁합 (열두 번째 모드) -->
+      <div class="anju-pane" id="anju-pane" hidden>
+        <p class="brand-pane__lead">주종과 인원, 분위기만 고르면 어울리는 대표 안주 + 서브 안주 + 해장·마무리 조합을 골라 드려요. 인원에 맞춰 접시 수와 1인·총 예상 금액을 계산하고, ‘다시 추천’·‘투표 링크 만들기’·‘N빵 정산’·‘카톡 복사’로 바로 이어집니다.</p>
+
+        <section class="anju-setup" aria-labelledby="anju-setup-title">
+          <h3 class="anju-setup__title" id="anju-setup-title">주종 · 인원 · 분위기 고르기</h3>
+          <div class="anju-opt">
+            <span class="anju-opt__label" id="anju-alcohol-label">주종</span>
+            <div class="anju-chips" id="anju-alcohol" role="group" aria-labelledby="anju-alcohol-label"><!-- 주종 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="anju-opt">
+            <span class="anju-opt__label" id="anju-people-label">인원</span>
+            <div class="anju-chips" id="anju-people" role="group" aria-labelledby="anju-people-label"><!-- 인원 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="anju-opt">
+            <span class="anju-opt__label" id="anju-mood-label">분위기</span>
+            <div class="anju-chips" id="anju-mood" role="group" aria-labelledby="anju-mood-label"><!-- 분위기 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="anju-actions-bar">
+            <button type="button" class="btn btn--primary" id="anju-draw-btn" data-act="anju-draw">안주 궁합 추천</button>
+          </div>
+        </section>
+
+        <div class="anju-slot" id="anju-slot" hidden></div>
+        <p class="anju-foot">안주 가격·칼로리는 2026년 서울·수도권 기준의 대략값이고, 예상 금액에는 주류·음료 값이 들어가지 않아요. 예상 금액으로 ‘N빵 정산’을 누르면 정산 도우미에 총액과 인원이 채워집니다. 술은 적당히, 음주 후 운전은 하지 마세요.</p>
+      </div>
+
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
         <!-- AdSense Slot: 기록 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
         <span class="ad-slot__label">AD</span>
@@ -1249,6 +1338,11 @@
           <span class="step__num">11</span>
           <h3>장보기는 목록으로, 식비는 절약액으로</h3>
           <p>뽑은 메뉴 결과의 ‘🛒 장보기 담기’나 주간 식단표의 ‘🛒 장보기 체크리스트’를 누르면 <strong>집밥 장보기 체크리스트</strong>가 만들어집니다. 메뉴가 겹치는 재료는 하나로 합쳐 개수를 세고, 집에 있는 재료는 체크하면 취소선으로 바뀝니다. 직접 재료를 추가하거나 ‘카톡·클립보드 복사’로 목록을 옮기고, 재료별 ‘쿠팡 검색’으로 장볼 것을 바로 찾아보세요. ‘식비 절약’에서는 배달·외식 횟수와 1회 비용, 커피·간식 횟수를 넣고 집밥으로 바꿀 횟수를 정하면 <strong>월 식비 절약 시뮬레이터</strong>가 월·연 절약액과 그 돈으로 살 수 있는 것을 보여 줍니다. 여기서 ‘주간 식단표 짜기’나 ‘1인분 가성비’로 바로 넘어갈 수 있어요.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">12</span>
+          <h3>먹은 메뉴는 달력으로, 회식 안주는 주종별 궁합으로</h3>
+          <p>결과 카드의 ‘🍚 오늘 먹음’을 누르면 <strong>식사 기록</strong> 탭의 <strong>내 식사 달력</strong>에 메뉴가 쌓입니다. 날짜를 누르면 그날 먹은 메뉴를 보고 지울 수 있고, 직접 날짜와 메뉴를 골라 추가할 수도 있어요. 최근 7일·30일 <strong>단골 메뉴 TOP 5</strong>, 한식·중식·일식·양식·분식·야식·음료·카페 <strong>음식 종류 비율</strong>, 평균 칼로리·예상 식비도 함께 계산합니다. 회식·술자리 안주는 <strong>회식·안주</strong> 탭에서 주종(소주·맥주·와인·막걸리·하이볼·위스키·논알콜), 인원, 분위기(조용한 대화·시끌벅적·가성비)를 고르면 대표 안주 + 서브 안주 + 해장·마무리 조합을 추천하고, ‘다시 추천’·‘투표 링크 만들기’·‘N빵 정산’·‘카톡 복사’로 이어집니다.</p>
         </li>
       </ol>
     </section>
@@ -1599,6 +1693,14 @@
           <summary>월 식비 절약 시뮬레이터는 어떻게 계산하나요?</summary>
           <p class="faq-a">뽑기 위의 ‘식비 절약’에서 배달·외식 주 횟수와 1회 평균 비용, 커피·간식 주 횟수와 1회 비용, 집밥 1끼 재료비를 슬라이더나 숫자로 넣고 집밥으로 바꿀 횟수·줄일 횟수를 정합니다. 배달·외식은 ‘바꿀 횟수 × (1회 비용 − 집밥 1끼 재료비)’, 커피·간식은 ‘줄일 횟수 × 1회 비용’을 1주 절약액으로 잡고, 한 달은 52주÷12(약 4.35주), 1년은 52주로 환산해 월·연 절약액을 보여 줍니다. 연 절약액으로 살 수 있는 것(치킨·영화·무선 이어폰·제주도 항공권·스마트폰·노트북·해외여행 등)과 다음 목표까지 남은 금액도 함께 계산합니다. 1회 비용·재료비는 대략값을 넣는 것이고, 바꿀 횟수는 주 횟수를 넘을 수 없으며 설정은 이 브라우저(localStorage)에 저장됩니다. 아래 ‘주간 식단표 짜기’, ‘1인분 가성비 보기’로 바로 넘어갈 수 있습니다.</p>
         </details>
+        <details>
+          <summary>내 식사 달력과 단골 메뉴 통계는 어떻게 쌓이나요?</summary>
+          <p class="faq-a">메뉴 뽑기 결과 카드의 ‘🍚 오늘 먹음’을 누르면 그 메뉴가 오늘 날짜로 <strong>식사 기록</strong> 탭의 <strong>내 식사 달력</strong>에 쌓이고, 같은 날 같은 메뉴는 한 번만 기록됩니다. 달력 아래 ‘직접 기록 추가’에서 날짜와 메뉴를 골라 지난 식사도 직접 넣을 수 있고, 날짜를 누르면 그날 기록 상자에서 메뉴를 지울 수 있습니다. 통계는 최근 7일·최근 30일 가장 많이 먹은 <strong>단골 메뉴 TOP 5</strong>, 한식·중식·일식·양식·분식·야식·음료·카페 <strong>음식 종류 비율</strong>(아시안·이국적 메뉴는 양식에 포함), 최근 30일 1끼 평균 칼로리·예상 식비와 이번 달 예상 식비를 메뉴 가격·칼로리 범위의 중간값으로 계산해 보여 줍니다. 기록은 이 브라우저(localStorage)에만 저장되고 서버로 전송되지 않습니다.</p>
+        </details>
+        <details>
+          <summary>주종별 회식·안주 궁합은 어떻게 추천하나요?</summary>
+          <p class="faq-a">뽑기 위의 ‘회식·안주’에서 주종(소주·맥주·와인·막걸리·하이볼·위스키·논알콜), 인원(2~3명·4~6명·7명 이상), 분위기(조용한 대화·시끌벅적·가성비)를 고르고 ‘안주 궁합 추천’을 누르면 <strong>대표 안주 + 서브 안주 + 해장·마무리</strong>(논알콜은 함께 마실 음료까지)를 골라 줍니다. 주종과 분위기에 맞는 안주 후보 중에서 대표·서브가 겹치지 않게 고르고, 인원에 따라 대표 안주 1~3접시·서브 안주 1~2접시·마무리 1인 1그릇으로 접시 수를 계산해 1인·총 예상 금액(주류·음료 제외)을 보여 줍니다. 마음에 안 들면 ‘다시 추천’으로 직전 조합을 피해 다시 뽑고, ‘카톡 복사’로 문구를 옮기며, ‘투표 링크 만들기’는 뽑힌 안주들을 ?vote= 단톡방 투표 후보로, ‘N빵 정산’은 예상 금액과 인원을 밥값·커피 정산 도우미로 바로 넘겨줍니다. 안주 가격·칼로리는 대략값이고 술은 적당히 드세요.</p>
+        </details>
       </div>
     </section>
 
@@ -1657,8 +1759,9 @@
 <script src="assets/situation-data.js?v=1"></script>
 <script src="assets/value-data.js?v=1"></script>
 <script src="assets/shopping-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=28"></script>
-<script src="assets/app.js?v=31"></script>
+<script src="assets/anju-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=29"></script>
+<script src="assets/app.js?v=32"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');

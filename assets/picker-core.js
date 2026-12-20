@@ -3947,7 +3947,418 @@
     };
   }
 
+  /* ---------- 내 식사 달력 & 단골 메뉴 통계 (meals 모드) ----------
+     ‘오늘 먹음’·직접 기록을 [{ id, category, name, emoji, date, at }] 로 모읍니다.
+     date 는 브라우저 현지 기준 "YYYY-MM-DD", at 은 ISO 시각입니다.
+     같은 날 같은 메뉴(category + id + date)는 한 번만 기록합니다. */
+  var MEAL_KINDS = [
+    { id: "korean", label: "한식", emoji: "🍚" },
+    { id: "chinese", label: "중식", emoji: "🥟" },
+    { id: "japanese", label: "일식", emoji: "🍣" },
+    { id: "western", label: "양식", emoji: "🍝" },
+    { id: "snack", label: "분식·야식", emoji: "🍢" },
+    { id: "drink", label: "음료·카페", emoji: "☕" }
+  ];
+  var MEAL_LIMIT = 500;
+  /* 저녁·야식 그룹 중 분식·야식으로 묶지 않는 메뉴의 음식 분류 */
+  var MEAL_DINNER_OVERRIDES = {
+    "juk": "korean",
+    "udon-dinner": "japanese",
+    "ramen-dinner": "japanese",
+    "maraxiangguo": "chinese",
+    "salad": "western", "poke": "western", "sandwich-dinner": "western",
+    "tofu-salad": "western", "chicken-breast-salad": "western",
+    "pho-dinner": "western", "taco": "western", "pasta-dinner": "western",
+    "curry-dinner": "western", "padthai-dinner": "western", "burrito": "western"
+  };
+
+  /* 메뉴를 한식/중식/일식/양식/분식·야식/음료·카페 6가지 중 하나로 분류.
+     아시안·이국적 메뉴는 양식에 포함합니다. */
+  function mealKindOf(categoryId, item) {
+    if (!item) return "snack";
+    var group = item.group || "";
+    if (categoryId === "drinks") return "drink";
+    if (categoryId === "late") return group === "국물·탕" ? "korean" : "snack";
+    if (categoryId === "lunch") {
+      if (group === "한식") return "korean";
+      if (group === "중식") return "chinese";
+      if (group === "일식") return "japanese";
+      if (group === "분식") return "snack";
+      return "western";
+    }
+    if (group === "고기·구이" || group === "찌개·전골") return "korean";
+    if (group === "회·초밥") return "japanese";
+    if (MEAL_DINNER_OVERRIDES[item.id]) return MEAL_DINNER_OVERRIDES[item.id];
+    if (group === "배달·야식" || group === "혼술·안주" || group === "분식·야식" || group === "간편 야식") return "snack";
+    return "western";
+  }
+
+  function mealDateKey(value) {
+    if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+    var d = toDate(value) || new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function mealKey(entry) {
+    if (!entry) return "";
+    return (entry.date || "") + "|" + (entry.category || "") + "|" + (entry.id || "");
+  }
+
+  /* 저장값 정리 — 지금 메뉴 데이터에 없는 메뉴·잘못된 날짜·중복은 버립니다. */
+  function mealNormalize(list) {
+    var out = [], seen = {};
+    (Array.isArray(list) ? list : []).forEach(function (e) {
+      if (!e || !e.id || !e.category) return;
+      var item = itemById(e.category, e.id);
+      if (!item) return;
+      var at = toDate(e.at);
+      var date = (typeof e.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date)) ? e.date : (at ? mealDateKey(at) : "");
+      if (!date) return;
+      var entry = {
+        id: e.id, category: e.category, name: item.name, emoji: item.emoji || "🍽️",
+        date: date, at: at ? at.toISOString() : (e.at || date + "T00:00:00.000Z")
+      };
+      var key = mealKey(entry);
+      if (seen[key]) return;
+      seen[key] = 1;
+      out.push(entry);
+    });
+    out.sort(function (a, b) { return a.at < b.at ? 1 : (a.at > b.at ? -1 : 0); });
+    return out.slice(0, MEAL_LIMIT);
+  }
+
+  /* 같은 날 같은 메뉴가 이미 있으면 새 기록으로 바꿉니다. */
+  function mealAdd(list, item, categoryId, nowIso) {
+    if (!item || !item.id || !itemById(categoryId, item.id)) return (list || []).slice();
+    var at = toDate(nowIso) || new Date();
+    var entry = {
+      id: item.id, category: categoryId, name: item.name, emoji: item.emoji || "🍽️",
+      date: mealDateKey(at), at: at.toISOString()
+    };
+    var rest = (list || []).filter(function (e) { return mealKey(e) !== mealKey(entry); });
+    return [entry].concat(rest).sort(function (a, b) { return a.at < b.at ? 1 : (a.at > b.at ? -1 : 0); }).slice(0, MEAL_LIMIT);
+  }
+
+  function mealRemove(list, key) {
+    return (list || []).filter(function (e) { return mealKey(e) !== key; });
+  }
+
+  function mealEntriesOnDate(list, dateKey) {
+    return (list || []).filter(function (e) { return e && e.date === dateKey; })
+      .sort(function (a, b) { return a.at < b.at ? -1 : (a.at > b.at ? 1 : 0); });
+  }
+
+  /* month 는 1~12. 일요일 시작 7칸 그리드(앞뒤 빈칸은 null). */
+  function mealMonthGrid(list, year, month) {
+    var y = parseInt(year, 10), m = parseInt(month, 10);
+    if (isNaN(y) || isNaN(m)) return [];
+    var first = new Date(y, m - 1, 1);
+    var daysInMonth = new Date(y, m, 0).getDate();
+    var lead = first.getDay();
+    var byDate = {};
+    (list || []).forEach(function (e) {
+      if (!e || !e.date) return;
+      if (e.date.slice(0, 7) !== y + "-" + pad2(m)) return;
+      (byDate[e.date] = byDate[e.date] || []).push(e);
+    });
+    Object.keys(byDate).forEach(function (date) {
+      byDate[date].sort(function (a, b) { return a.at < b.at ? -1 : (a.at > b.at ? 1 : 0); });
+    });
+    var cells = [];
+    var i;
+    for (i = 0; i < lead; i++) cells.push(null);
+    for (i = 1; i <= daysInMonth; i++) {
+      var key = y + "-" + pad2(m) + "-" + pad2(i);
+      cells.push({ date: key, day: i, entries: byDate[key] || [] });
+    }
+    while (cells.length % 7 !== 0) cells.push(null);
+    return cells;
+  }
+
+  /* 최근 days 일(오늘 포함) 가장 많이 먹은 메뉴 TOP limit */
+  function mealTop(list, now, days, limit) {
+    var base = toDate(now) || new Date();
+    var endKey = mealDateKey(base);
+    var span = Math.max(1, parseInt(days, 10) || 30);
+    var startKey = mealDateKey(new Date(base.getFullYear(), base.getMonth(), base.getDate() - (span - 1)));
+    var bucket = {}, order = [];
+    (list || []).forEach(function (e) {
+      if (!e || !e.date || !e.id) return;
+      if (e.date < startKey || e.date > endKey) return;
+      var key = e.category + "|" + e.id;
+      if (!bucket[key]) {
+        bucket[key] = { category: e.category, id: e.id, name: e.name, emoji: e.emoji || "🍽️", count: 0, last: e.date };
+        order.push(key);
+      }
+      bucket[key].count += 1;
+      if (e.date > bucket[key].last) bucket[key].last = e.date;
+    });
+    var rows = order.map(function (key) { return bucket[key]; });
+    rows.sort(function (a, b) {
+      if (b.count !== a.count) return b.count - a.count;
+      if (a.last !== b.last) return a.last < b.last ? 1 : -1;
+      return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0);
+    });
+    return rows.slice(0, limit || 5);
+  }
+
+  /* 음식 종류별 개수와 비율(%). MEAL_KINDS 순서 그대로 6개를 돌려줍니다. */
+  function mealKindCounts(list) {
+    var counts = {};
+    MEAL_KINDS.forEach(function (k) { counts[k.id] = 0; });
+    var total = 0;
+    (list || []).forEach(function (e) {
+      if (!e) return;
+      var item = itemById(e.category, e.id);
+      if (!item) return;
+      var kind = mealKindOf(e.category, item);
+      if (counts[kind] == null) return;
+      counts[kind] += 1;
+      total += 1;
+    });
+    return MEAL_KINDS.map(function (k) {
+      var c = counts[k.id] || 0;
+      return { id: k.id, label: k.label, emoji: k.emoji, count: c, pct: total ? Math.round((c / total) * 100) : 0 };
+    });
+  }
+
+  /* 최근 30일 기록 수·기록한 날·1끼 평균 칼로리/식비 + 이번 달 예상 식비 */
+  function mealStats(list, now) {
+    var base = toDate(now) || new Date();
+    var endKey = mealDateKey(base);
+    var start30 = mealDateKey(new Date(base.getFullYear(), base.getMonth(), base.getDate() - 29));
+    var monthPrefix = endKey.slice(0, 7);
+    var total30 = 0, daysMap = {}, kcalSum = 0, kcalN = 0, costSum = 0, costN = 0;
+    var monthCount = 0, monthCost = 0;
+    (list || []).forEach(function (e) {
+      if (!e) return;
+      var item = itemById(e.category, e.id);
+      if (!item) return;
+      var kmid = (item.kcal && item.kcal.length >= 2) ? (item.kcal[0] + item.kcal[1]) / 2 : null;
+      var pmid = (item.price && item.price.length >= 2) ? (item.price[0] + item.price[1]) / 2 : null;
+      if (e.date >= start30 && e.date <= endKey) {
+        total30 += 1;
+        daysMap[e.date] = 1;
+        if (kmid != null) { kcalSum += kmid; kcalN += 1; }
+        if (pmid != null) { costSum += pmid; costN += 1; }
+      }
+      if (e.date.slice(0, 7) === monthPrefix) {
+        monthCount += 1;
+        if (pmid != null) monthCost += pmid;
+      }
+    });
+    return {
+      total30: total30,
+      days30: Object.keys(daysMap).length,
+      avgKcal: kcalN ? Math.round(kcalSum / kcalN) : 0,
+      avgCost: costN ? Math.round(costSum / costN) : 0,
+      monthCount: monthCount,
+      monthCost: Math.round(monthCost),
+      totalAll: (list || []).length
+    };
+  }
+
+  /* ---------- 주종별 회식·안주 궁합 추천 (anju 모드) ----------
+     ANJU_DATA(별도 파일)의 주종·인원·분위기와 안주 후보를 읽어
+     대표 안주 + 서브 안주 + 해장/마무리(+ 논알콜은 함께 마실 것) 조합을 만듭니다.
+     금액은 주류·음료 값을 뺀 안주·마무리 예상 금액입니다. */
+  function anjuData() {
+    return global.ANJU_DATA || { alcohols: [], people: [], moods: [], dishes: {}, combos: {} };
+  }
+  function anjuAlcohols() { return anjuData().alcohols || []; }
+  function anjuPeople() { return anjuData().people || []; }
+  function anjuMoods() { return anjuData().moods || []; }
+  function anjuBy(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function anjuAlcohol(id) { return anjuBy(anjuAlcohols(), id); }
+  function anjuPeopleById(id) { return anjuBy(anjuPeople(), id); }
+  function anjuMood(id) { return anjuBy(anjuMoods(), id); }
+  function anjuCombo(alcoholId) {
+    var combos = anjuData().combos || {};
+    return combos[alcoholId] || null;
+  }
+
+  /* 안주 key → 기존 메뉴(이름·이모지·가격·칼로리) 또는 직접 정의 안주 */
+  function anjuDish(key) {
+    var raw = (anjuData().dishes || {})[key];
+    if (!raw) return null;
+    if (raw.custom) {
+      return {
+        key: key, custom: true, cat: null, id: null,
+        name: raw.name, emoji: raw.emoji || "🍽️", group: raw.group || "안주",
+        price: raw.price || [0, 0], kcal: raw.kcal || [0, 0], moods: raw.moods || []
+      };
+    }
+    var item = itemById(raw.cat, raw.id);
+    if (!item) return null;
+    return {
+      key: key, custom: false, cat: raw.cat, id: raw.id,
+      name: item.name, emoji: item.emoji || "🍽️", group: item.group || "",
+      price: item.price || [0, 0], kcal: item.kcal || [0, 0], moods: raw.moods || []
+    };
+  }
+
+  function anjuMid(range) {
+    if (!range || range.length < 2) return 0;
+    return (range[0] + range[1]) / 2;
+  }
+
+  /* 주종·역할(대표/서브/마무리/음료)·분위기에 맞는 안주 key 목록.
+     분위기에 맞는 후보가 모자라면(대표·서브 2개 미만) 주종 전체 후보로 넓힙니다. */
+  function anjuPool(alcoholId, role, moodId) {
+    var combo = anjuCombo(alcoholId);
+    if (!combo) return [];
+    var keys = (combo[role] || []).filter(function (k) { return !!anjuDish(k); });
+    var filtered = keys.filter(function (k) {
+      return anjuDish(k).moods.indexOf(moodId) > -1;
+    });
+    var need = (role === "mains" || role === "subs") ? 2 : 1;
+    if (filtered.length >= need) return filtered;
+    return keys;
+  }
+
+  /* 조합 중 기존 메뉴 데이터가 있어 투표 링크 후보로 쓸 수 있는 것(2~4개) */
+  function anjuVotePicks(combo) {
+    if (!combo) return [];
+    var picks = [];
+    [combo.main, combo.sub, combo.finish].forEach(function (d) {
+      if (!d || d.custom || !d.cat || !d.id) return;
+      if (!itemById(d.cat, d.id)) return;
+      if (picks.some(function (p) { return p.category === d.cat && p.id === d.id; })) return;
+      picks.push({ category: d.cat, id: d.id });
+    });
+    return voteCleanPicks(picks);
+  }
+
+  /* 한글 받침 유무에 따라 '을/를', '로/으로' 조사를 고릅니다. */
+  function withJosa(word, withBatchim, withoutBatchim) {
+    var s = String(word == null ? "" : word);
+    if (!s) return withoutBatchim;
+    var code = s.charCodeAt(s.length - 1);
+    var hangul = code >= 0xac00 && code <= 0xd7a3;
+    var has = hangul && ((code - 0xac00) % 28) !== 0;
+    return has ? withBatchim : withoutBatchim;
+  }
+
+  function anjuComboBuild(alcohol, people, mood, mainKey, subKey, finKey, drinkKey) {
+    var main = anjuDish(mainKey), sub = anjuDish(subKey), finish = anjuDish(finKey);
+    var drink = drinkKey ? anjuDish(drinkKey) : null;
+    if (!main || !sub || !finish) return null;
+    var mainPlates = people.mainPlates || 1;
+    var subPlates = people.subPlates || 1;
+    var finishPlates = people.finishPlates || people.mid || 1;
+    var mainCost = Math.round(anjuMid(main.price) * mainPlates);
+    var subCost = Math.round(anjuMid(sub.price) * subPlates);
+    var finishCost = Math.round(anjuMid(finish.price) * finishPlates);
+    var total = mainCost + subCost + finishCost;
+    var mid = people.mid || 1;
+    var key = [alcohol.id, mood.id, people.id, main.key, sub.key, finish.key, drink ? drink.key : ""].join("|");
+    var reason = alcohol.lead + " " + mood.reason + " " + main.name + "에 " + sub.name +
+      withJosa(sub.name, "을", "를") + " 곁들이고, 마무리는 " + finish.name + withJosa(finish.name, "으로", "로") + " 깔끔하게." +
+      (drink ? " 술 대신 " + drink.name + "을 함께 마셔요." : "");
+    return {
+      alcohol: alcohol, people: people, mood: mood,
+      main: main, sub: sub, finish: finish, drink: drink,
+      plates: { main: mainPlates, sub: subPlates, finish: finishPlates },
+      price: { main: mainCost, sub: subCost, finish: finishCost, total: total, perPerson: Math.round(total / mid) },
+      reason: reason, key: key
+    };
+  }
+
+  function anjuPick(alcoholId, peopleId, moodId, rng, excludeKey) {
+    var alcohol = anjuAlcohol(alcoholId) || anjuAlcohols()[0];
+    if (!alcohol) return null;
+    var people = anjuPeopleById(peopleId) || anjuPeople()[1] || anjuPeople()[0];
+    var mood = anjuMood(moodId) || anjuMoods()[0];
+    var rand = rng || Math.random;
+    var mains = anjuPool(alcohol.id, "mains", mood.id);
+    var subs = anjuPool(alcohol.id, "subs", mood.id);
+    var finishes = anjuPool(alcohol.id, "finishes", mood.id);
+    var drinks = alcohol.id === "nonalcohol" ? anjuPool(alcohol.id, "drinks", mood.id) : [];
+    if (!mains.length || !subs.length || !finishes.length) return null;
+    function idx(n) {
+      var r = rand();
+      if (!(r >= 0) || r >= 1) r = 0;
+      if (r >= 1) r = 0.999999999;
+      return Math.floor(r * n);
+    }
+    var combo = null, mainKey = "", subKey = "", finKey = "", drinkKey = null;
+    for (var attempt = 0; attempt < 40; attempt++) {
+      mainKey = mains[idx(mains.length)];
+      var subPool = subs.filter(function (k) { return k !== mainKey; });
+      if (!subPool.length) subPool = subs;
+      subKey = subPool[idx(subPool.length)];
+      finKey = finishes[idx(finishes.length)];
+      drinkKey = drinks.length ? drinks[idx(drinks.length)] : null;
+      combo = anjuComboBuild(alcohol, people, mood, mainKey, subKey, finKey, drinkKey);
+      if (!combo) continue;
+      if (excludeKey && combo.key === excludeKey) continue;
+      if (anjuVotePicks(combo).length < VOTE_MIN) continue;
+      break;
+    }
+    if (!combo) return null;
+    /* 직접 정의 안주가 겹쳐 투표 후보가 2개 미만이면 기존 메뉴로 하나를 바꿉니다. */
+    if (anjuVotePicks(combo).length < VOTE_MIN) {
+      var safeSub = subs.filter(function (k) { return !anjuDish(k).custom; })[0];
+      var safeFin = finishes.filter(function (k) { return !anjuDish(k).custom; })[0];
+      if (anjuDish(mainKey).custom && safeSub) subKey = safeSub;
+      if (anjuDish(finKey).custom && safeFin) finKey = safeFin;
+      combo = anjuComboBuild(alcohol, people, mood, mainKey, subKey, finKey, drinkKey) || combo;
+    }
+    return combo;
+  }
+
+  function anjuText(combo, url) {
+    if (!combo) return "";
+    var p = combo.people;
+    function dishLine(label, d, note) {
+      return "• " + label + ": " + (d.emoji ? d.emoji + " " : "") + d.name + " (" + note + ")";
+    }
+    var lines = [
+      "🍶 푸드픽 회식·안주 궁합 — " + combo.alcohol.label + " · " + p.label + " · " + combo.mood.label,
+      ""
+    ];
+    lines.push(dishLine("대표 안주", combo.main, "약 " + priceLabel(combo.main) + " · " + combo.plates.main + "접시"));
+    lines.push(dishLine("서브 안주", combo.sub, "약 " + priceLabel(combo.sub) + " · " + combo.plates.sub + "접시"));
+    lines.push(dishLine("해장·마무리", combo.finish, "약 " + priceLabel(combo.finish) + " · " + combo.plates.finish + "인분"));
+    if (combo.drink) lines.push(dishLine("함께 마실 것", combo.drink, priceLabel(combo.drink)));
+    lines.push("");
+    lines.push("예상 금액(주류·음료 제외): 1인 약 " + comma(combo.price.perPerson) + "원 · " +
+      p.mid + "명 기준 총 약 " + comma(combo.price.total) + "원");
+    lines.push("이유: " + combo.reason);
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   global.MenuPickerCore = {
+    MEAL_KINDS: MEAL_KINDS,
+    MEAL_LIMIT: MEAL_LIMIT,
+    mealKindOf: mealKindOf,
+    mealDateKey: mealDateKey,
+    mealKey: mealKey,
+    mealNormalize: mealNormalize,
+    mealAdd: mealAdd,
+    mealRemove: mealRemove,
+    mealEntriesOnDate: mealEntriesOnDate,
+    mealMonthGrid: mealMonthGrid,
+    mealTop: mealTop,
+    mealKindCounts: mealKindCounts,
+    mealStats: mealStats,
+    anjuAlcohols: anjuAlcohols,
+    anjuPeople: anjuPeople,
+    anjuMoods: anjuMoods,
+    anjuAlcohol: anjuAlcohol,
+    anjuPeopleById: anjuPeopleById,
+    anjuMood: anjuMood,
+    anjuCombo: anjuCombo,
+    anjuDish: anjuDish,
+    anjuPool: anjuPool,
+    anjuVotePicks: anjuVotePicks,
+    anjuPick: anjuPick,
+    anjuText: anjuText,
     categories: categories,
     categoryById: categoryById,
     itemsOf: itemsOf,

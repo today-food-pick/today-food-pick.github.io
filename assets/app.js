@@ -17,6 +17,7 @@
   var LS_DIET = "menuPicker.diet.v1";
   var LS_SHOPPING = "menuPicker.shopping.v1";
   var LS_SAVINGS = "menuPicker.savings.v1";
+  var LS_MEALS = "menuPicker.meals.v1";
   var MAX_HISTORY = 12;
   var MAX_FAVORITES = 60;
   var photoCache = {};      /* 사진 경로 → 로드된 Image (결과 카드 PNG 저장시 재사용) */
@@ -111,6 +112,15 @@
     shopCustom: [],         /* 직접 추가한 재료 이름 */
     shopOwned: [],          /* 보유 체크한 재료 id (직접 추가는 custom:이름) */
     sav: { deliveryFreq: 4, deliveryCost: 15000, deliverySwap: 3, coffeeFreq: 5, coffeeCost: 4500, coffeeCut: 3, homeMealCost: 4000 },
+    meals: [],              /* 식사 기록 [{ id, category, name, emoji, date, at }] */
+    mealMonth: null,        /* 달력에 보여 줄 달 { year, month(1~12) } */
+    mealSelDate: "",        /* 선택한 날짜 "YYYY-MM-DD" */
+    mealAddDate: "",        /* 직접 기록 추가 날짜 "YYYY-MM-DD" */
+    anjuAlcohol: "soju",    /* 회식·안주: 주종 */
+    anjuPeople: "p46",      /* 회식·안주: 인원 구간 */
+    anjuMood: "lively",     /* 회식·안주: 분위기 */
+    anjuResult: null,
+    anjuText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -1101,8 +1111,10 @@
     var cat = Core.categoryById(state.lastResultCategory) || category();
     var item = state.lastResult;
     state.history = Core.addHistory(state.history, item, cat.id, new Date().toISOString(), MAX_HISTORY, "eaten");
+    state.meals = Core.mealAdd(state.meals, item, cat.id, new Date().toISOString());
     state.confirmedKey = cat.id + ":" + item.id;
     saveHistory();
+    saveMeals();
     renderHistory();
     renderFavorites();
     clearVote();
@@ -3675,6 +3687,379 @@
     toast(mode === "weekly" ? "주간 식단표 짜기로 이동했어요" : "1인분 가성비 조합으로 이동했어요");
   }
 
+  /* ---------- 내 식사 달력 & 단골 메뉴 통계 (meals 모드) ----------
+     ‘오늘 먹음’과 직접 기록을 menuPicker.meals.v1 에 모아 월간 달력·
+     최근 7일/30일 TOP 5·음식 종류 비율·평균 칼로리/예상 식비로 보여 줍니다. */
+  function loadMeals() {
+    var raw = lsGet(LS_MEALS);
+    if (raw != null) {
+      try { state.meals = Core.mealNormalize(JSON.parse(raw)); } catch (e) { state.meals = []; }
+      return;
+    }
+    /* 이 기능 이전에 ‘오늘 먹음’으로 남긴 기록(source: eaten)이 있으면 달력으로 옮겨 옵니다. */
+    var migrated = (state.history || []).filter(function (h) { return h && h.source === "eaten"; })
+      .map(function (h) {
+        var at = new Date(h.at);
+        return { id: h.id, category: h.category, date: isNaN(at.getTime()) ? "" : Core.mealDateKey(at), at: h.at };
+      });
+    state.meals = Core.mealNormalize(migrated);
+    if (state.meals.length) saveMeals();
+  }
+
+  function saveMeals() {
+    lsSet(LS_MEALS, JSON.stringify(state.meals));
+  }
+
+  function mealMonthInit() {
+    var now = new Date();
+    if (!state.mealMonth) state.mealMonth = { year: now.getFullYear(), month: now.getMonth() + 1 };
+    if (!state.mealSelDate) state.mealSelDate = Core.mealDateKey(now);
+    if (!state.mealAddDate) state.mealAddDate = state.mealSelDate;
+  }
+
+  var MEAL_WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function mealDateLabel(dateKey) {
+    var parts = String(dateKey || "").split("-");
+    if (parts.length !== 3) return dateKey || "";
+    var y = parseInt(parts[0], 10), m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+    var date = new Date(y, m - 1, d);
+    var wd = isNaN(date.getTime()) ? "" : " (" + MEAL_WEEKDAYS[date.getDay()] + ")";
+    return m + "월 " + d + "일" + wd;
+  }
+
+  function mealMenuOptionsMarkup() {
+    return '<option value="">메뉴 고르기</option>' + Core.categories().map(function (cat) {
+      var opts = (cat.items || []).map(function (it) {
+        return '<option value="' + esc(cat.id + "." + it.id) + '">' + esc(it.name + " (" + it.group + ")") + "</option>";
+      }).join("");
+      return '<optgroup label="' + esc(cat.label + " " + (cat.items || []).length + "종") + '">' + opts + "</optgroup>";
+    }).join("");
+  }
+
+  function mealMetricMarkup(label, value, hint) {
+    return '<div class="meal-metric"><span class="meal-metric__label">' + esc(label) + "</span>" +
+      '<b class="meal-metric__value">' + esc(value) + "</b>" +
+      '<small class="meal-metric__hint">' + esc(hint) + "</small></div>";
+  }
+
+  function mealTopMarkup(rows, emptyText) {
+    if (!rows.length) return '<li class="meal-rank meal-rank--empty">' + esc(emptyText) + "</li>";
+    return rows.map(function (r, i) {
+      return '<li class="meal-rank"><span class="meal-rank__no" aria-hidden="true">' + (i + 1) + "</span>" +
+        '<span class="meal-rank__emoji" aria-hidden="true">' + esc(r.emoji || "🍽️") + "</span>" +
+        '<span class="meal-rank__name">' + esc(r.name) + "</span>" +
+        '<span class="meal-rank__count">' + r.count + "회</span></li>";
+    }).join("");
+  }
+
+  function renderMeals() {
+    if (!$("meals-pane")) return;
+    mealMonthInit();
+    var now = new Date();
+    var todayKey = Core.mealDateKey(now);
+    var y = state.mealMonth.year, m = state.mealMonth.month;
+    var prefix = y + "-" + (m < 10 ? "0" : "") + m;
+    var monthCount = 0;
+    state.meals.forEach(function (e) { if (e.date.slice(0, 7) === prefix) monthCount += 1; });
+    txt($("meal-month-label"), y + "년 " + m + "월");
+    txt($("meal-count"), "이 달 " + monthCount + "끼 · 전체 " + state.meals.length + "끼 기록");
+
+    var cells = Core.mealMonthGrid(state.meals, y, m);
+    html($("meal-grid"), cells.map(function (cell) {
+      if (!cell) return '<span class="meal-cell meal-cell--blank" aria-hidden="true"></span>';
+      var cls = "meal-cell";
+      if (cell.date === todayKey) cls += " is-today";
+      if (cell.date === state.mealSelDate) cls += " is-selected";
+      if (cell.entries.length) cls += " has-meals";
+      var shown = cell.entries.slice(0, 3);
+      var badges = shown.map(function (e) {
+        return '<span class="meal-badge"><span class="meal-badge__emoji" aria-hidden="true">' + esc(e.emoji || "🍽️") +
+          '</span><span class="meal-badge__name">' + esc(e.name) + "</span></span>";
+      }).join("");
+      if (cell.entries.length > shown.length) {
+        badges += '<span class="meal-more">+' + (cell.entries.length - shown.length) + "</span>";
+      }
+      var label = mealDateLabel(cell.date) + (cell.entries.length
+        ? " · " + cell.entries.map(function (e) { return e.name; }).join(", ")
+        : " · 기록 없음");
+      return '<button type="button" class="' + cls + '" data-act="meal-day" data-date="' + esc(cell.date) + '"' +
+        ' aria-pressed="' + (cell.date === state.mealSelDate ? "true" : "false") + '"' +
+        ' aria-label="' + esc(label) + '">' +
+        '<span class="meal-cell__day">' + cell.day + "</span>" +
+        '<span class="meal-cell__badges">' + badges + "</span></button>";
+    }).join(""));
+
+    var sel = state.mealSelDate;
+    var dayEntries = Core.mealEntriesOnDate(state.meals, sel);
+    html($("meal-daybox"),
+      '<div class="meal-daybox__head">' +
+        '<p class="meal-daybox__title">' + esc(mealDateLabel(sel)) + " 기록 <span>" + dayEntries.length + "끼</span></p>" +
+        (sel !== todayKey ? '<button type="button" class="linkbtn" data-act="meal-today">오늘로</button>' : "") +
+      "</div>" +
+      (dayEntries.length
+        ? '<ul class="meal-daylist">' + dayEntries.map(function (e) {
+            var item = Core.itemById(e.category, e.id);
+            return '<li class="meal-dayitem"><span class="meal-dayitem__emoji" aria-hidden="true">' + esc(e.emoji || "🍽️") + "</span>" +
+              '<span class="meal-dayitem__text"><b>' + esc(e.name) + "</b>" +
+                "<small>" + esc(item ? Core.metaLine(item) : "") + "</small></span>" +
+              '<button type="button" class="meal-dayitem__remove" data-act="meal-remove" data-key="' + esc(Core.mealKey(e)) + '"' +
+                ' aria-label="' + esc(e.name + " 기록 삭제") + '">×</button></li>';
+          }).join("") + "</ul>"
+        : '<p class="meal-dayempty">이 날은 기록이 없어요. 아래에서 메뉴를 골라 추가하거나, 메뉴 뽑기에서 ‘🍚 오늘 먹음’을 눌러 보세요.</p>'));
+
+    var dateInput = $("meal-add-date");
+    if (dateInput) dateInput.value = state.mealAddDate;
+    var selEl = $("meal-add-select");
+    if (selEl && !selEl._filled) {
+      html(selEl, mealMenuOptionsMarkup());
+      selEl._filled = true;
+    }
+
+    html($("meal-top-7"), mealTopMarkup(Core.mealTop(state.meals, now, 7, 5), "최근 7일 기록이 없어요."));
+    html($("meal-top-30"), mealTopMarkup(Core.mealTop(state.meals, now, 30, 5), "최근 30일 기록이 없어요."));
+
+    var kinds = Core.mealKindCounts(state.meals);
+    var kindTotal = kinds.reduce(function (s, k) { return s + k.count; }, 0);
+    if (!kindTotal) {
+      html($("meal-kinds"), '<p class="meal-empty">기록이 쌓이면 한식·중식·일식·양식·분식·야식 비율이 막대로 보여요.</p>');
+    } else {
+      html($("meal-kinds"), kinds.filter(function (k) { return k.count > 0; }).map(function (k) {
+        return '<div class="meal-kind"><span class="meal-kind__label">' + esc(k.emoji + " " + k.label) + "</span>" +
+          '<span class="meal-kind__bar"><i style="width:' + k.pct + '%"></i></span>' +
+          '<span class="meal-kind__val">' + k.count + "끼 · " + k.pct + "%</span></div>";
+      }).join(""));
+    }
+
+    var st = Core.mealStats(state.meals, now);
+    html($("meal-stats"),
+      mealMetricMarkup("최근 30일 기록", st.total30 + "끼", st.days30 + "일 기록") +
+      mealMetricMarkup("1끼 평균 칼로리", Core.comma(st.avgKcal) + "kcal", "최근 30일 · 음료 포함") +
+      mealMetricMarkup("1끼 평균 예상 식비", Core.comma(st.avgCost) + "원", "최근 30일 · 가격 중간값") +
+      mealMetricMarkup("이번 달 예상 식비", Core.comma(st.monthCost) + "원", st.monthCount + "끼 기록 기준"));
+  }
+
+  function setMealMonth(delta) {
+    mealMonthInit();
+    var d = new Date(state.mealMonth.year, state.mealMonth.month - 1 + delta, 1);
+    state.mealMonth = { year: d.getFullYear(), month: d.getMonth() + 1 };
+    renderMeals();
+  }
+
+  function mealGoToday() {
+    var now = new Date();
+    state.mealMonth = { year: now.getFullYear(), month: now.getMonth() + 1 };
+    state.mealSelDate = Core.mealDateKey(now);
+    state.mealAddDate = state.mealSelDate;
+    renderMeals();
+    toast("오늘(" + mealDateLabel(state.mealSelDate) + ")로 이동했어요");
+  }
+
+  function selectMealDay(dateKey) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateKey || ""))) return;
+    state.mealSelDate = dateKey;
+    state.mealAddDate = dateKey;
+    renderMeals();
+  }
+
+  function setMealAddDate(raw) {
+    var v = String(raw || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { renderMeals(); return; }
+    state.mealAddDate = v;
+    state.mealSelDate = v;
+    state.mealMonth = { year: parseInt(v.slice(0, 4), 10), month: parseInt(v.slice(5, 7), 10) };
+    renderMeals();
+  }
+
+  function addMealRecord() {
+    var sel = $("meal-add-select");
+    var raw = sel ? String(sel.value || "") : "";
+    var dot = raw.indexOf(".");
+    if (dot <= 0) {
+      toast("기록할 메뉴를 먼저 골라 주세요");
+      return null;
+    }
+    var catId = raw.slice(0, dot), itemId = raw.slice(dot + 1);
+    var item = Core.itemById(catId, itemId);
+    if (!item) {
+      toast("메뉴를 찾지 못했어요");
+      return null;
+    }
+    var date = state.mealAddDate || state.mealSelDate || Core.mealDateKey(new Date());
+    var exists = state.meals.some(function (e) { return e.date === date && e.category === catId && e.id === itemId; });
+    if (exists) {
+      toast("그 날 이미 기록된 메뉴예요 · " + item.name);
+      return null;
+    }
+    var at = new Date(parseInt(date.slice(0, 4), 10), parseInt(date.slice(5, 7), 10) - 1,
+      parseInt(date.slice(8, 10), 10), 12, 0, 0).toISOString();
+    state.meals = Core.mealAdd(state.meals, item, catId, at);
+    saveMeals();
+    state.mealSelDate = date;
+    state.mealMonth = { year: parseInt(date.slice(0, 4), 10), month: parseInt(date.slice(5, 7), 10) };
+    renderMeals();
+    if (sel) sel.value = "";
+    toast("🗓️ " + mealDateLabel(date) + "에 " + item.name + " 기록을 추가했어요");
+    return item;
+  }
+
+  function removeMealRecord(key) {
+    if (!key) return;
+    var before = state.meals.length;
+    state.meals = Core.mealRemove(state.meals, key);
+    if (state.meals.length === before) return;
+    saveMeals();
+    renderMeals();
+    toast("식사 기록에서 뺐어요");
+  }
+
+  /* ---------- 주종별 회식·안주 궁합 (anju 모드) ----------
+     ANJU_DATA(주종 6종·인원 3구간·분위기 3종)로 대표 안주 + 서브 안주 +
+     해장/마무리(+ 논알콜은 함께 마실 것) 조합을 추천하고,
+     다시 추천·투표 링크·N빵 정산·카톡 복사로 바로 이어 줍니다. */
+  function anjuChipsMarkup(act, list, current) {
+    return list.map(function (o) {
+      var on = o.id === current;
+      return '<button type="button" class="anju-chip' + (on ? " is-active" : "") + '" data-act="' + act +
+        '" data-value="' + esc(o.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        (o.emoji ? '<span aria-hidden="true">' + esc(o.emoji) + "</span> " : "") + esc(o.label) + "</button>";
+    }).join("");
+  }
+
+  function anjuSideMarkup(tag, d, cls) {
+    return '<li class="anju-side' + (cls ? " " + cls : "") + '">' +
+      '<span class="anju-side__tag">' + esc(tag) + "</span>" +
+      '<span class="anju-side__emoji" aria-hidden="true">' + esc(d.emoji || "🍽️") + "</span>" +
+      '<span class="anju-side__body"><b>' + esc(d.name) + "</b>" +
+        "<small>" + esc([d.group, Core.priceLabel(d), Core.kcalLabel(d)].filter(Boolean).join(" · ")) + "</small></span></li>";
+  }
+
+  function anjuResultMarkup(combo) {
+    if (!combo) return "";
+    var p = combo.people;
+    return '<article class="anju-result" aria-live="polite">' +
+      '<p class="anju-result__kicker">' + esc(combo.alcohol.emoji + " " + combo.alcohol.label + " · " + p.label + " · " + combo.mood.emoji + " " + combo.mood.label) + "</p>" +
+      '<div class="anju-main"><span class="anju-main__emoji" aria-hidden="true">' + esc(combo.main.emoji || "🍽️") + "</span>" +
+        '<div class="anju-main__body"><span class="anju-main__tag">대표 안주 · ' + combo.plates.main + "접시</span>" +
+          "<b>" + esc(combo.main.name) + "</b>" +
+          "<small>" + esc([combo.main.group, Core.priceLabel(combo.main), Core.kcalLabel(combo.main)].filter(Boolean).join(" · ")) + "</small></div></div>" +
+      '<ul class="anju-sides">' +
+        anjuSideMarkup("서브 안주 · " + combo.plates.sub + "접시", combo.sub, "") +
+        anjuSideMarkup("해장·마무리 · " + combo.plates.finish + "인분", combo.finish, "") +
+        (combo.drink ? anjuSideMarkup("함께 마실 것 · 1잔", combo.drink, "anju-side--drink") : "") +
+      "</ul>" +
+      '<p class="anju-total"><span>1인 약 <b>' + esc(Core.comma(combo.price.perPerson)) + "원</b></span>" +
+        '<span class="anju-total__group">' + p.mid + "명 총 약 <b>" + esc(Core.comma(combo.price.total)) + "원</b></span>" +
+        '<small>주류·음료 값 제외 · ' + esc(p.plateNote) + "</small></p>" +
+      '<p class="anju-reason">' + esc(combo.reason) + "</p>" +
+      '<pre class="anju-preview" aria-label="복사할 문구">' + esc(state.anjuText) + "</pre>" +
+      '<div class="anju-actions">' +
+        '<button type="button" class="btn btn--primary btn--sm" data-act="anju-copy">📋 카톡 복사</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="anju-again">🔄 다시 추천</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="anju-vote">🗳️ 투표 링크 만들기</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="anju-settle">🧾 N빵 정산</button>' +
+      "</div></article>";
+  }
+
+  function renderAnju() {
+    if (!$("anju-pane")) return;
+    html($("anju-alcohol"), anjuChipsMarkup("anju-alcohol", Core.anjuAlcohols(), state.anjuAlcohol));
+    html($("anju-people"), anjuChipsMarkup("anju-people", Core.anjuPeople(), state.anjuPeople));
+    html($("anju-mood"), anjuChipsMarkup("anju-mood", Core.anjuMoods(), state.anjuMood));
+    var slot = $("anju-slot");
+    if (!slot) return;
+    if (!state.anjuResult) {
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    html(slot, anjuResultMarkup(state.anjuResult));
+    show(slot, true);
+  }
+
+  function setAnjuOption(field, value) {
+    if (field === "alcohol") {
+      if (!Core.anjuAlcohol(value)) return;
+      state.anjuAlcohol = value;
+    } else if (field === "people") {
+      if (!Core.anjuPeopleById(value)) return;
+      state.anjuPeople = value;
+    } else if (field === "mood") {
+      if (!Core.anjuMood(value)) return;
+      state.anjuMood = value;
+    } else return;
+    state.anjuResult = null;
+    state.anjuText = "";
+    renderAnju();
+  }
+
+  function drawAnju(avoidKey) {
+    var combo = Core.anjuPick(state.anjuAlcohol, state.anjuPeople, state.anjuMood, Math.random, avoidKey || null);
+    if (!combo) {
+      renderAnju();
+      toast("조건에 맞는 안주 조합을 찾지 못했어요. 다른 주종·분위기를 골라 보세요");
+      return null;
+    }
+    state.anjuResult = combo;
+    state.anjuText = Core.anjuText(combo, SITE_URL);
+    renderAnju();
+    toast(combo.alcohol.label + " · " + combo.main.name + " + " + combo.sub.name + " + " + combo.finish.name + " 조합을 추천했어요");
+    return combo;
+  }
+
+  function drawAnjuAgain() {
+    var prevKey = state.anjuResult ? state.anjuResult.key : null;
+    return drawAnju(prevKey);
+  }
+
+  function copyAnju() {
+    if (!state.anjuText) {
+      toast("먼저 안주 궁합을 추천받아 주세요");
+      return;
+    }
+    copyToClipboard(state.anjuText,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  function anjuToVote() {
+    if (!state.anjuResult) return "";
+    var picks = Core.anjuVotePicks(state.anjuResult);
+    if (picks.length < Core.VOTE_MIN) {
+      toast("투표 후보로 쓸 수 있는 메뉴가 부족해요. ‘다시 추천’을 눌러 보세요");
+      return "";
+    }
+    state.votePicks = picks;
+    state.voteLinkOpen = true;
+    resetVoteLinkResult();
+    setAppMode("menu");
+    var url = makeVoteLink();
+    if (url) {
+      toast("안주 후보 " + picks.length + "개로 투표 링크를 복사했어요. 단톡방에 붙여넣으면 끝.");
+      jumpToSection("vote-link-slot");
+    }
+    return url;
+  }
+
+  function anjuToSettle() {
+    if (!state.anjuResult) return null;
+    var combo = state.anjuResult;
+    var total = combo.price.total;
+    var people = Core.settlePeopleCount(combo.people.mid);
+    state.settleTotal = String(total);
+    state.settlePeople = people;
+    state.settleMode = "split";
+    state.settleResult = null;
+    state.settleText = "";
+    state.settleOpen = true;
+    setAppMode("menu");
+    var res = computeSettle();
+    renderSettle();
+    jumpToSection("settle-slot");
+    if (res) toast("예상 " + Core.comma(total) + "원 · " + people + "명 1인 N빵으로 정산 도우미를 채웠어요");
+    return res;
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -3689,6 +4074,8 @@
     var isValue = state.appMode === "value";
     var isShop = state.appMode === "shopping";
     var isSav = state.appMode === "saving";
+    var isMeals = state.appMode === "meals";
+    var isAnju = state.appMode === "anju";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -3699,6 +4086,8 @@
     show($("value-pane"), isValue);
     show($("shopping-pane"), isShop);
     show($("savings-pane"), isSav);
+    show($("meals-pane"), isMeals);
+    show($("anju-pane"), isAnju);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -3712,6 +4101,8 @@
       { el: $("app-switch-value"), on: isValue },
       { el: $("app-switch-shop"), on: isShop },
       { el: $("app-switch-save"), on: isSav },
+      { el: $("app-switch-meals"), on: isMeals },
+      { el: $("app-switch-anju"), on: isAnju },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -3721,7 +4112,9 @@
       { el: $("quick-situation"), on: isSituation },
       { el: $("quick-value"), on: isValue },
       { el: $("quick-shop"), on: isShop },
-      { el: $("quick-save"), on: isSav }
+      { el: $("quick-save"), on: isSav },
+      { el: $("quick-meals"), on: isMeals },
+      { el: $("quick-anju"), on: isAnju }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -3755,7 +4148,8 @@
     state.appMode = (mode === "brand" || mode === "fridge" || mode === "diet" ||
       mode === "weekly" || mode === "nutrition" ||
       mode === "situation" || mode === "value" ||
-      mode === "shopping" || mode === "saving") ? mode : "menu";
+      mode === "shopping" || mode === "saving" ||
+      mode === "meals" || mode === "anju") ? mode : "menu";
     renderAppMode();
     if (state.appMode === "brand") {
       renderBrand();
@@ -3778,6 +4172,10 @@
       renderShopping();
     } else if (state.appMode === "saving") {
       renderSavings();
+    } else if (state.appMode === "meals") {
+      renderMeals();
+    } else if (state.appMode === "anju") {
+      renderAnju();
     }
   }
 
@@ -4749,6 +5147,8 @@
     renderValue();
     renderShopping();
     renderSavings();
+    renderMeals();
+    renderAnju();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -4992,6 +5392,30 @@
       goFromSavings("weekly");
     } else if (act === "save-go-value") {
       goFromSavings("value");
+    } else if (act === "meal-prev") {
+      setMealMonth(-1);
+    } else if (act === "meal-next") {
+      setMealMonth(1);
+    } else if (act === "meal-today") {
+      mealGoToday();
+    } else if (act === "meal-day") {
+      selectMealDay(el.getAttribute("data-date"));
+    } else if (act === "meal-add") {
+      addMealRecord();
+    } else if (act === "meal-remove") {
+      removeMealRecord(el.getAttribute("data-key"));
+    } else if (act === "anju-alcohol" || act === "anju-people" || act === "anju-mood") {
+      setAnjuOption(act.slice(5), el.getAttribute("data-value"));
+    } else if (act === "anju-draw") {
+      drawAnju(null);
+    } else if (act === "anju-again") {
+      drawAnjuAgain();
+    } else if (act === "anju-copy") {
+      copyAnju();
+    } else if (act === "anju-vote") {
+      anjuToVote();
+    } else if (act === "anju-settle") {
+      anjuToSettle();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -5088,6 +5512,7 @@
     else if (act === "val-min-input") setValMinInput(el.value);
     else if (act === "shop-check") setShopOwned(el.getAttribute("data-id"), el.checked);
     else if (act === "save-input") setSavField(el.getAttribute("data-field"), el.value);
+    else if (act === "meal-add-date") setMealAddDate(el.value);
   }
 
   /* 숫자를 입력하는 동안에도 계산 결과가 바로 바뀌도록 */
@@ -5193,6 +5618,7 @@
     loadDiet();
     loadShopping();
     loadSavings();
+    loadMeals();
     ["age", "height", "weight"].forEach(function (k) {
       var input = $("diet-" + k);
       if (input) input.value = state.diet[k];
@@ -5372,6 +5798,21 @@
     setSavField: setSavField,
     savSummaryMarkup: savSummaryMarkup,
     savItemsMarkup: savItemsMarkup,
+    renderMeals: renderMeals,
+    setMealMonth: setMealMonth,
+    mealGoToday: mealGoToday,
+    selectMealDay: selectMealDay,
+    setMealAddDate: setMealAddDate,
+    addMealRecord: addMealRecord,
+    removeMealRecord: removeMealRecord,
+    renderAnju: renderAnju,
+    setAnjuOption: setAnjuOption,
+    drawAnju: drawAnju,
+    drawAnjuAgain: drawAnjuAgain,
+    copyAnju: copyAnju,
+    anjuToVote: anjuToVote,
+    anjuToSettle: anjuToSettle,
+    anjuResultMarkup: anjuResultMarkup,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,
