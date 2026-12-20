@@ -3824,8 +3824,9 @@
     if (!kindTotal) {
       html($("meal-kinds"), '<p class="meal-empty">기록이 쌓이면 한식·중식·일식·양식·분식·야식 비율이 막대로 보여요.</p>');
     } else {
-      html($("meal-kinds"), kinds.filter(function (k) { return k.count > 0; }).map(function (k) {
-        return '<div class="meal-kind"><span class="meal-kind__label">' + esc(k.emoji + " " + k.label) + "</span>" +
+      html($("meal-kinds"), kinds.map(function (k) {
+        return '<div class="meal-kind' + (k.count ? "" : " is-zero") + '">' +
+          '<span class="meal-kind__label">' + esc(k.emoji + " " + k.label) + "</span>" +
           '<span class="meal-kind__bar"><i style="width:' + k.pct + '%"></i></span>' +
           '<span class="meal-kind__val">' + k.count + "끼 · " + k.pct + "%</span></div>";
       }).join(""));

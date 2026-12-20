@@ -5647,6 +5647,8 @@ button { font: inherit; color: inherit; }
 .meal-kind__bar { display: block; height: 9px; border-radius: var(--radius-pill); background: var(--bg-soft); overflow: hidden; }
 .meal-kind__bar i { display: block; height: 100%; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--accent) 0%, #ffa3b5 100%); }
 .meal-kind__val { color: var(--muted); font-size: .7rem; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meal-kind.is-zero .meal-kind__label,
+.meal-kind.is-zero .meal-kind__val { opacity: .52; }
 .meal-empty {
   margin: 0;
   padding: 10px;
