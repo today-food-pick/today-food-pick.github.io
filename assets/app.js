@@ -149,6 +149,12 @@
     sb: { mode: "level", level: "lv1", mood: "quick", budget: "all" }, /* 혼밥 추천: 레벨/기분·예산 */
     sbResult: null,
     sbText: "",
+    lf: { selected: [], filter: "all", kind: "all", showAll: false }, /* 냉장고 파먹기: 고른 재료·부족 재료 필터·종류 */
+    lfResult: null,
+    lfText: "",
+    ng: { situation: "late-light", place: "all", budget: "all" }, /* 야식·해장: 상황·장소·예산 */
+    ngResult: null,
+    ngText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -5563,6 +5569,431 @@
     return true;
   }
 
+  /* ---------- 냉장고 파먹기 · 재료 조합 추천 (leftover 모드) ----------
+     LEFTOVER_DATA(흔한 재료 27종·레시피 71종)를 씁니다. 고른 재료를
+     state.lf에 기억해 두고, 매칭률 순으로 레시피를 보여 주면서
+     부족한 재료는 앞의 1~2개만 짧게 표시합니다. */
+  var LEFTOVER_PAGE = 8;
+
+  function leftoverOptsNow() {
+    return { filter: state.lf.filter, kind: state.lf.kind };
+  }
+
+  function leftoverGroupMarkup() {
+    return Core.leftoverGroups().map(function (g) {
+      var chips = g.items.map(function (it) {
+        var on = state.lf.selected.indexOf(it.id) > -1;
+        return '<button type="button" class="lf-chip' + (on ? " is-on" : "") + '"' +
+          ' data-act="lf-ing" data-ing="' + esc(it.id) + '"' +
+          ' aria-pressed="' + (on ? "true" : "false") + '">' + esc(it.label) + "</button>";
+      }).join("");
+      return '<div class="lf-group" data-cat="' + esc(g.id) + '">' +
+        '<p class="lf-group__label">' + esc(g.label) +
+          (g.hint ? '<small>' + esc(g.hint) + '</small>' : "") + '</p>' +
+        '<div class="lf-chips">' + chips + "</div>" +
+      "</div>";
+    }).join("");
+  }
+
+  function lfChoicesMarkup(act, list, current) {
+    return list.map(function (o) {
+      var on = o.id === current;
+      return '<button type="button" class="lf-filter-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="' + act + '" data-value="' + esc(o.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        esc(o.label) + "</button>";
+    }).join("");
+  }
+
+  function lfTagList(ids, emptyText) {
+    if (!ids || !ids.length) return '<span class="lf-tag is-empty">' + esc(emptyText) + "</span>";
+    return ids.map(function (id) {
+      return '<span class="lf-tag">' + esc(Core.leftoverIngredientLabel(id)) + "</span>";
+    }).join("");
+  }
+
+  function lfMissingTags(m) {
+    if (!m.missing.length) return '<span class="lf-tag lf-tag--ready">없음 — 바로 가능</span>';
+    var tags = m.missingTop.map(function (id) {
+      return '<span class="lf-tag lf-tag--missing">' + esc(Core.leftoverIngredientLabel(id)) + "</span>";
+    }).join("");
+    if (m.missingMore) tags += '<span class="lf-tag is-empty">외 ' + m.missingMore + "개</span>";
+    return tags;
+  }
+
+  function lfStepsMarkup(recipe) {
+    var steps = (recipe && recipe.steps) || [];
+    return '<ol class="lf-steps">' + steps.map(function (s) {
+      return "<li>" + esc(s) + "</li>";
+    }).join("") + "</ol>";
+  }
+
+  function lfGapClass(gap) {
+    if (gap === 0) return "is-ready";
+    if (gap === 1) return "is-one";
+    if (gap === 2) return "is-two";
+    return "is-far";
+  }
+
+  function lfGapShort(gap) {
+    if (gap === 0) return "바로 가능";
+    if (gap === 1) return "1개만 더";
+    if (gap === 2) return "2개만 더";
+    return gap + "개 부족";
+  }
+
+  function leftoverCardMarkup(row) {
+    var r = row.recipe;
+    var m = row.match;
+    var gap = m.missing.length;
+    return '<article class="lf-card ' + lfGapClass(gap) + '" data-recipe="' + esc(r.id) + '">' +
+      '<div class="lf-card__head">' +
+        '<div class="lf-card__title">' +
+          '<h4 class="lf-card__name">' + esc(r.name) +
+            '<span class="lf-card__kind">' + esc(Core.leftoverKindLabel(r.kind)) + "</span></h4>" +
+          '<p class="lf-card__note">' + esc(r.note || "") + "</p>" +
+        "</div>" +
+        '<span class="lf-rate">' + m.rate + "<small>%</small></span>" +
+      "</div>" +
+      '<div class="lf-bar" aria-hidden="true"><span style="width:' + m.rate + '%"></span></div>' +
+      '<p class="lf-card__meta">' +
+        '<span class="pill">' + esc(Core.leftoverTimeLabel(r)) + "</span>" +
+        '<span class="pill">' + esc(r.level || "") + "</span>" +
+        '<span class="pill pill--kcal">' + esc(Core.leftoverKcalLabel(r)) + "</span>" +
+        '<span class="lf-card__count">재료 ' + m.matched.length + "/" + m.needCount + "</span>" +
+        '<span class="lf-gap ' + lfGapClass(gap) + '">' + esc(lfGapShort(gap)) + "</span>" +
+      "</p>" +
+      '<dl class="lf-facts">' +
+        "<div><dt>있는 재료</dt><dd>" + lfTagList(m.matched, "없음") + "</dd></div>" +
+        "<div><dt>부족한 재료</dt><dd>" + lfMissingTags(m) + "</dd></div>" +
+      "</dl>" +
+      '<p class="lf-missing-line">' + esc(Core.leftoverMissingLine(r, state.lf.selected)) + "</p>" +
+      lfStepsMarkup(r) +
+      (r.tip ? '<p class="lf-card__tip">' + esc(r.tip) + "</p>" : "") +
+      '<div class="lf-card__actions">' +
+        '<button type="button" class="btn btn--ghost btn--share" data-act="lf-copy" data-id="' + esc(r.id) + '">부족 재료·레시피 복사</button>' +
+      "</div>" +
+    "</article>";
+  }
+
+  function leftoverPickMarkup(recipe) {
+    if (!recipe) return "";
+    var m = Core.leftoverMatch(recipe, state.lf.selected);
+    var gap = m.missing.length;
+    var head = gap === 0
+      ? "지금 재료로 바로 만들 수 있어요"
+      : "매칭률 " + m.rate + "% · " + Core.leftoverGapLabel(gap);
+    return '<article class="lf-pick">' +
+      '<p class="lf-pick__kicker">냉장고 파먹기 · ' + esc(Core.leftoverKindLabel(recipe.kind)) + " · " + esc(head) + "</p>" +
+      '<h3 class="lf-pick__name">' + esc(recipe.name) + "</h3>" +
+      '<p class="lf-pick__meta">' + esc(Core.leftoverTimeLabel(recipe)) + " · " + esc(recipe.level || "") +
+        " · 재료 " + m.matched.length + "/" + m.needCount + " (" + m.rate + "%)" +
+        " · " + esc(Core.leftoverKcalLabel(recipe)) + "</p>" +
+      '<p class="lf-pick__missing">' + esc(Core.leftoverMissingLine(recipe, state.lf.selected)) + "</p>" +
+      lfStepsMarkup(recipe) +
+      (recipe.tip ? '<p class="lf-pick__tip">' + esc(recipe.tip) + "</p>" : "") +
+      '<div class="lf-card__actions">' +
+        '<button type="button" class="btn btn--ghost btn--share" data-act="lf-copy" data-id="' + esc(recipe.id) + '">단톡방·메모로 복사</button>' +
+        '<button type="button" class="btn btn--primary" data-act="lf-again">다른 메뉴 뽑기</button>' +
+      "</div>" +
+    "</article>";
+  }
+
+  function leftoverSummaryText() {
+    var n = state.lf.selected.length;
+    if (!n) return "재료를 하나 이상 고르면 지금 해 먹을 수 있는 레시피부터 순서대로 나옵니다.";
+    var c = Core.leftoverCounts(state.lf.selected);
+    if (!c.all) return "고른 재료로 만들 수 있는 레시피가 아직 없어요. 재료를 더 골라 보세요.";
+    return "재료 " + n + "개 기준 · 바로 가능 " + c.ready + " · 1개만 더 " + c.one +
+      " · 1~2개만 더 " + c.two + " (전체 " + c.all + "가지)";
+  }
+
+  function renderLeftover() {
+    if (!$("leftover-pane")) return;
+    var groups = $("lf-ingredients");
+    if (groups) html(groups, leftoverGroupMarkup());
+    txt($("lf-count"), "고른 재료 " + state.lf.selected.length + "개");
+    var clearBtn = $("lf-reset");
+    if (clearBtn) show(clearBtn, state.lf.selected.length > 0);
+    var filterBox = $("lf-filter");
+    if (filterBox) html(filterBox, lfChoicesMarkup("lf-filter", Core.leftoverFilters(), state.lf.filter));
+    var kindBox = $("lf-kind");
+    if (kindBox) html(kindBox, lfChoicesMarkup("lf-kind", Core.leftoverKinds(), state.lf.kind));
+
+    var rows = Core.leftoverRank(state.lf.selected, leftoverOptsNow());
+    var summary = $("lf-summary");
+    if (summary) {
+      summary.textContent = leftoverSummaryText();
+      toggleClass(summary, "is-error", state.lf.selected.length > 0 && rows.length === 0);
+    }
+    var shown = state.lf.showAll ? rows : rows.slice(0, LEFTOVER_PAGE);
+    var results = $("lf-results");
+    if (results) {
+      html(results, shown.length
+        ? shown.map(leftoverCardMarkup).join("")
+        : '<p class="lf-empty">' + (state.lf.selected.length
+          ? "이 조건에 맞는 레시피가 없어요. 부족 재료 필터를 ‘전체’로 넓히거나 재료를 더 골라 보세요."
+          : "고른 재료로 만들 수 있는 레시피가 여기에 모입니다. 재료를 하나 골라 보세요.") + "</p>");
+    }
+    var titleN = $("lf-results-n");
+    if (titleN) txt(titleN, rows.length ? rows.length + "가지" : "");
+    var more = $("lf-more");
+    if (more) {
+      show(more, rows.length > LEFTOVER_PAGE);
+      more.textContent = state.lf.showAll ? "접기" : "나머지 " + (rows.length - LEFTOVER_PAGE) + "개 더 보기";
+      more.setAttribute("aria-expanded", state.lf.showAll ? "true" : "false");
+    }
+    var drawBtn = $("lf-draw-btn");
+    if (drawBtn) {
+      toggleClass(drawBtn, "is-muted", rows.length === 0);
+      drawBtn.textContent = rows.length
+        ? "조건에 맞는 " + rows.length + "가지 중 하나 뽑기"
+        : "추천 메뉴 하나 뽑기";
+    }
+    var slot = $("lf-slot");
+    if (slot) {
+      html(slot, state.lfResult ? leftoverPickMarkup(state.lfResult) : "");
+      show(slot, !!state.lfResult);
+    }
+  }
+
+  function resetLeftoverPick() {
+    state.lfResult = null;
+    state.lfText = "";
+  }
+
+  function toggleLeftoverIngredient(id) {
+    if (!Core.leftoverIngredientById(id)) return false;
+    var i = state.lf.selected.indexOf(id);
+    if (i > -1) state.lf.selected.splice(i, 1);
+    else state.lf.selected.push(id);
+    resetLeftoverPick();
+    state.lf.showAll = false;
+    renderLeftover();
+    return true;
+  }
+
+  function resetLeftover() {
+    state.lf.selected = [];
+    state.lf.filter = "all";
+    state.lf.kind = "all";
+    state.lf.showAll = false;
+    resetLeftoverPick();
+    renderLeftover();
+  }
+
+  function setLeftoverFilter(id) {
+    if (!Core.leftoverFilterById(id)) return false;
+    state.lf.filter = id;
+    state.lf.showAll = false;
+    resetLeftoverPick();
+    renderLeftover();
+    return true;
+  }
+
+  function setLeftoverKind(id) {
+    if (!Core.leftoverKindById(id)) return false;
+    state.lf.kind = id;
+    state.lf.showAll = false;
+    resetLeftoverPick();
+    renderLeftover();
+    return true;
+  }
+
+  function toggleLeftoverMore() {
+    state.lf.showAll = !state.lf.showAll;
+    renderLeftover();
+  }
+
+  function drawLeftover(avoidId) {
+    var recipe = Core.leftoverPick(state.lf.selected, leftoverOptsNow(), Math.random, avoidId || null);
+    if (!recipe) {
+      renderLeftover();
+      toast("조건에 맞는 레시피가 없어요. 재료를 더 고르거나 필터를 넓혀 보세요");
+      return null;
+    }
+    state.lfResult = recipe;
+    state.lfText = Core.leftoverShareText(recipe, state.lf.selected, SITE_URL);
+    renderLeftover();
+    toast(recipe.name + " 추천을 뽑았어요");
+    return recipe;
+  }
+
+  function drawLeftoverAgain() {
+    var prevId = state.lfResult ? state.lfResult.id : null;
+    return drawLeftover(prevId);
+  }
+
+  function copyLeftover(id) {
+    var recipe = id ? Core.leftoverRecipeById(id) : state.lfResult;
+    if (!recipe) {
+      toast("먼저 레시피를 골라 주세요");
+      return;
+    }
+    var text = Core.leftoverShareText(recipe, state.lf.selected, SITE_URL);
+    copyToClipboard(text,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  /* ---------- 야식·해장 전용 추천 (night 모드) ----------
+     NIGHT_DATA의 상황 5종·장소 3종·예산 3종으로 하나를 뽑고
+     다시 뽑기 · 카톡 복사 · 오늘 먹음(식사 기록)으로 잇습니다. */
+  function nightOptsNow() {
+    return { situation: state.ng.situation, place: state.ng.place, budget: state.ng.budget };
+  }
+
+  function nightGroupsMarkup() {
+    return Core.nightGroupsView().map(function (g) {
+      var chips = g.situations.map(function (s) {
+        var on = s.id === state.ng.situation;
+        return '<button type="button" class="ng-sit-chip' + (on ? " is-active" : "") + '"' +
+          ' data-act="ng-sit" data-value="' + esc(s.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+          (s.emoji ? '<span aria-hidden="true">' + esc(s.emoji) + '</span> ' : "") + esc(s.label) + "</button>";
+      }).join("");
+      return '<div class="ng-group"><p class="ng-group__label">' + esc(g.label) + '</p>' +
+        '<div class="ng-chips">' + chips + "</div></div>";
+    }).join("");
+  }
+
+  function ngChipsMarkup(act, list, current) {
+    return list.map(function (o) {
+      var on = o.id === current;
+      return '<button type="button" class="ng-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="' + act + '" data-value="' + esc(o.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        (o.emoji ? '<span aria-hidden="true">' + esc(o.emoji) + '</span> ' : "") + esc(o.label) + "</button>";
+    }).join("");
+  }
+
+  function nightResultMarkup(item) {
+    if (!item) return "";
+    var sit = Core.nightSituationById(item.situation) || {};
+    return '<article class="ng-result" aria-live="polite">' +
+      '<p class="ng-result__kicker">' + esc(sit.kicker || "야식·해장") + '</p>' +
+      '<div class="ng-head">' +
+        '<span class="ng-head__emoji" aria-hidden="true">' + esc(item.emoji) + '</span>' +
+        '<div class="ng-head__body"><h3 class="ng-head__name">' + esc(item.name) + '</h3>' +
+          '<p class="ng-head__meta">' + esc(Core.nightPlaceLabel(item.place)) + ' · 약 ' + esc(Core.comma(item.price)) +
+            '원 · 약 ' + esc(Core.comma(item.kcal)) + 'kcal</p></div>' +
+      '</div>' +
+      '<dl class="ng-facts">' +
+        '<div><dt>상황</dt><dd>' + esc(sit.label || "") + '</dd></div>' +
+        '<div><dt>어디서</dt><dd>' + esc(Core.nightPlaceLabel(item.place)) + '</dd></div>' +
+        '<div><dt>가격</dt><dd>약 ' + esc(Core.comma(item.price)) + '원 (1인분)</dd></div>' +
+        '<div><dt>칼로리</dt><dd>약 ' + esc(Core.comma(item.kcal)) + 'kcal</dd></div>' +
+      '</dl>' +
+      '<p class="ng-why">' + esc(item.why || "") + '</p>' +
+      '<p class="ng-tip"><b>한 줄 팁</b> ' + esc(item.tip || "") + '</p>' +
+      '<pre class="ng-preview" aria-label="복사할 문구">' + esc(state.ngText) + '</pre>' +
+      '<div class="ng-actions">' +
+        '<button type="button" class="btn btn--primary btn--sm" data-act="ng-again">🔄 다시 뽑기</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="ng-copy">📋 카톡 복사</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="ng-meal">🍚 오늘 먹음</button>' +
+      '</div></article>';
+  }
+
+  function renderNight() {
+    if (!$("night-pane")) return;
+    var groups = $("ng-groups");
+    if (groups) html(groups, nightGroupsMarkup());
+    var placeBox = $("ng-place");
+    if (placeBox) html(placeBox, ngChipsMarkup("ng-place", Core.nightPlaces(), state.ng.place));
+    var budgetBox = $("ng-budget");
+    if (budgetBox) html(budgetBox, ngChipsMarkup("ng-budget", Core.nightBudgets(), state.ng.budget));
+    var opts = nightOptsNow();
+    var pool = Core.nightPool(opts);
+    var count = $("ng-count");
+    if (count) {
+      count.textContent = pool.length
+        ? Core.nightFilterLabel(opts) + " · 지금 조건에 맞는 메뉴 " + pool.length + "가지"
+        : "이 조건에 맞는 메뉴가 없어요. 예산을 넓히거나 다른 상황·장소를 골라 보세요.";
+      toggleClass(count, "is-error", !pool.length);
+    }
+    var sit = Core.nightSituationById(state.ng.situation) || {};
+    if ($("ng-hint")) txt($("ng-hint"), (sit.lead || "") + (sit.tip ? " " + sit.tip : ""));
+    var slot = $("ng-slot");
+    if (!slot) return;
+    if (!state.ngResult) {
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    html(slot, nightResultMarkup(state.ngResult));
+    show(slot, true);
+  }
+
+  function resetNightPick() {
+    state.ngResult = null;
+    state.ngText = "";
+  }
+
+  function setNightSituation(id) {
+    if (!Core.nightSituationById(id)) return false;
+    state.ng.situation = id;
+    resetNightPick();
+    renderNight();
+    return true;
+  }
+
+  function setNightPlace(id) {
+    if (!Core.nightPlaceById(id)) return false;
+    state.ng.place = id;
+    resetNightPick();
+    renderNight();
+    return true;
+  }
+
+  function setNightBudget(id) {
+    if (!Core.nightBudgetById(id)) return false;
+    state.ng.budget = id;
+    resetNightPick();
+    renderNight();
+    return true;
+  }
+
+  function drawNight(avoidId) {
+    var item = Core.nightPick(nightOptsNow(), Math.random, avoidId || null);
+    if (!item) {
+      renderNight();
+      toast("조건에 맞는 메뉴를 찾지 못했어요. 예산을 넓혀 보세요");
+      return null;
+    }
+    state.ngResult = item;
+    state.ngText = Core.nightText(item, nightOptsNow(), SITE_URL);
+    renderNight();
+    toast(item.name + " · " + Core.nightPlaceLabel(item.place) + " 추천을 뽑았어요");
+    return item;
+  }
+
+  function drawNightAgain() {
+    var prevId = state.ngResult ? state.ngResult.id : null;
+    return drawNight(prevId);
+  }
+
+  function copyNight() {
+    if (!state.ngText) {
+      toast("먼저 야식·해장 메뉴를 뽑아 주세요");
+      return;
+    }
+    copyToClipboard(state.ngText,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  /* 오늘 먹음: 추천 메뉴와 연결된 기존 메뉴(MENU_DATA)를 식사 기록 달력에 남깁니다. */
+  function nightToMeal() {
+    if (!state.ngResult) return false;
+    var parts = String(state.ngResult.meal || "").split("/");
+    var item = parts.length === 2 ? Core.itemById(parts[0], parts[1]) : null;
+    if (!item) return false;
+    state.meals = Core.mealAdd(state.meals, item, parts[0], new Date().toISOString());
+    saveMeals();
+    renderMeals();
+    setAppMode("meals");
+    revealAppSwitch();
+    toast("🍚 " + item.name + "(으)로 오늘 먹음을 식사 기록에 남겼어요");
+    return true;
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -5589,6 +6020,8 @@
     var isCaffeine = state.appMode === "caffeine";
     var isWorkout = state.appMode === "workout";
     var isSolo = state.appMode === "solo";
+    var isLeftover = state.appMode === "leftover";
+    var isNight = state.appMode === "night";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -5611,6 +6044,8 @@
     show($("caffeine-pane"), isCaffeine);
     show($("workout-pane"), isWorkout);
     show($("solo-pane"), isSolo);
+    show($("leftover-pane"), isLeftover);
+    show($("night-pane"), isNight);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -5636,6 +6071,8 @@
       { el: $("app-switch-caffeine"), on: isCaffeine },
       { el: $("app-switch-workout"), on: isWorkout },
       { el: $("app-switch-solo"), on: isSolo },
+      { el: $("app-switch-leftover"), on: isLeftover },
+      { el: $("app-switch-night"), on: isNight },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -5657,7 +6094,9 @@
       { el: $("quick-mealprep"), on: isMealprep },
       { el: $("quick-caffeine"), on: isCaffeine },
       { el: $("quick-workout"), on: isWorkout },
-      { el: $("quick-solo"), on: isSolo }
+      { el: $("quick-solo"), on: isSolo },
+      { el: $("quick-leftover"), on: isLeftover },
+      { el: $("quick-night"), on: isNight }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -5694,7 +6133,8 @@
     value: "value-pane", shopping: "shopping-pane", saving: "savings-pane",
     meals: "meals-pane", anju: "anju-pane", cafe: "cafe-pane", delivery: "delivery-pane",
     cvs: "cvs-pane", party: "party-pane", homevs: "homevs-pane", safe: "safe-pane",
-    mealprep: "mealprep-pane", caffeine: "caffeine-pane", workout: "workout-pane", solo: "solo-pane"
+    mealprep: "mealprep-pane", caffeine: "caffeine-pane", workout: "workout-pane", solo: "solo-pane",
+    leftover: "leftover-pane", night: "night-pane"
   };
 
   function validAppMode(mode) {
@@ -5766,6 +6206,10 @@
       renderWorkout();
     } else if (state.appMode === "solo") {
       renderSolo();
+    } else if (state.appMode === "leftover") {
+      renderLeftover();
+    } else if (state.appMode === "night") {
+      renderNight();
     }
   }
 
@@ -6749,6 +7193,8 @@
     renderCaffeine();
     renderWorkout();
     renderSolo();
+    renderLeftover();
+    renderNight();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -6858,6 +7304,22 @@
       copyFridge(el.getAttribute("data-id"));
     } else if (act === "fridge-more") {
       toggleFridgeMore();
+    } else if (act === "lf-ing") {
+      toggleLeftoverIngredient(el.getAttribute("data-ing"));
+    } else if (act === "lf-reset") {
+      resetLeftover();
+    } else if (act === "lf-filter") {
+      setLeftoverFilter(el.getAttribute("data-value"));
+    } else if (act === "lf-kind") {
+      setLeftoverKind(el.getAttribute("data-value"));
+    } else if (act === "lf-more") {
+      toggleLeftoverMore();
+    } else if (act === "lf-draw") {
+      drawLeftover(null);
+    } else if (act === "lf-again") {
+      drawLeftoverAgain();
+    } else if (act === "lf-copy") {
+      copyLeftover(el.getAttribute("data-id"));
     } else if (act === "filter") {
       setFilter(el.getAttribute("data-group"), el.getAttribute("data-value") || "");
     } else if (act === "theme") {
@@ -7108,6 +7570,20 @@
       copySolo();
     } else if (act === "sb-meal") {
       soloToMeal();
+    } else if (act === "ng-sit") {
+      setNightSituation(el.getAttribute("data-value"));
+    } else if (act === "ng-place") {
+      setNightPlace(el.getAttribute("data-value"));
+    } else if (act === "ng-budget") {
+      setNightBudget(el.getAttribute("data-value"));
+    } else if (act === "ng-draw") {
+      drawNight(null);
+    } else if (act === "ng-again") {
+      drawNightAgain();
+    } else if (act === "ng-copy") {
+      copyNight();
+    } else if (act === "ng-meal") {
+      nightToMeal();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -7659,6 +8135,31 @@
     drawSoloAgain: drawSoloAgain,
     copySolo: copySolo,
     soloToMeal: soloToMeal,
+    renderLeftover: renderLeftover,
+    leftoverOptsNow: leftoverOptsNow,
+    leftoverGroupMarkup: leftoverGroupMarkup,
+    leftoverCardMarkup: leftoverCardMarkup,
+    leftoverPickMarkup: leftoverPickMarkup,
+    leftoverSummaryText: leftoverSummaryText,
+    toggleLeftoverIngredient: toggleLeftoverIngredient,
+    resetLeftover: resetLeftover,
+    setLeftoverFilter: setLeftoverFilter,
+    setLeftoverKind: setLeftoverKind,
+    toggleLeftoverMore: toggleLeftoverMore,
+    drawLeftover: drawLeftover,
+    drawLeftoverAgain: drawLeftoverAgain,
+    copyLeftover: copyLeftover,
+    renderNight: renderNight,
+    nightOptsNow: nightOptsNow,
+    nightGroupsMarkup: nightGroupsMarkup,
+    nightResultMarkup: nightResultMarkup,
+    setNightSituation: setNightSituation,
+    setNightPlace: setNightPlace,
+    setNightBudget: setNightBudget,
+    drawNight: drawNight,
+    drawNightAgain: drawNightAgain,
+    copyNight: copyNight,
+    nightToMeal: nightToMeal,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,

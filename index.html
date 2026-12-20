@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=43">
+<link rel="stylesheet" href="assets/style.css?v=44">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -317,6 +317,22 @@
         },
         {
           "@type": "Question",
+          "name": "냉장고 파먹기와 냉장고 재료는 어떻게 다른가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘냉장고 재료’는 28종 재료로 45가지 집밥을 빠르게 찾는 기본 모드이고, ‘냉장고 파먹기’는 흔한 재료 27종(달걀·두부·김치·대파·양파·스팸·참치·베이컨·버섯·감자·우유·치즈·밥·면 등)으로 레시피 71종을 매칭률 순으로 보여 주면서 부족한 재료를 앞의 1~2개만 짧게 알려 주는 모드입니다. ‘바로 가능 / 1개만 더 / 1~2개만 더’ 필터와 요리 종류 필터가 있고, 부족한 재료가 3개 이상이면 이름 대신 ‘외 N개’로 표시합니다. 고른 재료는 저장되지 않습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "야식·해장 전용 추천은 어떻게 쓰나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘야식·해장’ 탭에서 상황(부담 없는 야식·든든한 고칼로리 야식·얼큰 국물 해장·담백 맑은 국물·속 달래는 죽·음료)과 장소(배달·포장 / 편의점 / 집밥), 예산(전체·1만 원 이하·1.5만 원 이하)을 고르면 조건에 맞는 61종 중 하나를 뽑아 줍니다. 결과 카드에는 상황·장소·가격·칼로리·한 줄 이유·팁이 나오고, ‘다시 뽑기’는 직전 메뉴를 피해 다시 뽑습니다. 가격·칼로리는 1인분 대략값이며 의학적 조언이 아닙니다."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "하루 칼로리와 단백질은 어떻게 계산하나요?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -551,10 +567,12 @@
           <button type="button" class="quick-chip is-active" id="quick-menu" data-act="quick-mode" data-app="menu" aria-pressed="true">메뉴 뽑기</button>
           <button type="button" class="quick-chip" id="quick-brand" data-act="quick-mode" data-app="brand" aria-pressed="false">브랜드·꿀조합</button>
           <button type="button" class="quick-chip" id="quick-fridge" data-act="quick-mode" data-app="fridge" aria-pressed="false">냉장고 재료</button>
+          <button type="button" class="quick-chip" id="quick-leftover" data-act="quick-mode" data-app="leftover" aria-pressed="false">냉장고 파먹기</button>
           <button type="button" class="quick-chip" id="quick-diet" data-act="quick-mode" data-app="diet" aria-pressed="false">다이어트·칼로리</button>
           <button type="button" class="quick-chip" id="quick-weekly" data-act="quick-mode" data-app="weekly" aria-pressed="false">주간 식단</button>
           <button type="button" class="quick-chip" id="quick-nutrition" data-act="quick-mode" data-app="nutrition" aria-pressed="false">칼로리 사전</button>
           <button type="button" class="quick-chip" id="quick-situation" data-act="quick-mode" data-app="situation" aria-pressed="false">상황별 추천</button>
+          <button type="button" class="quick-chip" id="quick-night" data-act="quick-mode" data-app="night" aria-pressed="false">야식·해장</button>
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
@@ -714,6 +732,10 @@
                 aria-selected="false" data-act="app-mode" data-app="workout">운동 환산</button>
         <button type="button" class="app-switch__btn" id="app-switch-solo" role="tab"
                 aria-selected="false" data-act="app-mode" data-app="solo">혼밥 추천</button>
+        <button type="button" class="app-switch__btn" id="app-switch-leftover" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="leftover">냉장고 파먹기</button>
+        <button type="button" class="app-switch__btn" id="app-switch-night" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="night">야식·해장</button>
       </div>
 
       <!-- 식단 제한·알레르기 필터 (메뉴 뽑기·주간 식단·상황별 추천·칼로리 사전에 공통 적용) -->
@@ -1803,6 +1825,62 @@
         <p class="sb-foot">가격은 2026년 서울·수도권 기준의 대략값이고, 1인석·주문 방식·한산한 시간대는 매장마다 달라요. 방문 전 네이버 지도·카카오맵에서 영업시간과 좌석을 확인해 주세요. ‘🍚 오늘 먹음’은 추천 메뉴와 연결된 기존 메뉴를 식사 기록 달력에 남깁니다. 입력값은 이 브라우저에 저장되지 않습니다.</p>
       </div>
 
+      <!-- 냉장고 파먹기: 재료 조합 추천 (스물세 번째 모드) -->
+      <div class="leftover-pane" id="leftover-pane" hidden>
+        <p class="brand-pane__lead">냉장고에 남은 흔한 재료를 체크하면, 지금 해 먹을 수 있는 집밥·자취 레시피를 매칭률 순으로 보여 드려요. 부족한 재료는 앞의 1~2개만 짧게 알려 드립니다.</p>
+        <div class="lf-tools">
+          <p class="lf-count" id="lf-count" role="status">고른 재료 0개</p>
+          <button type="button" class="linkbtn" id="lf-reset" data-act="lf-reset" hidden>선택 비우기</button>
+        </div>
+        <div class="lf-groups" id="lf-ingredients" role="group" aria-label="냉장고 재료 고르기"><!-- 재료 칩은 app.js가 그립니다 --></div>
+        <section class="lf-setup" aria-labelledby="lf-setup-title">
+          <h3 class="lf-setup__title" id="lf-setup-title">부족한 재료로 좁혀 보기</h3>
+          <div class="lf-opt">
+            <span class="lf-opt__label" id="lf-filter-label">부족 재료</span>
+            <div class="lf-chips" id="lf-filter" role="group" aria-labelledby="lf-filter-label"><!-- 필터 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="lf-opt">
+            <span class="lf-opt__label" id="lf-kind-label">종류</span>
+            <div class="lf-chips" id="lf-kind" role="group" aria-labelledby="lf-kind-label"><!-- 종류 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="lf-actions">
+            <button type="button" class="btn btn--primary" id="lf-draw-btn" data-act="lf-draw">추천 메뉴 하나 뽑기</button>
+          </div>
+          <p class="lf-summary" id="lf-summary" role="status" aria-live="polite"></p>
+        </section>
+        <div class="lf-slot" id="lf-slot" hidden></div>
+        <section class="lf-results-wrap" aria-labelledby="lf-results-title">
+          <h3 class="lf-results__title" id="lf-results-title">재료에 맞는 레시피 <span id="lf-results-n"></span></h3>
+          <div class="lf-results" id="lf-results" aria-live="polite"></div>
+          <button type="button" class="btn btn--ghost btn--sm lf-more" id="lf-more" data-act="lf-more" aria-expanded="false" hidden>더 보기</button>
+        </section>
+        <p class="lf-foot">조리법은 자취·1인 가구 기준의 간단한 방법이고, 칼로리는 1인분 대략값입니다. 양념은 집에 있는 것으로 바꿔도 됩니다. 고른 재료는 이 화면에서만 쓰이고 저장되지 않습니다.</p>
+      </div>
+
+      <!-- 야식·해장 전용 추천 (스물네 번째 모드) -->
+      <div class="night-pane" id="night-pane" hidden>
+        <p class="brand-pane__lead">밤에는 부담 없는 야식부터 든든한 고칼로리 야식까지, 다음 날엔 얼큰 국물·담백한 국물·죽과 음료까지. 상황과 배달·편의점·집밥, 예산만 고르면 하나를 바로 골라 드려요.</p>
+        <section class="ng-setup" aria-labelledby="ng-setup-title">
+          <h3 class="ng-setup__title" id="ng-setup-title">상황 · 장소 · 예산</h3>
+          <div class="ng-groups" id="ng-groups"><!-- 상황 칩은 app.js가 그립니다 --></div>
+          <div class="ng-opt">
+            <span class="ng-opt__label" id="ng-place-label">어디서</span>
+            <div class="ng-chips" id="ng-place" role="group" aria-labelledby="ng-place-label"><!-- 장소 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="ng-opt">
+            <span class="ng-opt__label" id="ng-budget-label">예산</span>
+            <div class="ng-chips" id="ng-budget" role="group" aria-labelledby="ng-budget-label"><!-- 예산 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="ng-hint" id="ng-hint"></p>
+          <div class="ng-actions-bar">
+            <button type="button" class="btn btn--primary" id="ng-draw-btn" data-act="ng-draw">야식·해장 추천 뽑기</button>
+          </div>
+          <p class="ng-count" id="ng-count" role="status" aria-live="polite"></p>
+        </section>
+        <div class="ng-slot" id="ng-slot" hidden></div>
+        <p class="ng-foot">가격·칼로리는 1인분 기준의 대략값이라 배달비·매장·양에 따라 달라집니다. 해장 메뉴는 의학적 조언이 아니니 속이 많이 아프면 병원에 가세요. ‘🍚 오늘 먹음’은 추천 메뉴와 연결된 기존 메뉴를 식사 기록에 남깁니다.</p>
+      </div>
+
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
         <!-- AdSense Slot: 기록 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
         <span class="ad-slot__label">AD</span>
@@ -1922,6 +2000,11 @@
           <span class="step__num">21</span>
           <h3>혼밥은 내 레벨에 맞게</h3>
           <p><strong>혼밥 추천</strong> 탭에서 혼밥 레벨(Lv.1 초보: 김밥·카페·패스트푸드 / Lv.2 보통: 국밥·라멘·돈카츠·쌀국수 / Lv.3 중수: 1인 보쌈·찌개·파스타 / Lv.4 고수: 1인 고기·샤브·회전초밥)이나 오늘 기분(빠르게·든든하게·분위기 있게), 예산(1만 원 이하·1.5만 원 이하·전체)을 고르면 조건에 맞는 <strong>혼밥 메뉴와 식당 유형</strong>을 뽑아 줍니다. 1인석 유무·키오스크 주문·눈치 안 보는 시간대와 혼밥 팁까지 같이 나오고, ‘🔄 다시 뽑기’·‘📋 카톡 복사’·‘🍚 오늘 먹음’으로 이어져요.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">22</span>
+          <h3>냉장고 파먹기와 야식·해장 전용 추천</h3>
+          <p><strong>냉장고 파먹기</strong> 탭에서 달걀·두부·김치·대파·스팸·참치·베이컨·버섯·감자·우유·치즈·밥·면 같은 흔한 재료 27종을 여러 개 고르면, 레시피 71종을 <strong>매칭률 순</strong>으로 보여 주고 부족한 재료는 앞의 <strong>1~2개</strong>만 짧게 알려 줍니다. ‘바로 가능 / 1개만 더 / 1~2개만 더’와 종류(밥·볶음·국·찌개·면·반찬·간식)로 좁히고 ‘추천 메뉴 하나 뽑기’·‘부족 재료·레시피 복사’로 이어지세요. <strong>야식·해장</strong> 탭에서는 부담 없는 야식·든든한 고칼로리 야식·얼큰 국물·담백 맑은 국물·속 달래는 죽·음료 5가지 상황을 배달·포장 / 편의점 / 집밥과 예산으로 거르고, 61종 중 하나를 뽑아 가격·칼로리·한 줄 팁과 ‘카톡 복사’·‘오늘 먹음’을 씁니다.</p>
         </li>
       </ol>
     </section>
@@ -2266,6 +2349,14 @@
           <p class="faq-a">고른 재료와 레시피에 필요한 재료가 겹치는 비율을 계산해 일치율로 보여 줍니다. 일치율이 높은 순서, 같은 일치율이면 부족한 재료가 적은 순서, 조리시간이 짧은 순서로 정렬합니다. 선택한 재료가 하나도 없는 메뉴는 목록에 넣지 않고, ‘가능한 메뉴’는 부족한 재료가 0개인 메뉴만 뜻합니다. 조리법과 칼로리는 1인 가구 기준의 간단한 참고값이라 집에 있는 양념으로 바꿔도 됩니다.</p>
         </details>
         <details>
+          <summary>냉장고 파먹기와 냉장고 재료는 어떻게 다른가요?</summary>
+          <p class="faq-a">‘냉장고 재료’는 28종 재료로 45가지 집밥을 빠르게 찾는 기본 모드이고, ‘냉장고 파먹기’는 흔한 재료 27종(달걀·두부·김치·대파·양파·스팸·참치·베이컨·버섯·감자·우유·치즈·밥·면 등)으로 레시피 71종을 매칭률 순으로 보여 주면서 <strong>부족한 재료를 앞의 1~2개만</strong> 짧게 알려 주는 모드입니다. ‘바로 가능 / 1개만 더 / 1~2개만 더’ 필터와 요리 종류 필터가 있고, 부족한 재료가 3개 이상이면 이름 대신 ‘외 N개’로 표시합니다. 고른 재료는 저장되지 않습니다.</p>
+        </details>
+        <details>
+          <summary>야식·해장 전용 추천은 어떻게 쓰나요?</summary>
+          <p class="faq-a">‘야식·해장’ 탭에서 상황(부담 없는 야식·든든한 고칼로리 야식·얼큰 국물 해장·담백 맑은 국물·속 달래는 죽·음료)과 장소(배달·포장 / 편의점 / 집밥), 예산(전체·1만 원 이하·1.5만 원 이하)을 고르면 조건에 맞는 61종 중 하나를 뽑아 줍니다. 결과 카드에는 상황·장소·가격·칼로리·한 줄 이유·팁이 나오고, ‘다시 뽑기’는 직전 메뉴를 피해 다시 뽑습니다. 가격·칼로리는 1인분 대략값이며 의학적 조언이 아닙니다.</p>
+        </details>
+        <details>
           <summary>하루 칼로리와 단백질은 어떻게 계산하나요?</summary>
           <p class="faq-a">뽑기 위의 ‘다이어트·칼로리’를 누르고 성별·나이·키·몸무게·활동량·목표(체중 감량 / 유지 / 근성장·벌크업)를 넣으면 기초대사량(BMR), 하루 소비 칼로리(TDEE), 목표 섭취 칼로리, 하루 권장 단백질, 한 끼 적정 칼로리·단백질을 바로 계산합니다. 기초대사량은 Mifflin-St Jeor 공식을, 하루 소비 칼로리는 표준 활동 계수(1.2 / 1.375 / 1.55 / 1.725)를 씁니다. 감량은 소비 칼로리에서 20%를 덜고, 벌크업은 10%를 더하며, 단백질은 체중 1kg당 1.6g / 1.2g / 1.8g으로 잡습니다. 계산 결과가 하루 1,200kcal(여성)·1,500kcal(남성)보다 낮으면 그 아래로 줄이지 않도록 목표를 올려 보여 줍니다. 참고값이며 의학적 조언은 아니니, 질환이 있거나 임신 중이라면 전문가와 상담하세요.</p>
         </details>
@@ -2410,8 +2501,10 @@
 <script src="assets/caffeine-data.js?v=1"></script>
 <script src="assets/workout-data.js?v=1"></script>
 <script src="assets/solo-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=34"></script>
-<script src="assets/app.js?v=39"></script>
+<script src="assets/leftover-data.js?v=1"></script>
+<script src="assets/night-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=35"></script>
+<script src="assets/app.js?v=40"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');

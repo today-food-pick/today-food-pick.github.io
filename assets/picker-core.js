@@ -2286,6 +2286,196 @@
     return lines.join("\n");
   }
 
+  /* ---------- 냉장고 파먹기 · 재료 조합 추천 (leftover 모드) ----------
+     LEFTOVER_DATA의 흔한 재료 27종·레시피 71종을 써서 체크한 재료로
+     지금 해 먹을 수 있는 요리를 매칭률 순으로 추천하고, 부족한 재료는
+     앞의 1~2개만 짧게 보여 줍니다. (기존 FRIDGE_DATA·fridge 모드와 별도) */
+  function leftoverData() {
+    return global.LEFTOVER_DATA || { categories: [], ingredients: [], kinds: [], filters: [], recipes: [] };
+  }
+  function leftoverCategories() { return leftoverData().categories || []; }
+  function leftoverIngredients() { return leftoverData().ingredients || []; }
+  function leftoverIngredientById(id) {
+    var list = leftoverIngredients();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function leftoverIngredientLabel(id) {
+    var it = leftoverIngredientById(id);
+    return it ? it.label : (id || "");
+  }
+  function leftoverIngredientLabels(ids) {
+    return (ids || []).map(function (id) { return leftoverIngredientLabel(id); });
+  }
+  function leftoverGroups() {
+    return leftoverCategories().map(function (c) {
+      return {
+        id: c.id, label: c.label, hint: c.hint || "",
+        items: leftoverIngredients().filter(function (it) { return it.cat === c.id; })
+      };
+    });
+  }
+  function leftoverKinds() { return leftoverData().kinds || []; }
+  function leftoverKindById(id) {
+    var list = leftoverKinds();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function leftoverFilters() { return leftoverData().filters || []; }
+  function leftoverFilterById(id) {
+    var list = leftoverFilters();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function leftoverRecipes() { return leftoverData().recipes || []; }
+  function leftoverRecipeById(id) {
+    var list = leftoverRecipes();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  /* 고른 재료와 레시피 한 개를 비교 — 부족한 재료는 missingTop(최대 2개)과 missingMore로 나눠 줍니다. */
+  function leftoverMatch(recipe, selected) {
+    var has = {};
+    (selected || []).forEach(function (id) { has[id] = 1; });
+    var needs = (recipe && recipe.needs) || [];
+    var matched = [];
+    var missing = [];
+    needs.forEach(function (id) { (has[id] ? matched : missing).push(id); });
+    var extra = ((recipe && recipe.opt) || []).filter(function (id) { return has[id]; });
+    var rate = needs.length ? Math.round((matched.length * 100) / needs.length) : 100;
+    return {
+      matched: matched,
+      missing: missing,
+      missingTop: missing.slice(0, 2),
+      missingMore: Math.max(0, missing.length - 2),
+      extra: extra,
+      rate: rate,
+      needCount: needs.length,
+      possible: needs.length > 0 && missing.length === 0
+    };
+  }
+
+  /* 부족한 재료 수 → 한 줄 안내 */
+  function leftoverGapLabel(missingCount) {
+    var n = missingCount || 0;
+    if (n <= 0) return "바로 만들 수 있어요";
+    if (n === 1) return "1개만 더 있으면 완성";
+    if (n === 2) return "2개만 더 있으면 완성";
+    return n + "개 더 필요해요";
+  }
+
+  function leftoverNormalize(opts) {
+    var o = opts || {};
+    return {
+      filter: leftoverFilterById(o.filter) ? o.filter : "all",
+      kind: leftoverKindById(o.kind) ? o.kind : "all"
+    };
+  }
+
+  function leftoverFilterMatch(missingCount, filter) {
+    var n = missingCount || 0;
+    if (filter === "ready") return n === 0;
+    if (filter === "one") return n === 1;
+    if (filter === "two") return n >= 1 && n <= 2;
+    return true;
+  }
+
+  /* 일치율 → 부족한 재료 수 → 조리시간 순. matched가 0인 레시피는 제외 */
+  function leftoverRank(selected, opts) {
+    var o = leftoverNormalize(opts);
+    var out = [];
+    leftoverRecipes().forEach(function (r) {
+      var m = leftoverMatch(r, selected);
+      if (!m.matched.length) return;
+      if (o.kind !== "all" && r.kind !== o.kind) return;
+      if (!leftoverFilterMatch(m.missing.length, o.filter)) return;
+      out.push({ recipe: r, match: m });
+    });
+    out.sort(function (a, b) {
+      if (b.match.rate !== a.match.rate) return b.match.rate - a.match.rate;
+      if (a.match.missing.length !== b.match.missing.length) return a.match.missing.length - b.match.missing.length;
+      if (b.match.matched.length !== a.match.matched.length) return b.match.matched.length - a.match.matched.length;
+      if (a.recipe.time !== b.recipe.time) return a.recipe.time - b.recipe.time;
+      return a.recipe.name < b.recipe.name ? -1 : (a.recipe.name > b.recipe.name ? 1 : 0);
+    });
+    return out;
+  }
+
+  /* 재료 기준 요약 개수: 전체·바로 가능·1개만 더·1~2개만 더 + 종류별 */
+  function leftoverCounts(selected) {
+    var out = { all: 0, ready: 0, one: 0, two: 0, three: 0, byKind: {} };
+    leftoverKinds().forEach(function (k) { if (k.id !== "all") out.byKind[k.id] = 0; });
+    leftoverRecipes().forEach(function (r) {
+      var m = leftoverMatch(r, selected);
+      if (!m.matched.length) return;
+      var g = m.missing.length;
+      out.all += 1;
+      if (g === 0) out.ready += 1;
+      else if (g === 1) out.one += 1;
+      if (g >= 1 && g <= 2) out.two += 1;
+      if (g >= 3) out.three += 1;
+      if (Object.prototype.hasOwnProperty.call(out.byKind, r.kind)) out.byKind[r.kind] += 1;
+    });
+    return out;
+  }
+
+  /* 결과 중 하나 뽑기 (직전 id는 피함) */
+  function leftoverPick(selected, opts, rng, excludeId) {
+    var rows = leftoverRank(selected, opts);
+    if (!rows.length) return null;
+    var cands = rows;
+    if (excludeId && rows.length > 1) {
+      var rest = rows.filter(function (row) { return row.recipe.id !== excludeId; });
+      if (rest.length) cands = rest;
+    }
+    var random = typeof rng === "function" ? rng : Math.random;
+    var r = random();
+    if (!(r >= 0) || r >= 1) r = 0;
+    if (r >= 1) r = 0.999999999;
+    var idx = Math.floor(r * cands.length);
+    if (idx >= cands.length) idx = cands.length - 1;
+    return cands[idx].recipe;
+  }
+
+  function leftoverKindLabel(id) {
+    var k = leftoverKindById(id);
+    return k ? k.label : "";
+  }
+
+  function leftoverTimeLabel(recipe) { return recipe ? recipe.time + "분" : ""; }
+  function leftoverKcalLabel(recipe) { return recipe && recipe.kcal ? "약 " + comma(recipe.kcal) + "kcal" : ""; }
+
+  /* 카드·공유용 부족 재료 한 줄: 1~2개만 이름을 보여 주고 나머지는 개수만 */
+  function leftoverMissingLine(recipe, selected) {
+    if (!recipe) return "";
+    var m = leftoverMatch(recipe, selected);
+    var gap = m.missing.length;
+    if (!gap) return "부족한 재료 없음 — 바로 만들 수 있어요";
+    var names = leftoverIngredientLabels(m.missingTop).join(", ");
+    if (gap > 2) return "부족한 재료: " + names + " 외 " + (gap - 2) + "개";
+    return "부족한 재료 " + gap + "개: " + names + " (" + leftoverGapLabel(gap) + ")";
+  }
+
+  /* 단톡방·메모에 붙여넣을 문구 */
+  function leftoverShareText(recipe, selected, url) {
+    if (!recipe) return "";
+    var link = url || "https://today-food-pick.github.io/";
+    var m = leftoverMatch(recipe, selected);
+    var lines = [];
+    lines.push("[푸드픽] 냉장고 파먹기 — " + recipe.name);
+    lines.push(leftoverKindLabel(recipe.kind) + " · " + leftoverTimeLabel(recipe) + " · " + (recipe.level || "") +
+      " · " + leftoverKcalLabel(recipe));
+    lines.push("재료 매칭률 " + m.rate + "% (" + m.matched.length + "/" + m.needCount + ")");
+    lines.push("있는 재료: " + (m.matched.length ? leftoverIngredientLabels(m.matched).join(", ") : "없음"));
+    lines.push(leftoverMissingLine(recipe, selected));
+    if (m.extra.length) lines.push("더 있으면 좋은 재료: " + leftoverIngredientLabels(m.extra).join(", "));
+    (recipe.steps || []).forEach(function (s, i) { lines.push((i + 1) + ") " + s); });
+    if (recipe.tip) lines.push("팁: " + recipe.tip);
+    lines.push(link);
+    return lines.join("\n");
+  }
+
   /* ---------- 1차·2차·3차 모임·회식 풀코스 뽑기 ----------
      COURSE_DATA(상황·예산·인원 규칙)와 기존 MENU_DATA 메뉴를 연결해
      1차 식사 + 2차 술집·안주/카페 + 3차 카페·디저트/해장 조합을 만듭니다.
@@ -5633,6 +5823,118 @@
     return lines.join("\n");
   }
 
+  /* ---------- 야식·해장 전용 추천 (night 모드) ----------
+     NIGHT_DATA의 상황 5종(야식 2 · 해장 3) + 장소 3종(배달·편의점·집밥) +
+     예산 3종으로 61종 중 지금 조건에 맞는 메뉴를 뽑습니다. */
+  function nightData() {
+    return global.NIGHT_DATA || { groups: [], situations: [], places: [], budgets: [], items: [] };
+  }
+  function nightGroups() { return nightData().groups || []; }
+  function nightSituations() { return nightData().situations || []; }
+  function nightSituationById(id) {
+    var list = nightSituations();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function nightPlaces() { return nightData().places || []; }
+  function nightPlaceById(id) {
+    var list = nightPlaces();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function nightPlaceLabel(id) {
+    var p = nightPlaceById(id);
+    return p ? p.label : "";
+  }
+  function nightBudgets() { return nightData().budgets || []; }
+  function nightBudgetById(id) {
+    var list = nightBudgets();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function nightBudgetLabel(id) {
+    var b = nightBudgetById(id);
+    return b ? b.label : "";
+  }
+  function nightItems() { return nightData().items || []; }
+  function nightItemById(id) {
+    var list = nightItems();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function nightGroupsView() {
+    return nightGroups().map(function (g) {
+      return {
+        id: g.id, label: g.label,
+        situations: (g.situations || []).map(function (sid) { return nightSituationById(sid); }).filter(Boolean)
+      };
+    });
+  }
+
+  function nightNormalize(opts) {
+    var o = opts || {};
+    var sits = nightSituations();
+    return {
+      situation: nightSituationById(o.situation) ? o.situation : (sits[0] ? sits[0].id : "late-light"),
+      place: nightPlaceById(o.place) ? o.place : "all",
+      budget: nightBudgetById(o.budget) ? o.budget : "all"
+    };
+  }
+
+  function nightPool(opts) {
+    var o = nightNormalize(opts);
+    var b = nightBudgetById(o.budget);
+    var lim = (o.budget !== "all" && b && b.max > 0) ? b.max : 0;
+    return nightItems().filter(function (it) {
+      if (it.situation !== o.situation) return false;
+      if (o.place !== "all" && it.place !== o.place) return false;
+      if (lim > 0 && it.price > lim) return false;
+      return true;
+    });
+  }
+
+  function nightFilterLabel(opts) {
+    var o = nightNormalize(opts);
+    var sit = nightSituationById(o.situation);
+    var parts = [];
+    if (sit) parts.push(sit.label);
+    if (o.place !== "all") parts.push(nightPlaceLabel(o.place));
+    if (o.budget !== "all") parts.push(nightBudgetLabel(o.budget));
+    return parts.join(" · ");
+  }
+
+  function nightPick(opts, rng, excludeId) {
+    var pool = nightPool(opts);
+    if (!pool.length) return null;
+    var cands = pool;
+    if (excludeId && pool.length > 1) {
+      var rest = pool.filter(function (it) { return it.id !== excludeId; });
+      if (rest.length) cands = rest;
+    }
+    var rand = typeof rng === "function" ? rng : Math.random;
+    var r = rand();
+    if (!(r >= 0) || r >= 1) r = 0;
+    if (r >= 1) r = 0.999999999;
+    var idx = Math.floor(r * cands.length);
+    if (idx >= cands.length) idx = cands.length - 1;
+    return cands[idx];
+  }
+
+  function nightText(item, opts, url) {
+    if (!item) return "";
+    var lines = [
+      "🌙 푸드픽 야식·해장 추천 — " + nightFilterLabel(opts),
+      "",
+      "• 메뉴: " + item.emoji + " " + item.name + " (" + nightPlaceLabel(item.place) + " · 약 " + comma(item.price) + "원)",
+      "• 칼로리: 약 " + comma(item.kcal) + "kcal",
+      "• 한 줄 이유: " + item.why,
+      "• 팁: " + item.tip,
+      "",
+      "👉 " + (url || "https://today-food-pick.github.io/")
+    ];
+    return lines.join("\n");
+  }
+
   global.MenuPickerCore = {
     cvsBrands: cvsBrands,
     cvsPurposes: cvsPurposes,
@@ -5734,6 +6036,23 @@
     soloPool: soloPool,
     soloPick: soloPick,
     soloText: soloText,
+    nightGroups: nightGroups,
+    nightGroupsView: nightGroupsView,
+    nightSituations: nightSituations,
+    nightSituationById: nightSituationById,
+    nightPlaces: nightPlaces,
+    nightPlaceById: nightPlaceById,
+    nightPlaceLabel: nightPlaceLabel,
+    nightBudgets: nightBudgets,
+    nightBudgetById: nightBudgetById,
+    nightBudgetLabel: nightBudgetLabel,
+    nightItems: nightItems,
+    nightItemById: nightItemById,
+    nightNormalize: nightNormalize,
+    nightPool: nightPool,
+    nightFilterLabel: nightFilterLabel,
+    nightPick: nightPick,
+    nightText: nightText,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,
@@ -5962,6 +6281,29 @@
     fridgeKcalLabel: fridgeKcalLabel,
     fridgeMatchLine: fridgeMatchLine,
     fridgeShareText: fridgeShareText,
+    leftoverCategories: leftoverCategories,
+    leftoverIngredients: leftoverIngredients,
+    leftoverIngredientById: leftoverIngredientById,
+    leftoverIngredientLabel: leftoverIngredientLabel,
+    leftoverIngredientLabels: leftoverIngredientLabels,
+    leftoverGroups: leftoverGroups,
+    leftoverKinds: leftoverKinds,
+    leftoverKindById: leftoverKindById,
+    leftoverKindLabel: leftoverKindLabel,
+    leftoverFilters: leftoverFilters,
+    leftoverFilterById: leftoverFilterById,
+    leftoverRecipes: leftoverRecipes,
+    leftoverRecipeById: leftoverRecipeById,
+    leftoverMatch: leftoverMatch,
+    leftoverGapLabel: leftoverGapLabel,
+    leftoverNormalize: leftoverNormalize,
+    leftoverRank: leftoverRank,
+    leftoverCounts: leftoverCounts,
+    leftoverPick: leftoverPick,
+    leftoverTimeLabel: leftoverTimeLabel,
+    leftoverKcalLabel: leftoverKcalLabel,
+    leftoverMissingLine: leftoverMissingLine,
+    leftoverShareText: leftoverShareText,
     courseSituations: courseSituations,
     courseBudgets: courseBudgets,
     courseSecondTypes: courseSecondTypes,
