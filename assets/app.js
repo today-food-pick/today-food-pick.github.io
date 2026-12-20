@@ -4684,6 +4684,14 @@
   function partyToSettle() {
     var calc = partyNow();
     if (!calc) return null;
+    /* 전용 페이지(party.html)에는 정산 도우미가 없으니 총액·인원을 들고 메인 앱 정산 도우미로 보냅니다. */
+    if (isStandalonePage() && !$("settle-slot")) {
+      if (typeof window !== "undefined" && window.location) {
+        window.location.href = "index.html?settle=" + encodeURIComponent(String(calc.total)) +
+          "&people=" + encodeURIComponent(String(calc.people)) + "#settle-bar";
+      }
+      return calc;
+    }
     var capped = calc.people > Core.SETTLE_MAX;
     state.settleTotal = String(calc.total);
     state.settlePeople = Core.settlePeopleCount(calc.people);
@@ -5428,16 +5436,39 @@
     if (rect.top < 0 || rect.bottom > vh) jumpToSection("app-switch");
   }
 
+  /* 모드별 패널 id — 검색용 전용 페이지(party.html 등)는 자기 모드 패널 하나만 담고 함께 동작합니다. */
+  var APP_PANE_IDS = {
+    menu: "menu-pane", brand: "brand-pane", fridge: "fridge-pane", diet: "diet-pane",
+    weekly: "weekly-pane", nutrition: "nutrition-pane", situation: "situation-pane",
+    value: "value-pane", shopping: "shopping-pane", saving: "savings-pane",
+    meals: "meals-pane", anju: "anju-pane", cafe: "cafe-pane", delivery: "delivery-pane",
+    cvs: "cvs-pane", party: "party-pane", homevs: "homevs-pane", safe: "safe-pane",
+    mealprep: "mealprep-pane", caffeine: "caffeine-pane"
+  };
+
+  function validAppMode(mode) {
+    return (mode && Object.prototype.hasOwnProperty.call(APP_PANE_IDS, mode)) ? mode : "menu";
+  }
+
+  /* 전용 페이지인지: <body data-initial-app="party"> 처럼 첫 화면 모드를 지정한 페이지 */
+  function isStandalonePage() {
+    return !!(document.body && document.body.getAttribute && document.body.getAttribute("data-initial-app"));
+  }
+
+  /* 전용 페이지에 없는 모드로 넘어가야 하면(예: 모임 주문 → 정산 도우미) 메인 앱의 그 모드로 보냅니다. */
+  function leaveStandalone(mode) {
+    if (typeof window === "undefined" || !window.location) return false;
+    window.location.href = mode === "menu" ? "index.html" : "index.html?app=" + encodeURIComponent(mode);
+    return true;
+  }
+
   function setAppMode(mode) {
-    state.appMode = (mode === "brand" || mode === "fridge" || mode === "diet" ||
-      mode === "weekly" || mode === "nutrition" ||
-      mode === "situation" || mode === "value" ||
-      mode === "shopping" || mode === "saving" ||
-      mode === "meals" || mode === "anju" ||
-      mode === "cafe" || mode === "delivery" ||
-      mode === "cvs" || mode === "party" ||
-      mode === "homevs" || mode === "safe" ||
-      mode === "mealprep" || mode === "caffeine") ? mode : "menu";
+    var next = validAppMode(mode);
+    if (isStandalonePage() && !$(APP_PANE_IDS[next])) {
+      leaveStandalone(next);
+      return;
+    }
+    state.appMode = next;
     renderAppMode();
     if (state.appMode === "brand") {
       renderBrand();
@@ -6974,6 +7005,41 @@
     return found;
   }
 
+  /* 첫 화면 모드: <body data-initial-app="party"> → ?app=party 또는 ?mode=party */
+  function applyAppQuery() {
+    var mode = "";
+    if (document.body && document.body.getAttribute) {
+      mode = document.body.getAttribute("data-initial-app") || "";
+    }
+    if (!mode && window.location) {
+      var q = Core.parseQuery(location.search || "");
+      mode = q.app || q.mode || "";
+    }
+    if (mode && Object.prototype.hasOwnProperty.call(APP_PANE_IDS, mode)) {
+      state.appMode = validAppMode(mode);
+      return state.appMode;
+    }
+    return "";
+  }
+
+  /* ?settle=50000&people=4 — 모임 주문 계산기의 ‘N빵 정산 도우미로’가 넘겨주는 값 */
+  function applySettleQuery() {
+    var q = Core.parseQuery(window.location ? location.search : "");
+    if (!q.settle) return false;
+    var total = parseInt(String(q.settle).replace(/[^0-9]/g, ""), 10);
+    if (!isFinite(total) || total <= 0) return false;
+    var people = parseInt(String(q.people == null ? "" : q.people).replace(/[^0-9]/g, ""), 10);
+    if (!isFinite(people) || people < 1) people = 2;
+    if (people > Core.SETTLE_MAX) people = Core.SETTLE_MAX;
+    state.settleTotal = String(total);
+    state.settlePeople = Core.settlePeopleCount(people);
+    state.settleMode = "split";
+    state.settleResult = null;
+    state.settleText = "";
+    state.settleOpen = true;
+    return true;
+  }
+
   /* ?vote=... 링크로 들어오면 후보를 풀어 상단 투표 카드를 띄웁니다. */
   function applyVoteQuery() {
     var q = Core.parseQuery(window.location ? location.search : "");
@@ -7019,8 +7085,10 @@
     });
     if ($("diet-activity")) $("diet-activity").value = state.diet.activity;
 
+    var initialApp = applyAppQuery();
+    var settleActive = initialApp ? false : applySettleQuery();
     var voteActive = applyVoteQuery();
-    var deepItem = voteActive ? null : applyQuery();
+    var deepItem = (voteActive || initialApp) ? null : applyQuery();
 
     if (document.addEventListener) {
       document.addEventListener("click", onDocumentClick);
@@ -7045,6 +7113,17 @@
     if (rwSel) rwSel.value = state.recentWindow;
 
     renderAll();
+
+    if (settleActive) {
+      var settleRes = computeSettle();
+      renderSettle();
+      if ($("settle-slot") && $("settle-slot").scrollIntoView) {
+        try { $("settle-slot").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* 무시 */ }
+      }
+      if (settleRes) {
+        toast("총 " + Core.comma(state.settleTotal) + "원 · " + state.settlePeople + "명 1인 N빵으로 정산 도우미를 채웠어요");
+      }
+    }
 
     if (deepItem) {
       state.categoryId = deepItem.category.id;

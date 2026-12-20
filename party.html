@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모임·홈파티 주문량 계산기 — 치킨·피자 적정 수량과 N빵 | 푸드픽</title>
+<meta name="description" content="모임 인원과 식사 방식을 넣으면 치킨·피자·삼겹살·회·족발·중식·분식의 적정 주문 수량, 총 예상 금액, 1인당 더치페이(N빵)를 바로 계산합니다. 잘 먹는 성인·소식가·어린이 비중과 술·안주 위주 모임까지 반영하고, 여유 있게 시킬 때 추가 금액도 알려 드려요.">
+<link rel="canonical" href="https://today-food-pick.github.io/party.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="모임·홈파티 주문량 계산기 — 치킨·피자 적정 수량과 N빵">
+<meta property="og:description" content="인원과 식사 방식만 넣으면 딱 남지 않는 주문 수량·총액·1인당 N빵을 계산합니다.">
+<meta property="og:url" content="https://today-food-pick.github.io/party.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="모임·홈파티 주문량 계산기 — 치킨·피자 적정 수량과 N빵">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="모임·홈파티 주문량 계산기 — 치킨·피자 적정 수량과 N빵">
+<meta name="twitter:description" content="인원과 식사 방식만 넣으면 딱 남지 않는 주문 수량·총액·1인당 N빵을 계산합니다.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="assets/style.css?v=42">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/party.html#app",
+      "name": "모임·홈파티 적정 주문량 & N빵 계산기",
+      "url": "https://today-food-pick.github.io/party.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "모임 인원(잘 먹는 성인·보통·소식가·어린이)과 음식 종류(치킨·피자·삼겹살·회·족발·중식·분식), 식사 방식(식사 위주·술·안주 위주), 단가, 1인당 예산을 넣으면 권장 주문 수량, 총 예상 주문 금액, 1인당 분담금(N빵), 예산 대비 여유·초과, 여유 있게 시킬 때 추가 금액과 팁을 계산합니다.",
+      "featureList": [
+        "음식 종류 7종(치킨·피자·삼겹살·고기·회·해산물·족발·보쌈·중식·분식)별 적정 주문 수량",
+        "잘 먹는 성인 1.3명분·보통 1.0명분·소식가·어린이 0.6명분 환산 인원 계산",
+        "식사 위주·술·안주 위주 식사 방식에 따른 수량 보정",
+        "총 예상 주문 금액·1인당 분담금(N빵)·1인당 예산 대비 여유·초과 계산",
+        "단톡방 공유 문구 복사와 N빵 정산 도우미 연결"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/party.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "모임·홈파티 주문량 계산기",
+          "item": "https://today-food-pick.github.io/party.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/party.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "치킨 4명이면 몇 마리를 시켜야 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "성인 보통 4명을 넣으면 치킨 2마리 + 사이드 1개가 돼요. 잘 먹는 성인 1.3명분·보통 1.0명분·소식가·어린이 0.6명분으로 환산한 인원을 한 마리 기준 2.3명분(식사 위주)으로 나눠 반올림합니다. 4.0 ÷ 2.3 = 1.74라서 2마리가 되고, 총 50,000원·1인당 12,500원으로 표시돼요. 기본으로 채워진 잘 먹는 성인 2명 + 보통 2명(4.6명분)도 같은 2마리 + 사이드 1개로 계산됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "어린이나 소식가가 끼면 수량이 줄어드나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네. 소식가·어린이는 0.6명분으로 환산하기 때문에 같은 인원이라도 주문 수량이 줄어요. 예를 들어 성인 보통 2명과 어린이 2명이면 2.0 + 1.2 = 3.2명분이 되어 치킨 1마리로 계산됩니다. 성인이 더 들어가면 2마리로 올라가요. 사이드 수량은 환산 인원이 1.5명분을 넘을 때부터 4명분씩 계산합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "술·안주 위주로 마실 땐 얼마나 더 주문하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "식사 방식에서 ‘술·안주 위주’를 고르면 1주문 단위가 나눠 먹는 인원이 줄어들어 수량이 조금 늘어요. 치킨은 2.3명분에서 2.1명분, 고기는 1.0명분에서 0.85명분, 떡볶이는 1.4명분에서 1.2명분으로 기준이 낮아집니다. 중식은 그릇 수를 줄이는 대신 탕수육 접시를 더 잡아요. 술·음료 값과 배달비는 계산에 빠져 있으니 따로 더해 주세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "계산한 금액으로 바로 N빵 정산할 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘단톡방 공유 문구 복사’로 주문 수량과 총액, 1인당 분담금을 그대로 보낼 수 있어요. ‘N빵 정산 도우미로 →’를 누르면 이 페이지의 총액과 인원이 채워진 정산 도우미(메인 앱)로 이동합니다. 정산 도우미에서는 1인 N빵·몰빵 1명 뽑기·사다리 당첨자·등수별 정산까지 계산해 단톡방 안내 문구를 복사할 수 있고, 인원은 최대 8명까지 나눠요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="party">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘모임·홈파티 적정 주문량 계산기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html" aria-current="page">모임 주문</a>
+      <a href="cvs.html">편의점 조합</a>
+      <a href="delivery.html">배달 vs 포장</a>
+      <a href="mealprep.html">밀프렙</a>
+      <a href="caffeine.html">카페인·당류</a>
+      <a href="homevs.html">집밥 vs 외식</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 🎄 XMAS-SEASON-START — 크리스마스·연말 시즌 리본 (2026-12-26까지 한정, 12/27 원복 시 이 블록 삭제) -->
+<div class="xmas-season xmas-bar" id="xmas-season" role="note" aria-label="크리스마스·연말 시즌 에디션 안내">
+  <span class="xmas-season__snow xmas-season__snow--a" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--b" aria-hidden="true">✦</span>
+  <span class="xmas-season__snow xmas-season__snow--c" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--d" aria-hidden="true">✦</span>
+  <div class="container xmas-season__inner">
+    <p class="xmas-season__badge">
+      <span class="xmas-season__tree" aria-hidden="true">🎄</span>
+      크리스마스·연말 시즌 에디션
+      <span class="xmas-season__sub">· 연말 모임/홈파티 메뉴부터 룰렛까지!</span>
+    </p>
+  </div>
+</div>
+<!-- XMAS-SEASON-END -->
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>모임·홈파티 주문량 계산기</li>
+      </ol>
+      <h1>모임·홈파티 적정 주문량 계산기</h1>
+      <p>몇 명이 모이든 음식 종류와 인원만 넣으면 딱 남지 않는 주문 수량, 총 예상 금액, 1인당 N빵을 바로 계산해 드려요. 홈파티·회식·친구 모임 전에 한 번 눌러 보세요.</p>
+    </div>
+
+    <!-- ===================== 모임·홈파티 적정 주문량 계산기 — index.html의 party 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title">
+      <h2 class="sr-only" id="app-title">모임·홈파티 적정 주문량 계산기</h2>
+<div class="party-pane" id="party-pane">
+        <p class="brand-pane__lead">음식 종류와 인원, 식사 방식만 넣으면 <strong>딱 남지 않는 주문 수량</strong>과 1인당 더치페이 금액을 바로 계산해 드려요. ‘너무 많지 않게 / 여유 있게’ 팁과 단톡방 공유 문구까지.</p>
+
+        <section class="party-setup" aria-labelledby="party-setup-title">
+          <h3 class="party-setup__title" id="party-setup-title">모임 조건 입력</h3>
+          <div class="party-opt">
+            <span class="party-opt__label" id="party-food-label">음식 종류</span>
+            <div class="party-chips" id="party-food" role="group" aria-labelledby="party-food-label"><!-- 음식 종류 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="party-opt">
+            <span class="party-opt__label" id="party-mode-label">식사 방식</span>
+            <div class="party-chips" id="party-mode" role="group" aria-labelledby="party-mode-label"><!-- 식사 방식 칩은 app.js가 그립니다 --></div>
+          </div>
+          <hr class="party-divider">
+          <div class="party-people">
+            <div class="party-person">
+              <label class="party-person__label" for="party-big">성인 잘 먹는 편</label>
+              <span class="party-money"><input class="party-input party-input--num" id="party-big" type="number" inputmode="numeric" min="0" max="20" step="1" value="2" data-act="party-input" data-field="big" enterkeyhint="done"><em>명</em></span>
+            </div>
+            <div class="party-person">
+              <label class="party-person__label" for="party-normal">성인 보통</label>
+              <span class="party-money"><input class="party-input party-input--num" id="party-normal" type="number" inputmode="numeric" min="0" max="20" step="1" value="2" data-act="party-input" data-field="normal" enterkeyhint="done"><em>명</em></span>
+            </div>
+            <div class="party-person">
+              <label class="party-person__label" for="party-small">소식가·어린이</label>
+              <span class="party-money"><input class="party-input party-input--num" id="party-small" type="number" inputmode="numeric" min="0" max="20" step="1" value="0" data-act="party-input" data-field="small" enterkeyhint="done"><em>명</em></span>
+            </div>
+          </div>
+          <p class="party-people__hint">잘 먹는 성인 1.3명 · 보통 1.0명 · 소식가·어린이 0.6명으로 환산해 계산해요.</p>
+          <hr class="party-divider">
+          <div class="party-row">
+            <label class="party-row__label" for="party-price" id="party-price-label">치킨 1마리 단가</label>
+            <div class="party-row__ctrl">
+              <span class="party-money"><input class="party-input" id="party-price" type="number" inputmode="numeric" min="500" max="300000" step="500" value="23000" data-act="party-input" data-field="price" enterkeyhint="done"><em>원</em></span>
+              <small class="party-row__hint" id="party-price-hint">기본 23,000원</small>
+            </div>
+          </div>
+          <div class="party-row">
+            <label class="party-row__label" for="party-budget">1인당 예상 예산</label>
+            <div class="party-row__ctrl">
+              <span class="party-money"><input class="party-input" id="party-budget" type="number" inputmode="numeric" min="0" max="1000000" step="1000" value="30000" data-act="party-input" data-field="budget" enterkeyhint="done"><em>원</em></span>
+              <small class="party-row__hint">모임 1인당 예산 (0원이면 예산 비교는 건너뜀)</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="party-result" aria-labelledby="party-result-title">
+          <h3 class="party-setup__title" id="party-result-title">권장 주문 수량</h3>
+          <div class="party-summary" id="party-summary" role="status" aria-live="polite"><!-- 계산 결과는 app.js가 그립니다 --></div>
+          <pre class="party-preview" id="party-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="party-links">
+            <button type="button" class="btn btn--primary btn--sm" id="party-copy" data-act="party-copy">📋 단톡방 공유 문구 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="party-settle" data-act="party-settle">🧾 N빵 정산 도우미로 →</button>
+          </div>
+        </section>
+        <p class="party-foot">권장 수량은 성인 보통 1명을 1.0명분으로 보고, 음식 종류별 1주문 단위가 몇 명분인지로 계산한 참고값이에요. 실제 식사량·메뉴·배달 앱 가격에 따라 달라질 수 있고, 술·음료 값과 배달비는 빠져 있어요. 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
+      </div>
+      <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
+        <!-- AdSense Slot: 계산기 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
+        <span class="ad-slot__label">AD</span>
+        <p>광고</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 주문 수량, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">주문 수량, 이렇게 계산합니다</h2>
+        <p>
+          계산기는 사람 수를 그대로 더하지 않고 <strong>식사 환산 인원</strong>으로 바꿔요. 잘 먹는 성인은 1.3명분, 보통 성인은 1.0명분,
+          소식가·어린이는 0.6명분으로 보고, 음식 종류마다 <strong>1주문 단위가 몇 명분인지</strong>로 나눕니다.
+          예를 들어 잘 먹는 성인 2명 + 보통 성인 2명이면 환산 인원이 4.6명분이고, 치킨 한 마리를 2.3명분으로 나누면 2.0이라서 2마리가 됩니다.
+          사이드는 환산 인원이 1.5명분을 넘을 때만 4명분씩으로 계산해요. 그래서 기본값(치킨 2마리 + 사이드 1개, 총 50,000원, 1인당 12,500원)이 나옵니다.
+        </p>
+        <p>
+          음식 종류별 기준은 이래요. 치킨은 한 마리(보통 8조각) 2.3명분, 피자는 L 1판(8조각) 3.1명분이고,
+          삼겹살·고기는 1인분 200g을 1명분으로 잡아 0.5인분 단위까지 반올림해요. 모둠회·해산물 1접시는 3.2명분,
+          족발·보쌈(중) 1개는 3.3명분, 중식은 그릇 1개가 1.1명분, 떡볶이 1인분은 1.4명분입니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 술·안주 위주 모임은 수량이 조금 달라요 ===================== -->
+    <section class="section" id="drinks" aria-labelledby="drinks-title">
+      <div class="card prose">
+        <h2 id="drinks-title">술·안주 위주 모임은 수량이 조금 달라요</h2>
+        <p>
+          같은 인원이라도 술을 곁들이는 모임은 밥·면 비중이 줄어드는 대신 안주를 더 집어요.
+          ‘술·안주 위주’를 고르면 치킨 한 마리 기준이 2.3명분에서 2.1명분으로, 고기 1인분이 1.0명분에서 0.85명분으로 줄어듭니다.
+          중식은 그릇 수를 줄이고 탕수육처럼 나눠 먹는 접시 비중을 늘려요.
+          술·음료 값과 배달비는 계산에 들어가지 않으니 따로 더 잡아 주세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 총액과 N빵, 예산 확인까지 ===================== -->
+    <section class="section" id="total" aria-labelledby="total-title">
+      <div class="card prose">
+        <h2 id="total-title">총액과 N빵, 예산 확인까지</h2>
+        <p>
+          결과에는 총 예상 주문 금액과 <strong>1인당 분담금(총액 ÷ 인원)</strong>, 1인당 예상 예산 대비 남는 돈이나 넘는 돈이 함께 나와요.
+          ‘딱 남지 않게’ 팁과 ‘여유 있게’ 시킬 때의 수량·추가 금액도 같이 보여 줍니다. 1인당 예산에 0원을 넣으면 예산 비교는 건너뛰어요.
+          결과는 ‘단톡방 공유 문구 복사’로 그대로 보내고, ‘N빵 정산 도우미로 →’를 누르면 총액과 인원이 채워진 정산 도우미(메인 앱)로 이어집니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 숫자를 실제와 맞추는 법 ===================== -->
+    <section class="section" id="tips" aria-labelledby="tips-title">
+      <div class="card prose">
+        <h2 id="tips-title">숫자를 실제와 맞추는 법</h2>
+        <p>
+          권장 수량은 성인 보통 1명을 1.0명분으로 본 참고값이에요. 실제 식사량은 메뉴·연령·시간대에 따라 달라지니,
+          잘 먹는 사람이 많으면 ‘여유 있게’ 수량을 참고하세요. 단가 칸은 배달 앱 가격으로 직접 고칠 수 있어요.
+          기본 단가는 2026년 수도권 기준 대략값(치킨 23,000원, 피자 L 28,000원, 고기 1인분 16,000원, 모둠회 35,000원,
+          족발·보쌈 중 33,000원, 중식 7,500원, 떡볶이 5,000원)입니다. 남은 치킨·족발은 다음 날 데워 먹거나 덮밥으로 활용해 보세요.
+        </p>
+      </div>
+    </section>
+
+    <div class="ad-slot ad-slot--banner" aria-label="광고 영역">
+      <!-- AdSense Slot: 본문 하단 배너 (승인 후 ins 태그로 교체) -->
+      <span class="ad-slot__label">AD</span>
+      <p>광고</p>
+    </div>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>치킨 4명이면 몇 마리를 시켜야 하나요?</summary>
+          <p class="faq-a">성인 보통 4명을 넣으면 치킨 2마리 + 사이드 1개가 돼요. 잘 먹는 성인 1.3명분·보통 1.0명분·소식가·어린이 0.6명분으로 환산한 인원을 한 마리 기준 2.3명분(식사 위주)으로 나눠 반올림합니다. 4.0 ÷ 2.3 = 1.74라서 2마리가 되고, 총 50,000원·1인당 12,500원으로 표시돼요. 기본으로 채워진 잘 먹는 성인 2명 + 보통 2명(4.6명분)도 같은 2마리 + 사이드 1개로 계산됩니다.</p>
+        </details>
+        <details>
+          <summary>어린이나 소식가가 끼면 수량이 줄어드나요?</summary>
+          <p class="faq-a">네. 소식가·어린이는 0.6명분으로 환산하기 때문에 같은 인원이라도 주문 수량이 줄어요. 예를 들어 성인 보통 2명과 어린이 2명이면 2.0 + 1.2 = 3.2명분이 되어 치킨 1마리로 계산됩니다. 성인이 더 들어가면 2마리로 올라가요. 사이드 수량은 환산 인원이 1.5명분을 넘을 때부터 4명분씩 계산합니다.</p>
+        </details>
+        <details>
+          <summary>술·안주 위주로 마실 땐 얼마나 더 주문하나요?</summary>
+          <p class="faq-a">식사 방식에서 ‘술·안주 위주’를 고르면 1주문 단위가 나눠 먹는 인원이 줄어들어 수량이 조금 늘어요. 치킨은 2.3명분에서 2.1명분, 고기는 1.0명분에서 0.85명분, 떡볶이는 1.4명분에서 1.2명분으로 기준이 낮아집니다. 중식은 그릇 수를 줄이는 대신 탕수육 접시를 더 잡아요. 술·음료 값과 배달비는 계산에 빠져 있으니 따로 더해 주세요.</p>
+        </details>
+        <details>
+          <summary>계산한 금액으로 바로 N빵 정산할 수 있나요?</summary>
+          <p class="faq-a">‘단톡방 공유 문구 복사’로 주문 수량과 총액, 1인당 분담금을 그대로 보낼 수 있어요. ‘N빵 정산 도우미로 →’를 누르면 이 페이지의 총액과 인원이 채워진 정산 도우미(메인 앱)로 이동합니다. 정산 도우미에서는 1인 N빵·몰빵 1명 뽑기·사다리 당첨자·등수별 정산까지 계산해 단톡방 안내 문구를 복사할 수 있고, 인원은 최대 8명까지 나눠요.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 20가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="cvs.html">편의점 꿀조합·1만 원 한 끼 조합기</a></h3>
+          <p>브랜드·목적·예산으로 60가지 조합 중 하나를 뽑아 구성·총액·칼로리·단백질·남는 돈까지 보여 줍니다.</p>
+          <p class="pick__menu">5천 원 이하 · 단백질 25g · 1만 원 조합</p>
+        </article>
+        <article class="pick">
+          <h3><a href="delivery.html">배달 vs 포장 실결제 비교기</a></h3>
+          <p>배달팁·쿠폰·최소주문 추가 메뉴·포장 할인·교통비까지 넣은 최종 결제액과 월·연 절약액을 비교합니다.</p>
+          <p class="pick__menu">차액 · 월 8회 절약 · 시간당 절약액</p>
+        </article>
+        <article class="pick">
+          <h3><a href="mealprep.html">3·5일 치 밀프렙 단가·장보기 계산기</a></h3>
+          <p>5가지 테마 25개 식단의 1끼당 단가와 장보기 재료비, 외식 대비 절약액, 보관·냉동 팁을 계산합니다.</p>
+          <p class="pick__menu">1끼 2,400~4,300원 · 5일 식단</p>
+        </article>
+        <article class="pick">
+          <h3><a href="caffeine.html">카페인·당류 체크 & 대체 음료</a></h3>
+          <p>마신 커피·간식을 눌러 담으면 하루 상한 게이지와 남은 하루 저카페인·저당 대체 음료를 알려 줍니다.</p>
+          <p class="pick__menu">400mg · 50g/25g · 20종</p>
+        </article>
+        <article class="pick">
+          <h3><a href="homevs.html">집밥 vs 외식 손익 비교기</a></h3>
+          <p>재료비와 조리·설거지 시간을 시급으로 환산한 체감 손익과 주 2회 집밥 전환 절약액을 계산합니다.</p>
+          <p class="pick__menu">시간 가치 · 최저시급 10,320원</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 20가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 주간 식단 · 장보기 · 정산</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 ksakist4@gmail.com</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=23"></script>
+<script src="assets/brand-data.js?v=1"></script>
+<script src="assets/fridge-data.js?v=1"></script>
+<script src="assets/course-data.js?v=2"></script>
+<script src="assets/diet-data.js?v=1"></script>
+<script src="assets/nutrition-data.js?v=2"></script>
+<script src="assets/situation-data.js?v=1"></script>
+<script src="assets/value-data.js?v=1"></script>
+<script src="assets/shopping-data.js?v=1"></script>
+<script src="assets/anju-data.js?v=1"></script>
+<script src="assets/cafe-data.js?v=1"></script>
+<script src="assets/cvs-data.js?v=1"></script>
+<script src="assets/home-data.js?v=1"></script>
+<script src="assets/safe-data.js?v=1"></script>
+<script src="assets/mealprep-data.js?v=1"></script>
+<script src="assets/caffeine-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=33"></script>
+<script src="assets/app.js?v=38"></script>
+<script>
+(function () {
+  var box = document.querySelector('.coupang-banner');
+  if (!box) return;
+  var frame = box.querySelector('iframe');
+  if (!frame) return;
+  var W = 680, H = 140;
+  function fit() {
+    var avail = box.clientWidth;
+    if (!avail) return;
+    var s = Math.min(1, avail / W);
+    frame.style.transform = 'scale(' + s + ')';
+    box.style.height = Math.ceil(H * s) + 'px';
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

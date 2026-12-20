@@ -43,13 +43,19 @@
 ```
 menu-picker-site/
 ├── index.html                 # 메뉴 뽑기 앱 + 사용법 + 상황별·결정 기준·카페 가이드 + FAQ
+├── party.html                 # 검색용 전용: 모임·홈파티 적정 주문량 & N빵 계산기(index.html party 모드 패널 재사용)
+├── cvs.html                   # 검색용 전용: 오늘의 편의점 꿀조합 & 1만 원 한 끼 조합기(cvs 모드)
+├── delivery.html              # 검색용 전용: 배달앱 vs 포장·매장 실결제 비교기(delivery 모드)
+├── mealprep.html              # 검색용 전용: 3·5일 치 도시락·밀프렙 1끼 단가 & 장보기 계산기(mealprep 모드)
+├── caffeine.html              # 검색용 전용: 오늘 카페인·당류 권장량 체크 & 저당 대체 음료 추천(caffeine 모드)
+├── homevs.html                # 검색용 전용: 집밥 vs 외식·배달 비용·시간 손익 비교기(homevs 모드)
 ├── guide.html                 # 오늘 뭐 먹지? 상황·예산별 메뉴 선택 가이드(결정 기준·상황별 추천·카페 페어링·5일 순환표·냉장고 재료·모임 회식 2차·3차 풀코스·정산·투표 링크)
 ├── about.html                 # 사이트 소개·푸드픽 운영·수익 구조·데이터 기준·운영자
 ├── privacy.html               # 개인정보처리방침(localStorage·AdSense 맞춤형 광고·쿠팡 파트너스)
 ├── 404.html                   # 오류 페이지(noindex)
 ├── ads.txt                    # Google AdSense 게시자 확인 파일(pub-2802554156227715)
 ├── robots.txt                 # 사이트맵 안내
-├── sitemap.xml                # 배포 URL 기준 4개 페이지
+├── sitemap.xml                # 배포 URL 기준 10개 페이지(홈·전용 6종·가이드·소개·방침)
 ├── site.webmanifest           # 홈 화면 추가용 매니페스트
 ├── assets/
 │   ├── style.css              # 전체 스타일(파스텔 테마 고정, 다크 모드 미지원, 모바일 우선)
@@ -80,6 +86,7 @@ menu-picker-site/
 │   ├── smoke.js               # 실제 app.js DOM 스모크 시나리오
 │   └── dom-stub.js            # quickjs용 최소 DOM 스텁
 └── tools/
+    ├── build_seo_pages.py     # 검색용 전용 페이지 6종 생성기(index.html의 패널·스크립트를 그대로 추출해 동기화)
     ├── make_images.py         # og.png·아이콘 재생성
     ├── fill_menu_meta.py      # menu_meta.tsv → 메뉴별 제외 재료·칼로리·식사 형태 채우기
     ├── menu_meta.tsv          # 273종 제외 재료·칼로리·식사 형태 표
@@ -95,6 +102,10 @@ python3 -m http.server 8000
 ```
 
 `index.html`을 파일로 직접 열어도 동작하지만, 지도 링크·클립보드 등은 HTTP 환경에서 더 자연스럽습니다.
+
+검색 유입용 전용 페이지(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`)는
+`index.html`의 해당 모드 패널과 같은 스크립트·스타일을 그대로 쓰며, `<body data-initial-app="모드">`로 그 모드만 첫 화면에 바로 띄웁니다.
+`index.html`의 패널을 고쳤다면 `python3 tools/build_seo_pages.py`를 다시 실행해 전용 페이지를 동기화하세요(`verify_site.py`가 패널 불일치를 잡아냅니다).
 
 ## 테스트
 
