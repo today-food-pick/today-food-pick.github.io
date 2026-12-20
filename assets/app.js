@@ -144,6 +144,11 @@
     mp: { theme: "highprotein", period: "d3", people: 1 }, /* 도시락·밀프렙: 테마·기간(3·5일)·인원 */
     mpText: "",
     cf: { group: "adult", picks: {} }, /* 카페인·당류: 기준·오늘 마신·먹은 항목 수량 */
+    wo: { menu: "chicken-half", customKcal: "", weight: "65" }, /* 운동 환산: 메뉴·직접 kcal·체중 */
+    woText: "",
+    sb: { mode: "level", level: "lv1", mood: "quick", budget: "all" }, /* 혼밥 추천: 레벨/기분·예산 */
+    sbResult: null,
+    sbText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -5320,6 +5325,244 @@
     return state.cf;
   }
 
+  /* ---------- 야식·간식 칼로리 소모 운동시간 계산기 (workout 모드) ----------
+     state.wo(프리셋 메뉴·직접 입력 kcal·체중)를 Core.workoutCalc가
+     표준 MET 공식으로 운동별 소요 시간과 한 줄 현실 팩트로 그립니다. */
+  function woNow() {
+    return Core.workoutCalc(state.wo);
+  }
+
+  function woMenuMarkup(list, calc) {
+    return list.map(function (m) {
+      var on = !calc.useCustom && calc.menu && m.id === calc.menu.id;
+      return '<button type="button" class="wo-item' + (on ? " is-active" : "") + '"' +
+        ' data-act="wo-menu" data-value="' + esc(m.id) + '" aria-pressed="' + (on ? "true" : "false") + '"' +
+        ' aria-label="' + esc(m.name + " " + m.serving + " · 약 " + m.kcal + "kcal" + (on ? " · 선택됨" : "")) + '">' +
+        '<span class="wo-item__emoji" aria-hidden="true">' + esc(m.emoji) + '</span>' +
+        '<span class="wo-item__body"><b class="wo-item__name">' + esc(m.name) + '</b>' +
+        '<small class="wo-item__kcal">' + esc(Core.comma(m.kcal)) + 'kcal</small></span>' +
+        '</button>';
+    }).join("");
+  }
+
+  function woResultMarkup(calc) {
+    if (!calc) return "";
+    var rows = calc.items.map(function (it) {
+      return '<li class="wo-row">' +
+        '<span class="wo-row__emoji" aria-hidden="true">' + esc(it.emoji) + '</span>' +
+        '<div class="wo-row__body">' +
+          '<b class="wo-row__name">' + esc(it.name) + '</b>' +
+          '<small class="wo-row__note">' + esc(it.note) + ' · ' + esc(it.met) + ' MET · 분당 ' + esc(it.kcalPerMin) + 'kcal</small>' +
+          '<span class="wo-row__bar" aria-hidden="true"><span style="--wo-pct:' + it.barPct + '%"></span></span>' +
+        '</div>' +
+        '<b class="wo-row__time">' + esc(it.label) + '</b>' +
+      '</li>';
+    }).join("");
+    var sub = calc.useCustom
+      ? "직접 입력한 칼로리"
+      : esc(calc.menu.serving + (calc.menu.note ? " · " + calc.menu.note : ""));
+    return '<article class="wo-result" aria-live="polite">' +
+      '<p class="wo-result__kicker">' + (calc.useCustom ? "✏️ 직접 입력" : esc("🍽️ " + calc.menu.name)) + ' · ' + esc(calc.weight) + 'kg 기준</p>' +
+      '<p class="wo-result__kcal"><b>' + esc(Core.comma(calc.kcal)) + 'kcal</b><span>' + sub + '</span></p>' +
+      '<ul class="wo-rows" aria-label="운동별 소모 시간">' + rows + '</ul>' +
+      '<p class="wo-fact" role="status">🔥 ' + esc(calc.fact) + '</p>' +
+      '<p class="wo-formula">표준 MET 공식: kcal = MET × 3.5 × 체중(kg) / 200 × 분</p>' +
+      '<pre class="wo-preview" aria-label="복사할 문구">' + esc(state.woText) + '</pre>' +
+      '<div class="wo-actions">' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="wo-copy">📋 카톡 복사</button>' +
+      '</div></article>';
+  }
+
+  function renderWorkout() {
+    if (!$("workout-pane")) return null;
+    var calc = woNow();
+    html($("wo-items"), woMenuMarkup(Core.workoutMenus(), calc));
+    var wInput = $("wo-weight");
+    if (wInput && wInput.value !== String(state.wo.weight)) wInput.value = String(state.wo.weight);
+    var cInput = $("wo-custom");
+    if (cInput && cInput.value !== String(state.wo.customKcal)) cInput.value = String(state.wo.customKcal);
+    if ($("wo-weight-note")) {
+      txt($("wo-weight-note"), "기본 " + Core.WORKOUT_DEFAULT_WEIGHT + "kg · " + Core.WORKOUT_WEIGHT_MIN + "~" + Core.WORKOUT_WEIGHT_MAX + "kg 사이로 계산해요");
+    }
+    state.woText = Core.workoutText(calc, SITE_URL);
+    if ($("wo-summary")) html($("wo-summary"), woResultMarkup(calc));
+    return calc;
+  }
+
+  function setWoMenu(id) {
+    if (!Core.workoutMenu(id)) return false;
+    state.wo.menu = id;
+    state.wo.customKcal = "";
+    renderWorkout();
+    return true;
+  }
+
+  function setWoField(field, raw) {
+    var next = raw == null ? "" : String(raw);
+    if (field === "weight") {
+      if (state.wo.weight === next) return false;   /* blur 시 change 이벤트로 같은 값이 다시 와도 다시 그리지 않음 */
+      state.wo.weight = next;
+    } else if (field === "customKcal") {
+      if (state.wo.customKcal === next) return false;
+      state.wo.customKcal = next;
+    } else return false;
+    renderWorkout();
+    return true;
+  }
+
+  function copyWo() {
+    if (!state.woText) {
+      toast("먼저 메뉴를 고르거나 칼로리를 입력해 주세요");
+      return;
+    }
+    copyToClipboard(state.woText,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  /* ---------- 혼밥 난이도별 메뉴·식당 추천 (solo 모드) ----------
+     state.sb(레벨/기분·예산)를 Core.soloPool·soloPick이 걸러 하나를 뽑고,
+     다시 뽑기 · 카톡 복사 · 오늘 먹음(식사 기록)으로 잇습니다. */
+  function soloOptsNow() {
+    return { mode: state.sb.mode, level: state.sb.level, mood: state.sb.mood, budget: state.sb.budget };
+  }
+
+  function sbChipsMarkup(act, list, current, onAll) {
+    return list.map(function (o) {
+      var on = !!onAll && o.id === current;
+      return '<button type="button" class="sb-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="' + act + '" data-value="' + esc(o.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        (o.emoji ? '<span aria-hidden="true">' + esc(o.emoji) + '</span> ' : "") + esc(o.label) + "</button>";
+    }).join("");
+  }
+
+  function soloResultMarkup(dish) {
+    if (!dish) return "";
+    return '<article class="sb-result" aria-live="polite">' +
+      '<p class="sb-result__kicker">🍚 ' + esc(Core.soloDishLevelLabel(dish)) + ' · ' + esc(dish.category) + '</p>' +
+      '<div class="sb-head">' +
+        '<span class="sb-head__emoji" aria-hidden="true">' + esc(dish.emoji) + '</span>' +
+        '<div class="sb-head__body"><h3 class="sb-head__name">' + esc(dish.name) + '</h3>' +
+          '<p class="sb-head__meta">약 ' + esc(Core.comma(dish.price)) + '원 · 1인 기준 · 혼밥 난이도 ' + esc(Core.soloDishLevelLabel(dish)) + '</p></div>' +
+      '</div>' +
+      '<dl class="sb-facts">' +
+        '<div><dt>식당 유형</dt><dd>' + esc(dish.restaurant) + '</dd></div>' +
+        '<div><dt>1인석</dt><dd>' + esc(dish.seat) + '</dd></div>' +
+        '<div><dt>주문 방식</dt><dd>' + esc(dish.order) + '</dd></div>' +
+        '<div><dt>눈치 안 보는 시간대</dt><dd>' + esc(dish.time) + '</dd></div>' +
+      '</dl>' +
+      '<p class="sb-tip"><b>🥢 혼밥 팁</b> ' + esc(dish.tip) + '</p>' +
+      '<p class="sb-why">' + esc(dish.why) + '</p>' +
+      '<pre class="sb-preview" aria-label="복사할 문구">' + esc(state.sbText) + '</pre>' +
+      '<div class="sb-actions">' +
+        '<button type="button" class="btn btn--primary btn--sm" data-act="sb-again">🔄 다시 뽑기</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="sb-copy">📋 카톡 복사</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="sb-meal">🍚 오늘 먹음</button>' +
+      '</div></article>';
+  }
+
+  function renderSolo() {
+    if (!$("solo-pane")) return;
+    html($("sb-level"), sbChipsMarkup("sb-level", Core.soloLevels(), state.sb.level, state.sb.mode === "level"));
+    html($("sb-mood"), sbChipsMarkup("sb-mood", Core.soloMoods(), state.sb.mood, state.sb.mode === "mood"));
+    html($("sb-budget"), sbChipsMarkup("sb-budget", Core.soloBudgets(), state.sb.budget, true));
+    var opts = soloOptsNow();
+    var pool = Core.soloPool(opts);
+    var count = $("sb-count");
+    if (count) {
+      count.textContent = pool.length
+        ? Core.soloFilterLabel(opts) + " · 지금 조건에 맞는 혼밥 메뉴 " + pool.length + "가지"
+        : "이 조건에 맞는 혼밥 메뉴가 없어요. 예산을 ‘전체’로 넓히거나 다른 레벨·기분을 골라 보세요.";
+      toggleClass(count, "is-error", !pool.length);
+    }
+    var cur = state.sb.mode === "level" ? (Core.soloLevel(state.sb.level) || {}).note : (Core.soloMood(state.sb.mood) || {}).desc;
+    if ($("sb-note")) txt($("sb-note"), cur || "");
+    var slot = $("sb-slot");
+    if (!slot) return;
+    if (!state.sbResult) {
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    html(slot, soloResultMarkup(state.sbResult));
+    show(slot, true);
+  }
+
+  function resetSoloPick() {
+    state.sbResult = null;
+    state.sbText = "";
+  }
+
+  function setSoloLevel(id) {
+    if (!Core.soloLevel(id)) return false;
+    state.sb.mode = "level";
+    state.sb.level = id;
+    resetSoloPick();
+    renderSolo();
+    return true;
+  }
+
+  function setSoloMood(id) {
+    if (!Core.soloMood(id)) return false;
+    state.sb.mode = "mood";
+    state.sb.mood = id;
+    resetSoloPick();
+    renderSolo();
+    return true;
+  }
+
+  function setSoloBudget(id) {
+    if (!Core.soloBudget(id)) return false;
+    state.sb.budget = id;
+    resetSoloPick();
+    renderSolo();
+    return true;
+  }
+
+  function drawSolo(avoidId) {
+    var dish = Core.soloPick(soloOptsNow(), Math.random, avoidId || null);
+    if (!dish) {
+      renderSolo();
+      toast("조건에 맞는 혼밥 메뉴를 찾지 못했어요. 예산을 넓혀 보세요");
+      return null;
+    }
+    state.sbResult = dish;
+    state.sbText = Core.soloText(dish, soloOptsNow(), SITE_URL);
+    renderSolo();
+    toast(dish.name + " · " + dish.restaurant + " 추천을 뽑았어요");
+    return dish;
+  }
+
+  function drawSoloAgain() {
+    var prevId = state.sbResult ? state.sbResult.id : null;
+    return drawSolo(prevId);
+  }
+
+  function copySolo() {
+    if (!state.sbText) {
+      toast("먼저 혼밥 메뉴를 뽑아 주세요");
+      return;
+    }
+    copyToClipboard(state.sbText,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  /* 오늘 먹음: 추천 메뉴와 연결된 기존 메뉴(MENU_DATA)를 식사 기록 달력에 남깁니다. */
+  function soloToMeal() {
+    if (!state.sbResult) return false;
+    var parts = String(state.sbResult.meal || "").split("/");
+    var item = parts.length === 2 ? Core.itemById(parts[0], parts[1]) : null;
+    if (!item) return false;
+    state.meals = Core.mealAdd(state.meals, item, parts[0], new Date().toISOString());
+    saveMeals();
+    renderMeals();
+    setAppMode("meals");
+    revealAppSwitch();
+    toast("🍚 " + item.name + "(으)로 오늘 먹음을 식사 기록에 남겼어요");
+    return true;
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -5344,6 +5587,8 @@
     var isSafe = state.appMode === "safe";
     var isMealprep = state.appMode === "mealprep";
     var isCaffeine = state.appMode === "caffeine";
+    var isWorkout = state.appMode === "workout";
+    var isSolo = state.appMode === "solo";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -5364,6 +5609,8 @@
     show($("safe-pane"), isSafe);
     show($("mealprep-pane"), isMealprep);
     show($("caffeine-pane"), isCaffeine);
+    show($("workout-pane"), isWorkout);
+    show($("solo-pane"), isSolo);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -5387,6 +5634,8 @@
       { el: $("app-switch-safe"), on: isSafe },
       { el: $("app-switch-mealprep"), on: isMealprep },
       { el: $("app-switch-caffeine"), on: isCaffeine },
+      { el: $("app-switch-workout"), on: isWorkout },
+      { el: $("app-switch-solo"), on: isSolo },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -5406,7 +5655,9 @@
       { el: $("quick-homevs"), on: isHomevs },
       { el: $("quick-safe"), on: isSafe },
       { el: $("quick-mealprep"), on: isMealprep },
-      { el: $("quick-caffeine"), on: isCaffeine }
+      { el: $("quick-caffeine"), on: isCaffeine },
+      { el: $("quick-workout"), on: isWorkout },
+      { el: $("quick-solo"), on: isSolo }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -5443,7 +5694,7 @@
     value: "value-pane", shopping: "shopping-pane", saving: "savings-pane",
     meals: "meals-pane", anju: "anju-pane", cafe: "cafe-pane", delivery: "delivery-pane",
     cvs: "cvs-pane", party: "party-pane", homevs: "homevs-pane", safe: "safe-pane",
-    mealprep: "mealprep-pane", caffeine: "caffeine-pane"
+    mealprep: "mealprep-pane", caffeine: "caffeine-pane", workout: "workout-pane", solo: "solo-pane"
   };
 
   function validAppMode(mode) {
@@ -5511,6 +5762,10 @@
       renderMealprep();
     } else if (state.appMode === "caffeine") {
       renderCaffeine();
+    } else if (state.appMode === "workout") {
+      renderWorkout();
+    } else if (state.appMode === "solo") {
+      renderSolo();
     }
   }
 
@@ -6492,6 +6747,8 @@
     renderSafe();
     renderMealprep();
     renderCaffeine();
+    renderWorkout();
+    renderSolo();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -6833,6 +7090,24 @@
       removeCaffeine(el.getAttribute("data-id"));
     } else if (act === "cf-reset") {
       resetCaffeine();
+    } else if (act === "wo-menu") {
+      setWoMenu(el.getAttribute("data-value"));
+    } else if (act === "wo-copy") {
+      copyWo();
+    } else if (act === "sb-level") {
+      setSoloLevel(el.getAttribute("data-value"));
+    } else if (act === "sb-mood") {
+      setSoloMood(el.getAttribute("data-value"));
+    } else if (act === "sb-budget") {
+      setSoloBudget(el.getAttribute("data-value"));
+    } else if (act === "sb-draw") {
+      drawSolo(null);
+    } else if (act === "sb-again") {
+      drawSoloAgain();
+    } else if (act === "sb-copy") {
+      copySolo();
+    } else if (act === "sb-meal") {
+      soloToMeal();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -6934,6 +7209,7 @@
     else if (act === "hm-input") setHmField(el.getAttribute("data-field"), el.value, el);
     else if (act === "hm-custom") setHmCustomName(el.value);
     else if (act === "meal-add-date") setMealAddDate(el.value);
+    else if (act === "wo-input") setWoField(el.getAttribute("data-field"), el.value);
   }
 
   /* 숫자를 입력하는 동안에도 계산 결과가 바로 바뀌도록 */
@@ -6956,6 +7232,7 @@
     else if (act === "party-input") setPartyField(event.target.getAttribute("data-field"), event.target.value, event.target);
     else if (act === "hm-input") setHmField(event.target.getAttribute("data-field"), event.target.value, event.target);
     else if (act === "hm-custom") setHmCustomName(event.target.value);
+    else if (act === "wo-input") setWoField(event.target.getAttribute("data-field"), event.target.value);
   }
 
   /* 사다리 출발 칸은 Enter·스페이스로도 태울 수 있게 */
@@ -7364,6 +7641,24 @@
     addCaffeine: addCaffeine,
     removeCaffeine: removeCaffeine,
     resetCaffeine: resetCaffeine,
+    renderWorkout: renderWorkout,
+    woNow: woNow,
+    woMenuMarkup: woMenuMarkup,
+    woResultMarkup: woResultMarkup,
+    setWoMenu: setWoMenu,
+    setWoField: setWoField,
+    copyWo: copyWo,
+    renderSolo: renderSolo,
+    soloOptsNow: soloOptsNow,
+    sbChipsMarkup: sbChipsMarkup,
+    soloResultMarkup: soloResultMarkup,
+    setSoloLevel: setSoloLevel,
+    setSoloMood: setSoloMood,
+    setSoloBudget: setSoloBudget,
+    drawSolo: drawSolo,
+    drawSoloAgain: drawSoloAgain,
+    copySolo: copySolo,
+    soloToMeal: soloToMeal,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,

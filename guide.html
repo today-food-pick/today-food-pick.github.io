@@ -28,7 +28,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=42">
+<link rel="stylesheet" href="assets/style.css?v=43">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -41,7 +41,7 @@
       "description": "점심 메뉴 결정 피로를 줄이는 4가지 실전 기준과 상황별 추천, 카페 음료·디저트 페어링 가이드",
       "inLanguage": "ko-KR",
       "mainEntityOfPage": "https://today-food-pick.github.io/guide.html",
-      "dateModified": "2026-12-17",
+      "dateModified": "2026-12-20",
       "author": { "@type": "Organization", "name": "푸드픽(FoodPick)" },
       "publisher": {
         "@type": "Organization",
@@ -91,6 +91,22 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "디카페인 아메리카노·콜드브루·카페라떼·바닐라라떼나 루이보스티·캐모마일·페퍼민트·유자차 같은 카페인프리 음료를 고르세요. 사이트 음료 카테고리에서 종류 '디카페인'을 고르거나 '카페인프리' 칩을 누르면 후보가 바로 좁혀집니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "운동 환산은 어떤 공식으로 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "표준 MET 공식 kcal = MET × 3.5 × 체중(kg) / 200 × 분을 뒤집어, 운동별 소요 시간 = kcal × 200 ÷ (MET × 3.5 × 체중)으로 계산합니다. 대표 야식·간식 20종은 1인분 기준 대략 kcal이고 직접 입력도 됩니다. 체중은 30~200kg(기본 65kg)으로 보정하며, 운동 6종의 MET은 걷기 4.3·조깅 8.0·자전거 6.8·줄넘기 11.8·계단 8.8·수영 7.0 — Compendium of Physical Activities 기준값을 씁니다. 개인 체력·속도에 따라 실제 소모량은 달라지며 의학적 조언이 아닙니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "혼밥 레벨과 기분은 어떻게 고르나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "혼밥 추천 탭은 레벨(Lv.1 초보~Lv.4 고수)과 오늘 기분(빠르게·든든하게·분위기 있게) 중 마지막에 누른 쪽을 기준으로 삼고, 예산(1만 원 이하·1.5만 원 이하·전체)으로 가격을 거릅니다. 조건에 맞는 혼밥 메뉴 36종 중 하나를 뽑아 식당 유형·1인석·주문 방식·눈치 안 보는 시간대·팁을 보여 주며, ‘다시 뽑기’는 직전 메뉴를 피해 다시 뽑습니다. ‘오늘 먹음’은 추천 메뉴와 연결된 기존 메뉴를 식사 기록 달력에 남깁니다."
           }
         },
         {
@@ -165,6 +181,7 @@
         <li><a href="#cvs-party">편의점 꿀조합·모임 주문량<br>계산기</a></li>
         <li><a href="#homevs-safe">집밥 vs 외식·안심 외식</a></li>
         <li><a href="#mealprep-caffeine">밀프렙·카페인·당류</a></li>
+        <li><a href="#workout-solo">운동 환산·혼밥 추천</a></li>
         <li><a href="#guide-faq">가이드 FAQ</a></li>
       </ul>
     </nav>
@@ -1006,10 +1023,38 @@
       </div>
     </section>
 
-    <!-- ===================== 19. 가이드 FAQ ===================== -->
+    <!-- ===================== 19. 운동 환산 · 혼밥 추천 ===================== -->
+    <section class="section" id="workout-solo" aria-labelledby="workout-solo-title">
+      <div class="card prose">
+        <h2 id="workout-solo-title">19. 야식은 운동 시간으로, 혼밥은 내 레벨대로</h2>
+        <p>
+          야식이나 단 간식을 먹고 나서 “이걸 태우려면 얼마나 움직여야 하지?”가 궁금할 때는 <strong>운동 환산</strong> 탭을 쓰세요.
+          먹은·먹을 메뉴(<strong>치킨 반마리 · 피자 2조각 · 라면 · 떡볶이 · 삼겹살 1인분 · 햄버거 세트 · 버블티 · 케이크 1조각 · 아이스크림 · 맥주 500cc</strong> 등 20종)를 고르거나 직접 kcal를 입력하고,
+          내 체중(기본 65kg, 30~200kg)을 넣으면 <strong>빠르게 걷기 · 조깅·러닝 · 자전거 · 줄넘기 · 계단 오르기 · 수영</strong> 6가지 운동의 소모 시간을 계산합니다.
+        </p>
+        <ul>
+          <li><strong>표준 MET 공식</strong> — kcal = MET × 3.5 × 체중(kg) / 200 × 분 을 뒤집어, 운동별 소요 시간 = kcal × 200 ÷ (MET × 3.5 × 체중)으로 계산합니다. 걷기 4.3 · 조깅 8.0 · 자전거 6.8 · 줄넘기 11.8 · 계단 8.8 · 수영 7.0 MET이에요.</li>
+          <li><strong>한 줄 현실 팩트</strong> — 빠르게 걷기 시간으로 “오늘 야식 1번이면 내일 걷기 N시간!”을 보여 주고, 결과 카드의 ‘📋 카톡 복사’로 단톡방에 그대로 붙여넣습니다.</li>
+          <li><strong>칼로리·MET은 대략값</strong> — 개인 체력·속도·경사·조리법에 따라 실제 소모량은 달라지며 의학적 조언이 아닙니다.</li>
+        </ul>
+        <h3>혼밥, 내 레벨과 기분에 맞는 한 끼</h3>
+        <p>
+          혼자 밥을 먹을 때 어색해지는 날에는 <strong>혼밥 추천</strong> 탭에서 혼밥 레벨이나 오늘 기분, 예산을 고르세요.
+          레벨은 <strong>Lv.1 초보</strong>(김밥·카페·패스트푸드), <strong>Lv.2 보통</strong>(국밥·라멘·돈카츠·쌀국수), <strong>Lv.3 중수</strong>(1인 보쌈·찌개·파스타), <strong>Lv.4 고수</strong>(1인 고기·샤브·회전초밥) 4단계이고,
+          오늘 기분은 <strong>빠르게 · 든든하게 · 분위기 있게</strong> 3종, 예산은 <strong>1만 원 이하 · 1.5만 원 이하 · 전체</strong> 3종이에요.
+        </p>
+        <ul>
+          <li><strong>메뉴·식당 유형</strong> — 조건에 맞는 혼밥 메뉴 36종 중 하나를 뽑아 식당 유형, 예상 가격, 혼밥 난이도를 보여 줍니다.</li>
+          <li><strong>혼밥 팁</strong> — 1인석 유무, 주문 방식(키오스크·카운터·태블릿·셀프 계산), 눈치 안 보는 시간대와 한 줄 팁을 함께 챙깁니다.</li>
+          <li><strong>이어서 쓰기</strong> — ‘🔄 다시 뽑기’는 직전 메뉴를 피해 다시 뽑고, ‘📋 카톡 복사’는 결과 문구를 복사하며, ‘🍚 오늘 먹음’은 추천 메뉴와 연결된 기존 메뉴를 식사 기록 달력에 남깁니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== 20. 가이드 FAQ ===================== -->
     <section class="section" id="guide-faq" aria-labelledby="guide-faq-title">
       <div class="card prose">
-        <h2 id="guide-faq-title">19. 가이드 자주 묻는 질문</h2>
+        <h2 id="guide-faq-title">20. 가이드 자주 묻는 질문</h2>
         <div class="faq">
           <details>
             <summary>밀프렙 1끼당 단가와 절약액은 어떻게 계산하나요?</summary>
@@ -1018,6 +1063,14 @@
           <details>
             <summary>카페인·당류 권장량은 어떤 기준인가요?</summary>
             <p class="faq-a">카페인은 성인 하루 400mg 이하(식약처·FDA), 임산부·청소년은 200mg 이하를 기준으로 삼았어요. 당류는 WHO의 유리당 기준인 하루 상한 50g(에너지의 10%)·권고 25g(5%)을 함께 봅니다. 대표 메뉴 20종의 1인분 대략값을 누른 횟수만큼 더하고, 카페인은 상한의 80% 이상이면 주의·상한 이상이면 초과, 당류는 권고 25g 이상이면 주의·상한 50g 이상이면 초과로 안내합니다. 수치는 대략값이며 의학적 조언이 아닙니다.</p>
+          </details>
+          <details>
+            <summary>운동 환산은 어떤 공식으로 계산하나요?</summary>
+            <p class="faq-a">표준 MET 공식 kcal = MET × 3.5 × 체중(kg) / 200 × 분을 뒤집어, 운동별 소요 시간 = kcal × 200 ÷ (MET × 3.5 × 체중)으로 계산합니다. 대표 야식·간식 20종은 1인분 기준 대략 kcal이고 직접 입력도 됩니다. 체중은 30~200kg(기본 65kg)으로 보정하며, 운동 6종의 MET은 걷기 4.3·조깅 8.0·자전거 6.8·줄넘기 11.8·계단 8.8·수영 7.0 — Compendium of Physical Activities 기준값을 씁니다. 개인 체력·속도에 따라 실제 소모량은 달라지며 의학적 조언이 아닙니다.</p>
+          </details>
+          <details>
+            <summary>혼밥 레벨과 기분은 어떻게 고르나요?</summary>
+            <p class="faq-a">혼밥 추천 탭은 레벨(Lv.1 초보~Lv.4 고수)과 오늘 기분(빠르게·든든하게·분위기 있게) 중 마지막에 누른 쪽을 기준으로 삼고, 예산(1만 원 이하·1.5만 원 이하·전체)으로 가격을 거릅니다. 조건에 맞는 혼밥 메뉴 36종 중 하나를 뽑아 식당 유형·1인석·주문 방식·눈치 안 보는 시간대·팁을 보여 주며, ‘다시 뽑기’는 직전 메뉴를 피해 다시 뽑습니다. ‘오늘 먹음’은 추천 메뉴와 연결된 기존 메뉴를 식사 기록 달력에 남깁니다.</p>
           </details>
           <details>
             <summary>집밥 vs 외식의 체감 손익은 어떻게 계산하나요?</summary>

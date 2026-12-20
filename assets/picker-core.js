@@ -5425,6 +5425,214 @@
     };
   }
 
+  /* ---------- 야식·간식 칼로리 소모 운동시간 계산기 (workout 모드) ----------
+     WORKOUT_DATA의 대표 야식·간식 20종(또는 직접 입력 kcal)과 체중(kg)으로
+     표준 MET 공식 kcal = MET × 3.5 × 체중(kg) / 200 × 분 을 뒤집어
+     운동별 소요 시간 = kcal × 200 / (MET × 3.5 × 체중) 을 계산합니다. */
+  var WORKOUT_DEFAULT_WEIGHT = 65;
+  var WORKOUT_WEIGHT_MIN = 30;
+  var WORKOUT_WEIGHT_MAX = 200;
+  var WORKOUT_KCAL_MAX = 10000;
+
+  function workoutData() { return global.WORKOUT_DATA || {}; }
+  function workoutMenus() { return workoutData().menus || []; }
+  function workoutMenu(id) { return cvsBy(workoutMenus(), id); }
+  function workoutExercises() { return workoutData().exercises || []; }
+  function workoutExercise(id) { return cvsBy(workoutExercises(), id); }
+
+  function workoutParseNum(raw) {
+    if (typeof raw === "number") return isFinite(raw) ? raw : NaN;
+    var s = String(raw == null ? "" : raw).trim();
+    if (s.charAt(0) === "-") return NaN;
+    s = s.replace(/[^0-9.]/g, "");
+    if (!s) return NaN;
+    var n = parseFloat(s);
+    return isFinite(n) ? n : NaN;
+  }
+
+  function workoutNormalize(opts) {
+    var o = opts || {};
+    var menus = workoutMenus();
+    var menuId = workoutMenu(o.menu) ? o.menu : (menus[0] ? menus[0].id : "");
+    var customRaw = o.customKcal != null ? o.customKcal : o.custom;
+    var customKcal = 0;
+    var ck = workoutParseNum(customRaw);
+    if (!isNaN(ck) && ck > 0) {
+      customKcal = Math.round(ck);
+      if (customKcal > WORKOUT_KCAL_MAX) customKcal = WORKOUT_KCAL_MAX;
+    }
+    var w = workoutParseNum(o.weight);
+    if (isNaN(w) || w <= 0) w = WORKOUT_DEFAULT_WEIGHT;
+    if (w < WORKOUT_WEIGHT_MIN) w = WORKOUT_WEIGHT_MIN;
+    if (w > WORKOUT_WEIGHT_MAX) w = WORKOUT_WEIGHT_MAX;
+    w = Math.round(w * 10) / 10;
+    return { menu: menuId, customKcal: customKcal, weight: w };
+  }
+
+  function workoutTimeParts(minutes) {
+    var m = Math.max(0, Math.round(minutes));
+    return { minutes: m, hours: Math.floor(m / 60), mins: m % 60 };
+  }
+
+  function workoutTimeLabel(minutes) {
+    var p = workoutTimeParts(minutes);
+    if (p.hours <= 0) return p.mins + "분";
+    return p.hours + "시간" + (p.mins ? " " + p.mins + "분" : "");
+  }
+
+  function workoutCalc(opts) {
+    var i = workoutNormalize(opts);
+    var menu = workoutMenu(i.menu);
+    var useCustom = i.customKcal > 0;
+    var kcal = useCustom ? i.customKcal : (menu ? menu.kcal : 0);
+    var weight = i.weight;
+    var items = [];
+    workoutExercises().forEach(function (ex) {
+      var perMin = ex.met * 3.5 * weight / 200;   /* 분당 소모 kcal */
+      var minutes = perMin > 0 ? kcal / perMin : 0;
+      var parts = workoutTimeParts(minutes);
+      items.push({
+        id: ex.id, name: ex.name, emoji: ex.emoji, met: ex.met, note: ex.note,
+        kcalPerMin: Math.round(perMin * 100) / 100,
+        minutes: parts.minutes, hours: parts.hours, mins: parts.mins,
+        label: workoutTimeLabel(minutes), barPct: 0
+      });
+    });
+    var maxMin = 0;
+    items.forEach(function (it) { if (it.minutes > maxMin) maxMin = it.minutes; });
+    items.forEach(function (it) { it.barPct = maxMin > 0 ? Math.round(it.minutes / maxMin * 100) : 0; });
+    var walk = items.length ? items[0] : null;
+    var fact = "";
+    if (kcal > 0 && walk) {
+      fact = useCustom
+        ? "오늘 " + comma(kcal) + "kcal면 내일 걷기 " + walk.label + "!"
+        : "오늘 야식 1번이면 내일 걷기 " + walk.label + "!";
+    }
+    var headline;
+    if (kcal <= 0) headline = "메뉴를 고르거나 칼로리를 입력해 주세요.";
+    else if (useCustom) headline = "직접 입력 " + comma(kcal) + "kcal — 걷기 " + walk.label;
+    else headline = menu.name + " " + comma(kcal) + "kcal — 빠르게 걷기 " + walk.label;
+    return {
+      input: i, menu: menu, useCustom: useCustom, kcal: kcal, weight: weight,
+      items: items, walk: walk, fact: fact, headline: headline,
+      weightDefault: WORKOUT_DEFAULT_WEIGHT
+    };
+  }
+
+  function workoutText(calc, url) {
+    if (!calc || !(calc.kcal > 0)) return "";
+    var head = calc.useCustom
+      ? "✏️ 직접 입력 " + comma(calc.kcal) + "kcal"
+      : calc.menu.emoji + " " + calc.menu.name + " (" + calc.menu.serving + " · 약 " + comma(calc.kcal) + "kcal)";
+    var lines = [
+      "🔥 푸드픽 운동 환산 — " + head + " · " + calc.weight + "kg 기준",
+      ""
+    ];
+    calc.items.forEach(function (it) {
+      lines.push("• " + it.name + ": " + it.label + " (" + it.met + " MET)");
+    });
+    lines.push("");
+    lines.push("• " + calc.fact);
+    lines.push("• 표준 MET 공식: kcal = MET × 3.5 × 체중(kg) / 200 × 분");
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* ---------- 혼밥 난이도별 메뉴·식당 추천 (solo 모드) ----------
+     SOLO_DATA의 레벨 4단계 또는 오늘 기분 3종 + 예산 3종으로
+     혼밥 메뉴 36종 중 하나를 뽑고 식당 유형·1인석·주문 방식·
+     눈치 안 보는 시간대·팁을 함께 돌려줍니다. */
+  function soloData() { return global.SOLO_DATA || {}; }
+  function soloLevels() { return soloData().levels || []; }
+  function soloLevel(id) { return cvsBy(soloLevels(), id); }
+  function soloMoods() { return soloData().moods || []; }
+  function soloMood(id) { return cvsBy(soloMoods(), id); }
+  function soloBudgets() { return soloData().budgets || []; }
+  function soloBudget(id) { return cvsBy(soloBudgets(), id); }
+  function soloDishes() { return soloData().dishes || []; }
+  function soloDish(id) { return cvsBy(soloDishes(), id); }
+
+  function soloNormalize(opts) {
+    var o = opts || {};
+    var levels = soloLevels(), moods = soloMoods(), budgets = soloBudgets();
+    var mode = o.mode === "mood" ? "mood" : "level";
+    var levelId = soloLevel(o.level) ? o.level : (levels[0] ? levels[0].id : "lv1");
+    var moodId = soloMood(o.mood) ? o.mood : (moods[0] ? moods[0].id : "quick");
+    var budgetId = soloBudget(o.budget) ? o.budget : "all";
+    return { mode: mode, level: levelId, mood: moodId, budget: budgetId };
+  }
+
+  function soloFilterLabel(opts) {
+    var o = soloNormalize(opts);
+    var b = soloBudget(o.budget);
+    var head;
+    if (o.mode === "mood") {
+      var mo = soloMood(o.mood);
+      head = "오늘 기분 " + (mo ? mo.label : "");
+    } else {
+      var lv = soloLevel(o.level);
+      head = lv ? lv.label : "";
+    }
+    return head + " · " + (b ? b.label : "전체");
+  }
+
+  function soloDishLevelLabel(dish) {
+    if (!dish) return "";
+    var lv = null;
+    soloLevels().forEach(function (l) { if (l.level === dish.level) lv = l; });
+    return lv ? lv.label : ("Lv." + dish.level);
+  }
+
+  function soloPool(opts) {
+    var o = soloNormalize(opts);
+    var b = soloBudget(o.budget);
+    var lim = (o.budget !== "all" && b && b.max > 0) ? b.max : 0;
+    var lv = o.mode === "level" ? soloLevel(o.level) : null;
+    return soloDishes().filter(function (d) {
+      if (o.mode === "mood") {
+        if ((d.moods || []).indexOf(o.mood) === -1) return false;
+      } else {
+        if (!lv || d.level !== lv.level) return false;
+      }
+      if (lim > 0 && d.price > lim) return false;
+      return true;
+    });
+  }
+
+  function soloPick(opts, rng, excludeId) {
+    var pool = soloPool(opts);
+    if (!pool.length) return null;
+    var cands = pool;
+    if (excludeId && pool.length > 1) {
+      var rest = pool.filter(function (d) { return d.id !== excludeId; });
+      if (rest.length) cands = rest;
+    }
+    var rand = rng || Math.random;
+    var r = rand();
+    if (!(r >= 0) || r >= 1) r = 0;
+    if (r >= 1) r = 0.999999999;
+    var idx = Math.floor(r * cands.length);
+    if (idx >= cands.length) idx = cands.length - 1;
+    return cands[idx];
+  }
+
+  function soloText(dish, opts, url) {
+    if (!dish) return "";
+    var lines = [
+      "🍚 푸드픽 혼밥 추천 — " + soloFilterLabel(opts),
+      "",
+      "• 메뉴: " + dish.emoji + " " + dish.name + " (" + dish.category + " · 약 " + comma(dish.price) + "원)",
+      "• 식당 유형: " + dish.restaurant,
+      "• 혼밥 팁: " + dish.seat + " · " + dish.order + " · " + dish.time,
+      "• 한 줄 팁: " + dish.tip,
+      "• 왜: " + dish.why,
+      "",
+      "👉 " + (url || "https://today-food-pick.github.io/")
+    ];
+    return lines.join("\n");
+  }
+
   global.MenuPickerCore = {
     cvsBrands: cvsBrands,
     cvsPurposes: cvsPurposes,
@@ -5500,6 +5708,32 @@
     caffeineCalc: caffeineCalc,
     CAFFEINE_MAX_QTY: CAFFEINE_MAX_QTY,
     CAFFEINE_REC_COUNT: CAFFEINE_REC_COUNT,
+    WORKOUT_DEFAULT_WEIGHT: WORKOUT_DEFAULT_WEIGHT,
+    WORKOUT_WEIGHT_MIN: WORKOUT_WEIGHT_MIN,
+    WORKOUT_WEIGHT_MAX: WORKOUT_WEIGHT_MAX,
+    WORKOUT_KCAL_MAX: WORKOUT_KCAL_MAX,
+    workoutMenus: workoutMenus,
+    workoutMenu: workoutMenu,
+    workoutExercises: workoutExercises,
+    workoutExercise: workoutExercise,
+    workoutNormalize: workoutNormalize,
+    workoutCalc: workoutCalc,
+    workoutTimeLabel: workoutTimeLabel,
+    workoutText: workoutText,
+    soloLevels: soloLevels,
+    soloLevel: soloLevel,
+    soloMoods: soloMoods,
+    soloMood: soloMood,
+    soloBudgets: soloBudgets,
+    soloBudget: soloBudget,
+    soloDishes: soloDishes,
+    soloDish: soloDish,
+    soloNormalize: soloNormalize,
+    soloFilterLabel: soloFilterLabel,
+    soloDishLevelLabel: soloDishLevelLabel,
+    soloPool: soloPool,
+    soloPick: soloPick,
+    soloText: soloText,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,
