@@ -14,7 +14,7 @@
 <meta property="og:title" content="오늘 뭐 먹지? 상황·예산별 메뉴 선택 가이드">
 <meta property="og:description" content="예산·어제 메뉴·소요 시간·혼밥/동행 4가지 기준, 상황별 추천 메뉴, 카페 음료·디저트 페어링, 1만 원 이하 5일 순환표까지 정리한 메뉴 선택 가이드.">
 <meta property="og:url" content="https://today-food-pick.github.io/guide.html">
-<meta property="og:image" content="https://today-food-pick.github.io/assets/og.png">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-guide.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="오늘 뭐 먹지? 상황·예산별 메뉴 선택 가이드">
@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="오늘 뭐 먹지? 상황·예산별 메뉴 선택 가이드">
 <meta name="twitter:description" content="점심 결정 피로를 줄이는 4가지 기준, 상황별 추천 메뉴, 카페 음료·디저트 페어링 가이드.">
-<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og.png">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-guide.png">
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="site.webmanifest">
@@ -41,8 +41,11 @@
       "description": "점심 메뉴 결정 피로를 줄이는 4가지 실전 기준과 상황별 추천, 카페 음료·디저트 페어링 가이드",
       "inLanguage": "ko-KR",
       "mainEntityOfPage": "https://today-food-pick.github.io/guide.html",
-      "dateModified": "2026-12-20",
-      "author": { "@type": "Organization", "name": "푸드픽(FoodPick)" },
+      "dateModified": "2026-12-21",
+      "author": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)"
+      },
       "publisher": {
         "@type": "Organization",
         "name": "푸드픽(FoodPick)",
@@ -53,14 +56,88 @@
       "@type": "BreadcrumbList",
       "@id": "https://today-food-pick.github.io/guide.html#breadcrumb",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://today-food-pick.github.io/" },
-        { "@type": "ListItem", "position": 2, "name": "메뉴 선택 가이드", "item": "https://today-food-pick.github.io/guide.html" }
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "메뉴 선택 가이드",
+          "item": "https://today-food-pick.github.io/guide.html"
+        }
       ]
     },
     {
       "@type": "FAQPage",
       "@id": "https://today-food-pick.github.io/guide.html#faq",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "밀프렙 1끼당 단가와 절약액은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "테마마다 정해 둔 1인 1끼 기준 장보기 재료비에 기간(3·5일)과 인원(1~2인)을 곱해 총 예상 재료비를 구하고, 1끼당 단가는 1인 기준 재료비 그대로입니다(2인은 1끼 2배). 외식 절약액은 ‘외식 1끼 1만 원 × 기간 × 인원 − 총 재료비’이고 절약률은 외식 총액 대비 비율입니다. 3일 치는 테마별 5일 식단 중 앞의 3일 치만 쓰며, 장보기 목록 수량은 5일 치 1인 기준입니다. 가격은 2026년 서울·수도권 기준의 대략값이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "카페인·당류 권장량은 어떤 기준인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "카페인은 성인 하루 400mg 이하(식약처·FDA), 임산부·청소년은 200mg 이하를 기준으로 삼았어요. 당류는 WHO의 유리당 기준인 하루 상한 50g(에너지의 10%)·권고 25g(5%)을 함께 봅니다. 대표 메뉴 20종의 1인분 대략값을 누른 횟수만큼 더하고, 카페인은 상한의 80% 이상이면 주의·상한 이상이면 초과, 당류는 권고 25g 이상이면 주의·상한 50g 이상이면 초과로 안내합니다. 수치는 대략값이며 의학적 조언이 아닙니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "운동 환산은 어떤 공식으로 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "표준 MET 공식 kcal = MET × 3.5 × 체중(kg) / 200 × 분을 뒤집어, 운동별 소요 시간 = kcal × 200 ÷ (MET × 3.5 × 체중)으로 계산합니다. 대표 야식·간식 20종은 1인분 기준 대략 kcal이고 직접 입력도 됩니다. 체중은 30~200kg(기본 65kg)으로 보정하며, 운동 6종의 MET은 걷기 4.3·조깅 8.0·자전거 6.8·줄넘기 11.8·계단 8.8·수영 7.0 — Compendium of Physical Activities 기준값을 씁니다. 개인 체력·속도에 따라 실제 소모량은 달라지며 의학적 조언이 아닙니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "혼밥 레벨과 기분은 어떻게 고르나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "혼밥 추천 탭은 레벨(Lv.1 초보~Lv.4 고수)과 오늘 기분(빠르게·든든하게·분위기 있게) 중 마지막에 누른 쪽을 기준으로 삼고, 예산(1만 원 이하·1.5만 원 이하·전체)으로 가격을 거릅니다. 조건에 맞는 혼밥 메뉴 36종 중 하나를 뽑아 식당 유형·1인석·주문 방식·눈치 안 보는 시간대·팁을 보여 주며, ‘다시 뽑기’는 직전 메뉴를 피해 다시 뽑습니다. ‘오늘 먹음’은 추천 메뉴와 연결된 기존 메뉴를 식사 기록 달력에 남깁니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "집밥 vs 외식의 체감 손익은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "순수 금액 차이는 ‘외식·배달 예상 총액 − 집밥 장보기 재료비’이고, 시간 가치는 ‘조리·설거지 분 × 시급 ÷ 60’입니다. 체감 손익은 순수 금액 차이에서 시간 가치를 뺀 값으로, 양수면 ‘오늘은 집밥 추천’, 0 이하이면 ‘오늘은 시켜 먹는 게 이득’으로 안내합니다. 시급 기본값은 2026년 최저시급 10,320원이며 직접 바꿀 수 있어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "안심 외식 추천은 어떤 기준으로 안전을 판단하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "안심 외식 데이터 61종마다 우유·갑각류·견과류·밀가루(글루텐)·돼지고기·해산물·매운맛·고기 들어 있는 것을 표시해 두고, 고른 제한 조건에 해당하는 재료가 하나라도 있으면 후보에서 뺍니다. ‘채식 위주’는 고기·돼지고기·해산물이 모두 없는 메뉴만 해당합니다. 매장·조리법에 따라 달라질 수 있으니 주문 전 매장 확인이 필요하고, 의학적 조언은 아닙니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "모임 주문량은 어떤 기준으로 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "성인 보통을 1.0명분으로 두고 잘 먹는 성인은 1.3명분, 소식가·어린이는 0.6명분으로 환산합니다. 음식 종류별로 1주문 단위가 몇 명분인지(치킨 1마리 2.3명분, 피자 L 1판 3.1명분, 고기 1인분 200g은 식사 1.0명분·술·안주 시 0.85명분 등)를 정해 두고 반올림해 ‘딱 남지 않는’ 수량을 냅니다. 실제 식사량에 따라 다를 수 있으니 ‘여유 있게’ 팁을 참고하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "편의점 조합의 가격·칼로리·단백질은 얼마나 정확한가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "2026년 서울·수도권 편의점 기준의 대략값입니다. 브랜드·매장·행사·제품 구성에 따라 달라질 수 있고, 브랜드명은 조합 설명을 위해서만 쓰며 제휴 관계는 없습니다."
+          }
+        },
         {
           "@type": "Question",
           "name": "메뉴를 고를 때 가장 먼저 정해야 하는 기준은 무엇인가요?",
@@ -90,23 +167,7 @@
           "name": "오후에 커피가 마시고 싶은데 카페인이 걱정되면 어떻게 하나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "디카페인 아메리카노·콜드브루·카페라떼·바닐라라떼나 루이보스티·캐모마일·페퍼민트·유자차 같은 카페인프리 음료를 고르세요. 사이트 음료 카테고리에서 종류 '디카페인'을 고르거나 '카페인프리' 칩을 누르면 후보가 바로 좁혀집니다."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "운동 환산은 어떤 공식으로 계산하나요?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "표준 MET 공식 kcal = MET × 3.5 × 체중(kg) / 200 × 분을 뒤집어, 운동별 소요 시간 = kcal × 200 ÷ (MET × 3.5 × 체중)으로 계산합니다. 대표 야식·간식 20종은 1인분 기준 대략 kcal이고 직접 입력도 됩니다. 체중은 30~200kg(기본 65kg)으로 보정하며, 운동 6종의 MET은 걷기 4.3·조깅 8.0·자전거 6.8·줄넘기 11.8·계단 8.8·수영 7.0 — Compendium of Physical Activities 기준값을 씁니다. 개인 체력·속도에 따라 실제 소모량은 달라지며 의학적 조언이 아닙니다."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "혼밥 레벨과 기분은 어떻게 고르나요?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "혼밥 추천 탭은 레벨(Lv.1 초보~Lv.4 고수)과 오늘 기분(빠르게·든든하게·분위기 있게) 중 마지막에 누른 쪽을 기준으로 삼고, 예산(1만 원 이하·1.5만 원 이하·전체)으로 가격을 거릅니다. 조건에 맞는 혼밥 메뉴 36종 중 하나를 뽑아 식당 유형·1인석·주문 방식·눈치 안 보는 시간대·팁을 보여 주며, ‘다시 뽑기’는 직전 메뉴를 피해 다시 뽑습니다. ‘오늘 먹음’은 추천 메뉴와 연결된 기존 메뉴를 식사 기록 달력에 남깁니다."
+            "text": "디카페인 아메리카노·콜드브루·카페라떼·바닐라라떼나 루이보스티·캐모마일·페퍼민트·유자차 같은 카페인프리 음료를 고르세요. 사이트 음료 카테고리에서 종류 ‘디카페인’을 고르거나 ‘카페인프리’ 칩을 누르면 후보가 바로 좁혀집니다."
           }
         },
         {
@@ -123,6 +184,22 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "아니요. 랜덤 뽑기와 메뉴 월드컵은 현재 조건에 맞는 후보를 같은 확률로 다루며, 광고와 쿠팡 파트너스 링크는 메뉴 추천 결과에 영향을 주지 않습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "상황별 추천의 ‘추천 이유’는 어떻게 정해지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "상황마다 미리 정해 둔 설명 문장에 그 메뉴의 태그(국물·매운맛·담백함·가성비·든든한 등) 중 상황과 가장 잘 맞는 한 문장을 붙입니다. 같은 메뉴라도 상황이 달라지면 이유도 달라지고, 같은 상황에서는 항상 같은 이유가 나옵니다. 칼로리와 예산대는 기존 273종 메뉴의 대략 칼로리 범위와 가격 중간값을 그대로 씁니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "배달 최소주문금액이 12,000원이면 어떤 조합이 먼저 나오나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "조합 가격 범위의 중간값을 최소주문금액과 비교해 차이가 1,000원 이내면 ‘딱 맞음’, 중간값이 더 크면 ‘최소금액 충족’, 중간값은 낮지만 최고가로 최소금액을 넘길 수 있으면 ‘조금 더 담기’로 분류합니다. ‘딱 맞음’을 먼저, 그다음 초과 금액이 적은 순으로 보여 주고, 최고가로도 최소금액에 못 미치는 조합은 ‘최소금액 부족’으로 맨 뒤에 둡니다. 실제 결제액은 가게·쿠폰·배달비에 따라 달라지니 참고용으로 봐 주세요."
           }
         }
       ]

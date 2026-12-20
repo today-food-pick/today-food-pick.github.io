@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>사이트 소개 | 오늘 뭐 먹지</title>
-<meta name="description" content="오늘 뭐 먹지의 만든 목적, 메뉴를 고르는 방식(균등 랜덤·무작위 대진), 가격과 데이터 기준, 개인정보 처리 방식, 운영자 푸드픽(FoodPick)과 문의처를 안내합니다.">
+<meta name="description" content="오늘 뭐 먹지의 만든 목적, 메뉴를 고르는 방식(균등 랜덤·무작위 대진), 가격과 데이터 기준, 개인정보 처리 방식, 운영자 푸드픽(FoodPick)과 문의처, 자주 묻는 질문을 안내합니다.">
 <link rel="canonical" href="https://today-food-pick.github.io/about.html">
-<meta name="robots" content="index,follow">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
 <meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오늘 뭐 먹지">
 <meta property="og:title" content="사이트 소개 | 오늘 뭐 먹지">
-<meta property="og:description" content="메뉴 고민을 줄이는 방식, 데이터와 가격 기준, 운영자 정보를 안내합니다.">
+<meta property="og:description" content="메뉴 고민을 줄이는 방식, 데이터와 가격 기준, 운영자 정보와 자주 묻는 질문을 안내합니다.">
 <meta property="og:url" content="https://today-food-pick.github.io/about.html">
 <meta property="og:image" content="https://today-food-pick.github.io/assets/og.png">
 <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="사이트 소개 | 오늘 뭐 먹지">
-<meta name="twitter:description" content="메뉴 고민을 줄이는 방식, 데이터와 가격 기준, 운영자 정보를 안내합니다.">
+<meta name="twitter:description" content="메뉴 고민을 줄이는 방식, 데이터와 가격 기준, 운영자 정보와 자주 묻는 질문을 안내합니다.">
 <meta name="twitter:image" content="https://today-food-pick.github.io/assets/og.png">
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -33,19 +33,62 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "AboutPage",
-  "name": "사이트 소개",
-  "url": "https://today-food-pick.github.io/about.html",
-  "inLanguage": "ko-KR",
-  "description": "오늘 뭐 먹지의 목적, 메뉴 선택 방식, 데이터·가격 기준, 운영자 정보",
-  "dateModified": "2026-12-17",
-  "mainEntity": {
-    "@type": "Organization",
-    "name": "푸드픽(FoodPick)",
-    "alternateName": "오늘 뭐 먹지?",
-    "email": "ksakist4@gmail.com",
-    "url": "https://today-food-pick.github.io/"
-  }
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": "https://today-food-pick.github.io/about.html#webpage",
+      "name": "사이트 소개",
+      "url": "https://today-food-pick.github.io/about.html",
+      "inLanguage": "ko-KR",
+      "description": "오늘 뭐 먹지의 목적, 메뉴 선택 방식, 데이터·가격 기준, 운영자 정보와 자주 묻는 질문",
+      "dateModified": "2026-12-21",
+      "mainEntity": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "alternateName": "오늘 뭐 먹지?",
+        "email": "ksakist4@gmail.com",
+        "url": "https://today-food-pick.github.io/"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/about.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "회원가입이나 앱 설치 없이 무료로 쓸 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네. 계정·로그인·설치 없이 휴대폰이나 PC 브라우저에서 바로 쓸 수 있고, 메뉴 뽑기와 모든 계산 기능이 무료입니다. 운영 비용은 사이트 아래 Google AdSense 광고와 쿠팡 파트너스 배너로 충당하며, 광고와 제휴는 메뉴 추천 결과에 영향을 주지 않습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "메뉴는 정말 무작위로 뽑히나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네. 랜덤 뽑기는 현재 조건(종류·예산·상황·제외 재료·최근 먹은 메뉴 빼기 등)에 맞는 후보 전체에서 같은 확률로 하나를 고릅니다. 16강 메뉴 월드컵도 후보를 무작위로 섞어 대진을 만들고, 특정 메뉴가 더 자주 나오게 하는 가중치는 없습니다. 후보가 5개면 각 메뉴가 20%씩 나옵니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "가격과 칼로리, 영양 정보는 얼마나 정확한가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "2026년 서울·수도권 기준의 대략값입니다. 가격은 1인분·1잔 기준 범위라 배달 앱·지역·매장·행사에 따라 달라지고, 칼로리와 단백질·탄수화물·지방도 일반적인 조리법을 가정해 추정한 참고값입니다. 정확한 영양 정보는 제품 포장이나 매장 안내를 확인해 주세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "제가 입력하거나 기록한 내용은 어디에 저장되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "찜한 메뉴, 최근 결정 기록, 식사 달력, 장보기 체크리스트, 다이어트 계산에 입력한 값은 모두 이용자 브라우저의 localStorage에만 저장됩니다. 서버로 보내지 않고 운영자가 볼 수도 없으며, 브라우저 데이터를 지우거나 화면의 ‘기록 지우기’·‘찜 비우기’를 누르면 함께 사라집니다."
+          }
+        }
+      ]
+    }
+  ]
 }
 </script>
 </head>
@@ -421,6 +464,26 @@
       <p>
         메뉴 제안, 오류 신고, 광고·제휴 문의는 위 이메일로 보내 주세요. 확인 후 가능한 범위에서 답변드립니다.
       </p>
+
+      <h2 id="about-faq-title">자주 묻는 질문</h2>
+      <div class="faq">
+        <details>
+          <summary>회원가입이나 앱 설치 없이 무료로 쓸 수 있나요?</summary>
+          <p class="faq-a">네. 계정·로그인·설치 없이 휴대폰이나 PC 브라우저에서 바로 쓸 수 있고, 메뉴 뽑기와 모든 계산 기능이 무료입니다. 운영 비용은 사이트 아래 Google AdSense 광고와 쿠팡 파트너스 배너로 충당하며, 광고와 제휴는 메뉴 추천 결과에 영향을 주지 않습니다.</p>
+        </details>
+        <details>
+          <summary>메뉴는 정말 무작위로 뽑히나요?</summary>
+          <p class="faq-a">네. 랜덤 뽑기는 현재 조건(종류·예산·상황·제외 재료·최근 먹은 메뉴 빼기 등)에 맞는 후보 전체에서 같은 확률로 하나를 고릅니다. 16강 메뉴 월드컵도 후보를 무작위로 섞어 대진을 만들고, 특정 메뉴가 더 자주 나오게 하는 가중치는 없습니다. 후보가 5개면 각 메뉴가 20%씩 나옵니다.</p>
+        </details>
+        <details>
+          <summary>가격과 칼로리, 영양 정보는 얼마나 정확한가요?</summary>
+          <p class="faq-a">2026년 서울·수도권 기준의 대략값입니다. 가격은 1인분·1잔 기준 범위라 배달 앱·지역·매장·행사에 따라 달라지고, 칼로리와 단백질·탄수화물·지방도 일반적인 조리법을 가정해 추정한 참고값입니다. 정확한 영양 정보는 제품 포장이나 매장 안내를 확인해 주세요.</p>
+        </details>
+        <details>
+          <summary>제가 입력하거나 기록한 내용은 어디에 저장되나요?</summary>
+          <p class="faq-a">찜한 메뉴, 최근 결정 기록, 식사 달력, 장보기 체크리스트, 다이어트 계산에 입력한 값은 모두 이용자 브라우저의 localStorage에만 저장됩니다. 서버로 보내지 않고 운영자가 볼 수도 없으며, 브라우저 데이터를 지우거나 화면의 ‘기록 지우기’·‘찜 비우기’를 누르면 함께 사라집니다.</p>
+        </details>
+      </div>
 
       <div class="callout">
         <span class="callout__title">한 줄 요약</span>

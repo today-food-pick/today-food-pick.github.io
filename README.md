@@ -81,7 +81,8 @@ menu-picker-site/
 │   ├── solo-data.js           # 혼밥 추천 데이터(레벨 4단계·기분 3종·예산 3종, 혼밥 메뉴 36종 — 식당 유형·1인석·주문 방식·한산한 시간대·팁, 기존 MENU_DATA 메뉴 연결) — 사진 없음
 │   ├── picker-core.js         # 필터(포함·제외·식단/알레르기)·랜덤·토너먼트·기록·최근 3일/7일/5회 제외·찜·페어링·투표 문구·5일 식단·주간 식단·사다리·룰렛·브랜드·냉장고 재료·코스 뽑기·정산 도우미·투표 링크(?vote=)·다이어트 칼로리 계산·칼로리 사전 검색·당류/카페인/나트륨 뱃지·상황별 추천·1인분 가성비 계산·장보기 재료 합산·식비 절약 시뮬레이터·식사 달력/통계·안주 궁합·카페 간식 궁합 뽑기·배달 vs 포장 실결제 비교·편의점 꿀조합 뽑기·모임 주문량 계산·집밥 vs 외식 손익 계산·안심 외식 추천·밀프렙 3·5일 단가 계산·카페인·당류 권장량 계산·운동 환산(MET) 계산·혼밥 추천 뽑기 순수 로직
 │   ├── app.js                 # 화면 렌더링·이벤트·localStorage
-│   ├── og.png                 # 공유 이미지 1200×630
+│   ├── og.png                 # 공유 이미지 1200×630(홈·소개·방침·404)
+│   ├── og-party.png 외 6장    # 전용 페이지 6종·가이드 공유 이미지 1200×630(make_images.py가 생성)
 │   ├── icon-180.png           # iOS 홈 화면 아이콘
 │   └── icon-512.png           # 매니페스트 아이콘
 ├── tests/
@@ -91,7 +92,8 @@ menu-picker-site/
 │   └── dom-stub.js            # quickjs용 최소 DOM 스텁
 └── tools/
     ├── build_seo_pages.py     # 검색용 전용 페이지 6종 생성기(index.html의 패널·스크립트를 그대로 추출해 동기화)
-    ├── make_images.py         # og.png·아이콘 재생성
+    ├── sync_faq_jsonld.py     # index·guide·about의 화면 FAQ와 FAQPage JSON-LD(질문·답변) 동기화
+    ├── make_images.py         # og.png·전용 페이지 OG 이미지·아이콘 재생성
     ├── fill_menu_meta.py      # menu_meta.tsv → 메뉴별 제외 재료·칼로리·식사 형태 채우기
     ├── menu_meta.tsv          # 273종 제외 재료·칼로리·식사 형태 표
     └── set_base_url.py        # 배포 주소 일괄 교체
@@ -110,6 +112,7 @@ python3 -m http.server 8000
 검색 유입용 전용 페이지(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`)는
 `index.html`의 해당 모드 패널과 같은 스크립트·스타일을 그대로 쓰며, `<body data-initial-app="모드">`로 그 모드만 첫 화면에 바로 띄웁니다.
 `index.html`의 패널을 고쳤다면 `python3 tools/build_seo_pages.py`를 다시 실행해 전용 페이지를 동기화하세요(`verify_site.py`가 패널 불일치를 잡아냅니다).
+`index.html`·`guide.html`·`about.html`의 화면 FAQ를 고쳤다면 `python3 tools/sync_faq_jsonld.py`로 FAQPage JSON-LD(질문·답변)를 함께 맞춰 주세요.
 
 ## 테스트
 
@@ -339,7 +342,7 @@ pip install quickjs
 배포 계정·저장소 이름이 바뀌면 기준 URL을 한 번에 바꿀 수 있습니다.
 ```bash
 python3 tools/set_base_url.py https://계정.github.io/저장소
-python3 tools/make_images.py   # og.png의 도메인 표기 갱신
+python3 tools/make_images.py   # og.png·전용 페이지 OG 이미지·아이콘 재생성
 ```
 
 `.nojekyll` 파일이 포함되어 있어 Jekyll 처리 없이 그대로 배포됩니다.
