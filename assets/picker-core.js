@@ -4647,7 +4647,364 @@
     return lines.join("\n");
   }
 
+  /* ---------- 오늘의 편의점 꿀조합 · 1만 원 한 끼 조합기 (cvs 모드) ----------
+     CVS_DATA(별도 파일)의 브랜드 5·목적 5·예산 4와 메뉴 66종·조합 60가지를 읽어
+     조건에 맞는 조합을 뽑습니다. 총액·칼로리·단백질은 메뉴 단가·영양에서 합산합니다. */
+  var CVS_SOUP_IDS = ["cup-ramen-spicy", "cup-ramen-kimchi", "cup-ramen-haejang", "cup-udon",
+    "cup-tteokbokki", "porridge-chicken", "porridge-pumpkin"];
+
+  function cvsData() { return global.CVS_DATA || {}; }
+  function cvsBrands() { return cvsData().brands || []; }
+  function cvsPurposes() { return cvsData().purposes || []; }
+  function cvsBudgets() { return cvsData().budgets || []; }
+  function cvsItems() { return cvsData().items || []; }
+  function cvsRawCombos() { return cvsData().combos || []; }
+
+  function cvsBy(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function cvsBrand(id) { return cvsBy(cvsBrands(), id); }
+  function cvsPurpose(id) { return cvsBy(cvsPurposes(), id); }
+  function cvsBudget(id) { return cvsBy(cvsBudgets(), id); }
+  function cvsItemById(id) { return cvsBy(cvsItems(), id); }
+  function cvsBrandName(brandId) {
+    if (brandId === "common") return "어느 브랜드나";
+    var b = cvsBrand(brandId);
+    return b ? b.label : "편의점";
+  }
+  function cvsPurposeLabel(id) {
+    var p = cvsPurpose(id);
+    return p ? p.label : id;
+  }
+
+  /* 조합 원본(items [[id, 개수], ...])에 메뉴 단가·칼로리·단백질을 합산해 붙입니다. */
+  function cvsBuild(raw) {
+    if (!raw) return null;
+    var lines = [], price = 0, kcal = 0, protein = 0, hasMain = false, hasDessert = false, hasSoup = false;
+    (raw.items || []).forEach(function (pair) {
+      var id = Array.isArray(pair) ? pair[0] : pair;
+      var qty = Array.isArray(pair) ? Math.max(1, parseInt(pair[1], 10) || 1) : 1;
+      var item = cvsItemById(id);
+      if (!item) return;
+      lines.push({ item: item, qty: qty, price: item.price * qty, kcal: item.kcal * qty, protein: item.protein * qty });
+      price += item.price * qty;
+      kcal += item.kcal * qty;
+      protein += item.protein * qty;
+      if (item.kind === "main") hasMain = true;
+      if (item.kind === "dessert") hasDessert = true;
+      if (CVS_SOUP_IDS.indexOf(item.id) > -1) hasSoup = true;
+    });
+    if (!lines.length) return null;
+    return {
+      id: raw.id, name: raw.name, brand: raw.brand, purposes: (raw.purposes || []).slice(),
+      tip: raw.tip || "", lines: lines, price: price, kcal: kcal, protein: protein,
+      key: raw.id, hasMain: hasMain, hasDessert: hasDessert, hasSoup: hasSoup
+    };
+  }
+
+  function cvsMatches(combo, opts) {
+    if (!combo) return false;
+    opts = opts || {};
+    var brand = opts.brand || "all";
+    var purpose = opts.purpose || "meal";
+    var budget = cvsBudget(opts.budget || "all") || cvsBudget("all");
+    if (brand !== "all" && !(combo.brand === brand || combo.brand === "common")) return false;
+    if (combo.purposes.indexOf(purpose) === -1) return false;
+    if (budget && budget.max != null && combo.price > budget.max) return false;
+    return true;
+  }
+
+  function cvsPool(opts) {
+    var out = [];
+    cvsRawCombos().forEach(function (raw) {
+      var b = cvsBuild(raw);
+      if (b && cvsMatches(b, opts)) out.push(b);
+    });
+    return out;
+  }
+
+  function cvsPick(opts, rng, excludeKey) {
+    var pool = cvsPool(opts);
+    if (!pool.length) return null;
+    var cands = pool;
+    if (excludeKey && pool.length > 1) {
+      var rest = pool.filter(function (b) { return b.key !== excludeKey; });
+      if (rest.length) cands = rest;
+    }
+    var rand = rng || Math.random;
+    var r = rand();
+    if (!(r >= 0) || r >= 1) r = 0;
+    if (r >= 1) r = 0.999999999;
+    var idx = Math.floor(r * cands.length);
+    if (idx >= cands.length) idx = cands.length - 1;
+    return cands[idx];
+  }
+
+  /* 조합 구성 한 줄: "참치마요 삼각김밥 2개 + 김치 컵라면 1개" */
+  function cvsPartsLine(combo) {
+    if (!combo) return "";
+    return combo.lines.map(function (l) {
+      return l.item.name + " " + l.qty + "개";
+    }).join(" + ");
+  }
+
+  /* 조합에 붙은 목적 라벨. 지금 고른 목적(purposeId)이 조합에 있으면 그것을 우선 보여 줍니다. */
+  function cvsPurposeLine(combo, purposeId) {
+    if (!combo || !combo.purposes.length) return "";
+    if (purposeId && combo.purposes.indexOf(purposeId) > -1) return cvsPurposeLabel(purposeId);
+    return cvsPurposeLabel(combo.purposes[0]);
+  }
+
+  function cvsText(combo, url, purposeId) {
+    if (!combo) return "";
+    var left = Math.max(0, 10000 - combo.price);
+    var lines = [
+      "🏪 푸드픽 편의점 꿀조합 — " + cvsBrandName(combo.brand) + " · " + cvsPurposeLine(combo, purposeId),
+      "",
+      "• 구성: " + cvsPartsLine(combo),
+      "• 예상 총액: 약 " + comma(combo.price) + "원" + (left > 0 ? " (1만 원까지 " + comma(left) + "원 남음)" : " (1만 원 한 끼)"),
+      "• 영양: 약 " + comma(combo.kcal) + "kcal · 단백질 약 " + combo.protein + "g",
+      "• 팁: " + combo.tip,
+      "",
+      "👉 " + (url || "https://today-food-pick.github.io/")
+    ];
+    return lines.join("\n");
+  }
+
+  /* ---------- 모임·홈파티 적정 주문량 계산기 (party 모드) ----------
+     인원을 식사 환산 인원(잘 먹는 성인 1.3 · 보통 1.0 · 소식가·어린이 0.6)으로 바꾸고,
+     음식 종류별 1주문 단위가 몇 명분인지로 주문 수량을 계산합니다. */
+  var PARTY_LIMITS = {
+    big: { min: 0, max: 20 },
+    normal: { min: 0, max: 20 },
+    small: { min: 0, max: 20 },
+    price: { min: 500, max: 300000 },
+    budget: { min: 0, max: 1000000 }
+  };
+  var PARTY_DEFAULTS = { food: "chicken", big: 2, normal: 2, small: 0, mode: "meal", price: 23000, budget: 30000 };
+  var PARTY_MODES = [
+    { id: "meal", label: "식사 위주", emoji: "🍚", tip: "밥·면으로 배를 채우는 모임이에요." },
+    { id: "drinks", label: "술·안주 위주", emoji: "🍺", tip: "안주 비중이 커서 고기·마리 수를 조금 더 잡았어요. 술·음료 값은 별도예요." }
+  ];
+  var PARTY_FOODS = [
+    { id: "chicken", label: "치킨", emoji: "🍗", primary: "치킨", unit: "마리",
+      price: 23000, round: "int", serves: { meal: 2.3, drinks: 2.1 },
+      sideShort: "사이드", sideHint: "치즈볼·감자튀김 등", sideUnit: "개", sidePrice: 4000, sideServes: { meal: 4.0, drinks: 3.2 },
+      note: "한 마리(보통 8조각)를 2~3명이 나눠 먹는 기준이에요.",
+      tight: "1인당 2~3조각이면 딱 맞아요. 남으면 다음 날 데워 먹어도 좋아요.",
+      extra: "큰 성인이 많거나 오래 마실 땐 한 마리 더 여유 있게 잡으세요." },
+    { id: "pizza", label: "피자", emoji: "🍕", primary: "피자 L", unit: "판",
+      price: 28000, round: "int", serves: { meal: 3.1, drinks: 3.15 },
+      sideShort: "파스타/윙", sideHint: "파스타·윙·치즈볼 중 1가지", sideUnit: "개", sidePrice: 15000, sideServes: { meal: 4.5, drinks: 3.5 },
+      note: "L 사이즈 1판(8조각)을 3명 안팎이 나눠 먹는 기준이에요.",
+      tight: "1인당 2조각이면 딱 맞아요. 빵 테두리를 남기면 더 넉넉해요.",
+      extra: "어린이가 많으면 한 판을 더하거나 사이드를 하나 더 챙기세요." },
+    { id: "meat", label: "삼겹살·고기", emoji: "🥓", primary: "고기", unit: "인분", gramPerUnit: 200,
+      price: 16000, round: "half", serves: { meal: 1.0, drinks: 0.85 },
+      sideShort: "쌈·버섯·된장찌개", sideHint: "쌈채소·버섯·된장찌개 세트", sideUnit: "세트", sidePrice: 6000, sideServes: { meal: 4.0, drinks: 3.5 },
+      note: "1인분 200g을 기준으로 계산해요(보통 성인 1인 200~250g).",
+      tight: "1인당 200g이면 딱 맞아요. 고기는 100g 단위로 더해도 돼요.",
+      extra: "잘 먹는 성인이 많으면 1인당 250g까지 올려도 좋아요." },
+    { id: "seafood", label: "회·해산물", emoji: "🐟", primary: "모둠회", unit: "접시",
+      price: 35000, round: "int", serves: { meal: 3.2, drinks: 2.9 },
+      sideShort: "해산물 구이·조개탕", sideHint: "조개탕·새우구이 등", sideUnit: "개", sidePrice: 20000, sideServes: { meal: 4.5, drinks: 3.8 },
+      note: "모둠회 1접시(2~3인분)를 3명 안팎이 나눠 먹는 기준이에요.",
+      tight: "1인이 1접시의 3분의 1쯤이면 딱 맞아요. 매운탕이나 조개탕으로 마무리하세요.",
+      extra: "술을 오래 마시면 해산물 구이나 조개탕을 하나 더 챙기세요." },
+    { id: "jokbal", label: "족발·보쌈", emoji: "🍖", primary: "족발·보쌈(중)", unit: "개",
+      price: 33000, round: "int", serves: { meal: 3.3, drinks: 3.1 },
+      sideShort: "막국수·회무침", sideHint: "막국수·회무침·김치전 중 1가지", sideUnit: "개", sidePrice: 10000, sideServes: { meal: 4.0, drinks: 3.4 },
+      note: "중 사이즈 1개(2~3인분)를 기준으로 계산해요.",
+      tight: "1인당 6~7점이면 딱 맞아요. 남은 족발은 다음 날 족발덮밥으로.",
+      extra: "큰 성인이 많으면 대 사이즈로 올리거나 막국수를 하나 더하세요." },
+    { id: "chinese", label: "중식(짜장·탕수육)", emoji: "🥟", primary: "짜장·짬뽕", unit: "그릇",
+      price: 7500, round: "int", serves: { meal: 1.1, drinks: 1.35 },
+      sideShort: "탕수육", sideHint: "탕수육 1접시(2~3인분)", sideUnit: "접시", sidePrice: 26000, sideServes: { meal: 3.2, drinks: 2.3 },
+      note: "1그릇을 1명이 먹는 기준이고, 술·안주 위주면 그릇 수를 줄이고 탕수육을 늘려요.",
+      tight: "그릇 1개씩에 탕수육 1접시면 딱 맞아요. 남는 면은 다음 날 볶음밥으로.",
+      extra: "남자 성인이 많으면 탕수육을 한 접시 더하거나 짬뽕을 섞어 주문하세요." },
+    { id: "bunsik", label: "분식·떡볶이", emoji: "🍢", primary: "떡볶이", unit: "인분",
+      price: 5000, round: "int", serves: { meal: 1.4, drinks: 1.2 },
+      sideShort: "튀김·순대", sideHint: "모둠튀김·순대 중", sideUnit: "인분", sidePrice: 5000, sideServes: { meal: 2.2, drinks: 1.7 },
+      note: "떡볶이 1인분을 1.4명이 나눠 먹는 기준이에요(밥·튀김 포함).",
+      tight: "떡볶이 2인분에 튀김 1인분이면 3명이 딱 배불러요.",
+      extra: "어린이가 많으면 튀김·순대를 한 인분 더 챙기세요." }
+  ];
+
+  function partyFoods() { return PARTY_FOODS; }
+  function partyModes() { return PARTY_MODES; }
+  function partyFood(id) { return cvsBy(PARTY_FOODS, id); }
+  function partyMode(id) { return cvsBy(PARTY_MODES, id); }
+
+  function partyInt(v, def, lo, hi) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) n = def;
+    if (n < lo) n = lo;
+    if (n > hi) n = hi;
+    return n;
+  }
+
+  function partyNormalize(raw) {
+    raw = raw || {};
+    var food = partyFood(raw.food) || PARTY_FOODS[0];
+    var mode = raw.mode === "drinks" ? "drinks" : "meal";
+    var out = {
+      food: food.id,
+      big: partyInt(raw.big, PARTY_DEFAULTS.big, PARTY_LIMITS.big.min, PARTY_LIMITS.big.max),
+      normal: partyInt(raw.normal, PARTY_DEFAULTS.normal, PARTY_LIMITS.normal.min, PARTY_LIMITS.normal.max),
+      small: partyInt(raw.small, PARTY_DEFAULTS.small, PARTY_LIMITS.small.min, PARTY_LIMITS.small.max),
+      mode: mode,
+      price: food.price,
+      budget: partyInt(raw.budget, PARTY_DEFAULTS.budget, PARTY_LIMITS.budget.min, PARTY_LIMITS.budget.max)
+    };
+    if (raw.price != null && raw.price !== "") {
+      var p = parseInt(String(raw.price).replace(/[^0-9]/g, ""), 10);
+      if (!isNaN(p)) {
+        out.price = Math.max(PARTY_LIMITS.price.min, Math.min(PARTY_LIMITS.price.max, p));
+      }
+    }
+    if (out.big + out.normal + out.small === 0) out.normal = 1;
+    return out;
+  }
+
+  /* 입력칸 한 칸만 바꿀 때: 빈 칸은 이전 값 유지, 범위 밖은 보정 */
+  function partyClampField(field, rawValue, base) {
+    var cur = partyNormalize(base);
+    if (["big", "normal", "small", "price", "budget"].indexOf(field) === -1) return cur;
+    var s = String(rawValue == null ? "" : rawValue).replace(/[^0-9]/g, "");
+    if (s === "") return cur;
+    var n = parseInt(s, 10);
+    if (isNaN(n)) return cur;
+    var next = { food: cur.food, big: cur.big, normal: cur.normal, small: cur.small, mode: cur.mode, price: cur.price, budget: cur.budget };
+    var lim = PARTY_LIMITS[field];
+    next[field] = Math.max(lim.min, Math.min(lim.max, n));
+    return partyNormalize(next);
+  }
+
+  function partyQtyLabel(q) {
+    return Math.abs(q - Math.round(q)) < 0.001 ? String(Math.round(q)) : q.toFixed(1);
+  }
+
+  function partyHeadline(food, qty, sideQty) {
+    var main = food.gramPerUnit
+      ? "고기 총 " + partyQtyLabel(qty) + "인분(" + comma(qty * food.gramPerUnit) + "g)"
+      : food.primary + " " + partyQtyLabel(qty) + food.unit;
+    if (!sideQty) return main;
+    return main + " + " + food.sideShort + " " + sideQty + food.sideUnit;
+  }
+
+  function partyCalc(input) {
+    var p = partyNormalize(input);
+    var food = partyFood(p.food);
+    var mode = partyMode(p.mode);
+    var people = p.big + p.normal + p.small;
+    var units = Math.round((p.big * 1.3 + p.normal * 1.0 + p.small * 0.6) * 10) / 10;
+    var serve = food.serves[p.mode];
+    var rawQty = units / serve;
+    var qty = food.round === "half" ? Math.max(1, Math.round(rawQty * 2) / 2) : Math.max(1, Math.round(rawQty));
+    var sideServes = food.sideServes[p.mode];
+    /* 작은 모임에서는 사이드 없이 메인만으로 충분하도록 1.5명분부터 사이드를 셉니다. */
+    var sideQty = Math.max(0, Math.round((units - 1.5) / sideServes));
+    var extraQty = food.round === "half" ? qty + 0.5 : qty + 1;
+    var extraSideQty = Math.max(1, sideQty + 1);
+    var unitPrice = p.price;
+    var mainCost = Math.round(qty * unitPrice);
+    var sideCost = sideQty * food.sidePrice;
+    var total = mainCost + sideCost;
+    var extraMainCost = Math.round(extraQty * unitPrice);
+    var extraTotal = extraMainCost + extraSideQty * food.sidePrice;
+    var perPerson = Math.round(total / people);
+    var budgetTotal = p.budget * people;
+    var budgetLeft = budgetTotal - total;
+    var mainLabel = food.gramPerUnit
+      ? "고기 " + partyQtyLabel(qty) + "인분(" + comma(qty * food.gramPerUnit) + "g)"
+      : food.primary + " " + partyQtyLabel(qty) + food.unit;
+    var extraMainLabel = food.gramPerUnit
+      ? "고기 " + partyQtyLabel(extraQty) + "인분(" + comma(extraQty * food.gramPerUnit) + "g)"
+      : food.primary + " " + partyQtyLabel(extraQty) + food.unit;
+    var headline = partyHeadline(food, qty, sideQty);
+    var extraHeadline = partyHeadline(food, extraQty, extraSideQty);
+    var lines = [
+      { key: "main", label: mainLabel, qty: qty, unitPrice: unitPrice, amount: mainCost }
+    ];
+    if (sideQty > 0) {
+      lines.push({ key: "side", label: food.sideShort + " " + sideQty + food.sideUnit, qty: sideQty, unitPrice: food.sidePrice, amount: sideCost });
+    }
+    return {
+      input: p, food: food, mode: mode, people: people, units: units,
+      qty: qty, sideQty: sideQty, grams: food.gramPerUnit ? qty * food.gramPerUnit : null,
+      unitPrice: unitPrice, sidePrice: food.sidePrice,
+      lines: lines,
+      mainCost: mainCost, sideCost: sideCost, total: total, perPerson: perPerson,
+      extraQty: extraQty, extraSideQty: extraSideQty, extraMainLabel: extraMainLabel,
+      extraHeadline: extraHeadline, extraTotal: extraTotal, extraCost: extraTotal - total,
+      headline: headline,
+      budget: p.budget, budgetTotal: budgetTotal, budgetLeft: budgetLeft,
+      budgetDiff: p.budget > 0 ? p.budget - perPerson : null,
+      overBudget: p.budget > 0 && p.budget - perPerson < 0,
+      tips: {
+        tight: "딱 남지 않게: " + headline + " (" + comma(total) + "원)이면 충분해요. " + food.tight,
+        extra: "여유 있게: " + extraHeadline + " (+" + comma(extraTotal - total) + "원)로 잡으면 남는 걱정이 없어요. " + food.extra
+      },
+      note: food.note,
+      modeTip: mode.tip
+    };
+  }
+
+  function partyText(calc, url) {
+    if (!calc) return "";
+    var p = calc.input;
+    var lines = [
+      calc.food.emoji + " 푸드픽 모임 주문 계산 — " + calc.food.label + " · " + calc.people + "명 · " + calc.mode.label,
+      "",
+      "• 주문: " + calc.headline,
+      "• 금액: " + calc.lines.map(function (l) { return l.label + " " + comma(l.amount) + "원"; }).join(" + ") + " = 총 " + comma(calc.total) + "원",
+      "• 1인당: " + comma(calc.perPerson) + "원 (" + calc.people + "명 더치페이)"
+    ];
+    if (p.budget > 0) {
+      lines.push("• 예산: 1인당 " + comma(p.budget) + "원 기준 " + (calc.budgetDiff >= 0 ? comma(calc.budgetDiff) + "원 여유" : comma(-calc.budgetDiff) + "원 초과") +
+        " (총 " + comma(calc.budgetTotal) + "원 중 " + comma(Math.abs(calc.budgetLeft)) + "원 " + (calc.budgetLeft >= 0 ? "남음" : "부족") + ")");
+    }
+    lines.push("• " + calc.tips.tight);
+    lines.push("• " + calc.tips.extra);
+    lines.push("• 계산 기준: " + calc.note + " (식사 환산 " + partyQtyLabel(calc.units) + "명)");
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   global.MenuPickerCore = {
+    cvsBrands: cvsBrands,
+    cvsPurposes: cvsPurposes,
+    cvsBudgets: cvsBudgets,
+    cvsItems: cvsItems,
+    cvsRawCombos: cvsRawCombos,
+    cvsBrand: cvsBrand,
+    cvsPurpose: cvsPurpose,
+    cvsBudget: cvsBudget,
+    cvsItemById: cvsItemById,
+    cvsBrandName: cvsBrandName,
+    cvsPurposeLabel: cvsPurposeLabel,
+    cvsBuild: cvsBuild,
+    cvsMatches: cvsMatches,
+    cvsPool: cvsPool,
+    cvsPick: cvsPick,
+    cvsPartsLine: cvsPartsLine,
+    cvsPurposeLine: cvsPurposeLine,
+    cvsText: cvsText,
+    PARTY_LIMITS: PARTY_LIMITS,
+    PARTY_DEFAULTS: PARTY_DEFAULTS,
+    PARTY_MODES: PARTY_MODES,
+    PARTY_FOODS: PARTY_FOODS,
+    partyFoods: partyFoods,
+    partyModes: partyModes,
+    partyFood: partyFood,
+    partyMode: partyMode,
+    partyNormalize: partyNormalize,
+    partyClampField: partyClampField,
+    partyCalc: partyCalc,
+    partyText: partyText,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,

@@ -129,6 +129,13 @@
     cafeNutri: false,       /* 칼로리·당류 참고 펼침 */
     dv: { foodPrice: 15000, deliveryTip: 3000, extraMenu: 0, deliveryCoupon: 0, pickupType: "amount", pickupValue: 0, pickupTime: 20, pickupFare: 0, people: 1 },
     dvText: "",
+    cvsBrand: "all",        /* 편의점 조합: 브랜드 (all | gs25 | cu | seven | emart24) */
+    cvsPurpose: "meal",     /* 편의점 조합: 목적 (meal | value | protein | night | sweet) */
+    cvsBudget: "all",       /* 편의점 조합: 예산 (under5 | under7 | under10 | all) */
+    cvsResult: null,
+    cvsText: "",
+    pa: { food: "chicken", big: 2, normal: 2, small: 0, mode: "meal", price: 23000, budget: 30000 }, /* 모임 주문 */
+    paText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -4371,6 +4378,325 @@
     }
   }
 
+  /* ---------- 오늘의 편의점 꿀조합 · 1만 원 한 끼 조합기 (cvs 모드) ----------
+     CVS_DATA의 브랜드 5 · 목적 5 · 예산 4로 조합 60가지를 걸러 뽑고,
+     다시 뽑기 · 카톡 복사 · 장보기 담기 · 오늘 먹음(대표 메뉴로 식사 기록)으로 잇습니다. */
+  function cvsOptsNow() {
+    return { brand: state.cvsBrand, purpose: state.cvsPurpose, budget: state.cvsBudget };
+  }
+
+  function cvsChipsMarkup(act, list, current) {
+    return list.map(function (o) {
+      var on = o.id === current;
+      return '<button type="button" class="cvs-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="' + act + '" data-value="' + esc(o.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        (o.emoji ? '<span aria-hidden="true">' + esc(o.emoji) + "</span> " : "") + esc(o.label) + "</button>";
+    }).join("");
+  }
+
+  function cvsResultMarkup(combo) {
+    if (!combo) return "";
+    var left = Math.max(0, 10000 - combo.price);
+    var parts = combo.lines.map(function (l) {
+      return '<li class="cvs-part">' +
+        '<span class="cvs-part__emoji" aria-hidden="true">' + esc(l.item.emoji || "🏪") + '</span>' +
+        '<span class="cvs-part__name">' + esc(l.item.name) + '<small>' + esc(l.item.group) + '</small></span>' +
+        '<b class="cvs-part__qty">×' + l.qty + '</b>' +
+        '<span class="cvs-part__price">' + esc(Core.comma(l.price)) + '원</span></li>';
+    }).join("");
+    return '<article class="cvs-result" aria-live="polite">' +
+      '<p class="cvs-result__kicker">🏪 ' + esc(Core.cvsBrandName(combo.brand)) + ' · ' + esc(Core.cvsPurposeLine(combo, state.cvsPurpose)) + '</p>' +
+      '<h3 class="cvs-result__name">' + esc(combo.name) + '</h3>' +
+      '<ul class="cvs-parts">' + parts + '</ul>' +
+      '<p class="cvs-total"><span>예상 총액 <b>' + esc(Core.comma(combo.price)) + '원</b></span>' +
+        '<span class="cvs-total__mid">약 ' + esc(Core.comma(combo.kcal)) + 'kcal · 단백질 약 ' + esc(combo.protein) + 'g</span>' +
+        '<small>' + (left > 0 ? '1만 원까지 ' + esc(Core.comma(left)) + '원 남아요' : '1만 원 한 끼로 딱 좋아요') + ' · 가격·영양은 대략값</small></p>' +
+      '<p class="cvs-tip"><b>💡 조합 팁</b> ' + esc(combo.tip) + '</p>' +
+      '<pre class="cvs-preview" aria-label="복사할 문구">' + esc(state.cvsText) + '</pre>' +
+      '<div class="cvs-actions">' +
+        '<button type="button" class="btn btn--primary btn--sm" data-act="cvs-again">🔄 다시 뽑기</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="cvs-copy">📋 카톡 복사</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="cvs-shop">🛒 장보기 담기</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="cvs-meal">🍚 오늘 먹음</button>' +
+      '</div></article>';
+  }
+
+  function renderCvs() {
+    if (!$("cvs-pane")) return;
+    html($("cvs-brand"), cvsChipsMarkup("cvs-brand", Core.cvsBrands(), state.cvsBrand));
+    html($("cvs-purpose"), cvsChipsMarkup("cvs-purpose", Core.cvsPurposes(), state.cvsPurpose));
+    html($("cvs-budget"), cvsChipsMarkup("cvs-budget", Core.cvsBudgets(), state.cvsBudget));
+    var pool = Core.cvsPool(cvsOptsNow());
+    var count = $("cvs-count");
+    if (count) {
+      var pur = Core.cvsPurpose(state.cvsPurpose);
+      count.textContent = pool.length
+        ? (pur ? pur.label + " · " : "") + "지금 조건에 맞는 편의점 조합 " + pool.length + "가지"
+        : "이 조건에 맞는 조합이 없어요. 예산을 넓히거나 브랜드를 ‘전체’로 바꿔 보세요.";
+      toggleClass(count, "is-error", !pool.length);
+    }
+    var slot = $("cvs-slot");
+    if (!slot) return;
+    if (!state.cvsResult) {
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    html(slot, cvsResultMarkup(state.cvsResult));
+    show(slot, true);
+  }
+
+  function setCvsOption(field, value) {
+    if (field === "brand") {
+      if (!Core.cvsBrand(value)) return;
+      state.cvsBrand = value;
+    } else if (field === "purpose") {
+      if (!Core.cvsPurpose(value)) return;
+      state.cvsPurpose = value;
+    } else if (field === "budget") {
+      if (!Core.cvsBudget(value)) return;
+      state.cvsBudget = value;
+    } else return;
+    state.cvsResult = null;
+    state.cvsText = "";
+    renderCvs();
+  }
+
+  function drawCvs(avoidKey) {
+    var combo = Core.cvsPick(cvsOptsNow(), Math.random, avoidKey || null);
+    if (!combo) {
+      renderCvs();
+      toast("조건에 맞는 편의점 조합을 찾지 못했어요. 예산을 넓혀 보세요");
+      return null;
+    }
+    state.cvsResult = combo;
+    state.cvsText = Core.cvsText(combo, SITE_URL, state.cvsPurpose);
+    renderCvs();
+    toast(combo.lines[0].item.name + " … " + Core.comma(combo.price) + "원 조합을 뽑았어요");
+    return combo;
+  }
+
+  function drawCvsAgain() {
+    var prevKey = state.cvsResult ? state.cvsResult.key : null;
+    return drawCvs(prevKey);
+  }
+
+  function copyCvs() {
+    if (!state.cvsText) {
+      toast("먼저 편의점 조합을 뽑아 주세요");
+      return;
+    }
+    copyToClipboard(state.cvsText,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  /* 장보기: 조합 구성 메뉴를 ‘직접 추가’ 재료로 담습니다 (이미 있는 이름은 건너뜀). */
+  function cvsToShop() {
+    if (!state.cvsResult) return false;
+    var added = 0;
+    state.cvsResult.lines.forEach(function (l) {
+      var label = Core.shoppingNormalizeCustom(l.item.name);
+      if (!label) return;
+      var exists = state.shopCustom.indexOf(label) > -1;
+      if (!exists) {
+        var entries = shopEntriesNow();
+        for (var i = 0; i < entries.length; i++) if (entries[i].label === label) exists = true;
+      }
+      if (exists) return;
+      state.shopCustom.push(label);
+      added += 1;
+    });
+    if (!added) {
+      toast("이미 장보기 목록에 있는 조합이에요");
+      return false;
+    }
+    saveShopping();
+    renderShopping();
+    setAppMode("shopping");
+    revealAppSwitch();
+    toast(state.cvsResult.lines[0].item.name + " 등 " + added + "개를 장보기 목록에 담았어요");
+    return true;
+  }
+
+  /* 오늘 먹음: 조합의 대표 메뉴(도시락·김밥·라면 등)를 식사 기록에 남깁니다. */
+  function cvsMealTarget(combo) {
+    if (!combo) return null;
+    for (var i = 0; i < combo.lines.length; i++) {
+      var m = combo.lines[i].item.meal;
+      if (!m) continue;
+      var parts = String(m).split("/");
+      var item = Core.itemById(parts[0], parts[1]);
+      if (item) return { item: item, category: parts[0] };
+    }
+    var fallback = Core.itemById("dinner", "pyeonuijeom-set");
+    return fallback ? { item: fallback, category: "dinner" } : null;
+  }
+
+  function cvsToMeal() {
+    if (!state.cvsResult) return false;
+    var target = cvsMealTarget(state.cvsResult);
+    if (!target) return false;
+    state.meals = Core.mealAdd(state.meals, target.item, target.category, new Date().toISOString());
+    saveMeals();
+    renderMeals();
+    setAppMode("meals");
+    revealAppSwitch();
+    toast("🍚 " + target.item.name + "(으)로 오늘 먹음을 식사 기록에 남겼어요");
+    return true;
+  }
+
+  /* ---------- 모임·홈파티 적정 주문량 계산기 (party 모드) ----------
+     state.pa(음식·인원·방식·단가·예산)를 Core.partyCalc가 바로 계산해
+     주문 수량·총액·1인당 분담금·팁을 그리고, 단톡방 공유 문구와 정산 도우미로 잇습니다. */
+  function partyNow() {
+    return Core.partyCalc(state.pa);
+  }
+
+  function partyChipsMarkup(act, list, current) {
+    return list.map(function (o) {
+      var on = o.id === current;
+      return '<button type="button" class="party-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="' + act + '" data-value="' + esc(o.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        (o.emoji ? '<span aria-hidden="true">' + esc(o.emoji) + "</span> " : "") + esc(o.label) + "</button>";
+    }).join("");
+  }
+
+  function partySummaryMarkup(calc) {
+    if (!calc) return "";
+    var won = function (n) { return Core.comma(n) + "원"; };
+    var qtyLabel = function (q) { return Math.abs(q - Math.round(q)) < 0.001 ? String(Math.round(q)) : q.toFixed(1); };
+    var food = calc.food;
+    var breakdown = calc.lines.map(function (l) {
+      var per = l.unitPrice !== null && l.unitPrice > 0
+        ? (l.qty !== 1 ? qtyLabel(l.qty) + " × " + won(l.unitPrice) : won(l.unitPrice))
+        : "";
+      return '<li class="party-break-row"><span>' + esc(l.label) + '</span><b>' + esc(won(l.amount)) + '</b><small>' + esc(per) + '</small></li>';
+    }).join("");
+    var budgetCard;
+    if (calc.budget > 0) {
+      budgetCard = '<div class="party-metric' + (calc.overBudget ? " party-metric--over" : "") + '">' +
+        '<span class="party-metric__label">1인당 예산 대비</span>' +
+        '<p class="party-metric__value">' + (calc.budgetDiff >= 0 ? "여유 " : "초과 ") + esc(won(Math.abs(calc.budgetDiff))) + '</p>' +
+        '<span class="party-metric__hint">1인당 ' + esc(won(calc.budget)) + ' × ' + calc.people + '명 = 총 ' + esc(won(calc.budgetTotal)) + ' 중 ' +
+          (calc.budgetLeft >= 0 ? esc(won(calc.budgetLeft)) + ' 남음' : esc(won(-calc.budgetLeft)) + ' 부족') + '</span></div>';
+    } else {
+      budgetCard = '<div class="party-metric"><span class="party-metric__label">1인당 예산 대비</span>' +
+        '<p class="party-metric__value">예산 미입력</p><span class="party-metric__hint">1인당 예상 예산을 넣으면 여유·초과를 알려 드려요</span></div>';
+    }
+    return '<div class="party-verdict">' +
+        '<span class="party-verdict__kicker">' + esc(food.emoji + " " + food.label + " · " + calc.people + "명 · " + calc.mode.label) + '</span>' +
+        '<b class="party-verdict__headline">' + esc(calc.headline) + '</b>' +
+        '<span class="party-verdict__sub">총 ' + esc(won(calc.total)) + ' · 1인당 ' + esc(won(calc.perPerson)) + '</span>' +
+      '</div>' +
+      '<div class="party-metrics">' +
+        '<div class="party-metric party-metric--main"><span class="party-metric__label">총 예상 주문 금액</span>' +
+          '<p class="party-metric__value">' + esc(won(calc.total)) + '</p>' +
+          '<span class="party-metric__hint">' + esc(calc.lines.map(function (l) { return l.label + " " + Core.comma(l.amount) + "원"; }).join(" + ")) + '</span></div>' +
+        '<div class="party-metric party-metric--share"><span class="party-metric__label">1인당 분담금 (더치페이)</span>' +
+          '<p class="party-metric__value">' + esc(won(calc.perPerson)) + '<small> / ' + calc.people + '명</small></p>' +
+          '<span class="party-metric__hint">총액을 ' + calc.people + '명이 똑같이 나눈 금액이에요</span></div>' +
+        budgetCard +
+        '<div class="party-metric"><span class="party-metric__label">식사 환산 인원</span>' +
+          '<p class="party-metric__value">' + esc(qtyLabel(calc.units)) + '명</p>' +
+          '<span class="party-metric__hint">잘 먹는 ' + calc.input.big + '×1.3 + 보통 ' + calc.input.normal + '×1.0 + 소식가·어린이 ' + calc.input.small + '×0.6</span></div>' +
+      '</div>' +
+      '<ul class="party-breakdown">' + breakdown + '</ul>' +
+      '<div class="party-tips">' +
+        '<p class="party-tip party-tip--tight"><span aria-hidden="true">😌</span> ' + esc(calc.tips.tight) + '</p>' +
+        '<p class="party-tip party-tip--extra"><span aria-hidden="true">🍽️</span> ' + esc(calc.tips.extra) + '</p>' +
+      '</div>' +
+      '<p class="party-note">계산 기준: ' + esc(calc.note) + ' ' + esc(calc.modeTip) + '</p>';
+  }
+
+  function renderParty() {
+    if (!$("party-pane")) return null;
+    html($("party-food"), partyChipsMarkup("party-food", Core.partyFoods(), state.pa.food));
+    html($("party-mode"), partyChipsMarkup("party-mode", Core.partyModes(), state.pa.mode));
+    [
+      ["party-big", "big"], ["party-normal", "normal"], ["party-small", "small"],
+      ["party-price", "price"], ["party-budget", "budget"]
+    ].forEach(function (p) {
+      var el = $(p[0]);
+      if (!el) return;
+      var focused = typeof document !== "undefined" && document.activeElement === el;
+      if (!focused && String(el.value) !== String(state.pa[p[1]])) el.value = state.pa[p[1]];
+    });
+    var food = Core.partyFood(state.pa.food);
+    txt($("party-price-label"), food ? food.primary + " " + food.unit + " 단가" : "대표 메뉴 단가");
+    txt($("party-price-hint"), food ? "기본 " + Core.comma(food.price) + "원 · " + food.sideHint + " " + Core.comma(food.sidePrice) + "원 별도" : "");
+    var calc = partyNow();
+    if ($("party-summary")) html($("party-summary"), partySummaryMarkup(calc));
+    state.paText = Core.partyText(calc, SITE_URL);
+    var prev = $("party-preview");
+    if (prev) { prev.textContent = state.paText; show(prev, true); }
+    return calc;
+  }
+
+  function setPartyField(field, raw, el) {
+    if (!Core.PARTY_LIMITS || !Core.PARTY_LIMITS[field]) return false;
+    var next = Core.partyClampField(field, raw, state.pa);
+    var changed = false;
+    Object.keys(next).forEach(function (k) { if (next[k] !== state.pa[k]) changed = true; });
+    if (!changed) {
+      if (el && String(el.value) !== String(state.pa[field]) &&
+          (typeof document === "undefined" || document.activeElement !== el)) {
+        el.value = state.pa[field];
+      }
+      return false;
+    }
+    state.pa = next;
+    renderParty();
+    return true;
+  }
+
+  function setPartyFood(id) {
+    var food = Core.partyFood(id);
+    if (!food || state.pa.food === id) return;
+    var next = { food: id, big: state.pa.big, normal: state.pa.normal, small: state.pa.small,
+      mode: state.pa.mode, price: food.price, budget: state.pa.budget };
+    state.pa = Core.partyNormalize(next);
+    renderParty();
+  }
+
+  function setPartyMode(mode) {
+    if (!Core.partyMode(mode)) return;
+    state.pa.mode = mode;
+    state.pa = Core.partyNormalize(state.pa);
+    renderParty();
+  }
+
+  function copyParty() {
+    var text = state.paText || Core.partyText(partyNow(), SITE_URL);
+    copyToClipboard(text,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  function partyToSettle() {
+    var calc = partyNow();
+    if (!calc) return null;
+    var capped = calc.people > Core.SETTLE_MAX;
+    state.settleTotal = String(calc.total);
+    state.settlePeople = Core.settlePeopleCount(calc.people);
+    state.settleMode = "split";
+    state.settleResult = null;
+    state.settleText = "";
+    state.settleOpen = true;
+    setAppMode("menu");
+    var res = computeSettle();
+    renderSettle();
+    jumpToSection("settle-slot");
+    if (res) {
+      toast(capped
+        ? "정산 도우미에 총 " + Core.comma(calc.total) + "원을 채웠어요 (정산은 최대 " + Core.SETTLE_MAX + "명)"
+        : (calc.people < 2
+          ? "정산 도우미에 총 " + Core.comma(calc.total) + "원을 채웠어요 (2명 이상일 때 나눠 낼 수 있어요)"
+          : "총 " + Core.comma(calc.total) + "원 · " + state.settlePeople + "명 1인 N빵으로 정산 도우미를 채웠어요"));
+    }
+    return res;
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -4389,6 +4715,8 @@
     var isAnju = state.appMode === "anju";
     var isCafe = state.appMode === "cafe";
     var isDelivery = state.appMode === "delivery";
+    var isCvs = state.appMode === "cvs";
+    var isParty = state.appMode === "party";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -4403,6 +4731,8 @@
     show($("anju-pane"), isAnju);
     show($("cafe-pane"), isCafe);
     show($("delivery-pane"), isDelivery);
+    show($("cvs-pane"), isCvs);
+    show($("party-pane"), isParty);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -4420,6 +4750,8 @@
       { el: $("app-switch-anju"), on: isAnju },
       { el: $("app-switch-cafe"), on: isCafe },
       { el: $("app-switch-delivery"), on: isDelivery },
+      { el: $("app-switch-cvs"), on: isCvs },
+      { el: $("app-switch-party"), on: isParty },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -4433,7 +4765,9 @@
       { el: $("quick-meals"), on: isMeals },
       { el: $("quick-anju"), on: isAnju },
       { el: $("quick-cafe"), on: isCafe },
-      { el: $("quick-delivery"), on: isDelivery }
+      { el: $("quick-delivery"), on: isDelivery },
+      { el: $("quick-cvs"), on: isCvs },
+      { el: $("quick-party"), on: isParty }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -4469,7 +4803,8 @@
       mode === "situation" || mode === "value" ||
       mode === "shopping" || mode === "saving" ||
       mode === "meals" || mode === "anju" ||
-      mode === "cafe" || mode === "delivery") ? mode : "menu";
+      mode === "cafe" || mode === "delivery" ||
+      mode === "cvs" || mode === "party") ? mode : "menu";
     renderAppMode();
     if (state.appMode === "brand") {
       renderBrand();
@@ -4500,6 +4835,10 @@
       renderCafe();
     } else if (state.appMode === "delivery") {
       renderDelivery();
+    } else if (state.appMode === "cvs") {
+      renderCvs();
+    } else if (state.appMode === "party") {
+      renderParty();
     }
   }
 
@@ -5475,6 +5814,8 @@
     renderAnju();
     renderCafe();
     renderDelivery();
+    renderCvs();
+    renderParty();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -5764,6 +6105,26 @@
       dvGo("value");
     } else if (act === "dv-go-saving") {
       dvGo("saving");
+    } else if (act === "cvs-brand" || act === "cvs-purpose" || act === "cvs-budget") {
+      setCvsOption(act.slice(4), el.getAttribute("data-value"));
+    } else if (act === "cvs-draw") {
+      drawCvs(null);
+    } else if (act === "cvs-again") {
+      drawCvsAgain();
+    } else if (act === "cvs-copy") {
+      copyCvs();
+    } else if (act === "cvs-shop") {
+      cvsToShop();
+    } else if (act === "cvs-meal") {
+      cvsToMeal();
+    } else if (act === "party-food") {
+      setPartyFood(el.getAttribute("data-value"));
+    } else if (act === "party-mode") {
+      setPartyMode(el.getAttribute("data-value"));
+    } else if (act === "party-copy") {
+      copyParty();
+    } else if (act === "party-settle") {
+      partyToSettle();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -5861,6 +6222,7 @@
     else if (act === "shop-check") setShopOwned(el.getAttribute("data-id"), el.checked);
     else if (act === "save-input") setSavField(el.getAttribute("data-field"), el.value);
     else if (act === "dv-input") setDvField(el.getAttribute("data-field"), el.value, el);
+    else if (act === "party-input") setPartyField(el.getAttribute("data-field"), el.value, el);
     else if (act === "meal-add-date") setMealAddDate(el.value);
   }
 
@@ -5881,6 +6243,7 @@
     else if (act === "val-min-input") setValMinInput(event.target.value);
     else if (act === "save-input") setSavField(event.target.getAttribute("data-field"), event.target.value);
     else if (act === "dv-input") setDvField(event.target.getAttribute("data-field"), event.target.value, event.target);
+    else if (act === "party-input") setPartyField(event.target.getAttribute("data-field"), event.target.value, event.target);
   }
 
   /* 사다리 출발 칸은 Enter·스페이스로도 태울 수 있게 */
@@ -6181,6 +6544,26 @@
     setDvType: setDvType,
     copyDelivery: copyDelivery,
     dvGo: dvGo,
+    renderCvs: renderCvs,
+    cvsOptsNow: cvsOptsNow,
+    cvsChipsMarkup: cvsChipsMarkup,
+    cvsResultMarkup: cvsResultMarkup,
+    setCvsOption: setCvsOption,
+    drawCvs: drawCvs,
+    drawCvsAgain: drawCvsAgain,
+    copyCvs: copyCvs,
+    cvsToShop: cvsToShop,
+    cvsToMeal: cvsToMeal,
+    cvsMealTarget: cvsMealTarget,
+    renderParty: renderParty,
+    partyNow: partyNow,
+    partyChipsMarkup: partyChipsMarkup,
+    partySummaryMarkup: partySummaryMarkup,
+    setPartyField: setPartyField,
+    setPartyFood: setPartyFood,
+    setPartyMode: setPartyMode,
+    copyParty: copyParty,
+    partyToSettle: partyToSettle,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,

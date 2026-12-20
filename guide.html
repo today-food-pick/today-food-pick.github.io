@@ -28,7 +28,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=39">
+<link rel="stylesheet" href="assets/style.css?v=40">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -162,6 +162,7 @@
         <li><a href="#shopping-save">장보기 체크리스트·식비 절약</a></li>
         <li><a href="#meal-anju">내 식사 달력·회식·안주</a></li>
         <li><a href="#cafe-delivery">카페·간식 뽑기·배달 vs 포장<br>비교</a></li>
+        <li><a href="#cvs-party">편의점 꿀조합·모임 주문량<br>계산기</a></li>
         <li><a href="#guide-faq">가이드 FAQ</a></li>
       </ul>
     </nav>
@@ -904,11 +905,52 @@
       </div>
     </section>
 
-    <!-- ===================== 16. 가이드 FAQ ===================== -->
+    <!-- ===================== 16. 편의점 꿀조합 · 모임 주문량 계산기 ===================== -->
+    <section class="section" id="cvs-party" aria-labelledby="cvs-party-title">
+      <div class="card prose">
+        <h2 id="cvs-party-title">16. 편의점 꿀조합 뽑기와 모임·홈파티 주문량 계산기</h2>
+        <p>
+          편의점에서 뭐 먹을지 고를 때는 <strong>편의점 조합</strong> 탭을 쓰세요.
+          브랜드(<strong>전체 · GS25 · CU · 세븐일레븐 · 이마트24</strong>), 목적(<strong>든든한 한 끼 · 가성비 5천 원 이하 · 다이어트·단백질 · 야식·해장 · 달달한 간식</strong>),
+          예산(<strong>5천 원 이하 · 7천 원 이하 · 1만 원 이하 · 전체</strong>)을 고르면 편의점 메뉴 66종으로 만든
+          <strong>대표 조합 60가지</strong> 중 조건에 맞는 조합을 뽑아 줍니다.
+        </p>
+        <ul>
+          <li><strong>조합 카드</strong> — 구성 메뉴와 개수·가격, 예상 총액, 총 칼로리·단백질, 1만 원까지 남는 금액, 한 줄 조합 팁을 보여 줍니다.</li>
+          <li><strong>목적별 규칙</strong> — ‘가성비 5천 원 이하’는 총액 5천 원 이하 조합만, ‘다이어트·단백질’은 단백질 25g 이상이면서 650kcal 이하인 조합만 모았습니다. ‘야식·해장’은 컵라면·컵우동·떡볶이·죽처럼 뜨끈한 메뉴가 들어간 조합입니다.</li>
+          <li><strong>이어서 쓰기</strong> — ‘다시 뽑기’와 ‘카톡 복사’로 다른 조합을 받거나 단톡방에 공유하고, ‘장보기 담기’는 조합 구성 메뉴를 장보기 체크리스트의 ‘직접 추가’에, ‘오늘 먹음’은 조합의 대표 메뉴(도시락·김밥·라면 등)를 식사 기록 달력에 남깁니다.</li>
+        </ul>
+        <h3>모임·홈파티 적정 주문량 계산기</h3>
+        <p>
+          모임 음식을 얼마나 시킬지 고민될 때는 <strong>모임 주문</strong> 탭을 쓰세요.
+          음식 종류(<strong>치킨 · 피자 · 삼겹살·고기 · 회·해산물 · 족발·보쌈 · 중식(짜장·탕수육) · 분식·떡볶이</strong>),
+          인원(성인 잘 먹는 편 · 성인 보통 · 소식가·어린이), 식사 방식(<strong>식사 위주 · 술·안주 위주</strong>), 대표 메뉴 단가와 1인당 예상 예산을 넣으면 바로 계산해 줍니다.
+        </p>
+        <ul>
+          <li><strong>식사 환산 인원</strong> — 잘 먹는 성인 1.3명 · 보통 1.0명 · 소식가·어린이 0.6명으로 환산하고, 음식 종류별 1주문 단위(치킨 1마리, 피자 L 1판, 고기 1인분 200g 등)가 몇 명분인지로 주문 수량을 정합니다.</li>
+          <li><strong>권장 주문 수량</strong> — 예: 치킨 2마리 + 사이드 1개, 피자 L 1판 + 파스타/윙 1개, 고기 총 4.5인분(900g) + 쌈·버섯·된장찌개 1세트, 짜장·짬뽕 4그릇 + 탕수육 1접시. 인원이 적으면 사이드 없이 메인만으로 계산합니다.</li>
+          <li><strong>금액·더치페이</strong> — 총 예상 주문 금액과 1인당 분담금(총액 ÷ 인원), 1인당 예산 대비 여유·초과 금액을 보여 줍니다.</li>
+          <li><strong>팁과 공유</strong> — ‘딱 남지 않게’와 ‘여유 있게’(한 단위 더 주문했을 때의 금액) 팁을 함께 보여 주고, ‘단톡방 공유 문구 복사’와 ‘N빵 정산 도우미’(총액·인원을 정산 도우미에 채움, 최대 8명)로 이어집니다.</li>
+        </ul>
+        <p>
+          권장 수량과 금액은 입력값 기준의 참고 계산이고, 술·음료 값과 배달비는 빠져 있습니다. 입력값은 브라우저에 저장하지 않으며 계산만 합니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 17. 가이드 FAQ ===================== -->
     <section class="section" id="guide-faq" aria-labelledby="guide-faq-title">
       <div class="card prose">
-        <h2 id="guide-faq-title">16. 가이드 자주 묻는 질문</h2>
+        <h2 id="guide-faq-title">17. 가이드 자주 묻는 질문</h2>
         <div class="faq">
+          <details>
+            <summary>모임 주문량은 어떤 기준으로 계산하나요?</summary>
+            <p class="faq-a">성인 보통을 1.0명분으로 두고 잘 먹는 성인은 1.3명분, 소식가·어린이는 0.6명분으로 환산합니다. 음식 종류별로 1주문 단위가 몇 명분인지(치킨 1마리 2.3명분, 피자 L 1판 3.1명분, 고기 1인분 200g은 식사 1.0명분·술·안주 시 0.85명분 등)를 정해 두고 반올림해 ‘딱 남지 않는’ 수량을 냅니다. 실제 식사량에 따라 다를 수 있으니 ‘여유 있게’ 팁을 참고하세요.</p>
+          </details>
+          <details>
+            <summary>편의점 조합의 가격·칼로리·단백질은 얼마나 정확한가요?</summary>
+            <p class="faq-a">2026년 서울·수도권 편의점 기준의 대략값입니다. 브랜드·매장·행사·제품 구성에 따라 달라질 수 있고, 브랜드명은 조합 설명을 위해서만 쓰며 제휴 관계는 없습니다.</p>
+          </details>
           <details>
             <summary>메뉴를 고를 때 가장 먼저 정해야 하는 기준은 무엇인가요?</summary>
             <p class="faq-a">예산입니다. 1만 원 이하, 1~2만 원, 2만 원 초과(기분 낼 때) 세 구간 중 하나만 정해도 후보가 절반 가까이 줄어듭니다. 그다음 어제 먹은 종류를 피하고, 쓸 수 있는 시간과 혼밥·동행 여부를 확인하면 남은 후보는 몇 개 되지 않습니다.</p>

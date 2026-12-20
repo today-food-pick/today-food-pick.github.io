@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=39">
+<link rel="stylesheet" href="assets/style.css?v=40">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -466,6 +466,8 @@
           <button type="button" class="quick-chip" id="quick-anju" data-act="quick-mode" data-app="anju" aria-pressed="false">회식·안주</button>
           <button type="button" class="quick-chip" id="quick-cafe" data-act="quick-mode" data-app="cafe" aria-pressed="false">카페·간식</button>
           <button type="button" class="quick-chip" id="quick-delivery" data-act="quick-mode" data-app="delivery" aria-pressed="false">배달 vs 포장</button>
+          <button type="button" class="quick-chip" id="quick-cvs" data-act="quick-mode" data-app="cvs" aria-pressed="false">편의점 조합</button>
+          <button type="button" class="quick-chip" id="quick-party" data-act="quick-mode" data-app="party" aria-pressed="false">모임 주문</button>
           <span class="quick-bar__sep" aria-hidden="true"></span>
           <button type="button" class="quick-chip" id="quick-course" data-act="quick-jump" data-target="course-bar">회식 풀코스</button>
           <button type="button" class="quick-chip" id="quick-vote" data-act="quick-jump" data-target="vote-link-bar">단톡방 투표</button>
@@ -594,6 +596,10 @@
                 aria-selected="false" data-act="app-mode" data-app="cafe">카페·간식</button>
         <button type="button" class="app-switch__btn" id="app-switch-delivery" role="tab"
                 aria-selected="false" data-act="app-mode" data-app="delivery">배달 vs 포장</button>
+        <button type="button" class="app-switch__btn" id="app-switch-cvs" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="cvs">편의점 조합</button>
+        <button type="button" class="app-switch__btn" id="app-switch-party" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="party">모임 주문</button>
       </div>
 
       <!-- 식단 제한·알레르기 필터 (메뉴 뽑기·주간 식단·상황별 추천·칼로리 사전에 공통 적용) -->
@@ -1384,6 +1390,93 @@
         <p class="dv-foot">배달 결제액 = 음식 가격 + 최소주문 충족용 추가 메뉴 + 배달팁 − 배달 쿠폰(음식 금액까지 적용)이고, 포장 결제액 = 음식 가격 − 포장 할인(금액 또는 비율) + 왕복 교통비입니다. 월 절약액은 주 2회(월 8회), 연 절약액은 월 8회×12개월(연 96회) 기준이며 실제 가게·쿠폰·배달 앱 조건에 따라 달라질 수 있어요. 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
       </div>
 
+      <!-- 오늘의 편의점 꿀조합 · 1만 원 한 끼 조합기 (열다섯 번째 모드) -->
+      <div class="cvs-pane" id="cvs-pane" hidden>
+        <p class="brand-pane__lead">브랜드·목적·예산만 고르면 오늘 먹을 <strong>편의점 꿀조합</strong>을 1초 만에 뽑아 드려요. 대표 조합 60가지의 구성·총액·칼로리·단백질·한 줄 팁까지.</p>
+
+        <section class="cvs-setup" aria-labelledby="cvs-setup-title">
+          <h3 class="cvs-setup__title" id="cvs-setup-title">브랜드 · 목적 · 예산 고르기</h3>
+          <div class="cvs-opt">
+            <span class="cvs-opt__label" id="cvs-brand-label">브랜드</span>
+            <div class="cvs-chips" id="cvs-brand" role="group" aria-labelledby="cvs-brand-label"><!-- 브랜드 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="cvs-opt">
+            <span class="cvs-opt__label" id="cvs-purpose-label">목적</span>
+            <div class="cvs-chips" id="cvs-purpose" role="group" aria-labelledby="cvs-purpose-label"><!-- 목적 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="cvs-opt">
+            <span class="cvs-opt__label" id="cvs-budget-label">예산</span>
+            <div class="cvs-chips" id="cvs-budget" role="group" aria-labelledby="cvs-budget-label"><!-- 예산 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="cvs-actions-bar">
+            <button type="button" class="btn btn--primary" id="cvs-draw-btn" data-act="cvs-draw">편의점 꿀조합 뽑기</button>
+          </div>
+          <p class="cvs-count" id="cvs-count" role="status" aria-live="polite"></p>
+        </section>
+
+        <div class="cvs-slot" id="cvs-slot" hidden></div>
+        <p class="cvs-foot">가격·칼로리·단백질은 2026년 서울·수도권 편의점 기준의 대략값이라 매장·행사·제품에 따라 달라질 수 있어요. 브랜드별 조합은 각 편의점에서 흔히 팔리는 구성을 바탕으로 했고, 브랜드명은 설명을 위해서만 쓰며 제휴 관계는 없어요. 결과 카드의 ‘🛒 장보기 담기’는 조합 구성 메뉴를 장보기 체크리스트의 ‘직접 추가’에, ‘🍚 오늘 먹음’은 조합의 대표 메뉴를 식사 기록 달력에 남깁니다.</p>
+      </div>
+
+      <!-- 모임·홈파티 적정 주문량 계산기 (열여섯 번째 모드) -->
+      <div class="party-pane" id="party-pane" hidden>
+        <p class="brand-pane__lead">음식 종류와 인원, 식사 방식만 넣으면 <strong>딱 남지 않는 주문 수량</strong>과 1인당 더치페이 금액을 바로 계산해 드려요. ‘너무 많지 않게 / 여유 있게’ 팁과 단톡방 공유 문구까지.</p>
+
+        <section class="party-setup" aria-labelledby="party-setup-title">
+          <h3 class="party-setup__title" id="party-setup-title">모임 조건 입력</h3>
+          <div class="party-opt">
+            <span class="party-opt__label" id="party-food-label">음식 종류</span>
+            <div class="party-chips" id="party-food" role="group" aria-labelledby="party-food-label"><!-- 음식 종류 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="party-opt">
+            <span class="party-opt__label" id="party-mode-label">식사 방식</span>
+            <div class="party-chips" id="party-mode" role="group" aria-labelledby="party-mode-label"><!-- 식사 방식 칩은 app.js가 그립니다 --></div>
+          </div>
+          <hr class="party-divider">
+          <div class="party-people">
+            <div class="party-person">
+              <label class="party-person__label" for="party-big">성인 잘 먹는 편</label>
+              <span class="party-money"><input class="party-input party-input--num" id="party-big" type="number" inputmode="numeric" min="0" max="20" step="1" value="2" data-act="party-input" data-field="big" enterkeyhint="done"><em>명</em></span>
+            </div>
+            <div class="party-person">
+              <label class="party-person__label" for="party-normal">성인 보통</label>
+              <span class="party-money"><input class="party-input party-input--num" id="party-normal" type="number" inputmode="numeric" min="0" max="20" step="1" value="2" data-act="party-input" data-field="normal" enterkeyhint="done"><em>명</em></span>
+            </div>
+            <div class="party-person">
+              <label class="party-person__label" for="party-small">소식가·어린이</label>
+              <span class="party-money"><input class="party-input party-input--num" id="party-small" type="number" inputmode="numeric" min="0" max="20" step="1" value="0" data-act="party-input" data-field="small" enterkeyhint="done"><em>명</em></span>
+            </div>
+          </div>
+          <p class="party-people__hint">잘 먹는 성인 1.3명 · 보통 1.0명 · 소식가·어린이 0.6명으로 환산해 계산해요.</p>
+          <hr class="party-divider">
+          <div class="party-row">
+            <label class="party-row__label" for="party-price" id="party-price-label">치킨 1마리 단가</label>
+            <div class="party-row__ctrl">
+              <span class="party-money"><input class="party-input" id="party-price" type="number" inputmode="numeric" min="500" max="300000" step="500" value="23000" data-act="party-input" data-field="price" enterkeyhint="done"><em>원</em></span>
+              <small class="party-row__hint" id="party-price-hint">기본 23,000원</small>
+            </div>
+          </div>
+          <div class="party-row">
+            <label class="party-row__label" for="party-budget">1인당 예상 예산</label>
+            <div class="party-row__ctrl">
+              <span class="party-money"><input class="party-input" id="party-budget" type="number" inputmode="numeric" min="0" max="1000000" step="1000" value="30000" data-act="party-input" data-field="budget" enterkeyhint="done"><em>원</em></span>
+              <small class="party-row__hint">모임 1인당 예산 (0원이면 예산 비교는 건너뜀)</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="party-result" aria-labelledby="party-result-title">
+          <h3 class="party-setup__title" id="party-result-title">권장 주문 수량</h3>
+          <div class="party-summary" id="party-summary" role="status" aria-live="polite"><!-- 계산 결과는 app.js가 그립니다 --></div>
+          <pre class="party-preview" id="party-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="party-links">
+            <button type="button" class="btn btn--primary btn--sm" id="party-copy" data-act="party-copy">📋 단톡방 공유 문구 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="party-settle" data-act="party-settle">🧾 N빵 정산 도우미로 →</button>
+          </div>
+        </section>
+        <p class="party-foot">권장 수량은 성인 보통 1명을 1.0명분으로 보고, 음식 종류별 1주문 단위가 몇 명분인지로 계산한 참고값이에요. 실제 식사량·메뉴·배달 앱 가격에 따라 달라질 수 있고, 술·음료 값과 배달비는 빠져 있어요. 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
+      </div>
+
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
         <!-- AdSense Slot: 기록 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
         <span class="ad-slot__label">AD</span>
@@ -1463,6 +1556,16 @@
           <span class="step__num">13</span>
           <h3>카페·간식은 짝으로, 배달과 포장은 실결제로</h3>
           <p><strong>카페·간식</strong> 탭에서 상황(오후 당충전·야근·공부 간식·브런치·빵·시원한 음료·따뜻한 음료), 카페인 여부(전체·카페인·디카페인·논카페인), 예산(5천 원 이하·1만 원 이하·전체)을 고르면 어울리는 <strong>음료 + 디저트·간식 조합</strong>을 뽑아 줍니다. 결과 카드의 ‘다시 뽑기’·‘카톡 복사’·‘칼로리·당류 참고’와 ‘장보기 담기’·‘오늘 먹음’으로 이어지고요. <strong>배달 vs 포장</strong> 탭에서는 음식 가격·배달팁·최소주문 충족용 추가 메뉴·배달 쿠폰과 포장 할인(금액/%)·이동 시간·교통비·인원을 넣어 배달·포장 <strong>실제 최종 결제액</strong>, 1인당 단가, 차액과 주 2회·월 8회 기준 <strong>월·연 절약액</strong>을 바로 비교합니다. ‘1인분 가성비’와 ‘식비 절약 시뮬레이터’로 바로 넘어갈 수 있어요.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">14</span>
+          <h3>편의점 한 끼는 꿀조합으로</h3>
+          <p><strong>편의점 조합</strong> 탭에서 브랜드(전체·GS25·CU·세븐일레븐·이마트24), 목적(든든한 한 끼·가성비 5천 원 이하·다이어트·단백질·야식·해장·달달한 간식), 예산(5천 원 이하·7천 원 이하·1만 원 이하·전체)을 고르면 편의점 메뉴 66종으로 만든 <strong>대표 조합 60가지</strong> 중 하나를 뽑아 줍니다. 결과 카드에는 조합 구성과 예상 총액, 총 칼로리·단백질, 1만 원까지 남는 금액과 한 줄 조합 팁이 나오고, ‘다시 뽑기’·‘카톡 복사’·‘장보기 담기’·‘오늘 먹음’으로 이어집니다.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">15</span>
+          <h3>모임 주문량과 더치페이는 숫자로</h3>
+          <p><strong>모임 주문</strong> 탭에서 음식 종류(치킨·피자·삼겹살·고기·회·해산물·족발·보쌈·중식·분식·떡볶이), 인원(성인 잘 먹는 편·성인 보통·소식가·어린이)과 식사 방식(식사 위주·술·안주 위주)을 고르면 <strong>딱 남지 않는 권장 주문 수량</strong>(예: 치킨 2마리 + 사이드 1개, 피자 L 1판 + 파스타/윙 1개, 고기 총 4.5인분 900g)과 <strong>1인당 분담금(더치페이)</strong>, 총 예상 주문 금액을 바로 계산합니다. ‘딱 남지 않게 / 여유 있게’ 팁과 ‘단톡방 공유 문구 복사’, ‘N빵 정산 도우미’까지 이어져요.</p>
         </li>
       </ol>
     </section>
@@ -1881,8 +1984,9 @@
 <script src="assets/shopping-data.js?v=1"></script>
 <script src="assets/anju-data.js?v=1"></script>
 <script src="assets/cafe-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=30"></script>
-<script src="assets/app.js?v=34"></script>
+<script src="assets/cvs-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=31"></script>
+<script src="assets/app.js?v=35"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');
