@@ -4974,6 +4974,251 @@
     return lines.join("\n");
   }
 
+  /* ---------- 집밥 vs 외식·배달 비용·시간 손익 비교기 (homevs 모드) ----------
+     HOME_DATA의 대표 메뉴 14종 프리셋(1인 외식비·집밥 재료비·조리·설거지 시간)과
+     인원(1~6명)·외식 총액·재료비·소요 시간·시급을 받아 순수 금액 차이, 시간 가치,
+     체감 손익 판정(오늘은 집밥 추천 / 오늘은 시켜 먹는 게 이득), 주 2회(월 8회·연 96회)
+     집밥 전환 시 월·연 절약액을 계산합니다. */
+  function homeData() { return global.HOME_DATA || {}; }
+  function homeMenus() { return homeData().menus || []; }
+  function homeMenu(id) { return cvsBy(homeMenus(), id); }
+  var HOME_LIMITS = {
+    people: { min: 1, max: 6 },
+    out: { min: 0, max: 1000000 },
+    grocery: { min: 0, max: 1000000 },
+    minutes: { min: 0, max: 720 },
+    hourly: { min: 0, max: 200000 }
+  };
+  var HOME_FIELDS = ["people", "out", "grocery", "minutes", "hourly"];
+  var HOME_MONTH_COUNT = 8;   /* 주 2회 = 월 8회 */
+  var HOME_YEAR_COUNT = 96;   /* 월 8회 × 12개월 */
+  var HOME_DEFAULTS = { menu: "kimchi-jjigae", people: 2 };
+
+  function homeParse(raw) {
+    if (typeof raw === "number") return isFinite(raw) ? Math.round(raw) : NaN;
+    var s = String(raw == null ? "" : raw).trim();
+    if (!s) return NaN;
+    var neg = s.charAt(0) === "-";
+    var digits = s.replace(/[^0-9]/g, "");
+    if (!digits) return NaN;
+    var n = parseInt(digits, 10);
+    return neg ? -n : n;
+  }
+
+  function homePeople(raw) {
+    var n = homeParse(raw);
+    if (isNaN(n)) n = HOME_DEFAULTS.people;
+    if (n < HOME_LIMITS.people.min) n = HOME_LIMITS.people.min;
+    if (n > HOME_LIMITS.people.max) n = HOME_LIMITS.people.max;
+    return n;
+  }
+
+  /* 메뉴 프리셋 + 인원 → 입력칸 기본값 (외식 총액·재료비는 1인 기준 × 인원) */
+  function homeDefaults(menuId, people) {
+    var n = homePeople(people);
+    var preset = homeMenu(menuId);
+    var custom = homeData().custom || { out: 15000, grocery: 6000, minutes: 40 };
+    var wage = homeData().minWage;
+    if (!(typeof wage === "number" && isFinite(wage))) wage = 10320;
+    if (!preset) {
+      return {
+        menu: "custom", customName: "", people: n,
+        out: custom.out * n, grocery: custom.grocery * n, minutes: custom.minutes, hourly: wage
+      };
+    }
+    return {
+      menu: preset.id, customName: "", people: n,
+      out: preset.out * n, grocery: preset.grocery * n, minutes: preset.minutes, hourly: wage
+    };
+  }
+
+  function homeNormalize(opts) {
+    var o = opts || {};
+    var menuId = o.menu === "custom" ? "custom" : (homeMenu(o.menu) ? o.menu : HOME_DEFAULTS.menu);
+    var people = homePeople(o.people);
+    var def = homeDefaults(menuId, people);
+    var out = {
+      menu: menuId,
+      customName: String(o.customName == null ? "" : o.customName).replace(/\s+/g, " ").trim().slice(0, 24),
+      people: people
+    };
+    HOME_FIELDS.forEach(function (k) {
+      if (k === "people") return;
+      var n = homeParse(o[k]);
+      if (isNaN(n)) n = def[k];
+      var lim = HOME_LIMITS[k];
+      if (n < lim.min) n = lim.min;
+      if (n > lim.max) n = lim.max;
+      out[k] = n;
+    });
+    return out;
+  }
+
+  /* 한 칸을 바꿀 때: 비운 칸은 이전 값을 유지하고 범위 안으로 맞춥니다. */
+  function homeClampField(field, raw, base) {
+    if (HOME_FIELDS.indexOf(field) === -1) return homeNormalize(base);
+    var cur = homeNormalize(base);
+    var lim = HOME_LIMITS[field];
+    var n = homeParse(raw);
+    if (isNaN(n)) return cur;
+    if (n < lim.min) n = lim.min;
+    if (n > lim.max) n = lim.max;
+    cur[field] = n;
+    return cur;
+  }
+
+  function homeCalc(opts) {
+    var i = homeNormalize(opts);
+    var preset = homeMenu(i.menu);
+    var name = i.menu === "custom" ? (i.customName || "직접 입력 메뉴") : preset.name;
+    var emoji = i.menu === "custom" ? "🍽️" : (preset.emoji || "🍽️");
+    var timeValue = Math.round(i.minutes * i.hourly / 60);
+    var pureDiff = i.out - i.grocery;              /* 양수면 집밥이 저렴 */
+    var absDiff = Math.abs(pureDiff);
+    var cheaper = pureDiff > 0 ? "home" : (pureDiff < 0 ? "out" : "same");
+    var feel = pureDiff - timeValue;               /* 양수면 시간 가치까지 넣어도 집밥이 이득 */
+    var verdict = feel > 0 ? "home" : "out";
+    var headline = verdict === "home" ? "오늘은 집밥 추천" : "오늘은 시켜 먹는 게 이득";
+    var monthlySaving = Math.max(0, pureDiff) * HOME_MONTH_COUNT;
+    var yearlySaving = monthlySaving * 12;
+    var monthlyFeel = feel * HOME_MONTH_COUNT;
+    var yearlyFeel = feel * HOME_YEAR_COUNT;
+    return {
+      input: i, preset: preset || null,
+      name: name, emoji: emoji, people: i.people,
+      timeValue: timeValue,
+      pureDiff: pureDiff, absDiff: absDiff, cheaper: cheaper, same: pureDiff === 0,
+      feel: feel, verdict: verdict, headline: headline,
+      perPerson: {
+        out: Math.round(i.out / i.people),
+        grocery: Math.round(i.grocery / i.people),
+        diff: Math.round(absDiff / i.people)
+      },
+      monthCount: HOME_MONTH_COUNT, yearCount: HOME_YEAR_COUNT,
+      monthlySaving: monthlySaving, yearlySaving: yearlySaving,
+      monthlyFeel: monthlyFeel, yearlyFeel: yearlyFeel
+    };
+  }
+
+  function homeSignedMoney(n) {
+    return (n < 0 ? "−" : (n > 0 ? "+" : "")) + comma(Math.abs(n)) + "원";
+  }
+
+  function homeText(calc, url) {
+    if (!calc) return "";
+    var i = calc.input;
+    var lines = ["🍚 푸드픽 집밥 vs 외식 비교 — " + calc.name + " · " + i.people + "명", ""];
+    lines.push("• 외식·배달 예상 " + comma(i.out) + "원 · 집밥 재료비 " + comma(i.grocery) + "원");
+    if (calc.pureDiff > 0) {
+      lines.push("• 순수 금액: 집밥이 " + comma(calc.pureDiff) + "원 저렴" +
+        (i.people > 1 ? " (1인 " + comma(calc.perPerson.diff) + "원)" : ""));
+    } else if (calc.pureDiff < 0) {
+      lines.push("• 순수 금액: 외식이 " + comma(calc.absDiff) + "원 저렴" +
+        (i.people > 1 ? " (1인 " + comma(calc.perPerson.diff) + "원)" : ""));
+    } else {
+      lines.push("• 순수 금액: 집밥과 외식이 같아요 (" + comma(i.out) + "원)");
+    }
+    lines.push("• 시간 가치: 조리·설거지 " + i.minutes + "분 × 시급 " + comma(i.hourly) + "원 = " + comma(calc.timeValue) + "원");
+    lines.push("• 체감 손익: " + homeSignedMoney(calc.feel) + " → " + calc.headline);
+    if (calc.monthlySaving > 0) {
+      lines.push("• 주 2회(월 8회) 집밥 전환 시 월 " + comma(calc.monthlySaving) + "원 · 연 " + comma(calc.yearlySaving) + "원 절약");
+      if (calc.monthlyFeel > 0) {
+        lines.push("• 시간 가치까지 반영하면 월 " + homeSignedMoney(calc.monthlyFeel) + " · 연 " + homeSignedMoney(calc.yearlyFeel) + " 체감 절약");
+      } else {
+        lines.push("• 시간 가치까지 반영하면 월 " + homeSignedMoney(calc.monthlyFeel) + " (체감 절약은 없어요)");
+      }
+    } else {
+      lines.push("• 주 2회(월 8회) 집밥 전환 시 절약액 없음 (집밥 재료비가 외식보다 비싸요)");
+    }
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* ---------- 알레르기·식성 맞춤 안심 외식 메뉴 추천 (safe 모드) ----------
+     SAFE_DATA의 제한 조건 8종(다중 선택)·식사 상황 4종으로 dishes 61종 중
+     고른 제한을 모두 만족하고 상황에 맞는 안전 메뉴를 뽑습니다. */
+  var SAFE_CONTAINS = ["dairy", "crustacean", "nut", "gluten", "pork", "seafood", "spicy", "meat"];
+  function safeData() { return global.SAFE_DATA || {}; }
+  function safeRestrictions() { return safeData().restrictions || []; }
+  function safeSituations() { return safeData().situations || []; }
+  function safeDishes() { return safeData().dishes || []; }
+  function safeRestriction(id) { return cvsBy(safeRestrictions(), id); }
+  function safeSituation(id) { return cvsBy(safeSituations(), id); }
+  function safeDishById(id) { return cvsBy(safeDishes(), id); }
+
+  function safeNormalize(opts) {
+    var o = opts || {};
+    var situations = safeSituations();
+    var sit = safeSituation(o.situation) ? o.situation : (situations[0] ? situations[0].id : "lunch");
+    var picked = {};
+    (Array.isArray(o.restr) ? o.restr : []).forEach(function (id) {
+      if (safeRestriction(id)) picked[id] = 1;
+    });
+    var restr = safeRestrictions().map(function (r) { return r.id; }).filter(function (id) { return picked[id]; });
+    return { situation: sit, restr: restr };
+  }
+
+  /* 한 제한 조건에 대해 이 메뉴가 안전한지 (veg 는 고기·돼지고기·해산물이 없어야 함) */
+  function safeDishOk(dish, restrictionId) {
+    if (!dish) return false;
+    var c = dish.contains || [];
+    if (restrictionId === "veg") {
+      return c.indexOf("meat") === -1 && c.indexOf("pork") === -1 && c.indexOf("seafood") === -1;
+    }
+    return c.indexOf(restrictionId) === -1;
+  }
+
+  function safeDishMatches(dish, opts) {
+    if (!dish) return false;
+    var o = safeNormalize(opts);
+    if ((dish.sits || []).indexOf(o.situation) === -1) return false;
+    for (var i = 0; i < o.restr.length; i++) {
+      if (!safeDishOk(dish, o.restr[i])) return false;
+    }
+    return true;
+  }
+
+  function safePool(opts) {
+    return safeDishes().filter(function (d) { return safeDishMatches(d, opts); });
+  }
+
+  function safePick(opts, rng, excludeId) {
+    var pool = safePool(opts);
+    if (!pool.length) return null;
+    var list = pool;
+    if (excludeId && pool.length > 1) {
+      list = pool.filter(function (d) { return d.id !== excludeId; });
+      if (!list.length) list = pool;
+    }
+    var r = typeof rng === "function" ? rng() : Math.random();
+    if (!(r >= 0 && r < 1)) r = 0;
+    var idx = Math.floor(r * list.length);
+    if (idx >= list.length) idx = list.length - 1;
+    if (idx < 0) idx = 0;
+    return list[idx];
+  }
+
+  function safeText(dish, opts, url) {
+    if (!dish) return "";
+    var o = safeNormalize(opts);
+    var sit = safeSituation(o.situation);
+    var labels = o.restr.map(function (id) { var r = safeRestriction(id); return r ? r.label : ""; }).filter(Boolean);
+    var lines = [
+      "🍽️ 푸드픽 안심 외식 추천 — " + dish.name + " (" + dish.place + ")",
+      "우리 이거 먹으면 다 괜찮대요!",
+      "",
+      "• 상황: " + (sit ? sit.label : "") + " · " + (labels.length ? "지킨 조건: " + labels.join(" · ") : "제한 조건 없음")
+    ];
+    lines.push("• 주문 팁: " + dish.tip);
+    if (o.restr.length) {
+      lines.push("• 주문 전 확인: " + o.restr.map(function (id) { var r = safeRestriction(id); return r ? r.check : ""; }).filter(Boolean).join(" "));
+    }
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   global.MenuPickerCore = {
     cvsBrands: cvsBrands,
     cvsPurposes: cvsPurposes,
@@ -5005,6 +5250,30 @@
     partyClampField: partyClampField,
     partyCalc: partyCalc,
     partyText: partyText,
+    homeMenus: homeMenus,
+    homeMenu: homeMenu,
+    homeDefaults: homeDefaults,
+    homeNormalize: homeNormalize,
+    homeClampField: homeClampField,
+    homeCalc: homeCalc,
+    homeText: homeText,
+    HOME_LIMITS: HOME_LIMITS,
+    HOME_DEFAULTS: HOME_DEFAULTS,
+    HOME_MONTH_COUNT: HOME_MONTH_COUNT,
+    HOME_YEAR_COUNT: HOME_YEAR_COUNT,
+    safeRestrictions: safeRestrictions,
+    safeSituations: safeSituations,
+    safeDishes: safeDishes,
+    safeRestriction: safeRestriction,
+    safeSituation: safeSituation,
+    safeDishById: safeDishById,
+    safeNormalize: safeNormalize,
+    safeDishOk: safeDishOk,
+    safeDishMatches: safeDishMatches,
+    safePool: safePool,
+    safePick: safePick,
+    safeText: safeText,
+    SAFE_CONTAINS: SAFE_CONTAINS,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,

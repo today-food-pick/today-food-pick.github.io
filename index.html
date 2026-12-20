@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=40">
+<link rel="stylesheet" href="assets/style.css?v=41">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -468,6 +468,8 @@
           <button type="button" class="quick-chip" id="quick-delivery" data-act="quick-mode" data-app="delivery" aria-pressed="false">배달 vs 포장</button>
           <button type="button" class="quick-chip" id="quick-cvs" data-act="quick-mode" data-app="cvs" aria-pressed="false">편의점 조합</button>
           <button type="button" class="quick-chip" id="quick-party" data-act="quick-mode" data-app="party" aria-pressed="false">모임 주문</button>
+          <button type="button" class="quick-chip" id="quick-homevs" data-act="quick-mode" data-app="homevs" aria-pressed="false">집밥 vs 외식</button>
+          <button type="button" class="quick-chip" id="quick-safe" data-act="quick-mode" data-app="safe" aria-pressed="false">안심 외식</button>
           <span class="quick-bar__sep" aria-hidden="true"></span>
           <button type="button" class="quick-chip" id="quick-course" data-act="quick-jump" data-target="course-bar">회식 풀코스</button>
           <button type="button" class="quick-chip" id="quick-vote" data-act="quick-jump" data-target="vote-link-bar">단톡방 투표</button>
@@ -600,6 +602,10 @@
                 aria-selected="false" data-act="app-mode" data-app="cvs">편의점 조합</button>
         <button type="button" class="app-switch__btn" id="app-switch-party" role="tab"
                 aria-selected="false" data-act="app-mode" data-app="party">모임 주문</button>
+        <button type="button" class="app-switch__btn" id="app-switch-homevs" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="homevs">집밥 vs 외식</button>
+        <button type="button" class="app-switch__btn" id="app-switch-safe" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="safe">안심 외식</button>
       </div>
 
       <!-- 식단 제한·알레르기 필터 (메뉴 뽑기·주간 식단·상황별 추천·칼로리 사전에 공통 적용) -->
@@ -1477,6 +1483,95 @@
         <p class="party-foot">권장 수량은 성인 보통 1명을 1.0명분으로 보고, 음식 종류별 1주문 단위가 몇 명분인지로 계산한 참고값이에요. 실제 식사량·메뉴·배달 앱 가격에 따라 달라질 수 있고, 술·음료 값과 배달비는 빠져 있어요. 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
       </div>
 
+      <!-- 집밥 vs 외식·배달 비용·시간 손익 비교기 (열일곱 번째 모드) -->
+      <div class="homevs-pane" id="homevs-pane" hidden>
+        <p class="brand-pane__lead">대표 메뉴와 인원, 외식비·재료비·조리 시간, 내 시급을 넣으면 <strong>순수 금액 차이</strong>와 <strong>시간 가치까지 반영한 체감 손익</strong>을 바로 계산해 드려요. 월 8회 집밥 전환 시 절약액까지.</p>
+
+        <section class="hm-setup" aria-labelledby="hm-setup-title">
+          <h3 class="hm-setup__title" id="hm-setup-title">대표 메뉴 · 조건 입력</h3>
+          <div class="hm-opt">
+            <span class="hm-opt__label" id="hm-menu-label">대표 메뉴</span>
+            <div class="hm-chips" id="hm-menu" role="group" aria-labelledby="hm-menu-label"><!-- 메뉴 프리셋 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="hm-custom-wrap" id="hm-custom-wrap" hidden>
+            <label class="hm-opt__label" for="hm-custom">메뉴 이름</label>
+            <input class="hm-input hm-input--text" id="hm-custom" type="text" maxlength="24" placeholder="예: 부대찌개" autocomplete="off" data-act="hm-custom" enterkeyhint="done">
+          </div>
+          <hr class="hm-divider">
+          <div class="hm-row">
+            <label class="hm-row__label" for="hm-people">인원</label>
+            <div class="hm-row__ctrl">
+              <span class="hm-money"><input class="hm-input hm-input--num" id="hm-people" type="number" inputmode="numeric" min="1" max="6" step="1" value="2" data-act="hm-input" data-field="people" enterkeyhint="done"><em>명</em></span>
+              <small class="hm-row__hint">1~6명 — 메뉴를 바꾸면 인원에 맞춘 기본값이 채워져요</small>
+            </div>
+          </div>
+          <div class="hm-row">
+            <label class="hm-row__label" for="hm-out">외식·배달<br>예상 총액</label>
+            <div class="hm-row__ctrl">
+              <span class="hm-money"><input class="hm-input" id="hm-out" type="number" inputmode="numeric" min="0" max="1000000" step="1000" value="20000" data-act="hm-input" data-field="out" enterkeyhint="done"><em>원</em></span>
+              <small class="hm-row__hint">배달비·포장비를 포함한 전체 예상 금액</small>
+            </div>
+          </div>
+          <div class="hm-row">
+            <label class="hm-row__label" for="hm-grocery">집밥 장보기<br>재료비</label>
+            <div class="hm-row__ctrl">
+              <span class="hm-money"><input class="hm-input" id="hm-grocery" type="number" inputmode="numeric" min="0" max="1000000" step="500" value="8400" data-act="hm-input" data-field="grocery" enterkeyhint="done"><em>원</em></span>
+              <small class="hm-row__hint">이 메뉴를 만들기 위해 사는 재료비 전체</small>
+            </div>
+          </div>
+          <div class="hm-row">
+            <label class="hm-row__label" for="hm-minutes">조리·설거지<br>소요 시간</label>
+            <div class="hm-row__ctrl">
+              <span class="hm-money"><input class="hm-input" id="hm-minutes" type="number" inputmode="numeric" min="0" max="720" step="5" value="40" data-act="hm-input" data-field="minutes" enterkeyhint="done"><em>분</em></span>
+              <small class="hm-row__hint">장보기·정리는 빼고 요리부터 설거지까지</small>
+            </div>
+          </div>
+          <div class="hm-row">
+            <label class="hm-row__label" for="hm-hourly">내 시간 가치<br>(시급)</label>
+            <div class="hm-row__ctrl">
+              <span class="hm-money"><input class="hm-input" id="hm-hourly" type="number" inputmode="numeric" min="0" max="200000" step="100" value="10320" data-act="hm-input" data-field="hourly" enterkeyhint="done"><em>원</em></span>
+              <small class="hm-row__hint">기본은 2026년 최저시급 10,320원 — 내 시급으로 바꿔 보세요</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="hm-result" aria-labelledby="hm-result-title">
+          <h3 class="hm-setup__title" id="hm-result-title">체감 손익 결과</h3>
+          <div class="hm-summary" id="hm-summary" role="status" aria-live="polite"><!-- 계산 결과는 app.js가 그립니다 --></div>
+          <pre class="hm-preview" id="hm-preview" aria-label="복사할 문구"></pre>
+          <div class="hm-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="hm-copy" data-act="hm-copy">📋 카톡 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="hm-shop" data-act="hm-shop">🛒 장보기 담기</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="hm-saving" data-act="hm-saving">🍚 식비 절약 시뮬레이터로 →</button>
+          </div>
+        </section>
+        <p class="hm-foot">기본값은 2026년 서울·수도권 기준의 대략적인 1인 외식비·재료비와 조리·설거지 시간이고, 인원에 맞춰 채운 뒤 직접 고칠 수 있어요. 체감 손익 = (외식·배달 예상 총액 − 집밥 재료비) − (조리·설거지 시간 × 시급). 월·연 절약액은 주 2회(월 8회·연 96회) 집밥으로 바꿨을 때의 금액 기준이며 실제 가격·시간은 달라질 수 있어요. 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
+      </div>
+
+      <!-- 알레르기·식성 맞춤 안심 외식 메뉴 추천 (열여덟 번째 모드) -->
+      <div class="safe-pane" id="safe-pane" hidden>
+        <p class="brand-pane__lead">동행인의 제한 조건을 여러 개 고르면 <strong>모든 조건을 동시에 만족하는 안전 외식 메뉴</strong>를 골라 드려요. 주문할 때 꼭 물어볼 팁과 단톡방 공유 문구까지.</p>
+
+        <section class="safe-setup" aria-labelledby="sf-setup-title">
+          <h3 class="sf-setup__title" id="sf-setup-title">제한 조건 · 식사 상황 고르기</h3>
+          <div class="sf-opt">
+            <span class="sf-opt__label" id="sf-restr-label">제한 조건<br>(여러 개 선택)</span>
+            <div class="sf-chips" id="sf-restr" role="group" aria-labelledby="sf-restr-label"><!-- 제한 조건 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="sf-opt">
+            <span class="sf-opt__label" id="sf-sit-label">식사 상황</span>
+            <div class="sf-chips" id="sf-sit" role="group" aria-labelledby="sf-sit-label"><!-- 식사 상황 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="sf-actions-bar">
+            <button type="button" class="btn btn--primary" id="sf-draw-btn" data-act="sf-draw">안심 외식 메뉴 뽑기</button>
+          </div>
+          <p class="sf-count" id="sf-count" role="status" aria-live="polite"></p>
+        </section>
+
+        <div class="sf-slot" id="sf-slot" hidden></div>
+        <p class="safe-foot">안전 판정은 일반적인 조리법과 재료를 기준으로 한 참고 정보예요. 매장·조리법·제품에 따라 같은 메뉴도 달라질 수 있으니, 알레르기가 심하면 주문 전에 매장에 꼭 한 번 더 확인하세요. 이 추천은 의학적 조언이 아니며, 입력값은 이 브라우저에 저장되지 않습니다.</p>
+      </div>
+
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
         <!-- AdSense Slot: 기록 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
         <span class="ad-slot__label">AD</span>
@@ -1566,6 +1661,16 @@
           <span class="step__num">15</span>
           <h3>모임 주문량과 더치페이는 숫자로</h3>
           <p><strong>모임 주문</strong> 탭에서 음식 종류(치킨·피자·삼겹살·고기·회·해산물·족발·보쌈·중식·분식·떡볶이), 인원(성인 잘 먹는 편·성인 보통·소식가·어린이)과 식사 방식(식사 위주·술·안주 위주)을 고르면 <strong>딱 남지 않는 권장 주문 수량</strong>(예: 치킨 2마리 + 사이드 1개, 피자 L 1판 + 파스타/윙 1개, 고기 총 4.5인분 900g)과 <strong>1인당 분담금(더치페이)</strong>, 총 예상 주문 금액을 바로 계산합니다. ‘딱 남지 않게 / 여유 있게’ 팁과 ‘단톡방 공유 문구 복사’, ‘N빵 정산 도우미’까지 이어져요.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">16</span>
+          <h3>집밥이 정말 이득인지 시간까지 따져서</h3>
+          <p><strong>집밥 vs 외식</strong> 탭에서 대표 메뉴(김치찌개·제육볶음·파스타·카레라이스·비빔밥·삼겹살·샐러드·떡볶이 등 14종)나 직접 입력 메뉴를 고르고, 인원·외식 예상 총액·집밥 재료비·조리·설거지 시간·내 시급을 넣으면 <strong>순수 금액 차이</strong>와 <strong>시간 가치까지 반영한 체감 손익</strong>을 바로 보여 줍니다. 결과가 ‘오늘은 집밥 추천’이면 주 2회(월 8회) 전환 시 월·연 절약액을 확인하고 ‘카톡 복사’·‘장보기 담기’·‘식비 절약 시뮬레이터’로 이어가세요.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">17</span>
+          <h3>동행인 알레르기·식성까지 챙겨 외식할 때</h3>
+          <p><strong>안심 외식</strong> 탭에서 유당불내증·우유 제외, 갑각류, 견과류, 밀가루·글루텐 최소화, 돼지고기, 해산물, 매운맛, 채식 위주 중 해당하는 제한 조건을 여러 개 고르고 식사 상황(점심·저녁·회식·가족모임)을 고르면, 고른 제한을 <strong>모두 만족하는 안전 메뉴와 식당 카테고리</strong>를 뽑아 줍니다. 주문 팁과 꼭 확인할 사항을 보고 ‘🔄 다른 안전 메뉴 뽑기’·‘📋 단톡방 공유 복사’로 공유하세요.</p>
         </li>
       </ol>
     </section>
@@ -1985,8 +2090,10 @@
 <script src="assets/anju-data.js?v=1"></script>
 <script src="assets/cafe-data.js?v=1"></script>
 <script src="assets/cvs-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=31"></script>
-<script src="assets/app.js?v=35"></script>
+<script src="assets/home-data.js?v=1"></script>
+<script src="assets/safe-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=32"></script>
+<script src="assets/app.js?v=36"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');

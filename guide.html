@@ -28,7 +28,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=40">
+<link rel="stylesheet" href="assets/style.css?v=41">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -163,6 +163,7 @@
         <li><a href="#meal-anju">내 식사 달력·회식·안주</a></li>
         <li><a href="#cafe-delivery">카페·간식 뽑기·배달 vs 포장<br>비교</a></li>
         <li><a href="#cvs-party">편의점 꿀조합·모임 주문량<br>계산기</a></li>
+        <li><a href="#homevs-safe">집밥 vs 외식·안심 외식</a></li>
         <li><a href="#guide-faq">가이드 FAQ</a></li>
       </ul>
     </nav>
@@ -938,11 +939,51 @@
       </div>
     </section>
 
-    <!-- ===================== 17. 가이드 FAQ ===================== -->
+    <!-- ===================== 17. 집밥 vs 외식 · 안심 외식 ===================== -->
+    <section class="section" id="homevs-safe" aria-labelledby="homevs-safe-title">
+      <div class="card prose">
+        <h2 id="homevs-safe-title">17. 집밥 vs 외식 손익 비교와 알레르기·식성 맞춤 안심 외식</h2>
+        <p>
+          집밥을 해 먹는 게 돈으로는 이득인데 설거지까지 하면 시간이 아깝다면 <strong>집밥 vs 외식</strong> 탭을 쓰세요.
+          대표 메뉴(<strong>김치찌개 · 된장찌개 · 제육볶음 · 파스타 · 카레라이스 · 비빔밥 · 삼겹살 · 샐러드 · 떡볶이 · 부대찌개 · 오므라이스 · 스테이크덮밥 · 닭가슴살 샐러드 · 우동</strong> 14종)나 직접 입력 메뉴를 고르고,
+          인원(1~6명)·외식·배달 예상 총액·집밥 장보기 재료비·조리·설거지 소요 시간·내 시간 가치(시급)를 넣으면 바로 계산해 줍니다.
+        </p>
+        <ul>
+          <li><strong>순수 금액 차이</strong> — 외식·배달 예상 총액에서 집밥 재료비를 뺀 금액입니다. 양수면 집밥이 그만큼 저렴해요.</li>
+          <li><strong>시간 가치와 체감 손익</strong> — 조리·설거지 시간(분) × 시급 ÷ 60을 시간 가치로 환산해, 순수 금액 차이에서 빼고 <strong>‘오늘은 집밥 추천’ / ‘오늘은 시켜 먹는 게 이득’</strong>을 판정합니다. 시급 기본값은 2026년 최저시급 <strong>10,320원</strong>이고 직접 바꿀 수 있어요.</li>
+          <li><strong>월 8회 집밥 전환</strong> — 주 2회(월 8회·연 96회) 기준으로 바꿨을 때의 월·연 절약액을 보여 줍니다. 시간 가치까지 반영한 체감 절약액도 함께 계산해요.</li>
+          <li><strong>이어서 쓰기</strong> — ‘카톡 복사’로 결과를 공유하고, ‘장보기 담기’는 프리셋 메뉴의 핵심 재료를 장보기 체크리스트에 합산(직접 입력 메뉴는 직접 추가 재료로), ‘식비 절약 시뮬레이터’는 주 2회·1회 비용·집밥 1끼 재료비를 채워 월·연 절약 목표로 이어 줍니다.</li>
+        </ul>
+        <h3>알레르기·식성 맞춤 안심 외식</h3>
+        <p>
+          동행인마다 못 먹는 것이 다를 때는 <strong>안심 외식</strong> 탭을 쓰세요.
+          제한 조건(<strong>유당불내증·우유 제외 · 갑각류 제외 · 견과류 제외 · 밀가루·글루텐 최소화 · 돼지고기 제외 · 해산물 제외 · 매운맛 못 먹음 · 채식 위주</strong>)을 여러 개 고르고
+          식사 상황(<strong>점심 · 저녁 · 회식 · 가족모임</strong>)을 고르면, 고른 조건을 <strong>모두 만족하는</strong> 안전 외식 메뉴와 식당 카테고리를 뽑아 줍니다.
+        </p>
+        <ul>
+          <li><strong>모두 통과한 메뉴만</strong> — 안심 외식 데이터 61종의 들어 있는 재료를 기준으로, 고른 제한 조건 중 하나라도 걸리는 메뉴는 후보에서 빠집니다. ‘채식 위주’는 고기·돼지고기·해산물이 모두 없는 메뉴만 해당해요.</li>
+          <li><strong>주문 팁과 확인 사항</strong> — 메뉴마다 주문할 때 꼭 물어볼 점(예: 육수에 멸치·새우젓이 들어가는지, 소스에 밀가루·버터가 있는지)과 선택한 제한 조건별 확인 사항을 함께 보여 줍니다.</li>
+          <li><strong>다른 메뉴·공유</strong> — ‘🔄 다른 안전 메뉴 뽑기’로 직전 메뉴를 피해 다시 뽑고, ‘📋 단톡방 공유 복사’로 “우리 이거 먹으면 다 괜찮대요!” 문구를 그대로 복사합니다.</li>
+        </ul>
+        <p>
+          안전 판정은 일반적인 조리법·재료를 기준으로 한 참고 정보이고 의학적 조언이 아닙니다. 가격·시간·조리법은 매장과 집밥 방식에 따라 달라질 수 있으니, 알레르기가 심하면 주문 전에 매장에 꼭 한 번 더 확인하세요. 두 모드의 입력값은 브라우저에 저장하지 않습니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 18. 가이드 FAQ ===================== -->
     <section class="section" id="guide-faq" aria-labelledby="guide-faq-title">
       <div class="card prose">
-        <h2 id="guide-faq-title">17. 가이드 자주 묻는 질문</h2>
+        <h2 id="guide-faq-title">18. 가이드 자주 묻는 질문</h2>
         <div class="faq">
+          <details>
+            <summary>집밥 vs 외식의 체감 손익은 어떻게 계산하나요?</summary>
+            <p class="faq-a">순수 금액 차이는 ‘외식·배달 예상 총액 − 집밥 장보기 재료비’이고, 시간 가치는 ‘조리·설거지 분 × 시급 ÷ 60’입니다. 체감 손익은 순수 금액 차이에서 시간 가치를 뺀 값으로, 양수면 ‘오늘은 집밥 추천’, 0 이하이면 ‘오늘은 시켜 먹는 게 이득’으로 안내합니다. 시급 기본값은 2026년 최저시급 10,320원이며 직접 바꿀 수 있어요.</p>
+          </details>
+          <details>
+            <summary>안심 외식 추천은 어떤 기준으로 안전을 판단하나요?</summary>
+            <p class="faq-a">안심 외식 데이터 61종마다 우유·갑각류·견과류·밀가루(글루텐)·돼지고기·해산물·매운맛·고기 들어 있는 것을 표시해 두고, 고른 제한 조건에 해당하는 재료가 하나라도 있으면 후보에서 뺍니다. ‘채식 위주’는 고기·돼지고기·해산물이 모두 없는 메뉴만 해당합니다. 매장·조리법에 따라 달라질 수 있으니 주문 전 매장 확인이 필요하고, 의학적 조언은 아닙니다.</p>
+          </details>
           <details>
             <summary>모임 주문량은 어떤 기준으로 계산하나요?</summary>
             <p class="faq-a">성인 보통을 1.0명분으로 두고 잘 먹는 성인은 1.3명분, 소식가·어린이는 0.6명분으로 환산합니다. 음식 종류별로 1주문 단위가 몇 명분인지(치킨 1마리 2.3명분, 피자 L 1판 3.1명분, 고기 1인분 200g은 식사 1.0명분·술·안주 시 0.85명분 등)를 정해 두고 반올림해 ‘딱 남지 않는’ 수량을 냅니다. 실제 식사량에 따라 다를 수 있으니 ‘여유 있게’ 팁을 참고하세요.</p>

@@ -136,6 +136,11 @@
     cvsText: "",
     pa: { food: "chicken", big: 2, normal: 2, small: 0, mode: "meal", price: 23000, budget: 30000 }, /* 모임 주문 */
     paText: "",
+    hm: { menu: "kimchi-jjigae", customName: "", people: 2, out: 20000, grocery: 8400, minutes: 40, hourly: 10320 }, /* 집밥 vs 외식 */
+    hmText: "",
+    sf: { situation: "lunch", restr: [] }, /* 안심 외식: 식사 상황·동행인 제한 조건 */
+    sfResult: null,
+    sfText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -4697,6 +4702,324 @@
     return res;
   }
 
+  /* ---------- 집밥 vs 외식·배달 비용·시간 손익 비교기 (homevs 모드) ----------
+     state.hm(메뉴·인원·외식 총액·재료비·시간·시급)을 Core.homeCalc가 바로 계산해
+     순수 금액 차이·시간 가치·체감 손익 판정·월 8회 절약액을 그리고,
+     카톡 복사·장보기 담기·식비 절약 시뮬레이터로 잇습니다. */
+  function hmNow() {
+    return Core.homeCalc(state.hm);
+  }
+
+  function hmChipsMarkup(act, list, current) {
+    var out = list.map(function (o) {
+      var on = o.id === current;
+      return '<button type="button" class="hm-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="' + act + '" data-value="' + esc(o.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        (o.emoji ? '<span aria-hidden="true">' + esc(o.emoji) + "</span> " : "") + esc(o.name) + "</button>";
+    });
+    var customOn = current === "custom";
+    out.push('<button type="button" class="hm-chip' + (customOn ? " is-active" : "") + '"' +
+      ' data-act="' + act + '" data-value="custom" aria-pressed="' + (customOn ? "true" : "false") + '">✏️ 직접 입력</button>');
+    return out.join("");
+  }
+
+  function hmSummaryMarkup(calc) {
+    if (!calc) return "";
+    var won = function (n) { return Core.comma(n) + "원"; };
+    var i = calc.input;
+    var diffLine;
+    if (calc.pureDiff > 0) diffLine = "집밥이 " + won(calc.pureDiff) + " 저렴" + (i.people > 1 ? " (1인 " + won(calc.perPerson.diff) + ")" : "");
+    else if (calc.pureDiff < 0) diffLine = "외식이 " + won(calc.absDiff) + " 저렴" + (i.people > 1 ? " (1인 " + won(calc.perPerson.diff) + ")" : "");
+    else diffLine = "집밥과 외식이 같아요";
+    var feelSign = calc.feel > 0 ? "+" : (calc.feel < 0 ? "−" : "");
+    var feelStr = feelSign + won(Math.abs(calc.feel));
+    var savingHint;
+    if (calc.monthlySaving > 0) {
+      savingHint = "연 " + won(calc.yearlySaving) + " · " + (calc.monthlyFeel > 0
+        ? "시간 가치 반영 시 월 +" + won(calc.monthlyFeel)
+        : "시간 가치 반영 시 월 " + (calc.monthlyFeel < 0 ? "−" : "") + won(Math.abs(calc.monthlyFeel)));
+    } else {
+      savingHint = "집밥 재료비가 외식보다 비싸면 절약액은 0원이에요";
+    }
+    return '<div class="hm-verdict hm-verdict--' + esc(calc.verdict) + '">' +
+        '<span class="hm-verdict__kicker">' + esc(calc.emoji + " " + calc.name + " · " + i.people + "명") + '</span>' +
+        '<b class="hm-verdict__headline">' + esc(calc.headline) + '</b>' +
+        '<span class="hm-verdict__sub">체감 손익 ' + esc(feelStr) + ' · ' + esc(diffLine) + '</span>' +
+      '</div>' +
+      '<div class="hm-metrics">' +
+        '<div class="hm-metric hm-metric--main"><span class="hm-metric__label">순수 금액 차이</span>' +
+          '<p class="hm-metric__value">' + esc(diffLine) + '</p>' +
+          '<span class="hm-metric__hint">외식·배달 ' + esc(won(i.out)) + ' − 집밥 재료비 ' + esc(won(i.grocery)) + '</span></div>' +
+        '<div class="hm-metric"><span class="hm-metric__label">시간 가치</span>' +
+          '<p class="hm-metric__value">' + esc(won(calc.timeValue)) + '</p>' +
+          '<span class="hm-metric__hint">조리·설거지 ' + i.minutes + '분 × 시급 ' + esc(won(i.hourly)) + '</span></div>' +
+        '<div class="hm-metric hm-metric--feel"><span class="hm-metric__label">체감 손익 (시간 가치 반영)</span>' +
+          '<p class="hm-metric__value">' + esc(feelStr) + '</p>' +
+          '<span class="hm-metric__hint">' + (calc.feel > 0 ? "시간을 돈으로 쳐도 집밥이 이득이에요" : "아끼는 시간이 더 가치 있어요") + '</span></div>' +
+        '<div class="hm-metric hm-metric--saving"><span class="hm-metric__label">주 2회(월 8회) 집밥 전환</span>' +
+          '<p class="hm-metric__value">월 ' + esc(won(calc.monthlySaving)) + '</p>' +
+          '<span class="hm-metric__hint">' + esc(savingHint) + '</span></div>' +
+      '</div>' +
+      '<p class="hm-note">외식·배달 예상 <b>' + esc(won(i.out)) + '</b>, 집밥 재료비 <b>' + esc(won(i.grocery)) + '</b>, ' +
+        '조리·설거지 <b>' + i.minutes + '분</b>을 시급 <b>' + esc(won(i.hourly)) + '</b> 기준으로 환산했어요. ' +
+        '체감 손익 = 순수 금액 차이 − 시간 가치.</p>';
+  }
+
+  function renderHomevs() {
+    if (!$("homevs-pane")) return null;
+    html($("hm-menu"), hmChipsMarkup("hm-menu", Core.homeMenus(), state.hm.menu));
+    var isCustom = state.hm.menu === "custom";
+    show($("hm-custom-wrap"), isCustom);
+    [["hm-custom", "customName"], ["hm-people", "people"], ["hm-out", "out"],
+     ["hm-grocery", "grocery"], ["hm-minutes", "minutes"], ["hm-hourly", "hourly"]].forEach(function (p) {
+      var el = $(p[0]);
+      if (!el) return;
+      var focused = typeof document !== "undefined" && document.activeElement === el;
+      if (!focused && String(el.value) !== String(state.hm[p[1]])) el.value = state.hm[p[1]];
+    });
+    var calc = hmNow();
+    if ($("hm-summary")) html($("hm-summary"), hmSummaryMarkup(calc));
+    state.hmText = Core.homeText(calc, SITE_URL);
+    var prev = $("hm-preview");
+    if (prev) prev.textContent = state.hmText;
+    return calc;
+  }
+
+  function setHmMenu(id) {
+    if (id !== "custom" && !Core.homeMenu(id)) return false;
+    var people = state.hm.people;
+    var keepName = state.hm.customName || "";
+    if (id === "custom") {
+      state.hm = Core.homeNormalize({ menu: "custom", customName: keepName, people: people,
+        out: state.hm.out, grocery: state.hm.grocery, minutes: state.hm.minutes, hourly: state.hm.hourly });
+      renderHomevs();
+      return true;
+    }
+    var preset = Core.homeMenu(id);
+    state.hm = Core.homeNormalize({ menu: id, customName: keepName, people: people,
+      out: preset.out * people, grocery: preset.grocery * people, minutes: preset.minutes, hourly: state.hm.hourly });
+    renderHomevs();
+    toast(preset.name + " 기본값을 채웠어요 · " + Core.comma(preset.out * people) + "원 / " + Core.comma(preset.grocery * people) + "원 / " + preset.minutes + "분");
+    return true;
+  }
+
+  function setHmField(field, raw, el) {
+    if (!Core.HOME_LIMITS || !Core.HOME_LIMITS[field]) return false;
+    var next = Core.homeClampField(field, raw, state.hm);
+    var changed = false;
+    Object.keys(next).forEach(function (k) { if (next[k] !== state.hm[k]) changed = true; });
+    if (!changed) {
+      if (el && String(el.value) !== String(state.hm[field]) &&
+          (typeof document === "undefined" || document.activeElement !== el)) {
+        el.value = state.hm[field];
+      }
+      return false;
+    }
+    state.hm = next;
+    renderHomevs();
+    return true;
+  }
+
+  function setHmCustomName(raw) {
+    var name = Core.homeNormalize({ menu: "custom", customName: raw, people: state.hm.people,
+      out: state.hm.out, grocery: state.hm.grocery, minutes: state.hm.minutes, hourly: state.hm.hourly }).customName;
+    if (name === state.hm.customName) return false;
+    state.hm.customName = name;
+    renderHomevs();
+    return true;
+  }
+
+  function copyHm() {
+    var text = state.hmText || Core.homeText(hmNow(), SITE_URL);
+    copyToClipboard(text,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  /* 장보기: 프리셋은 기존 메뉴의 핵심 재료로 합산하고, 직접 입력 메뉴는 ‘직접 추가’ 재료로 담습니다. */
+  function hmToShop() {
+    var calc = hmNow();
+    if (calc.input.menu !== "custom") {
+      var preset = Core.homeMenu(calc.input.menu);
+      var found = preset && Core.findItemAnywhere(preset.shop.id);
+      if (found) {
+        var added = shopMenuAdd(found.item, found.category.id);
+        if (!added) { toast("이미 장보기 목록에 있는 메뉴예요"); return false; }
+        saveShopping();
+        renderShopping();
+        setAppMode("shopping");
+        revealAppSwitch();
+        toast(found.item.name + " 재료를 장보기 목록에 담았어요");
+        return true;
+      }
+    }
+    var label = Core.shoppingNormalizeCustom(calc.name);
+    if (!label) { toast("장보기 목록에 담을 메뉴 이름을 먼저 입력해 주세요"); return false; }
+    var exists = state.shopCustom.indexOf(label) > -1;
+    if (!exists) {
+      var entries = shopEntriesNow();
+      for (var i = 0; i < entries.length; i++) if (entries[i].label === label) exists = true;
+    }
+    if (exists) { toast("이미 장보기 목록에 있어요"); return false; }
+    state.shopCustom.push(label);
+    saveShopping();
+    renderShopping();
+    setAppMode("shopping");
+    revealAppSwitch();
+    toast(label + " 재료를 장보기 목록에 담았어요");
+    return true;
+  }
+
+  /* 식비 절약 시뮬레이터: 주 2회 전환, 1회 비용·집밥 1끼 재료비를 1인 기준으로 채웁니다. */
+  function hmToSaving() {
+    var calc = hmNow();
+    var perOut = Math.round(calc.input.out / calc.input.people);
+    var perHome = Math.round(calc.input.grocery / calc.input.people);
+    state.sav = Core.savingsClampField("deliveryFreq", "2", state.sav);
+    state.sav = Core.savingsClampField("deliverySwap", "2", state.sav);
+    state.sav = Core.savingsClampField("deliveryCost", String(perOut), state.sav);
+    state.sav = Core.savingsClampField("homeMealCost", String(perHome), state.sav);
+    saveSavings();
+    setAppMode("saving");
+    revealAppSwitch();
+    toast("식비 절약에 주 2회 · 1회 " + Core.comma(state.sav.deliveryCost) + "원을 채웠어요");
+    return state.sav;
+  }
+
+  /* ---------- 알레르기·식성 맞춤 안심 외식 추천 (safe 모드) ----------
+     SAFE_DATA의 제한 조건 8종(다중 선택)·식사 상황 4종으로 안전 메뉴를 뽑고
+     주문 팁·확인 사항·단톡방 공유 문구까지 보여 줍니다. */
+  function sfOptsNow() {
+    return { situation: state.sf.situation, restr: state.sf.restr.slice() };
+  }
+
+  function sfRestrMarkup(list, current) {
+    return list.map(function (o) {
+      var on = current.indexOf(o.id) > -1;
+      return '<button type="button" class="sf-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="sf-restr" data-value="' + esc(o.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span aria-hidden="true">' + esc(o.emoji) + "</span> " + esc(o.label) + "</button>";
+    }).join("");
+  }
+
+  function sfSitMarkup(list, current) {
+    return list.map(function (o) {
+      var on = o.id === current;
+      return '<button type="button" class="sf-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="sf-sit" data-value="' + esc(o.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span aria-hidden="true">' + esc(o.emoji) + "</span> " + esc(o.label) + "</button>";
+    }).join("");
+  }
+
+  function sfContainsLabel(id) {
+    var map = { dairy: "우유·유제품", crustacean: "갑각류", nut: "견과류", gluten: "밀가루·글루텐",
+      pork: "돼지고기", seafood: "해산물", spicy: "매운맛", meat: "고기" };
+    return map[id] || id;
+  }
+
+  function sfResultMarkup(dish) {
+    if (!dish) return "";
+    var o = Core.safeNormalize(sfOptsNow());
+    var sit = Core.safeSituation(o.situation);
+    var labels = o.restr.map(function (id) { var r = Core.safeRestriction(id); return r ? r.label : ""; }).filter(Boolean);
+    var badgeItems = labels.length
+      ? labels.map(function (label) { return '<li class="sf-safe__item">✓ ' + esc(label) + "</li>"; }).join("")
+      : '<li class="sf-safe__item">제한 조건 없음 · 전체 메뉴에서 뽑았어요</li>';
+    var checkItems = o.restr.map(function (id) {
+      var r = Core.safeRestriction(id);
+      return r ? '<li class="sf-check__item"><b>' + esc(r.short) + '</b> ' + esc(r.check) + "</li>" : "";
+    }).join("");
+    var contains = (dish.contains || []).map(sfContainsLabel);
+    return '<article class="sf-result" aria-live="polite">' +
+      '<p class="sf-result__kicker">' + esc((sit ? sit.emoji + " " + sit.label : "") + " · " + dish.place) + '</p>' +
+      '<h3 class="sf-result__name"><span aria-hidden="true">' + esc(dish.emoji) + "</span> " + esc(dish.name) + '</h3>' +
+      '<ul class="sf-safe" aria-label="통과한 제한 조건">' + badgeItems + '</ul>' +
+      '<p class="sf-tip"><b>🍽️ 주문 팁</b> ' + esc(dish.tip) + '</p>' +
+      (contains.length
+        ? '<p class="sf-contains">들어 있는 것: ' + esc(contains.join(" · ")) + " — 선택한 제한 조건과는 겹치지 않아요.</p>"
+        : '<p class="sf-contains">고른 제한 조건에 걸리는 재료가 없어요.</p>') +
+      (checkItems ? '<div class="sf-check"><p class="sf-check__title">주문 전 꼭 확인하세요</p><ul class="sf-check__list">' + checkItems + "</ul></div>" : "") +
+      '<pre class="sf-preview" aria-label="복사할 문구">' + esc(state.sfText) + '</pre>' +
+      '<div class="sf-actions">' +
+        '<button type="button" class="btn btn--primary btn--sm" data-act="sf-again">🔄 다른 안전 메뉴 뽑기</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="sf-copy">📋 단톡방 공유 복사</button>' +
+      '</div></article>';
+  }
+
+  function renderSafe() {
+    if (!$("safe-pane")) return null;
+    html($("sf-restr"), sfRestrMarkup(Core.safeRestrictions(), state.sf.restr));
+    html($("sf-sit"), sfSitMarkup(Core.safeSituations(), state.sf.situation));
+    var pool = Core.safePool(sfOptsNow());
+    var sit = Core.safeSituation(state.sf.situation);
+    var count = $("sf-count");
+    if (count) {
+      var picked = state.sf.restr.length;
+      count.textContent = pool.length
+        ? (sit ? sit.label + " · " : "") + (picked ? "제한 " + picked + "개 모두 통과하는 안전 메뉴 " : "전체 안전 메뉴 ") + pool.length + "가지"
+        : "이 조건을 모두 만족하는 메뉴가 없어요. 제한 조건을 조금 줄여 보세요.";
+      toggleClass(count, "is-error", !pool.length);
+    }
+    var slot = $("sf-slot");
+    if (!slot) return;
+    if (!state.sfResult) {
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    html(slot, sfResultMarkup(state.sfResult));
+    show(slot, true);
+  }
+
+  function setSfSituation(id) {
+    if (!Core.safeSituation(id)) return;
+    state.sf.situation = id;
+    state.sfResult = null;
+    state.sfText = "";
+    renderSafe();
+  }
+
+  function toggleSfRestr(id) {
+    if (!Core.safeRestriction(id)) return;
+    var list = state.sf.restr.slice();
+    var idx = list.indexOf(id);
+    if (idx > -1) list.splice(idx, 1); else list.push(id);
+    state.sf.restr = Core.safeNormalize({ situation: state.sf.situation, restr: list }).restr;
+    state.sfResult = null;
+    state.sfText = "";
+    renderSafe();
+  }
+
+  function drawSafe(avoidId) {
+    var opts = sfOptsNow();
+    var dish = Core.safePick(opts, Math.random, avoidId || null);
+    if (!dish) {
+      renderSafe();
+      toast("조건에 맞는 안전 메뉴를 찾지 못했어요. 제한 조건을 줄여 보세요");
+      return null;
+    }
+    state.sfResult = dish;
+    state.sfText = Core.safeText(dish, opts, SITE_URL);
+    renderSafe();
+    toast(dish.name + " 추천! 주문 팁을 확인하세요");
+    return dish;
+  }
+
+  function drawSafeAgain() {
+    var prevId = state.sfResult ? state.sfResult.id : null;
+    return drawSafe(prevId);
+  }
+
+  function copySafe() {
+    if (!state.sfText) {
+      toast("먼저 안전 외식 메뉴를 뽑아 주세요");
+      return;
+    }
+    copyToClipboard(state.sfText,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -4717,6 +5040,8 @@
     var isDelivery = state.appMode === "delivery";
     var isCvs = state.appMode === "cvs";
     var isParty = state.appMode === "party";
+    var isHomevs = state.appMode === "homevs";
+    var isSafe = state.appMode === "safe";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -4733,6 +5058,8 @@
     show($("delivery-pane"), isDelivery);
     show($("cvs-pane"), isCvs);
     show($("party-pane"), isParty);
+    show($("homevs-pane"), isHomevs);
+    show($("safe-pane"), isSafe);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -4752,6 +5079,8 @@
       { el: $("app-switch-delivery"), on: isDelivery },
       { el: $("app-switch-cvs"), on: isCvs },
       { el: $("app-switch-party"), on: isParty },
+      { el: $("app-switch-homevs"), on: isHomevs },
+      { el: $("app-switch-safe"), on: isSafe },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -4767,7 +5096,9 @@
       { el: $("quick-cafe"), on: isCafe },
       { el: $("quick-delivery"), on: isDelivery },
       { el: $("quick-cvs"), on: isCvs },
-      { el: $("quick-party"), on: isParty }
+      { el: $("quick-party"), on: isParty },
+      { el: $("quick-homevs"), on: isHomevs },
+      { el: $("quick-safe"), on: isSafe }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -4804,7 +5135,8 @@
       mode === "shopping" || mode === "saving" ||
       mode === "meals" || mode === "anju" ||
       mode === "cafe" || mode === "delivery" ||
-      mode === "cvs" || mode === "party") ? mode : "menu";
+      mode === "cvs" || mode === "party" ||
+      mode === "homevs" || mode === "safe") ? mode : "menu";
     renderAppMode();
     if (state.appMode === "brand") {
       renderBrand();
@@ -4839,6 +5171,10 @@
       renderCvs();
     } else if (state.appMode === "party") {
       renderParty();
+    } else if (state.appMode === "homevs") {
+      renderHomevs();
+    } else if (state.appMode === "safe") {
+      renderSafe();
     }
   }
 
@@ -5816,6 +6152,8 @@
     renderDelivery();
     renderCvs();
     renderParty();
+    renderHomevs();
+    renderSafe();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -6125,6 +6463,24 @@
       copyParty();
     } else if (act === "party-settle") {
       partyToSettle();
+    } else if (act === "hm-menu") {
+      setHmMenu(el.getAttribute("data-value"));
+    } else if (act === "hm-copy") {
+      copyHm();
+    } else if (act === "hm-shop") {
+      hmToShop();
+    } else if (act === "hm-saving") {
+      hmToSaving();
+    } else if (act === "sf-restr") {
+      toggleSfRestr(el.getAttribute("data-value"));
+    } else if (act === "sf-sit") {
+      setSfSituation(el.getAttribute("data-value"));
+    } else if (act === "sf-draw") {
+      drawSafe(null);
+    } else if (act === "sf-again") {
+      drawSafeAgain();
+    } else if (act === "sf-copy") {
+      copySafe();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -6223,6 +6579,8 @@
     else if (act === "save-input") setSavField(el.getAttribute("data-field"), el.value);
     else if (act === "dv-input") setDvField(el.getAttribute("data-field"), el.value, el);
     else if (act === "party-input") setPartyField(el.getAttribute("data-field"), el.value, el);
+    else if (act === "hm-input") setHmField(el.getAttribute("data-field"), el.value, el);
+    else if (act === "hm-custom") setHmCustomName(el.value);
     else if (act === "meal-add-date") setMealAddDate(el.value);
   }
 
@@ -6244,6 +6602,8 @@
     else if (act === "save-input") setSavField(event.target.getAttribute("data-field"), event.target.value);
     else if (act === "dv-input") setDvField(event.target.getAttribute("data-field"), event.target.value, event.target);
     else if (act === "party-input") setPartyField(event.target.getAttribute("data-field"), event.target.value, event.target);
+    else if (act === "hm-input") setHmField(event.target.getAttribute("data-field"), event.target.value, event.target);
+    else if (act === "hm-custom") setHmCustomName(event.target.value);
   }
 
   /* 사다리 출발 칸은 Enter·스페이스로도 태울 수 있게 */
@@ -6564,6 +6924,26 @@
     setPartyMode: setPartyMode,
     copyParty: copyParty,
     partyToSettle: partyToSettle,
+    renderHomevs: renderHomevs,
+    hmNow: hmNow,
+    hmChipsMarkup: hmChipsMarkup,
+    hmSummaryMarkup: hmSummaryMarkup,
+    setHmMenu: setHmMenu,
+    setHmField: setHmField,
+    setHmCustomName: setHmCustomName,
+    copyHm: copyHm,
+    hmToShop: hmToShop,
+    hmToSaving: hmToSaving,
+    renderSafe: renderSafe,
+    sfOptsNow: sfOptsNow,
+    sfRestrMarkup: sfRestrMarkup,
+    sfSitMarkup: sfSitMarkup,
+    sfResultMarkup: sfResultMarkup,
+    setSfSituation: setSfSituation,
+    toggleSfRestr: toggleSfRestr,
+    drawSafe: drawSafe,
+    drawSafeAgain: drawSafeAgain,
+    copySafe: copySafe,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,
