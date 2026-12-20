@@ -7632,6 +7632,8 @@
     renderSolo();
     renderLeftover();
     renderNight();
+    renderSpike();
+    renderOffice();
     renderLadder();
     renderRoulette();
     renderCourse();
