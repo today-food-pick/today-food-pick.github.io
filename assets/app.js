@@ -15,6 +15,8 @@
   var LS_FAVORITES = "menuPicker.favorites.v1";
   var LS_VOTE_CHOICE = "menuPicker.voteChoice.v1";
   var LS_DIET = "menuPicker.diet.v1";
+  var LS_SHOPPING = "menuPicker.shopping.v1";
+  var LS_SAVINGS = "menuPicker.savings.v1";
   var MAX_HISTORY = 12;
   var MAX_FAVORITES = 60;
   var photoCache = {};      /* 사진 경로 → 로드된 Image (결과 카드 PNG 저장시 재사용) */
@@ -105,6 +107,10 @@
     valPickId: null,
     valText: "",
     valShowAll: false,
+    shopMenus: [],          /* 장보기 담은 메뉴 [{id, name, emoji, category}] */
+    shopCustom: [],         /* 직접 추가한 재료 이름 */
+    shopOwned: [],          /* 보유 체크한 재료 id (직접 추가는 custom:이름) */
+    sav: { deliveryFreq: 4, deliveryCost: 15000, deliverySwap: 3, coffeeFreq: 5, coffeeCost: 4500, coffeeCut: 3, homeMealCost: 4000 },
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -657,6 +663,7 @@
             ? '<span class="saved-badge">✓ 기록에 저장됨</span>'
             : '<button type="button" class="btn btn--primary" data-act="confirm">이걸로 결정!</button>') +
           '<button type="button" class="btn btn--ate" data-act="ate" title="오늘 먹은 메뉴로 최근 이력에 기록">🍚 오늘 먹음</button>' +
+          '<button type="button" class="btn btn--ghost" data-act="shop-add-result" title="이 메뉴의 핵심 식재료를 장보기 체크리스트에 담기">🛒 장보기 담기</button>' +
           '<button type="button" class="btn btn--ghost" data-act="draw">다시 뽑기</button>' +
           '<button type="button" class="btn btn--card" data-act="save-card">결과 카드 저장</button>' +
           '<button type="button" class="btn btn--ghost btn--share" data-act="share">단톡방 공유하기</button>' +
@@ -1906,6 +1913,7 @@
         '<pre class="weekly-card__preview" id="weekly-preview" aria-label="복사할 문구">' + esc(state.weeklyText) + "</pre>" +
         '<div class="weekly-card__actions">' +
           '<button type="button" class="btn btn--primary btn--sm" data-act="weekly-copy">카톡·텍스트 복사</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="shop-add-weekly">🛒 장보기 체크리스트</button>' +
           '<button type="button" class="btn btn--ghost btn--sm" data-act="weekly-draw">전체 다시 짜기</button>' +
         "</div>" +
       "</section>"
@@ -3285,6 +3293,388 @@
       "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
   }
 
+  /* ---------- 집밥 장보기 체크리스트 (shopping 모드) ----------
+     메뉴 뽑기 결과·주간 식단표에서 담은 메뉴와 직접 추가한 재료를 합쳐
+     핵심 재료 체크리스트를 만듭니다. 보유 체크·담은 메뉴는 localStorage에 저장. */
+  function loadShopping() {
+    var raw = lsGet(LS_SHOPPING);
+    if (!raw) return;
+    try {
+      var saved = JSON.parse(raw);
+      if (!saved || typeof saved !== "object") return;
+      state.shopMenus = Core.shoppingNormalizeMenus(saved.menus);
+      state.shopCustom = Core.shoppingCleanCustom(saved.custom);
+      var owned = [];
+      (Array.isArray(saved.owned) ? saved.owned : []).forEach(function (id) {
+        var s = String(id == null ? "" : id);
+        if (s && owned.indexOf(s) === -1 && owned.length < 200) owned.push(s);
+      });
+      state.shopOwned = owned;
+    } catch (e) { /* 저장값이 깨졌으면 빈 목록으로 */ }
+  }
+
+  function saveShopping() {
+    lsSet(LS_SHOPPING, JSON.stringify({
+      menus: state.shopMenus.map(function (m) {
+        return { id: m.id, name: m.name, emoji: m.emoji, category: m.category };
+      }),
+      custom: state.shopCustom,
+      owned: state.shopOwned
+    }));
+  }
+
+  function shopEntriesNow() {
+    return Core.shoppingList(state.shopMenus, state.shopCustom);
+  }
+
+  function shopMenuChipMarkup(m) {
+    return '<span class="shop-menu-chip">' +
+      '<span class="shop-menu-chip__name">' + esc((m.emoji ? m.emoji + " " : "") + m.name) + "</span>" +
+      '<button type="button" class="shop-menu-chip__remove" data-act="shop-remove-menu" data-id="' + esc(m.id) + '"' +
+        ' aria-label="' + esc(m.name + " 장보기에서 빼기") + '">×</button>' +
+    "</span>";
+  }
+
+  function shopMenuOptionsMarkup() {
+    var out = [];
+    DATA.categories.forEach(function (cat) {
+      out.push('<optgroup label="' + esc(cat.label) + '">');
+      (cat.items || []).forEach(function (it) {
+        out.push('<option value="' + esc(cat.id + ":" + it.id) + '">' + esc(it.name) + "</option>");
+      });
+      out.push("</optgroup>");
+    });
+    return out.join("");
+  }
+
+  function shopListMarkup(entries) {
+    var out = [], lastGroup = null;
+    entries.forEach(function (e) {
+      if (e.group !== lastGroup) {
+        lastGroup = e.group;
+        out.push('<li class="shop-group" role="presentation"><span class="shop-group__label">' + esc(e.groupLabel) + "</span></li>");
+      }
+      var owned = state.shopOwned.indexOf(e.id) > -1;
+      out.push('<li class="shop-item' + (owned ? " is-owned" : "") + '" data-id="' + esc(e.id) + '">' +
+        '<div class="shop-item__main">' +
+          '<label class="shop-item__check">' +
+            '<input type="checkbox" class="shop-item__box" data-act="shop-check" data-id="' + esc(e.id) + '"' + (owned ? " checked" : "") + '>' +
+            '<span class="shop-item__label">' + esc(e.label) + "</span>" +
+          "</label>" +
+          (e.menus.length
+            ? '<span class="shop-item__menus">' + (e.count > 1 ? '<b class="shop-item__count">' + e.count + "개 메뉴</b> " : "") + esc(e.menus.join(" · ")) + "</span>"
+            : '<span class="shop-item__menus">직접 추가한 재료</span>') +
+        "</div>" +
+        '<div class="shop-item__side">' +
+          '<a class="shop-item__coupang" data-coupang="1" href="' + esc(Core.shoppingCoupangUrl(e.label)) + '" target="_blank" rel="noopener noreferrer sponsored">쿠팡 검색</a>' +
+          (e.custom
+            ? '<button type="button" class="shop-item__remove" data-act="shop-remove-custom" data-label="' + esc(e.label) + '" aria-label="' + esc(e.label + " 삭제") + '">×</button>'
+            : "") +
+        "</div>" +
+      "</li>");
+    });
+    return out.join("");
+  }
+
+  function renderShopping() {
+    var entries = shopEntriesNow();
+    if ($("shop-menus")) {
+      if (state.shopMenus.length) html($("shop-menus"), state.shopMenus.map(shopMenuChipMarkup).join(""));
+      else html($("shop-menus"), '<p class="shop-menus__empty">아직 담은 메뉴가 없어요.</p>');
+    }
+    var sel = $("shop-menu-pick");
+    if (sel) {
+      var keep = sel.value;
+      html(sel, shopMenuOptionsMarkup());
+      if (keep) sel.value = keep;
+    }
+    var ownedN = 0;
+    entries.forEach(function (e) { if (state.shopOwned.indexOf(e.id) > -1) ownedN++; });
+    if ($("shop-list")) html($("shop-list"), entries.length ? shopListMarkup(entries) : "");
+    show($("shop-empty"), !entries.length);
+    txt($("shop-count"), "담은 메뉴 " + state.shopMenus.length + "개 · 재료 " + entries.length + "가지" + (ownedN ? " · 보유 " + ownedN + "가지" : ""));
+    var text = entries.length ? Core.shoppingText(entries, state.shopOwned, SITE_URL) : "";
+    var prev = $("shop-preview");
+    if (prev) {
+      html(prev, text ? esc(text) : "");
+      show(prev, !!text);
+    }
+    show($("shop-add-result"), !!(state.lastResult && state.lastResultCategory));
+    show($("shop-add-weekly"), !!(state.weeklyPlan && state.weeklyPlan.count));
+    var copyBtn = $("shop-copy-btn");
+    if (copyBtn) copyBtn.disabled = !entries.length;
+    var resetBtn = $("shop-reset-owned");
+    if (resetBtn) resetBtn.disabled = !ownedN;
+  }
+
+  function shopMenuAdd(item, categoryId) {
+    if (!item || !item.id) return false;
+    for (var i = 0; i < state.shopMenus.length; i++) {
+      if (state.shopMenus[i].id === item.id) return false;
+    }
+    var catId = categoryId;
+    if (!catId) {
+      var found = Core.findItemAnywhere(item.id);
+      catId = found ? found.category.id : "";
+    }
+    state.shopMenus.push({ id: item.id, name: item.name || item.id, emoji: item.emoji || "", category: catId || "" });
+    return true;
+  }
+
+  function addShopMenu(item, categoryId) {
+    var added = shopMenuAdd(item, categoryId);
+    if (added) { saveShopping(); renderShopping(); }
+    return added;
+  }
+
+  function addShopResult() {
+    if (!state.lastResult) { toast("먼저 메뉴를 뽑아 주세요"); return false; }
+    var added = shopMenuAdd(state.lastResult, state.lastResultCategory);
+    saveShopping();
+    renderShopping();
+    if (added) toast(state.lastResult.name + " · 장보기 목록에 담았어요");
+    else toast("이미 장보기 목록에 있는 메뉴예요");
+    return added;
+  }
+
+  function addShopWeekly() {
+    if (!state.weeklyPlan || !state.weeklyPlan.count) { toast("먼저 주간 식단을 짜 주세요"); return 0; }
+    var n = 0;
+    state.weeklyPlan.days.forEach(function (d) {
+      if (!d.item) return;
+      var found = Core.findItemAnywhere(d.item.id);
+      if (shopMenuAdd(d.item, found ? found.category.id : "")) n++;
+    });
+    saveShopping();
+    if (state.appMode !== "shopping") setAppMode("shopping"); else renderShopping();
+    toast(n ? "주간 식단 메뉴 " + n + "개를 장보기 목록에 담았어요" : "이미 장보기 목록에 있는 메뉴예요");
+    return n;
+  }
+
+  function addShopFromSelect() {
+    var sel = $("shop-menu-pick");
+    var val = sel ? String(sel.value || "") : "";
+    var idx = val.indexOf(":");
+    if (idx < 1) { toast("담을 메뉴를 골라 주세요"); return false; }
+    var catId = val.slice(0, idx), itemId = val.slice(idx + 1);
+    var item = Core.itemById(catId, itemId);
+    if (!item) { toast("메뉴를 찾을 수 없어요"); return false; }
+    var added = shopMenuAdd(item, catId);
+    saveShopping();
+    renderShopping();
+    toast(added ? item.name + " · 장보기 목록에 담았어요" : "이미 장보기 목록에 있는 메뉴예요");
+    return added;
+  }
+
+  function removeShopMenu(id) {
+    if (!id) return;
+    var before = state.shopMenus.length;
+    state.shopMenus = state.shopMenus.filter(function (m) { return m.id !== id; });
+    if (state.shopMenus.length === before) return;
+    saveShopping();
+    renderShopping();
+    toast("메뉴를 장보기 목록에서 뺐어요");
+  }
+
+  function setShopOwned(id, on) {
+    if (!id) return;
+    var idx = state.shopOwned.indexOf(id);
+    if (on && idx === -1) state.shopOwned.push(id);
+    else if (!on && idx > -1) state.shopOwned.splice(idx, 1);
+    else return;
+    saveShopping();
+    renderShopping();
+  }
+
+  function resetShopOwned() {
+    if (!state.shopOwned.length) return;
+    state.shopOwned = [];
+    saveShopping();
+    renderShopping();
+    toast("보유 체크를 모두 풀었어요");
+  }
+
+  function addShopCustom() {
+    var input = $("shop-custom-input");
+    var label = Core.shoppingNormalizeCustom(input ? input.value : "");
+    if (!label) { toast("추가할 재료 이름을 적어 주세요"); return false; }
+    var exists = state.shopCustom.indexOf(label) > -1;
+    if (!exists) {
+      var entries = shopEntriesNow();
+      for (var i = 0; i < entries.length; i++) if (entries[i].label === label) exists = true;
+    }
+    if (exists) { toast("이미 장보기 목록에 있는 재료예요"); return false; }
+    state.shopCustom.push(label);
+    saveShopping();
+    if (input) input.value = "";
+    renderShopping();
+    toast(label + " · 장보기 목록에 추가했어요");
+    return true;
+  }
+
+  function removeShopCustom(label) {
+    var target = String(label == null ? "" : label);
+    var before = state.shopCustom.length;
+    state.shopCustom = state.shopCustom.filter(function (c) { return c !== target; });
+    var ownedId = "custom:" + target;
+    state.shopOwned = state.shopOwned.filter(function (id) { return id !== ownedId; });
+    if (state.shopCustom.length === before) return;
+    saveShopping();
+    renderShopping();
+    toast(target + " · 직접 추가한 재료를 뺐어요");
+  }
+
+  function clearShop() {
+    if (!state.shopMenus.length && !state.shopCustom.length && !state.shopOwned.length) return;
+    state.shopMenus = [];
+    state.shopCustom = [];
+    state.shopOwned = [];
+    saveShopping();
+    renderShopping();
+    toast("장보기 목록을 비웠어요");
+  }
+
+  function copyShop() {
+    var entries = shopEntriesNow();
+    if (!entries.length) { toast("먼저 장볼 메뉴나 재료를 담아 주세요"); return; }
+    var text = Core.shoppingText(entries, state.shopOwned, SITE_URL);
+    copyToClipboard(text,
+      "복사했어요. 카톡·메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 목록을 길게 눌러 복사해 주세요");
+  }
+
+  /* ---------- 월 식비 절약 시뮬레이터 (saving 모드) ---------- */
+  function loadSavings() {
+    var raw = lsGet(LS_SAVINGS);
+    if (!raw) return;
+    try {
+      var saved = JSON.parse(raw);
+      if (saved && typeof saved === "object") state.sav = Core.savingsNormalize(saved);
+    } catch (e) { /* 기본값 유지 */ }
+  }
+
+  function saveSavings() {
+    lsSet(LS_SAVINGS, JSON.stringify(state.sav));
+  }
+
+  function savingsNow() {
+    return Core.savingsCalc(state.sav);
+  }
+
+  function savMetricMarkup(label, value, unit, hint, cls) {
+    return '<div class="sav-metric' + (cls ? " " + cls : "") + '">' +
+      '<span class="sav-metric__label">' + esc(label) + "</span>" +
+      '<p class="sav-metric__value">' + esc(Core.comma(value)) + "<small>" + esc(unit) + "</small></p>" +
+      '<span class="sav-metric__hint">' + esc(hint) + "</span>" +
+    "</div>";
+  }
+
+  function savSummaryMarkup(calc) {
+    var o = calc.input;
+    var deliveryHint = o.deliverySwap
+      ? "주 " + o.deliverySwap + "회 × " + Core.comma(calc.deliveryPerSwap) + "원"
+      : "배달·외식 바꿀 횟수 0회";
+    var coffeeHint = o.coffeeCut
+      ? "주 " + o.coffeeCut + "회 × " + Core.comma(o.coffeeCost) + "원"
+      : "커피·간식 줄일 횟수 0회";
+    var breakdown = '<ul class="sav-breakdown">' +
+      '<li class="sav-break-row"><span>배달·외식 → 집밥</span><b>월 ' + esc(Core.comma(calc.deliveryMonthly)) + "원</b><small>" + esc(deliveryHint) + "</small></li>" +
+      '<li class="sav-break-row"><span>커피·간식 줄이기</span><b>월 ' + esc(Core.comma(calc.coffeeMonthly)) + "원</b><small>" + esc(coffeeHint) + "</small></li>" +
+      '<li class="sav-break-row sav-break-row--now"><span>지금 월 식비 약 ' + esc(Core.comma(calc.currentMonthly)) + "원</span><b>바꾸면 월 약 " + esc(Core.comma(calc.afterMonthly)) + "원</b><small>" + (calc.savedRatio ? "약 " + Math.round(calc.savedRatio * 100) + "% 절약" : "바꿀 횟수를 올려 보세요") + "</small></li>" +
+      "</ul>";
+    return '<div class="sav-metrics">' +
+      savMetricMarkup("월 절약액", calc.monthlySaved, "원", "1개월 ≈ 4.35주 기준", "sav-metric--main") +
+      savMetricMarkup("연 절약액", calc.yearlySaved, "원", "52주 기준", "") +
+      savMetricMarkup("1주 절약액", calc.weeklySaved, "원", "바꾼 횟수 반영", "") +
+      "</div>" + breakdown +
+      (o.deliverySwap && calc.deliveryPerSwap === 0
+        ? '<p class="sav-warn">배달·외식 1회 비용이 집밥 1끼 재료비보다 낮아요. 비용을 조정해 보세요.</p>'
+        : "");
+  }
+
+  function savItemsMarkup(calc) {
+    if (!calc.monthlySaved) {
+      return '<p class="sav-empty">바꿀 횟수를 1회 이상 올리면 이 돈으로 살 수 있는 것과 다음 목표를 보여 드려요.</p>';
+    }
+    var affordable = Core.savingsAffordable(calc.yearlySaved);
+    var next = Core.savingsNextItem(calc.yearlySaved);
+    var out = ['<p class="sav-items__title">연 ' + esc(Core.comma(calc.yearlySaved)) + "원이 모이면 살 수 있어요</p>"];
+    if (affordable.length) {
+      out.push('<ul class="sav-item-list">' + affordable.slice(0, 4).map(function (it) {
+        return '<li class="sav-item"><span class="sav-item__name">' + esc(it.emoji + " " + it.label) + "</span>" +
+          '<b class="sav-item__count">' + esc(Core.comma(it.count)) + "개·번</b>" +
+          '<span class="sav-item__price">' + esc(Core.comma(it.price)) + "원</span></li>";
+      }).join("") + "</ul>");
+    } else {
+      out.push('<p class="sav-empty">연 절약액이 아직 첫 목표(치킨 한 마리 ' + esc(Core.comma(Core.SAVINGS_ITEMS[0].price)) + "원)보다 적어요. 바꿀 횟수를 조금 더 올려 보세요.</p>");
+    }
+    if (next) {
+      var pct = Math.round(next.progress * 100);
+      out.push('<div class="sav-next">' +
+        '<p class="sav-next__text"><b>다음 목표 ' + esc(next.emoji + " " + next.label) + "</b><span>" + esc(Core.comma(next.remain)) + "원 남았어요 (" + pct + "%)</span></p>" +
+        '<div class="sav-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="다음 목표까지 ' + pct + '%"><span class="sav-bar__fill" style="width:' + pct + '%"></span></div>' +
+      "</div>");
+    }
+    return out.join("");
+  }
+
+  function renderSavings() {
+    var inPairs = [
+      ["save-delivery-freq", state.sav.deliveryFreq],
+      ["save-delivery-cost", state.sav.deliveryCost],
+      ["save-delivery-swap", state.sav.deliverySwap],
+      ["save-home-cost", state.sav.homeMealCost],
+      ["save-coffee-freq", state.sav.coffeeFreq],
+      ["save-coffee-cost", state.sav.coffeeCost],
+      ["save-coffee-cut", state.sav.coffeeCut]
+    ];
+    inPairs.forEach(function (p) {
+      var el = $(p[0]);
+      if (!el) return;
+      var focused = typeof document !== "undefined" && document.activeElement === el;
+      if (!focused && String(el.value) !== String(p[1])) el.value = p[1];
+    });
+    var swapEl = $("save-delivery-swap");
+    if (swapEl) swapEl.setAttribute("max", String(state.sav.deliveryFreq));
+    var cutEl = $("save-coffee-cut");
+    if (cutEl) cutEl.setAttribute("max", String(state.sav.coffeeFreq));
+    txt($("save-delivery-freq-out"), "주 " + state.sav.deliveryFreq + "회");
+    txt($("save-delivery-swap-out"), "주 " + state.sav.deliverySwap + "회");
+    txt($("save-coffee-freq-out"), "주 " + state.sav.coffeeFreq + "회");
+    txt($("save-coffee-cut-out"), "주 " + state.sav.coffeeCut + "회");
+    [
+      ["save-delivery-freq", state.sav.deliveryFreq, 14],
+      ["save-delivery-swap", state.sav.deliverySwap, state.sav.deliveryFreq],
+      ["save-coffee-freq", state.sav.coffeeFreq, 21],
+      ["save-coffee-cut", state.sav.coffeeCut, state.sav.coffeeFreq]
+    ].forEach(function (s) {
+      var el = $(s[0]);
+      if (!el || !el.style || typeof el.style.setProperty !== "function") return;
+      var pct = s[2] > 0 ? Math.round((s[1] / s[2]) * 100) : 0;
+      el.style.setProperty("--pct", pct + "%");
+    });
+    var calc = savingsNow();
+    if ($("sav-summary")) html($("sav-summary"), savSummaryMarkup(calc));
+    if ($("sav-items")) html($("sav-items"), savItemsMarkup(calc));
+    return calc;
+  }
+
+  function setSavField(field, raw) {
+    if (!Core.SAVINGS_LIMITS || !Core.SAVINGS_LIMITS[field]) return;
+    var digits = String(raw == null ? "" : raw).replace(/[^0-9]/g, "");
+    if (digits === "" && field.indexOf("Cost") > -1) return; /* 금액 칸을 지우는 동안에는 이전 값 유지 */
+    state.sav = Core.savingsClampField(field, digits, state.sav);
+    saveSavings();
+    renderSavings();
+  }
+
+  function goFromSavings(mode) {
+    if (mode !== "weekly" && mode !== "value") return;
+    setAppMode(mode);
+    revealAppSwitch();
+    toast(mode === "weekly" ? "주간 식단표 짜기로 이동했어요" : "1인분 가성비 조합으로 이동했어요");
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -3297,6 +3687,8 @@
     var isNutrition = state.appMode === "nutrition";
     var isSituation = state.appMode === "situation";
     var isValue = state.appMode === "value";
+    var isShop = state.appMode === "shopping";
+    var isSav = state.appMode === "saving";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -3305,6 +3697,8 @@
     show($("nutrition-pane"), isNutrition);
     show($("situation-pane"), isSituation);
     show($("value-pane"), isValue);
+    show($("shopping-pane"), isShop);
+    show($("savings-pane"), isSav);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -3316,6 +3710,8 @@
       { el: $("app-switch-nutrition"), on: isNutrition },
       { el: $("app-switch-situation"), on: isSituation },
       { el: $("app-switch-value"), on: isValue },
+      { el: $("app-switch-shop"), on: isShop },
+      { el: $("app-switch-save"), on: isSav },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -3323,7 +3719,9 @@
       { el: $("quick-weekly"), on: isWeekly },
       { el: $("quick-nutrition"), on: isNutrition },
       { el: $("quick-situation"), on: isSituation },
-      { el: $("quick-value"), on: isValue }
+      { el: $("quick-value"), on: isValue },
+      { el: $("quick-shop"), on: isShop },
+      { el: $("quick-save"), on: isSav }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -3356,7 +3754,8 @@
   function setAppMode(mode) {
     state.appMode = (mode === "brand" || mode === "fridge" || mode === "diet" ||
       mode === "weekly" || mode === "nutrition" ||
-      mode === "situation" || mode === "value") ? mode : "menu";
+      mode === "situation" || mode === "value" ||
+      mode === "shopping" || mode === "saving") ? mode : "menu";
     renderAppMode();
     if (state.appMode === "brand") {
       renderBrand();
@@ -3375,6 +3774,10 @@
       renderSituation();
     } else if (state.appMode === "value") {
       renderValue();
+    } else if (state.appMode === "shopping") {
+      renderShopping();
+    } else if (state.appMode === "saving") {
+      renderSavings();
     }
   }
 
@@ -4344,6 +4747,8 @@
     renderNutrition();
     renderSituation();
     renderValue();
+    renderShopping();
+    renderSavings();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -4565,6 +4970,28 @@
       copyValue();
     } else if (act === "val-close") {
       closeValueCard();
+    } else if (act === "shop-add-result") {
+      addShopResult();
+    } else if (act === "shop-add-weekly") {
+      addShopWeekly();
+    } else if (act === "shop-add-menu") {
+      addShopFromSelect();
+    } else if (act === "shop-remove-menu") {
+      removeShopMenu(el.getAttribute("data-id"));
+    } else if (act === "shop-remove-custom") {
+      removeShopCustom(el.getAttribute("data-label"));
+    } else if (act === "shop-add-custom") {
+      addShopCustom();
+    } else if (act === "shop-copy") {
+      copyShop();
+    } else if (act === "shop-clear") {
+      clearShop();
+    } else if (act === "shop-reset-owned") {
+      resetShopOwned();
+    } else if (act === "save-go-weekly") {
+      goFromSavings("weekly");
+    } else if (act === "save-go-value") {
+      goFromSavings("value");
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -4659,6 +5086,8 @@
       renderNutrition();
     }
     else if (act === "val-min-input") setValMinInput(el.value);
+    else if (act === "shop-check") setShopOwned(el.getAttribute("data-id"), el.checked);
+    else if (act === "save-input") setSavField(el.getAttribute("data-field"), el.value);
   }
 
   /* 숫자를 입력하는 동안에도 계산 결과가 바로 바뀌도록 */
@@ -4676,6 +5105,7 @@
       renderNutrition();
     }
     else if (act === "val-min-input") setValMinInput(event.target.value);
+    else if (act === "save-input") setSavField(event.target.getAttribute("data-field"), event.target.value);
   }
 
   /* 사다리 출발 칸은 Enter·스페이스로도 태울 수 있게 */
@@ -4684,7 +5114,15 @@
     var key = event.key;
     if (key !== "Enter" && key !== " " && key !== "Spacebar") return;
     var el = closestAction(event.target);
-    if (!el || el.getAttribute("data-act") !== "ladder-start") return;
+    if (!el) return;
+    if (el.getAttribute("data-act") === "shop-custom-input") {
+      if (key === "Enter") {
+        if (event.preventDefault) event.preventDefault();
+        addShopCustom();
+      }
+      return;
+    }
+    if (el.getAttribute("data-act") !== "ladder-start") return;
     if (event.preventDefault) event.preventDefault();
     playLadder(el.getAttribute("data-index"));
   }
@@ -4753,6 +5191,8 @@
     state.history = loadHistory();
     state.favorites = loadFavorites();
     loadDiet();
+    loadShopping();
+    loadSavings();
     ["age", "height", "weight"].forEach(function (k) {
       var input = $("diet-" + k);
       if (input) input.value = state.diet[k];
@@ -4913,6 +5353,25 @@
     closeValueCard: closeValueCard,
     toggleValueMore: toggleValueMore,
     VAL_PAGE: VAL_PAGE,
+    renderShopping: renderShopping,
+    shopEntriesNow: shopEntriesNow,
+    addShopMenu: addShopMenu,
+    addShopResult: addShopResult,
+    addShopWeekly: addShopWeekly,
+    addShopFromSelect: addShopFromSelect,
+    removeShopMenu: removeShopMenu,
+    setShopOwned: setShopOwned,
+    resetShopOwned: resetShopOwned,
+    addShopCustom: addShopCustom,
+    removeShopCustom: removeShopCustom,
+    clearShop: clearShop,
+    copyShop: copyShop,
+    shopListMarkup: shopListMarkup,
+    renderSavings: renderSavings,
+    savingsNow: savingsNow,
+    setSavField: setSavField,
+    savSummaryMarkup: savSummaryMarkup,
+    savItemsMarkup: savItemsMarkup,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,

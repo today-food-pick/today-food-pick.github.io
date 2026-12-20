@@ -3642,6 +3642,311 @@
     return lines.join("\n");
   }
 
+  /* ---------- 집밥 장보기 체크리스트 ----------
+     SHOPPING_DATA(메뉴 id → 핵심 재료 id)를 읽어 고른 메뉴들의 재료를
+     하나로 합칩니다. 같은 재료가 여러 메뉴에 들어가면 항목은 하나,
+     count 로 몇 개 메뉴에 쓰이는지 셉니다. 직접 추가한 재료는 group=custom. */
+  function shoppingData() {
+    return global.SHOPPING_DATA || { groups: [], ingredients: [], menus: {} };
+  }
+
+  function shoppingGroups() {
+    return shoppingData().groups || [];
+  }
+
+  function shoppingGroupLabel(groupId) {
+    var list = shoppingGroups();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === groupId) return list[i].label;
+    }
+    return groupId === "custom" ? "직접 추가" : "기타";
+  }
+
+  function shoppingIngredients() {
+    return shoppingData().ingredients || [];
+  }
+
+  function shoppingIngredientById(id) {
+    var list = shoppingIngredients();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function shoppingIngredientsFor(menuId) {
+    var menus = shoppingData().menus || {};
+    var ids = menus[menuId] || [];
+    var out = [];
+    for (var i = 0; i < ids.length; i++) {
+      var ing = shoppingIngredientById(ids[i]);
+      if (ing) out.push(ing);
+    }
+    return out;
+  }
+
+  function shoppingNormalizeCustom(raw) {
+    return String(raw == null ? "" : raw).replace(/\s+/g, " ").trim().slice(0, 24);
+  }
+
+  function shoppingCleanCustom(list) {
+    var out = [];
+    (Array.isArray(list) ? list : []).forEach(function (raw) {
+      var label = shoppingNormalizeCustom(raw);
+      if (!label || out.indexOf(label) > -1) return;
+      if (out.length < 40) out.push(label);
+    });
+    return out;
+  }
+
+  function shoppingNormalizeMenus(raw) {
+    var out = [], seen = {};
+    var data = shoppingData();
+    (Array.isArray(raw) ? raw : []).forEach(function (m) {
+      var id = m && typeof m === "object" ? m.id : m;
+      if (!id || seen[id]) return;
+      if (!data.menus || !data.menus[id]) return;
+      var found = findItemAnywhere(id);
+      if (!found) return;
+      seen[id] = 1;
+      out.push({
+        id: id,
+        name: found.item.name,
+        emoji: found.item.emoji || "",
+        category: found.category.id
+      });
+    });
+    return out;
+  }
+
+  /* 고른 메뉴 + 직접 추가 재료 → 합쳐진 장보기 목록 (그룹 순서 유지)
+     반환 항목: { id, label, group, groupLabel, count, menus:[메뉴이름], custom } */
+  function shoppingList(menus, custom) {
+    var data = shoppingData();
+    var ingMap = {}, i;
+    shoppingIngredients().forEach(function (ing) { ingMap[ing.id] = ing; });
+    var out = [], byId = {}, byLabel = {}, seenMenu = {};
+    (Array.isArray(menus) ? menus : []).forEach(function (m) {
+      var id = m && typeof m === "object" ? m.id : m;
+      if (!id || seenMenu[id]) return;
+      seenMenu[id] = 1;
+      var name = m && typeof m === "object" && m.name ? m.name : "";
+      if (!name) {
+        var found = findItemAnywhere(id);
+        name = found ? found.item.name : id;
+      }
+      var ids = (data.menus && data.menus[id]) || [];
+      ids.forEach(function (ingId) {
+        var ing = ingMap[ingId];
+        if (!ing) return;
+        var e = byId[ingId];
+        if (!e) {
+          e = {
+            id: ingId, label: ing.label, group: ing.group,
+            groupLabel: shoppingGroupLabel(ing.group), count: 0, menus: [], custom: false
+          };
+          byId[ingId] = e;
+          byLabel[e.label] = e;
+          out.push(e);
+        }
+        e.count++;
+        if (name && e.menus.indexOf(name) === -1) e.menus.push(name);
+      });
+    });
+    (Array.isArray(custom) ? custom : []).forEach(function (raw) {
+      var label = shoppingNormalizeCustom(raw);
+      if (!label || byLabel[label]) return;
+      var e = {
+        id: "custom:" + label, label: label, group: "custom",
+        groupLabel: shoppingGroupLabel("custom"), count: 0, menus: [], custom: true
+      };
+      byLabel[label] = e;
+      out.push(e);
+    });
+    var order = shoppingGroups().map(function (g) { return g.id; });
+    var decorated = out.map(function (e, idx) { return { e: e, idx: idx }; });
+    decorated.sort(function (a, b) {
+      var ga = order.indexOf(a.e.group), gb = order.indexOf(b.e.group);
+      if (ga < 0) ga = 99;
+      if (gb < 0) gb = 99;
+      return ga - gb || a.idx - b.idx;
+    });
+    return decorated.map(function (d) { return d.e; });
+  }
+
+  function shoppingOwnedCount(entries, ownedIds) {
+    var owned = {};
+    (Array.isArray(ownedIds) ? ownedIds : []).forEach(function (id) { owned[id] = 1; });
+    var n = 0;
+    (entries || []).forEach(function (e) { if (owned[e.id]) n++; });
+    return n;
+  }
+
+  /* 카톡·메모장에 붙여넣을 장보기 문구. 보유 체크한 재료는 ☑ 로 표시합니다. */
+  function shoppingText(entries, ownedIds, url) {
+    var list = entries || [];
+    if (!list.length) return "";
+    var owned = {};
+    (Array.isArray(ownedIds) ? ownedIds : []).forEach(function (id) { owned[id] = 1; });
+    var lines = ["🛒 푸드픽 장보기 체크리스트"];
+    var menuNames = [];
+    list.forEach(function (e) {
+      (e.menus || []).forEach(function (n) { if (menuNames.indexOf(n) === -1) menuNames.push(n); });
+    });
+    if (menuNames.length) lines.push("담은 메뉴: " + menuNames.join(", "));
+    var groupOrder = shoppingGroups().map(function (g) { return g.id; });
+    list.forEach(function (e) {
+      if (groupOrder.indexOf(e.group) === -1) groupOrder.push(e.group);
+    });
+    var ownedN = 0;
+    groupOrder.forEach(function (gid) {
+      var rows = list.filter(function (e) { return e.group === gid; });
+      if (!rows.length) return;
+      lines.push("");
+      lines.push("[" + shoppingGroupLabel(gid) + "]");
+      rows.forEach(function (e) {
+        var isOwned = !!owned[e.id];
+        if (isOwned) ownedN++;
+        lines.push((isOwned ? "☑ " : "☐ ") + e.label + (e.count > 1 ? " (" + e.count + "개 메뉴)" : ""));
+      });
+    });
+    lines.push("");
+    lines.push("총 " + list.length + "가지" + (ownedN ? " · 보유 " + ownedN + "가지" : ""));
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* 쿠팡 일반 검색 URL (지어낸 단축링크 금지 — coupangSearchUrl 과 같은 규칙) */
+  function shoppingCoupangUrl(query) {
+    var q = typeof query === "string" ? query : (query && (query.label || query.name)) || "";
+    q = q.replace(/·/g, " ").replace(/\s+/g, " ").trim();
+    return "https://www.coupang.com/np/search?q=" + encodeURIComponent(q);
+  }
+
+  /* ---------- 월 식비 절약 시뮬레이터 ----------
+     배달·외식 N회를 집밥으로 바꿀 때의 차액(1회 비용 − 집밥 1끼 재료비)과
+     커피·간식 줄인 횟수 × 1회 비용을 합쳐 1주·1개월·1년 절약액을 계산합니다.
+     1개월 = 52주 ÷ 12 (약 4.35주), 1년 = 52주. */
+  var SAVINGS_LIMITS = {
+    deliveryFreq: { min: 0, max: 21 },
+    deliveryCost: { min: 3000, max: 60000 },
+    deliverySwap: { min: 0, max: 21 },
+    coffeeFreq: { min: 0, max: 21 },
+    coffeeCost: { min: 1000, max: 20000 },
+    coffeeCut: { min: 0, max: 21 },
+    homeMealCost: { min: 1000, max: 15000 }
+  };
+  var SAVINGS_FIELDS = ["deliveryFreq", "deliveryCost", "deliverySwap", "coffeeFreq", "coffeeCost", "coffeeCut", "homeMealCost"];
+  var SAVINGS_DEFAULTS = {
+    deliveryFreq: 4, deliveryCost: 15000, deliverySwap: 3,
+    coffeeFreq: 5, coffeeCost: 4500, coffeeCut: 3, homeMealCost: 4000
+  };
+  var SAVINGS_WEEKS_PER_MONTH = 52 / 12;
+  var SAVINGS_WEEKS_PER_YEAR = 52;
+  var SAVINGS_ITEMS = [
+    { id: "chicken", emoji: "🍗", label: "치킨 한 마리", price: 23000 },
+    { id: "movie", emoji: "🎬", label: "영화 관람 2인", price: 30000 },
+    { id: "earbuds", emoji: "🎧", label: "무선 이어폰", price: 120000 },
+    { id: "flight", emoji: "✈️", label: "제주도 왕복 항공권", price: 180000 },
+    { id: "console", emoji: "🎮", label: "게임 콘솔", price: 450000 },
+    { id: "phone", emoji: "📱", label: "최신 스마트폰", price: 1200000 },
+    { id: "laptop", emoji: "💻", label: "노트북", price: 1500000 },
+    { id: "trip", emoji: "🏝️", label: "해외여행 4박 5일", price: 2500000 }
+  ];
+
+  function savingsNormalize(opts) {
+    var o = opts || {};
+    var out = {};
+    SAVINGS_FIELDS.forEach(function (k) {
+      var lim = SAVINGS_LIMITS[k];
+      var v = o[k];
+      var n = parseInt(String(v == null ? "" : v).replace(/[^0-9]/g, ""), 10);
+      if (isNaN(n)) n = SAVINGS_DEFAULTS[k];
+      if (n < lim.min) n = lim.min;
+      if (n > lim.max) n = lim.max;
+      out[k] = n;
+    });
+    if (out.deliverySwap > out.deliveryFreq) out.deliverySwap = out.deliveryFreq;
+    if (out.coffeeCut > out.coffeeFreq) out.coffeeCut = out.coffeeFreq;
+    return out;
+  }
+
+  /* 한 칸을 바꿀 때: 기존 값(base)을 기준으로 범위를 지키고
+     바꿀 횟수(swap·cut)가 주 횟수(freq)를 넘지 않게 맞춥니다. */
+  function savingsClampField(field, raw, base) {
+    if (!SAVINGS_LIMITS[field]) return savingsNormalize(base);
+    var cur = savingsNormalize(base);
+    var lim = SAVINGS_LIMITS[field];
+    var n = parseInt(String(raw == null ? "" : raw).replace(/[^0-9]/g, ""), 10);
+    if (isNaN(n)) n = lim.min;
+    if (n < lim.min) n = lim.min;
+    if (n > lim.max) n = lim.max;
+    cur[field] = n;
+    if (field === "deliveryFreq" && cur.deliverySwap > n) cur.deliverySwap = n;
+    if (field === "coffeeFreq" && cur.coffeeCut > n) cur.coffeeCut = n;
+    if (field === "deliverySwap" && cur.deliverySwap > cur.deliveryFreq) cur.deliverySwap = cur.deliveryFreq;
+    if (field === "coffeeCut" && cur.coffeeCut > cur.coffeeFreq) cur.coffeeCut = cur.coffeeFreq;
+    return cur;
+  }
+
+  function savingsCalc(opts) {
+    var o = savingsNormalize(opts);
+    var deliveryPerSwap = Math.max(0, o.deliveryCost - o.homeMealCost);
+    var deliveryWeekly = o.deliverySwap * deliveryPerSwap;
+    var coffeeWeekly = o.coffeeCut * o.coffeeCost;
+    var weeklySaved = deliveryWeekly + coffeeWeekly;
+    var deliveryMonthly = Math.round(deliveryWeekly * SAVINGS_WEEKS_PER_MONTH);
+    var coffeeMonthly = Math.round(coffeeWeekly * SAVINGS_WEEKS_PER_MONTH);
+    var monthlySaved = deliveryMonthly + coffeeMonthly;
+    var yearlySaved = weeklySaved * SAVINGS_WEEKS_PER_YEAR;
+    var currentWeekly = o.deliveryFreq * o.deliveryCost + o.coffeeFreq * o.coffeeCost;
+    var currentMonthly = Math.round(currentWeekly * SAVINGS_WEEKS_PER_MONTH);
+    var afterMonthly = Math.max(0, currentMonthly - monthlySaved);
+    var savedRatio = currentMonthly > 0 ? Math.min(1, monthlySaved / currentMonthly) : 0;
+    return {
+      input: o,
+      deliveryPerSwap: deliveryPerSwap,
+      deliveryWeekly: deliveryWeekly,
+      coffeeWeekly: coffeeWeekly,
+      weeklySaved: weeklySaved,
+      deliveryMonthly: deliveryMonthly,
+      coffeeMonthly: coffeeMonthly,
+      monthlySaved: monthlySaved,
+      yearlySaved: yearlySaved,
+      currentWeekly: currentWeekly,
+      currentMonthly: currentMonthly,
+      afterMonthly: afterMonthly,
+      savedRatio: savedRatio
+    };
+  }
+
+  /* 연 절약액으로 살 수 있는 것 (가격 높은 순, count = 살 수 있는 개수·횟수) */
+  function savingsAffordable(amount) {
+    var money = Math.max(0, amount || 0);
+    var out = [];
+    SAVINGS_ITEMS.forEach(function (it, idx) {
+      var count = Math.floor(money / it.price);
+      if (count >= 1) out.push({ id: it.id, emoji: it.emoji, label: it.label, price: it.price, count: count, _i: idx });
+    });
+    out.sort(function (a, b) { return b.price - a.price || a._i - b._i; });
+    return out.map(function (it) { delete it._i; return it; });
+  }
+
+  /* 아직 못 사는 것 중 가장 가까운 다음 목표 (금액이 모두 넘으면 null) */
+  function savingsNextItem(amount) {
+    var money = Math.max(0, amount || 0);
+    var best = null;
+    SAVINGS_ITEMS.forEach(function (it) {
+      if (it.price > money && (!best || it.price < best.price)) best = it;
+    });
+    if (!best) return null;
+    return {
+      id: best.id, emoji: best.emoji, label: best.label, price: best.price,
+      remain: best.price - money,
+      progress: Math.min(1, money / best.price)
+    };
+  }
+
   global.MenuPickerCore = {
     categories: categories,
     categoryById: categoryById,
@@ -3915,6 +4220,30 @@
     valuePick: valuePick,
     valueSummary: valueSummary,
     valueComboText: valueComboText,
+    shoppingData: shoppingData,
+    shoppingGroups: shoppingGroups,
+    shoppingGroupLabel: shoppingGroupLabel,
+    shoppingIngredients: shoppingIngredients,
+    shoppingIngredientById: shoppingIngredientById,
+    shoppingIngredientsFor: shoppingIngredientsFor,
+    shoppingNormalizeCustom: shoppingNormalizeCustom,
+    shoppingCleanCustom: shoppingCleanCustom,
+    shoppingNormalizeMenus: shoppingNormalizeMenus,
+    shoppingList: shoppingList,
+    shoppingOwnedCount: shoppingOwnedCount,
+    shoppingText: shoppingText,
+    shoppingCoupangUrl: shoppingCoupangUrl,
+    SAVINGS_LIMITS: SAVINGS_LIMITS,
+    SAVINGS_FIELDS: SAVINGS_FIELDS,
+    SAVINGS_DEFAULTS: SAVINGS_DEFAULTS,
+    SAVINGS_WEEKS_PER_MONTH: SAVINGS_WEEKS_PER_MONTH,
+    SAVINGS_WEEKS_PER_YEAR: SAVINGS_WEEKS_PER_YEAR,
+    SAVINGS_ITEMS: SAVINGS_ITEMS,
+    savingsNormalize: savingsNormalize,
+    savingsClampField: savingsClampField,
+    savingsCalc: savingsCalc,
+    savingsAffordable: savingsAffordable,
+    savingsNextItem: savingsNextItem,
     parseQuery: parseQuery
   };
 })(typeof window !== "undefined" ? window : globalThis);

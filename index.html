@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=35">
+<link rel="stylesheet" href="assets/style.css?v=36">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -344,6 +344,22 @@
             "@type": "Answer",
             "text": "뽑기 위의 ‘1인분 가성비’를 누르고 배달 최소주문금액(12,000·15,000·18,000원 또는 8,000~40,000원 직접 입력), 종류(전체·치킨·튀김·중식·분식·한식·일식·패스트푸드), 주문 방식(배달·포장)을 고르면 메인 + 사이드·음료로 이루어진 1인분 조합 32가지를 계산합니다. 조합 가격 범위의 중간값을 최소주문금액과 비교해 딱 맞음(±1,000원), 최소금액 충족(+차액), 조금 더 담기, 최소금액 부족으로 표시하고, 가까운 순으로 정렬합니다. 조합 카드에는 구성과 가격 범위, 총 예상 금액, 대략 칼로리, 다음 날 남은 음식 활용 팁, 포장 팁이 나옵니다. 포장은 최소주문금액이 없어 메인만 담았을 때의 가격과 아끼는 금액을 따로 보여 줍니다. 가격은 2026년 수도권 배달 앱 기준의 대략값이라 실제 결제액은 달라질 수 있습니다."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "집밥 장보기 체크리스트는 어떻게 쓰나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "뽑기 위의 ‘장보기 체크’에서는 메뉴 결과 카드의 ‘🛒 장보기 담기’나 주간 식단표의 ‘🛒 장보기 체크리스트’로 담은 메뉴들의 핵심 재료를 한 목록으로 합쳐 보여 줍니다. 여러 메뉴에 같은 재료가 들어가면 하나로 합쳐 ‘N개 메뉴’로 표시하고, 직접 재료를 추가하거나 집에 있는 재료를 체크해 취소선으로 바꿀 수 있습니다. ‘카톡·클립보드 복사’로 목록을 옮기고 재료별 ‘쿠팡 검색’으로 장볼 것을 찾아보세요. 담은 메뉴와 체크 상태는 브라우저(localStorage)에만 저장됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "월 식비 절약 시뮬레이터는 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "뽑기 위의 ‘식비 절약’에서 배달·외식 주 횟수와 1회 평균 비용, 커피·간식 주 횟수와 1회 비용, 집밥 1끼 재료비를 넣고 집밥으로 바꿀 횟수와 줄일 횟수를 정합니다. 배달·외식은 바꿀 횟수 × (1회 비용 − 집밥 1끼 재료비), 커피·간식은 줄일 횟수 × 1회 비용을 1주 절약액으로 잡고, 한 달은 52주÷12(약 4.35주), 1년은 52주로 환산합니다. 연 절약액으로 살 수 있는 것과 다음 목표까지 남은 금액을 함께 보여 주며, 설정은 브라우저(localStorage)에 저장됩니다."
+          }
         }
       ]
     }
@@ -442,6 +458,8 @@
           <button type="button" class="quick-chip" id="quick-nutrition" data-act="quick-mode" data-app="nutrition" aria-pressed="false">칼로리 사전</button>
           <button type="button" class="quick-chip" id="quick-situation" data-act="quick-mode" data-app="situation" aria-pressed="false">상황별 추천</button>
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
+          <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
+          <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
           <span class="quick-bar__sep" aria-hidden="true"></span>
           <button type="button" class="quick-chip" id="quick-course" data-act="quick-jump" data-target="course-bar">회식 풀코스</button>
           <button type="button" class="quick-chip" id="quick-vote" data-act="quick-jump" data-target="vote-link-bar">단톡방 투표</button>
@@ -558,6 +576,10 @@
                 aria-selected="false" data-act="app-mode" data-app="situation">상황별 추천</button>
         <button type="button" class="app-switch__btn" id="app-switch-value" role="tab"
                 aria-selected="false" data-act="app-mode" data-app="value">1인분 가성비</button>
+        <button type="button" class="app-switch__btn" id="app-switch-shop" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="shopping">장보기 체크</button>
+        <button type="button" class="app-switch__btn" id="app-switch-save" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="saving">식비 절약</button>
       </div>
 
       <!-- 식단 제한·알레르기 필터 (메뉴 뽑기·주간 식단·상황별 추천·칼로리 사전에 공통 적용) -->
@@ -1047,6 +1069,117 @@
         <p class="val-foot">가격은 2026년 서울·수도권 배달 앱 기준의 대략적인 범위입니다. 배달비·쿠폰·가게 할인에 따라 최소주문금액과 결제액이 달라질 수 있으니 주문 전에 장바구니에서 확인하세요. 포장 주문은 최소주문금액 없이 메인만 담아도 됩니다. 남은 음식은 상온에 2시간 넘게 둔 것은 버리고, 남긴 것은 바로 냉장 보관해 다음 날 안에 데워 드세요.</p>
       </div>
 
+      <!-- 집밥 장보기 체크리스트: 메뉴 뽑기·주간 식단 연동 + 직접 추가 (아홉 번째 모드) -->
+      <div class="shop-pane" id="shopping-pane" hidden>
+        <p class="brand-pane__lead">뽑은 메뉴 결과의 ‘장보기 담기’나 주간 식단표의 ‘장보기 체크리스트’를 누르면 필요한 핵심 재료를 겹치는 것끼리 하나로 합쳐 목록을 만들어요. 집에 있는 재료는 체크하면 취소선으로 바뀝니다.</p>
+
+        <section class="shop-setup" aria-labelledby="shop-source-title">
+          <div class="shop-listhead">
+            <h3 class="shop-setup__title" id="shop-source-title">장볼 메뉴</h3>
+            <button type="button" class="linkbtn" id="shop-clear" data-act="shop-clear">전체 비우기</button>
+          </div>
+          <div class="shop-menus" id="shop-menus"><!-- 담은 메뉴 칩은 app.js가 그립니다 --></div>
+          <label class="shop-custom__label" for="shop-menu-pick">메뉴 직접 고르기</label>
+          <div class="shop-addrow">
+            <select class="shop-select" id="shop-menu-pick" aria-label="장보기 목록에 담을 메뉴"><!-- 카테고리별 메뉴는 app.js가 채웁니다 --></select>
+            <button type="button" class="btn btn--ghost btn--sm" id="shop-add-menu-btn" data-act="shop-add-menu">메뉴 담기</button>
+          </div>
+          <div class="shop-quickadd">
+            <button type="button" class="btn btn--ghost btn--sm" id="shop-add-result" data-act="shop-add-result" hidden>지금 뽑은 메뉴 담기</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="shop-add-weekly" data-act="shop-add-weekly" hidden>주간 식단표 담기</button>
+          </div>
+        </section>
+
+        <section class="shop-card" aria-labelledby="shop-list-title">
+          <div class="shop-listhead">
+            <h3 class="shop-setup__title" id="shop-list-title">장보기 체크리스트</h3>
+            <p class="shop-count" id="shop-count" role="status" aria-live="polite">담은 메뉴 0개 · 재료 0가지</p>
+          </div>
+          <ul class="shop-list" id="shop-list"><!-- 장보기 체크리스트는 app.js가 그립니다 --></ul>
+          <p class="shop-empty" id="shop-empty">아직 담은 메뉴가 없어요. 메뉴를 뽑은 뒤 결과 카드의 ‘🛒 장보기 담기’를 누르거나, 주간 식단표를 짜서 ‘🛒 장보기 체크리스트’를 누르거나, 위에서 메뉴를 직접 골라 보세요.</p>
+          <div class="shop-custom">
+            <label class="shop-custom__label" for="shop-custom-input">직접 재료 추가</label>
+            <div class="shop-addrow">
+              <input class="shop-input" id="shop-custom-input" type="text" maxlength="24" placeholder="예: 우유, 두부, 대파" autocomplete="off" enterkeyhint="done" data-act="shop-custom-input">
+              <button type="button" class="btn btn--ghost btn--sm" id="shop-add-custom-btn" data-act="shop-add-custom">추가</button>
+            </div>
+          </div>
+          <div class="shop-actions">
+            <button type="button" class="btn btn--primary" id="shop-copy-btn" data-act="shop-copy">카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost" id="shop-reset-owned" data-act="shop-reset-owned">보유 체크 초기화</button>
+          </div>
+          <pre class="shop-preview" id="shop-preview" aria-label="복사할 장보기 목록" hidden></pre>
+        </section>
+        <p class="shop-foot">재료는 메뉴 이름과 분류를 바탕으로 고른 대표 재료이고, 양념·채소는 집에 있는 것을 빼고 장봐도 됩니다. ‘쿠팡 검색’은 재료 이름으로 쿠팡 일반 검색을 여는 링크이며 특정 상품·가격을 보장하지 않습니다. 담은 메뉴와 보유 체크 상태는 이 브라우저(localStorage)에만 저장됩니다.</p>
+      </div>
+
+      <!-- 월 식비 절약 시뮬레이터 (열 번째 모드) -->
+      <div class="sav-pane" id="savings-pane" hidden>
+        <p class="brand-pane__lead">지금 배달·외식과 커피·간식을 얼마나 쓰는지 넣고, 몇 회를 집밥·집 커피로 바꿀지 정하면 한 달·1년에 모이는 돈과 그 돈으로 살 수 있는 것을 바로 보여 드려요. 설정은 이 브라우저에 저장됩니다.</p>
+
+        <section class="sav-setup" aria-labelledby="sav-setup-title">
+          <h3 class="sav-setup__title" id="sav-setup-title">지금 쓰는 식비와 바꿀 횟수</h3>
+          <div class="sav-row">
+            <label class="sav-row__label" for="save-delivery-freq">배달·외식<br>주 횟수</label>
+            <div class="sav-row__ctrl">
+              <input type="range" class="sav-range" id="save-delivery-freq" min="0" max="14" step="1" value="4" data-act="save-input" data-field="deliveryFreq" aria-label="배달·외식 주 횟수">
+              <output class="sav-out" id="save-delivery-freq-out" for="save-delivery-freq">주 4회</output>
+            </div>
+          </div>
+          <div class="sav-row">
+            <label class="sav-row__label" for="save-delivery-cost">배달·외식<br>1회 비용</label>
+            <div class="sav-row__ctrl">
+              <span class="sav-money"><input type="number" class="sav-input" id="save-delivery-cost" min="3000" max="60000" step="500" value="15000" inputmode="numeric" data-act="save-input" data-field="deliveryCost" aria-label="배달·외식 1회 평균 비용"><em>원</em></span>
+            </div>
+          </div>
+          <div class="sav-row">
+            <label class="sav-row__label" for="save-delivery-swap">집밥으로<br>바꿀 횟수</label>
+            <div class="sav-row__ctrl">
+              <input type="range" class="sav-range" id="save-delivery-swap" min="0" max="14" step="1" value="3" data-act="save-input" data-field="deliverySwap" aria-label="배달·외식을 집밥으로 바꿀 주 횟수">
+              <output class="sav-out" id="save-delivery-swap-out" for="save-delivery-swap">주 3회</output>
+            </div>
+          </div>
+          <div class="sav-row">
+            <label class="sav-row__label" for="save-home-cost">집밥 1끼<br>재료비</label>
+            <div class="sav-row__ctrl">
+              <span class="sav-money"><input type="number" class="sav-input" id="save-home-cost" min="1000" max="15000" step="500" value="4000" inputmode="numeric" data-act="save-input" data-field="homeMealCost" aria-label="집밥 한 끼 재료비"><em>원</em></span>
+            </div>
+          </div>
+          <hr class="sav-divider">
+          <div class="sav-row">
+            <label class="sav-row__label" for="save-coffee-freq">커피·간식<br>주 횟수</label>
+            <div class="sav-row__ctrl">
+              <input type="range" class="sav-range" id="save-coffee-freq" min="0" max="21" step="1" value="5" data-act="save-input" data-field="coffeeFreq" aria-label="커피·간식 주 횟수">
+              <output class="sav-out" id="save-coffee-freq-out" for="save-coffee-freq">주 5회</output>
+            </div>
+          </div>
+          <div class="sav-row">
+            <label class="sav-row__label" for="save-coffee-cost">커피·간식<br>1회 비용</label>
+            <div class="sav-row__ctrl">
+              <span class="sav-money"><input type="number" class="sav-input" id="save-coffee-cost" min="1000" max="20000" step="500" value="4500" inputmode="numeric" data-act="save-input" data-field="coffeeCost" aria-label="커피·간식 1회 평균 비용"><em>원</em></span>
+            </div>
+          </div>
+          <div class="sav-row">
+            <label class="sav-row__label" for="save-coffee-cut">줄일 횟수</label>
+            <div class="sav-row__ctrl">
+              <input type="range" class="sav-range" id="save-coffee-cut" min="0" max="21" step="1" value="3" data-act="save-input" data-field="coffeeCut" aria-label="커피·간식을 줄일 주 횟수">
+              <output class="sav-out" id="save-coffee-cut-out" for="save-coffee-cut">주 3회</output>
+            </div>
+          </div>
+        </section>
+
+        <section class="sav-result" aria-labelledby="sav-result-title">
+          <h3 class="sav-setup__title" id="sav-result-title">이렇게 바꾸면</h3>
+          <div class="sav-summary" id="sav-summary" role="status" aria-live="polite"><!-- 계산 결과는 app.js가 그립니다 --></div>
+          <div class="sav-items" id="sav-items"><!-- 살 수 있는 것은 app.js가 그립니다 --></div>
+          <div class="sav-links">
+            <button type="button" class="btn btn--primary btn--sm" id="save-go-weekly" data-act="save-go-weekly">주간 식단표 짜기 →</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="save-go-value" data-act="save-go-value">1인분 가성비 보기 →</button>
+          </div>
+        </section>
+        <p class="sav-foot">한 달은 52주÷12(약 4.35주) 기준으로 계산합니다. 배달·외식 1회 비용에는 배달비·포장비를 포함한 평균값을, 집밥 1끼 재료비는 장보기 기준 대략값을 넣어 주세요. 커피·간식은 사 먹는 횟수를 줄이는 만큼 그대로 절약으로 계산합니다. 실제 금액은 메뉴·가게·장보기 방식에 따라 달라집니다.</p>
+      </div>
+
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
         <!-- AdSense Slot: 기록 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
         <span class="ad-slot__label">AD</span>
@@ -1111,6 +1244,11 @@
           <span class="step__num">10</span>
           <h3>상황에 맞게, 배달 최소금액에 꽉 차게</h3>
           <p>‘상황별 추천’에서 야식(가벼운·헤비), 해장(얼큰·담백), 비 오는 날, 한파·추운 날, 혼밥·간편식 중 하나를 고르면 추천 이유·칼로리·예산대와 함께 한 가지를 뽑아 줍니다. ‘다시 추천’으로 다른 메뉴로 바꾸세요. ‘1인분 가성비’에서는 배달 최소주문금액(12,000·15,000·18,000원 또는 직접 입력)을 넣고 메인 + 사이드·음료로 꽉 채우는 1인분 조합을 계산합니다. 조합마다 딱 맞음·충족·조금 더 담기 표시와 다음 날 남은 음식 활용 팁, 포장 시 아끼는 금액까지 나옵니다.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">11</span>
+          <h3>장보기는 목록으로, 식비는 절약액으로</h3>
+          <p>뽑은 메뉴 결과의 ‘🛒 장보기 담기’나 주간 식단표의 ‘🛒 장보기 체크리스트’를 누르면 <strong>집밥 장보기 체크리스트</strong>가 만들어집니다. 메뉴가 겹치는 재료는 하나로 합쳐 개수를 세고, 집에 있는 재료는 체크하면 취소선으로 바뀝니다. 직접 재료를 추가하거나 ‘카톡·클립보드 복사’로 목록을 옮기고, 재료별 ‘쿠팡 검색’으로 장볼 것을 바로 찾아보세요. ‘식비 절약’에서는 배달·외식 횟수와 1회 비용, 커피·간식 횟수를 넣고 집밥으로 바꿀 횟수를 정하면 <strong>월 식비 절약 시뮬레이터</strong>가 월·연 절약액과 그 돈으로 살 수 있는 것을 보여 줍니다. 여기서 ‘주간 식단표 짜기’나 ‘1인분 가성비’로 바로 넘어갈 수 있어요.</p>
         </li>
       </ol>
     </section>
@@ -1453,6 +1591,14 @@
           <summary>1인분 가성비 배달 조합은 어떻게 계산하나요?</summary>
           <p class="faq-a">뽑기 위의 ‘1인분 가성비’를 누르고 <strong>배달 최소주문금액</strong>(12,000·15,000·18,000원 또는 8,000~40,000원 직접 입력), <strong>종류</strong>(전체·치킨·튀김·중식·분식·한식·일식·패스트푸드), <strong>주문 방식</strong>(배달·포장)을 고르면 메인 + 사이드·음료로 이루어진 1인분 조합 32가지를 계산합니다. 조합 가격 범위의 중간값을 최소주문금액과 비교해 <strong>딱 맞음</strong>(±1,000원), <strong>최소금액 충족</strong>(+차액), <strong>조금 더 담기</strong>, <strong>최소금액 부족</strong>으로 표시하고 가까운 순으로 정렬합니다. 조합 카드에는 구성과 가격 범위, 총 예상 금액, 대략 칼로리, <strong>다음 날 남은 음식 활용 팁</strong>, 포장 팁이 나옵니다. 포장은 최소주문금액이 없어 메인만 담았을 때의 가격과 아끼는 금액을 따로 보여 줍니다. 가격은 2026년 수도권 배달 앱 기준의 대략값이라 실제 결제액은 달라질 수 있으니 주문 전에 장바구니에서 확인하세요.</p>
         </details>
+        <details>
+          <summary>집밥 장보기 체크리스트는 어떻게 쓰나요?</summary>
+          <p class="faq-a">뽑기 위의 ‘장보기 체크’에서는 메뉴 결과 카드의 ‘🛒 장보기 담기’나 주간 식단표의 ‘🛒 장보기 체크리스트’(또는 장보기 탭의 ‘주간 식단표 담기’)로 담은 메뉴들의 핵심 재료를 한 목록으로 합쳐 보여 줍니다. 메뉴 id별로 정해 둔 핵심 재료 1~6가지를 쓰며, 여러 메뉴에 같은 재료가 들어가면 항목은 하나로 합치고 ‘N개 메뉴’로 몇 개 메뉴에 쓰이는지 표시합니다. 위의 ‘메뉴 직접 고르기’로 아무 메뉴나 추가할 수 있고, ‘직접 재료 추가’로 우유·두부 같은 재료를 더할 수 있습니다. 집에 있는 재료는 체크하면 취소선으로 바뀌고, ‘카톡·클립보드 복사’로 ☐/☑ 목록을 옮기며, 재료 옆 ‘쿠팡 검색’은 재료 이름으로 쿠팡 일반 검색을 여는 링크입니다. 담은 메뉴와 체크 상태는 이 브라우저(localStorage)에만 저장됩니다.</p>
+        </details>
+        <details>
+          <summary>월 식비 절약 시뮬레이터는 어떻게 계산하나요?</summary>
+          <p class="faq-a">뽑기 위의 ‘식비 절약’에서 배달·외식 주 횟수와 1회 평균 비용, 커피·간식 주 횟수와 1회 비용, 집밥 1끼 재료비를 슬라이더나 숫자로 넣고 집밥으로 바꿀 횟수·줄일 횟수를 정합니다. 배달·외식은 ‘바꿀 횟수 × (1회 비용 − 집밥 1끼 재료비)’, 커피·간식은 ‘줄일 횟수 × 1회 비용’을 1주 절약액으로 잡고, 한 달은 52주÷12(약 4.35주), 1년은 52주로 환산해 월·연 절약액을 보여 줍니다. 연 절약액으로 살 수 있는 것(치킨·영화·무선 이어폰·제주도 항공권·스마트폰·노트북·해외여행 등)과 다음 목표까지 남은 금액도 함께 계산합니다. 1회 비용·재료비는 대략값을 넣는 것이고, 바꿀 횟수는 주 횟수를 넘을 수 없으며 설정은 이 브라우저(localStorage)에 저장됩니다. 아래 ‘주간 식단표 짜기’, ‘1인분 가성비 보기’로 바로 넘어갈 수 있습니다.</p>
+        </details>
       </div>
     </section>
 
@@ -1510,8 +1656,9 @@
 <script src="assets/nutrition-data.js?v=2"></script>
 <script src="assets/situation-data.js?v=1"></script>
 <script src="assets/value-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=27"></script>
-<script src="assets/app.js?v=30"></script>
+<script src="assets/shopping-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=28"></script>
+<script src="assets/app.js?v=31"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');

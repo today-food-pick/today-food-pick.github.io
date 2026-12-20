@@ -28,7 +28,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=35">
+<link rel="stylesheet" href="assets/style.css?v=36">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -159,6 +159,7 @@
         <li><a href="#diet">다이어트·칼로리 계산</a></li>
         <li><a href="#weekly-nutrition">주간 식단·칼로리 사전</a></li>
         <li><a href="#situation-value">상황별 추천·1인분 가성비</a></li>
+        <li><a href="#shopping-save">장보기 체크리스트·식비 절약</a></li>
         <li><a href="#guide-faq">가이드 FAQ</a></li>
       </ul>
     </nav>
@@ -800,10 +801,46 @@
       </div>
     </section>
 
-    <!-- ===================== 13. 가이드 FAQ ===================== -->
+    <!-- ===================== 13. 집밥 장보기 체크리스트 · 식비 절약 ===================== -->
+    <section class="section" id="shopping-save" aria-labelledby="shopping-save-title">
+      <div class="card prose">
+        <h2 id="shopping-save-title">13. 집밥 장보기 체크리스트와 월 식비 절약 시뮬레이터</h2>
+        <p>
+          집에서 해먹기로 정했는데 장바구니 앞에서 다시 고민된다면, <a href="index.html#app">푸드픽</a>의
+          <strong>집밥 장보기 체크리스트</strong>가 메뉴에서 필요한 재료만 뽑아 목록으로 만들어 줍니다.
+          메뉴를 하나 뽑은 뒤 결과 카드의 <strong>‘🛒 장보기 담기’</strong>를 누르거나, 주간 식단표의 <strong>‘🛒 장보기 체크리스트’</strong>를 누르면
+          담은 메뉴들의 핵심 재료를 한 목록으로 합쳐 줍니다. 같은 재료가 여러 메뉴에 들어가면 하나로 합치고 ‘N개 메뉴’로 개수를 셉니다.
+        </p>
+        <ul>
+          <li><strong>보유 재료 체크</strong> — 집에 있는 재료는 체크하면 취소선으로 바뀌고, 보유 개수를 목록 머리에 함께 셉니다.</li>
+          <li><strong>직접 추가</strong> — 목록에 없는 우유·두부 같은 재료는 ‘직접 재료 추가’로 넣고, 메뉴는 ‘메뉴 직접 고르기’에서 골라 추가할 수 있습니다.</li>
+          <li><strong>카톡·클립보드 복사</strong> — ☐/☑ 체크박스가 붙은 장보기 목록을 한 번에 복사해 카톡이나 메모장에 붙여넣습니다.</li>
+          <li><strong>쿠팡 검색</strong> — 재료 옆 ‘쿠팡 검색’은 재료 이름으로 쿠팡 일반 검색을 여는 링크입니다. 특정 상품을 보장하지 않으며, 수수료가 붙는 공식 배너는 사이트 하단에 따로 있습니다.</li>
+        </ul>
+        <p>
+          장보기 목록은 기존 273종 메뉴의 분류와 이름을 바탕으로 메뉴마다 핵심 재료 1~6가지를 정해 둔 별도 데이터(<code>assets/shopping-data.js</code>)를 씁니다.
+          양념·채소는 집에 있는 것을 빼고 장봐도 되고, 담은 메뉴와 보유 체크 상태는 이 브라우저(localStorage)에만 저장됩니다.
+        </p>
+        <h3>월 식비 절약 시뮬레이터</h3>
+        <p>
+          배달·외식과 커피·간식을 자주 시키다 보면 한 달 식비가 금방 불어납니다.
+          <strong>월 식비 절약 시뮬레이터</strong>(‘식비 절약’ 탭)는 지금의 주간 배달·외식 횟수와 1회 평균 비용, 커피·간식 횟수와 1회 비용, 집밥 1끼 재료비를 슬라이더와 숫자로 받고
+          집밥으로 바꿀 횟수와 줄일 횟수를 정하면 <strong>1주·1개월·1년 절약액</strong>을 바로 계산합니다.
+          배달·외식은 ‘바꿀 횟수 × (1회 비용 − 집밥 1끼 재료비)’, 커피·간식은 ‘줄일 횟수 × 1회 비용’으로 잡고, 한 달은 52주÷12(약 4.35주), 1년은 52주로 환산합니다.
+        </p>
+        <p>
+          결과에는 지금 월 식비와 바꾼 뒤 월 식비, 절약 비율, 그리고 <strong>연 절약액으로 살 수 있는 것</strong>(치킨 한 마리·영화 관람 2인·무선 이어폰·제주도 왕복 항공권·게임 콘솔·최신 스마트폰·노트북·해외여행 4박 5일)과
+          다음 목표까지 남은 금액·진행률이 나옵니다. 예를 들어 기본값(배달·외식 주 4회 15,000원 → 3회 집밥, 커피·간식 주 5회 4,500원 → 3회 줄이기, 집밥 1끼 4,000원)이면
+          월 약 201,500원, 연 약 2,418,000원이 모입니다. 아래 <strong>‘주간 식단표 짜기’</strong>와 <strong>‘1인분 가성비 보기’</strong> 버튼으로 바로 이어서 쓸 수 있고, 입력값은 브라우저(localStorage)에 저장됩니다.
+          금액은 사용자가 넣은 평균값을 기준으로 한 참고 계산이며 실제 지출·절약액을 보장하지 않습니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 14. 가이드 FAQ ===================== -->
     <section class="section" id="guide-faq" aria-labelledby="guide-faq-title">
       <div class="card prose">
-        <h2 id="guide-faq-title">13. 가이드 자주 묻는 질문</h2>
+        <h2 id="guide-faq-title">14. 가이드 자주 묻는 질문</h2>
         <div class="faq">
           <details>
             <summary>메뉴를 고를 때 가장 먼저 정해야 하는 기준은 무엇인가요?</summary>
