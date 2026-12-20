@@ -5936,6 +5936,458 @@
   }
 
 
+  /* ---------- 혈당·나트륨 스파이크 체크 · 저당·저염 대체 추천 (spike 모드) ----------
+     기존 MENU_DATA 273종과 NUTRITION_DATA(탄수·단백·지방 추정치, 당류 g·나트륨 mg)를
+     그대로 씁니다. 메뉴 하나를 고르면 탄수화물·당류·나트륨을 한 끼 기준선과 비교해
+     초록(low)·노랑(mid)·빨강(high)으로 판정하고, 같은 카테고리(음료는 음료끼리)에서
+     분류·태그·칼로리가 비슷하면서 위험 단계가 더 낮은 메뉴를 대체안으로 고릅니다. */
+  var SPIKE_THRESHOLDS = {
+    carb: { green: 60, yellow: 90, ref: 90, meta: "한 끼 기준 90g 대비" },
+    sugar: { green: 10, yellow: 25, ref: 50, meta: "WHO 하루 상한 50g 대비" },
+    sodium: { green: 667, yellow: 1334, ref: 2000, meta: "하루 2,000mg 대비" }
+  };
+  var SPIKE_FACTORS = [
+    { key: "carb", label: "탄수화물", unit: "g" },
+    { key: "sugar", label: "당류", unit: "g" },
+    { key: "sodium", label: "나트륨", unit: "mg" }
+  ];
+  var SPIKE_LEVELS = {
+    low: { key: "low", label: "초록", risk: "낮음", emoji: "🟢", tone: "green" },
+    mid: { key: "mid", label: "노랑", risk: "주의", emoji: "🟡", tone: "yellow" },
+    high: { key: "high", label: "빨강", risk: "높음", emoji: "🔴", tone: "red" }
+  };
+  var SPIKE_LEVEL_ORDER = { low: 0, mid: 1, high: 2 };
+
+  function spikeLevelOf(key, value) {
+    var t = SPIKE_THRESHOLDS[key];
+    if (!t) return "low";
+    if (value <= t.green) return "low";
+    if (value <= t.yellow) return "mid";
+    return "high";
+  }
+
+  function spikeLevelInfo(level) {
+    return SPIKE_LEVELS[level] || SPIKE_LEVELS.low;
+  }
+
+  /* 메뉴 하나의 탄수·당류·나트륨 원값과 영양 추정치 */
+  function spikeFactorsOf(itemId) {
+    var found = findItemAnywhere(itemId);
+    if (!found) return null;
+    var n = nutritionForMenu(itemId) || [0, 0, 0];
+    var f = dietFlagFor("menu", itemId) || {};
+    var raw = {
+      carb: n[1] || 0,
+      sugar: f.sugarG || 0,
+      sodium: f.sodiumMg || 0
+    };
+    return { found: found, raw: raw, protein: n[0] || 0, fat: n[2] || 0 };
+  }
+
+  function spikeFactorList(raw) {
+    return SPIKE_FACTORS.map(function (def) {
+      var value = raw[def.key];
+      var level = spikeLevelOf(def.key, value);
+      var info = spikeLevelInfo(level);
+      var t = SPIKE_THRESHOLDS[def.key];
+      var pct = Math.round((value / t.ref) * 100);
+      return {
+        key: def.key, label: def.label, unit: def.unit, value: value,
+        green: t.green, yellow: t.yellow, ref: t.ref,
+        level: level, levelLabel: info.label, risk: info.risk, emoji: info.emoji, tone: info.tone,
+        barPct: Math.max(4, Math.min(100, pct)),
+        meta: t.meta + " " + pct + "%"
+      };
+    });
+  }
+
+  /* 연속 스파이크 점수: 세 기준선(노랑 경계)을 1로 맞춘 합 */
+  function spikeScore(raw) {
+    return raw.carb / SPIKE_THRESHOLDS.carb.yellow +
+      raw.sugar / SPIKE_THRESHOLDS.sugar.yellow +
+      raw.sodium / SPIKE_THRESHOLDS.sodium.yellow;
+  }
+
+  function spikeOverallLevel(factors) {
+    var level = "low";
+    factors.forEach(function (f) {
+      if (SPIKE_LEVEL_ORDER[f.level] > SPIKE_LEVEL_ORDER[level]) level = f.level;
+    });
+    return level;
+  }
+
+  function spikeMenuGroups() {
+    return categories().map(function (cat) {
+      return {
+        id: cat.id, label: cat.label, count: (cat.items || []).length,
+        items: (cat.items || []).map(function (it) {
+          return { id: it.id, name: it.name, group: it.group || "" };
+        })
+      };
+    });
+  }
+
+  function spikeTipsFor(check, item) {
+    var tips = [];
+    var lv = {};
+    check.factors.forEach(function (f) { lv[f.key] = f.level; });
+    if (lv.carb === "high") tips.push("밥·면은 평소의 2/3(밥 반 공기·면 보통 양)로 줄이고 곱빼기는 피하세요.");
+    else if (lv.carb === "mid") tips.push("밥·면 양은 그대로 두되, 먼저 드는 채소·단백질 반찬을 꼭 곁들이세요.");
+    if (lv.sugar === "high") tips.push("단 음료·소스·디저트는 절반만, 가능하면 식사 뒤에 나눠 드세요.");
+    else if (lv.sugar === "mid") tips.push("단맛 소스는 따로 덜어 찍어 먹고, 음료는 무가당으로 바꿔 보세요.");
+    if (lv.sodium === "high") tips.push("국물은 건더기 위주로 먹고 국물은 1/3만 남기세요. 김치·젓갈·소스는 조금만.");
+    else if (lv.sodium === "mid") tips.push("국물·소스는 절반만, 김치·장아찌는 물에 살짝 헹궈 드세요.");
+    var tags = (item && item.tags) || [];
+    var group = (item && item.group) || "";
+    if (lv.sodium !== "high" && (/국물|찌개|탕|라면/.test(group) || tags.indexOf("국물") > -1)) {
+      tips.push("국물 메뉴는 건더기를 먼저 건져 먹고 국물은 남기는 게 좋아요.");
+    }
+    if (check.protein < 20) {
+      tips.push("단백질이 " + check.protein + "g으로 적어요. 달걀·두부·닭가슴살·두유 같은 단백질 반찬을 하나 더하세요.");
+    }
+    if (check.level === "low") tips.push("탄수·당류·나트륨 모두 초록 구간이에요. 물 한 잔과 함께 천천히 드시면 충분해요.");
+    else if (check.level === "high") tips.push("빵·단 음료·국물을 줄이고 채소·단백질 위주로 바꾸는 것만으로도 스파이크 부담이 크게 줄어요.");
+    tips.push("식사 뒤 10~15분 가볍게 걷으면 식후 혈당이 완만하게 올라가는 데 도움이 돼요.");
+    return tips;
+  }
+
+  /* 같은 카테고리(음료는 음료끼리)에서 위험 단계가 더 낮은 대체 메뉴를 찾습니다.
+     같은 분류·겹치는 태그·비슷한 칼로리에 가중치를 주고, 낮은 단계가 없을 때만
+     스파이크 점수가 15% 이상 낮은 메뉴로 넓힙니다. */
+  function spikeAlternatives(menuId, limit) {
+    var cur = spikeFactorsOf(menuId);
+    if (!cur) return [];
+    var curFactors = spikeFactorList(cur.raw);
+    var curLevel = spikeOverallLevel(curFactors);
+    var curRank = SPIKE_LEVEL_ORDER[curLevel];
+    if (curRank === 0) return [];
+    var curScore = spikeScore(cur.raw);
+    var curCat = cur.found.category;
+    var curItem = cur.found.item;
+    var isDrink = curCat.id === "drinks";
+    var curTags = curItem.tags || [];
+    var curKcal = Math.round(((curItem.kcal || [0, 0])[0] + (curItem.kcal || [0, 0])[1]) / 2);
+    var pool = [];
+    categories().forEach(function (cat) {
+      if ((cat.id === "drinks") !== isDrink) return;
+      (cat.items || []).forEach(function (it) {
+        if (it.id === curItem.id) return;
+        var fd = spikeFactorsOf(it.id);
+        if (!fd) return;
+        var fs = spikeFactorList(fd.raw);
+        var lv = spikeOverallLevel(fs);
+        pool.push({
+          cat: cat, item: it, data: fd, level: lv,
+          rank: SPIKE_LEVEL_ORDER[lv], score: spikeScore(fd.raw)
+        });
+      });
+    });
+    var strict = pool.filter(function (c) { return c.rank < curRank; });
+    var picked = strict.length ? strict : pool.filter(function (c) { return c.score < curScore * 0.85; });
+    var scored = picked.map(function (c) {
+      var cItem = c.item;
+      var cKcal = Math.round(((cItem.kcal || [0, 0])[0] + (cItem.kcal || [0, 0])[1]) / 2);
+      var tags = cItem.tags || [];
+      var shared = 0, union = 0;
+      curTags.forEach(function (t) { if (tags.indexOf(t) > -1) shared++; else union++; });
+      tags.forEach(function (t) { if (curTags.indexOf(t) === -1) union++; });
+      var tagSim = union ? shared / union : 0;
+      var kcalSim = 1 - Math.min(1, Math.abs(cKcal - curKcal) / Math.max(300, curKcal));
+      var improve = curScore > 0 ? (curScore - c.score) / curScore : 0;
+      var sameGroup = cItem.group === curItem.group ? 1 : 0;
+      var sameCat = c.cat.id === curCat.id ? 1 : 0;
+      var rankScore = improve * 2.5 + sameGroup * 1.5 + tagSim * 1.5 + kcalSim * 1.0 + sameCat * 0.5;
+      return { c: c, rankScore: rankScore, sameGroup: sameGroup, shared: shared, kcalSim: kcalSim, cKcal: cKcal };
+    });
+    scored.sort(function (a, b) {
+      if (b.rankScore !== a.rankScore) return b.rankScore - a.rankScore;
+      if (a.c.data.raw.sodium !== b.c.data.raw.sodium) return a.c.data.raw.sodium - b.c.data.raw.sodium;
+      if (a.c.data.raw.sugar !== b.c.data.raw.sugar) return a.c.data.raw.sugar - b.c.data.raw.sugar;
+      return a.c.item.id < b.c.item.id ? -1 : (a.c.item.id > b.c.item.id ? 1 : 0);
+    });
+    var max = limit || 3;
+    return scored.slice(0, max).map(function (s) {
+      var c = s.c, raw = c.data.raw, info = spikeLevelInfo(c.level);
+      var deltas = {
+        carb: cur.raw.carb - raw.carb,
+        sugar: cur.raw.sugar - raw.sugar,
+        sodium: cur.raw.sodium - raw.sodium
+      };
+      var reasons = [];
+      if (s.sameGroup) reasons.push("같은 " + (c.item.group || "분류"));
+      if (deltas.sodium > 0) reasons.push("나트륨 " + comma(deltas.sodium) + "mg↓");
+      if (deltas.sugar > 0) reasons.push("당류 " + deltas.sugar + "g↓");
+      if (deltas.carb > 0) reasons.push("탄수 " + deltas.carb + "g↓");
+      if (s.kcalSim >= 0.85) reasons.push("칼로리 비슷");
+      return {
+        id: c.item.id, name: c.item.name, emoji: c.item.emoji || "🍽️",
+        categoryId: c.cat.id, categoryShort: c.cat.short || c.cat.label, group: c.item.group || "",
+        kcal: s.cKcal, kcalLabel: comma(s.cKcal) + "kcal", priceLabel: priceLabel(c.item),
+        carb: raw.carb, sugarG: raw.sugar, sodiumMg: raw.sodium, protein: c.data.protein,
+        level: c.level, levelLabel: info.label, risk: info.risk, emoji: info.emoji, tone: info.tone,
+        deltas: deltas, sameGroup: !!s.sameGroup, sharedTags: s.shared,
+        reasons: reasons,
+        reasonLine: reasons.slice(0, 3).join(" · ")
+      };
+    });
+  }
+
+  function spikeCheck(menuId) {
+    var data = spikeFactorsOf(menuId);
+    if (!data) return null;
+    var cat = data.found.category, item = data.found.item;
+    var factors = spikeFactorList(data.raw);
+    var level = spikeOverallLevel(factors);
+    var info = spikeLevelInfo(level);
+    var flagged = factors.filter(function (f) { return f.level === level; }).map(function (f) { return f.label; });
+    var headline = level === "low"
+      ? "낮음 — 탄수·당류·나트륨 모두 초록"
+      : info.risk + " — " + flagged.join(" · ") + " " + info.label;
+    var kcalRange = item.kcal || [0, 0];
+    var kcal = Math.round((kcalRange[0] + kcalRange[1]) / 2);
+    var check = {
+      id: item.id, name: item.name, emoji: item.emoji || "🍽️",
+      categoryId: cat.id, categoryLabel: cat.label, categoryShort: cat.short || cat.label,
+      group: item.group || "", kcal: kcal, kcalLabel: comma(kcal) + "kcal",
+      priceLabel: priceLabel(item), protein: data.protein, carb: data.raw.carb, fat: data.fat,
+      sugarG: data.raw.sugar, sodiumMg: data.raw.sodium,
+      factors: factors, level: level, levelLabel: info.label, risk: info.risk, emoji: info.emoji, tone: info.tone,
+      headline: headline, score: spikeScore(data.raw)
+    };
+    check.order = [
+      "채소·나물 같은 식이섬유 반찬 먼저",
+      "고기·두부·달걀 같은 단백질 다음",
+      "밥·면·빵 같은 탄수화물은 마지막에"
+    ];
+    check.tips = spikeTipsFor(check, item);
+    check.alternatives = spikeAlternatives(menuId, 3);
+    return check;
+  }
+
+  function spikeText(check, url) {
+    if (!check) return "";
+    var lines = ["🩺 푸드픽 혈당·나트륨 스파이크 체크 — " + check.name + " (" + check.categoryShort + " · " + check.group + ")", ""];
+    lines.push(check.emoji + " 스파이크 위험 " + check.headline);
+    lines.push("• " + check.factors.map(function (f) {
+      return f.label + " " + comma(f.value) + f.unit + " " + f.emoji + " " + f.levelLabel;
+    }).join(" · "));
+    lines.push("• 식사 순서: " + check.order.join(" → "));
+    check.tips.forEach(function (t) { lines.push("• " + t); });
+    if (check.alternatives.length) {
+      lines.push("• 저당·저염 대체: " + check.alternatives.map(function (a) {
+        return a.emoji + " " + a.name + "(" + a.group + " · " + a.kcalLabel + " · 나트륨 " + comma(a.sodiumMg) + "mg)";
+      }).join(", "));
+    } else {
+      lines.push("• 대체 추천: 지금 메뉴가 이미 초록 구간이라 그대로 드셔도 괜찮아요.");
+    }
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* ---------- 직장인 가성비 점심 & 도시락 구독 비교기 (office 모드) ----------
+     월 출근일수·현재 1끼 평균 점심값과 도시락 지참 횟수를 넣으면
+     ① 외식 위주(기준) ② 편의점·도시락 구독 혼합 ③ 도시락·밀프렙 지참의
+     월·연간 식비와 절약액(손익)을 계산합니다. 바깥 가격은 2026년 수도권 대략 가정치. */
+  var OFFICE_TYPES = [
+    { id: "delivery", label: "배달", emoji: "🛵", avg: 15000 },
+    { id: "eatout", label: "외식", emoji: "🍽️", avg: 13000 },
+    { id: "cafeteria", label: "구내식당", emoji: "🏢", avg: 6500 },
+    { id: "cvs", label: "편의점", emoji: "🏪", avg: 5500 }
+  ];
+  var OFFICE_PREPS = [
+    { id: 2, label: "주 2회" },
+    { id: 3, label: "주 3회" }
+  ];
+  var OFFICE_BUDGETS = [
+    { id: "6000", label: "6,000원 이하", max: 6000 },
+    { id: "8000", label: "8,000원 이하", max: 8000 },
+    { id: "10000", label: "1만 원 이하", max: 10000 },
+    { id: "12000", label: "1.2만 원 이하", max: 12000 }
+  ];
+  var OFFICE_ASSUME = {
+    cvsMeal: 5500,     /* 편의점 조합 1끼 */
+    subMeal: 7500,     /* 도시락 정기구독 1끼 */
+    mixCvsDays: 3,     /* 주 5일 중 편의점 3일 */
+    mixSubDays: 2,     /* 주 5일 중 구독 도시락 2일 */
+    prepMeal: 3600,    /* 밀프렙 재료비 1끼(가성비 한식 기준) */
+    hourly: 10320      /* 2026 최저시급 */
+  };
+  var OFFICE_LIMITS = { days: { min: 1, max: 31 }, avg: { min: 1000, max: 50000 } };
+  var OFFICE_DEFAULTS = { days: 20, type: "eatout", avg: 13000, prep: 2, budget: "10000" };
+
+  function officeTypeById(id) {
+    for (var i = 0; i < OFFICE_TYPES.length; i++) if (OFFICE_TYPES[i].id === id) return OFFICE_TYPES[i];
+    return null;
+  }
+
+  function officePrepById(id) {
+    var n = Number(id);
+    for (var i = 0; i < OFFICE_PREPS.length; i++) if (OFFICE_PREPS[i].id === n) return OFFICE_PREPS[i];
+    return null;
+  }
+
+  function officeBudgetById(id) {
+    var s = String(id == null ? "" : id);
+    for (var i = 0; i < OFFICE_BUDGETS.length; i++) if (OFFICE_BUDGETS[i].id === s) return OFFICE_BUDGETS[i];
+    return null;
+  }
+
+  function officeParseNum(raw) {
+    if (typeof raw === "number") return isFinite(raw) ? Math.round(raw) : NaN;
+    var s = String(raw == null ? "" : raw).trim();
+    if (!s) return NaN;
+    var digits = s.replace(/[^0-9]/g, "");
+    if (!digits) return NaN;
+    return parseInt(digits, 10);
+  }
+
+  function officeNormalize(input) {
+    var o = input || {};
+    var typeId = officeTypeById(o.type) ? o.type : OFFICE_DEFAULTS.type;
+    var type = officeTypeById(typeId);
+    var days = officeParseNum(o.days);
+    if (isNaN(days)) days = OFFICE_DEFAULTS.days;
+    if (days < OFFICE_LIMITS.days.min) days = OFFICE_LIMITS.days.min;
+    if (days > OFFICE_LIMITS.days.max) days = OFFICE_LIMITS.days.max;
+    var avg = officeParseNum(o.avg);
+    if (isNaN(avg)) avg = type.avg;
+    if (avg < OFFICE_LIMITS.avg.min) avg = OFFICE_LIMITS.avg.min;
+    if (avg > OFFICE_LIMITS.avg.max) avg = OFFICE_LIMITS.avg.max;
+    var prep = officePrepById(o.prep) ? Number(o.prep) : OFFICE_DEFAULTS.prep;
+    var budget = officeBudgetById(o.budget) ? String(o.budget) : OFFICE_DEFAULTS.budget;
+    return { days: days, type: typeId, avg: avg, prep: prep, budget: budget };
+  }
+
+  /* 한 칸을 바꿀 때: 비운 칸은 이전 값을 유지하고 범위 안으로 맞춥니다. */
+  function officeClampField(field, raw, base) {
+    var cur = officeNormalize(base);
+    if (field !== "days" && field !== "avg") return cur;
+    var n = officeParseNum(raw);
+    if (isNaN(n)) return cur;
+    var lim = OFFICE_LIMITS[field];
+    if (n < lim.min) n = lim.min;
+    if (n > lim.max) n = lim.max;
+    cur[field] = n;
+    return cur;
+  }
+
+  function officeCalc(input) {
+    var o = officeNormalize(input);
+    var a = OFFICE_ASSUME;
+    var type = officeTypeById(o.type);
+    var n = o.days;
+    var base = n * o.avg;
+    var mixPerMeal = (a.mixCvsDays * a.cvsMeal + a.mixSubDays * a.subMeal) / 5;
+    var mix = Math.round(n * mixPerMeal);
+    var prepPerMeal = (o.prep / 5) * a.prepMeal + (1 - o.prep / 5) * o.avg;
+    var prep = Math.round(n * prepPerMeal);
+    var scenarios = [
+      { id: "eatout", no: "①", emoji: "🍽️", label: "외식 위주", perMeal: o.avg,
+        monthly: base, yearly: base * 12,
+        detail: "지금 그대로 · 1끼 " + comma(o.avg) + "원(" + type.label + ")",
+        monthlyDiff: 0, yearlyDiff: 0, savedPct: 0 },
+      { id: "mix", no: "②", emoji: "🏪", label: "편의점·도시락 구독 혼합", perMeal: Math.round(mixPerMeal),
+        monthly: mix, yearly: mix * 12,
+        detail: "주 5일 중 편의점 " + a.mixCvsDays + "일(" + comma(a.cvsMeal) + "원) + 구독 도시락 " + a.mixSubDays + "일(" + comma(a.subMeal) + "원)",
+        monthlyDiff: base - mix, yearlyDiff: (base - mix) * 12,
+        savedPct: base ? Math.round(((base - mix) / base) * 100) : 0 },
+      { id: "prep", no: "③", emoji: "🍱", label: "도시락·밀프렙 지참 (주 " + o.prep + "회)", perMeal: Math.round(prepPerMeal),
+        monthly: prep, yearly: prep * 12,
+        detail: "밀프렙 " + comma(a.prepMeal) + "원/끼 × 주 " + o.prep + "회 + 나머지 " + (5 - o.prep) + "일 " + type.label + "(" + comma(o.avg) + "원)",
+        monthlyDiff: base - prep, yearlyDiff: (base - prep) * 12,
+        savedPct: base ? Math.round(((base - prep) / base) * 100) : 0 }
+    ];
+    var best = scenarios[0];
+    scenarios.forEach(function (s) { if (s.monthly < best.monthly) best = s; });
+    var bestDiff = best.monthlyDiff;
+    var hoursYearly = bestDiff > 0 ? Math.round((best.yearlyDiff / a.hourly) * 10) / 10 : 0;
+    var headline = bestDiff > 0
+      ? best.no + " " + best.label + " — 월 " + comma(bestDiff) + "원 · 연 " + comma(best.yearlyDiff) + "원 절약"
+      : "지금 방식(① 외식 위주)이 가장 저렴해요 — 월 " + comma(base) + "원";
+    return {
+      input: o, type: type, prep: officePrepById(o.prep), budget: officeBudgetById(o.budget),
+      scenarios: scenarios, bestId: best.id, bestDiff: bestDiff, bestYearly: best.yearlyDiff,
+      hoursYearly: hoursYearly, headline: headline,
+      baseMonthly: base, baseYearly: base * 12,
+      mixPerMeal: Math.round(mixPerMeal), prepPerMeal: Math.round(prepPerMeal)
+    };
+  }
+
+  /* 예산 안의 점심 메뉴 92종을 1,000원당 칼로리 + 단백질 가중치로 줄 세웁니다. */
+  function officeValuePool(budgetId) {
+    var b = officeBudgetById(budgetId) || officeBudgetById(OFFICE_DEFAULTS.budget);
+    var rows = [];
+    itemsOf("lunch").forEach(function (it) {
+      var price = it.price || [0, 0];
+      var mid = (price[0] + price[1]) / 2;
+      if (!mid || mid > b.max) return;
+      var n = nutritionForMenu(it.id) || [0, 0, 0];
+      var kcalRange = it.kcal || [0, 0];
+      var kcal = Math.round((kcalRange[0] + kcalRange[1]) / 2);
+      var kcalPer1000 = Math.round((kcal / mid) * 1000);
+      var proteinPer1000 = Math.round((n[0] / mid) * 1000 * 10) / 10;
+      rows.push({
+        id: it.id, name: it.name, emoji: it.emoji || "🍽️", group: it.group || "",
+        priceLabel: priceLabel(it), priceMid: Math.round(mid), kcal: kcal,
+        protein: n[0], carb: n[1], kcalPer1000: kcalPer1000, proteinPer1000: proteinPer1000,
+        valueScore: Math.round((kcalPer1000 + proteinPer1000 * 3) * 10) / 10,
+        budgetId: b.id, budgetLabel: b.label
+      });
+    });
+    rows.sort(function (a, b2) {
+      if (b2.valueScore !== a.valueScore) return b2.valueScore - a.valueScore;
+      if (b2.protein !== a.protein) return b2.protein - a.protein;
+      if (a.priceMid !== b2.priceMid) return a.priceMid - b2.priceMid;
+      return a.id < b2.id ? -1 : (a.id > b2.id ? 1 : 0);
+    });
+    return rows;
+  }
+
+  function officeValueMenus(budgetId, limit) {
+    return officeValuePool(budgetId).slice(0, limit || 5);
+  }
+
+  function officePickValue(budgetId, rand, avoidId) {
+    var pool = officeValuePool(budgetId).slice(0, 10);
+    if (!pool.length) return null;
+    var filtered = pool.filter(function (r) { return r.id !== avoidId; });
+    if (!filtered.length) filtered = pool;
+    var r = typeof rand === "function" ? rand() : Math.random();
+    if (!(r >= 0 && r < 1)) r = 0;
+    var idx = Math.min(filtered.length - 1, Math.floor(r * filtered.length));
+    return filtered[idx];
+  }
+
+  function officeAssumptionsText() {
+    var a = OFFICE_ASSUME;
+    return "가정: 편의점 조합 1끼 " + comma(a.cvsMeal) + "원 · 도시락 구독 1끼 " + comma(a.subMeal) +
+      "원(②는 주 3일 편의점 + 2일 구독) · 밀프렙 재료비 1끼 " + comma(a.prepMeal) +
+      "원 · 최저시급 " + comma(a.hourly) + "원 기준.";
+  }
+
+  function officeText(calc, picked, url) {
+    if (!calc) return "";
+    var o = calc.input;
+    var lines = ["💼 푸드픽 직장인 점심 비교 — 월 출근 " + o.days + "일 · 현재 1끼 " + comma(o.avg) + "원(" + calc.type.label + ")", ""];
+    calc.scenarios.forEach(function (s) {
+      var diff = s.id === "eatout"
+        ? "기준"
+        : (s.monthlyDiff > 0
+          ? "월 " + comma(s.monthlyDiff) + "원 절약 (" + s.savedPct + "%)"
+          : (s.monthlyDiff < 0 ? "월 " + comma(-s.monthlyDiff) + "원 더 듦" : "차이 없음"));
+      lines.push("• " + s.no + " " + s.label + ": 월 " + comma(s.monthly) + "원 · 연 " + comma(s.yearly) + "원 — " + diff);
+    });
+    lines.push("• 손익: " + calc.headline + (calc.bestDiff > 0 ? " (최저시급 기준 연 약 " + calc.hoursYearly + "시간어치)" : ""));
+    if (picked) {
+      lines.push("• 오늘의 가성비 점심: " + picked.emoji + " " + picked.name + " (" + picked.group + " · 약 " + comma(picked.priceMid) +
+        "원 · 약 " + comma(picked.kcal) + "kcal · 단백질 " + picked.protein + "g · 1,000원당 " + picked.kcalPer1000 + "kcal)");
+    }
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   /* ---------- 모드별 맞춤 쿠팡 추천 ----------
      쿠팡 파트너스 설정(파트너 ID AF5533407 · 다이나믹 배너 위젯 1068092)은
      사이트 하단 배너와 같은 검증값만 그대로 씁니다. 지어낸 파트너스 단축링크는
@@ -6104,13 +6556,19 @@
           lead: "죽 한 그릇과 따뜻한 음료로 달래는 날.",
           queries: ["숙취해소제", "즉석 죽", "생강차"] }
       }
-    }
+    },
+    spike: { kicker: "혈당·나트륨 체크", title: "저당·저염 대체 식품",
+      lead: "당류와 나트륨을 줄일 때 같이 찾는 것들.",
+      queries: ["곤약밥", "저염 간장", "저당 소스"] },
+    office: { kicker: "직장인 점심", title: "도시락·밀프렙 준비",
+      lead: "도시락을 싸거나 구독할 때 같이 찾는 것들.",
+      queries: ["유리 밀폐용기", "소분 용기", "도시락 가방"] }
   };
 
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
-    "leftover", "night"];
+    "leftover", "night", "spike", "office"];
 
   function coupangRecoContextKey(mode, ctx) {
     var node = COUPANG_RECO_SETS[mode];
@@ -6352,6 +6810,31 @@
     nightFilterLabel: nightFilterLabel,
     nightPick: nightPick,
     nightText: nightText,
+    SPIKE_THRESHOLDS: SPIKE_THRESHOLDS,
+    SPIKE_FACTORS: SPIKE_FACTORS,
+    SPIKE_LEVELS: SPIKE_LEVELS,
+    spikeLevelOf: spikeLevelOf,
+    spikeMenuGroups: spikeMenuGroups,
+    spikeCheck: spikeCheck,
+    spikeAlternatives: spikeAlternatives,
+    spikeText: spikeText,
+    OFFICE_TYPES: OFFICE_TYPES,
+    OFFICE_PREPS: OFFICE_PREPS,
+    OFFICE_BUDGETS: OFFICE_BUDGETS,
+    OFFICE_ASSUME: OFFICE_ASSUME,
+    OFFICE_LIMITS: OFFICE_LIMITS,
+    OFFICE_DEFAULTS: OFFICE_DEFAULTS,
+    officeTypeById: officeTypeById,
+    officePrepById: officePrepById,
+    officeBudgetById: officeBudgetById,
+    officeNormalize: officeNormalize,
+    officeClampField: officeClampField,
+    officeCalc: officeCalc,
+    officeValuePool: officeValuePool,
+    officeValueMenus: officeValueMenus,
+    officePickValue: officePickValue,
+    officeAssumptionsText: officeAssumptionsText,
+    officeText: officeText,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,

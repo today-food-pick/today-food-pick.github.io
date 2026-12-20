@@ -155,6 +155,11 @@
     ng: { situation: "late-light", place: "all", budget: "all" }, /* 야식·해장: 상황·장소·예산 */
     ngResult: null,
     ngText: "",
+    sp: { menuId: "kimchi-jjigae" }, /* 혈당·나트륨 스파이크 체크: 고른 메뉴 */
+    spText: "",
+    of: { days: 20, type: "eatout", avg: 13000, prep: 2, budget: "10000" }, /* 직장인 점심 비교: 출근일수·유형·평균값·지참 횟수·예산 */
+    ofPick: null,
+    ofText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -6050,6 +6055,258 @@
     return true;
   }
 
+  /* ---------- 혈당·나트륨 스파이크 체크 · 저당·저염 대체 추천 (spike 모드) ----------
+     MENU_DATA 273종 + NUTRITION_DATA를 쓰는 Core.spikeCheck가 탄수·당류·나트륨을
+     초록·노랑·빨강으로 판정하고, 같은 카테고리의 저당·저염 대체 메뉴 3개와
+     식사 순서·팁을 돌려줍니다. */
+  function spikeMenuOptionsMarkup() {
+    return Core.spikeMenuGroups().map(function (g) {
+      var opts = g.items.map(function (it) {
+        return '<option value="' + esc(it.id) + '"' + (it.id === state.sp.menuId ? " selected" : "") + '>' +
+          esc(it.name + " · " + it.group) + "</option>";
+      }).join("");
+      return '<optgroup label="' + esc(g.label + " " + g.count + "종") + '">' + opts + "</optgroup>";
+    }).join("");
+  }
+
+  function spSummaryMarkup(check) {
+    if (!check) return "";
+    var factors = check.factors.map(function (f) {
+      return '<div class="sp-factor sp-factor--' + esc(f.level) + '">' +
+        '<div class="sp-factor__head"><span class="sp-factor__label">' + esc(f.label) + "</span>" +
+        '<b class="sp-factor__value">' + esc(Core.comma(f.value)) + "<small>" + esc(f.unit) + "</small></b></div>" +
+        '<div class="sp-factor__bar" role="progressbar" aria-label="' + esc(f.label + " 기준 대비") + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + f.barPct + '"><span style="width:' + f.barPct + '%"></span></div>' +
+        '<p class="sp-factor__meta">' + esc(f.emoji + " " + f.levelLabel) + " · " + esc(f.meta) + "</p></div>";
+    }).join("");
+    var order = check.order.map(function (t, i) {
+      return '<li class="sp-order__step"><span class="sp-order__no">' + (i + 1) + "</span>" + esc(t) + "</li>";
+    }).join("");
+    var tips = check.tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
+    return '<div class="sp-verdict sp-verdict--' + esc(check.level) + '">' +
+        '<span class="sp-verdict__emoji" aria-hidden="true">' + esc(check.emoji) + "</span>" +
+        '<div class="sp-verdict__body"><p class="sp-verdict__kicker">혈당·나트륨 스파이크 위험도</p>' +
+          '<b class="sp-verdict__headline">' + esc(check.headline) + "</b>" +
+          '<p class="sp-verdict__meta">' + esc(check.emoji + " " + check.name + " · " + check.categoryShort + " · " + check.group + " · 약 " + Core.comma(check.kcal) + "kcal · 단백질 " + check.protein + "g") + "</p></div>" +
+      "</div>" +
+      '<div class="sp-factors" aria-label="기준별 위험도">' + factors + "</div>" +
+      '<div class="sp-order-wrap"><p class="sp-order__title">이 순서로 드세요</p><ol class="sp-order">' + order + "</ol></div>" +
+      '<div class="sp-tips-wrap"><p class="sp-tips__title">함께 챙기면 좋은 팁</p><ul class="sp-tips">' + tips + "</ul></div>";
+  }
+
+  function spAltsMarkup(check) {
+    if (!check) return "";
+    if (!check.alternatives.length) {
+      return '<li class="sp-alt sp-alt--none">지금 메뉴는 탄수·당류·나트륨 모두 초록 구간이에요. 대체 메뉴 없이 그대로 드셔도 괜찮아요.</li>';
+    }
+    return check.alternatives.map(function (a) {
+      return '<li class="sp-alt sp-alt--' + esc(a.level) + '">' +
+        '<div class="sp-alt__head">' +
+          '<span class="sp-alt__emoji" aria-hidden="true">' + esc(a.emoji) + "</span>" +
+          '<div class="sp-alt__body"><b class="sp-alt__name">' + esc(a.name) + "</b>" +
+            '<small class="sp-alt__meta">' + esc(a.group + " · 약 " + Core.comma(a.kcal) + "kcal · 단백질 " + a.protein + "g") + "</small></div>" +
+          '<span class="sp-alt__badge">' + esc(a.emoji + " " + a.levelLabel) + "</span>" +
+        "</div>" +
+        '<p class="sp-alt__nums">탄수 ' + a.carb + "g · 당류 " + a.sugarG + "g · 나트륨 " + esc(Core.comma(a.sodiumMg)) + "mg</p>" +
+        '<p class="sp-alt__why">' + esc(a.reasonLine || "더 낮은 단계") + "</p>" +
+        '<button type="button" class="btn btn--ghost btn--sm sp-alt__btn" data-act="sp-alt" data-id="' + esc(a.id) + '">이 메뉴로 보기</button>' +
+      "</li>";
+    }).join("");
+  }
+
+  function renderSpike() {
+    if (!$("spike-pane")) return null;
+    var sel = $("sp-menu");
+    if (sel) {
+      if (!sel._filled) { html(sel, spikeMenuOptionsMarkup()); sel._filled = true; }
+      if (String(sel.value) !== String(state.sp.menuId)) sel.value = state.sp.menuId;
+    }
+    var check = Core.spikeCheck(state.sp.menuId);
+    state.spText = check ? Core.spikeText(check, SITE_URL) : "";
+    if ($("sp-summary")) html($("sp-summary"), spSummaryMarkup(check));
+    if ($("sp-alts")) html($("sp-alts"), spAltsMarkup(check));
+    var prev = $("sp-preview");
+    if (prev) { html(prev, state.spText ? esc(state.spText) : ""); show(prev, !!state.spText); }
+    var copyBtn = $("sp-copy");
+    if (copyBtn) copyBtn.disabled = !state.spText;
+    return check;
+  }
+
+  function setSpMenu(id) {
+    if (!Core.spikeCheck(id)) return false;
+    state.sp.menuId = id;
+    renderSpike();
+    syncCoupangReco();
+    return true;
+  }
+
+  function copySpike() {
+    var text = state.spText || Core.spikeText(Core.spikeCheck(state.sp.menuId), SITE_URL);
+    if (!text) { toast("먼저 체크할 메뉴를 골라 주세요"); return false; }
+    copyToClipboard(text,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
+  /* ---------- 직장인 가성비 점심 & 도시락 구독 비교기 (office 모드) ----------
+     월 출근일수·현재 1끼 평균 점심값·도시락 지참 횟수를 넣으면 Core.officeCalc가
+     ① 외식 위주 ② 편의점·도시락 구독 혼합 ③ 도시락·밀프렙 지참의 월·연간 식비와
+     절약액을 계산하고, 예산에 맞는 가성비 점심 메뉴를 뽑아 줍니다. */
+  function officeNow() {
+    return Core.officeCalc(state.of);
+  }
+
+  function ofChipsMarkup(act, list, current, fmt) {
+    return list.map(function (o) {
+      var on = String(o.id) === String(current);
+      return '<button type="button" class="of-chip' + (on ? " is-active" : "") + '" data-act="' + act + '" data-value="' + esc(o.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        esc(fmt(o)) + "</button>";
+    }).join("");
+  }
+
+  function ofSummaryMarkup(calc) {
+    if (!calc) return "";
+    var cards = calc.scenarios.map(function (s) {
+      var isBest = calc.bestDiff > 0 && s.id === calc.bestId;
+      var diff;
+      if (s.id === "eatout") diff = "지금 기준";
+      else if (s.monthlyDiff > 0) diff = "월 " + Core.comma(s.monthlyDiff) + "원 절약 (" + s.savedPct + "%) · 연 " + Core.comma(s.yearlyDiff) + "원 절약";
+      else if (s.monthlyDiff < 0) diff = "월 " + Core.comma(-s.monthlyDiff) + "원 더 듦";
+      else diff = "차이 없음";
+      return '<article class="of-card of-card--' + esc(s.id) + (isBest ? " is-best" : "") + '">' +
+        '<div class="of-card__head"><span class="of-card__no">' + esc(s.no) + "</span>" +
+          '<h4 class="of-card__label">' + esc(s.emoji + " " + s.label) + "</h4>" +
+          (isBest ? '<span class="of-card__best">가장 많이 절약</span>' : "") + "</div>" +
+        '<p class="of-card__desc">' + esc(s.detail) + "</p>" +
+        '<dl class="of-card__facts">' +
+          "<div><dt>1끼</dt><dd>약 " + esc(Core.comma(s.perMeal)) + "원</dd></div>" +
+          "<div><dt>월 식비</dt><dd>" + esc(Core.comma(s.monthly)) + "원</dd></div>" +
+          "<div><dt>연 식비</dt><dd>" + esc(Core.comma(s.yearly)) + "원</dd></div>" +
+        "</dl>" +
+        '<p class="of-card__diff">' + esc(diff) + "</p>" +
+      "</article>";
+    }).join("");
+    return '<div class="of-verdict">' +
+        '<p class="of-verdict__kicker">손익 요약</p>' +
+        '<b class="of-verdict__headline">' + esc(calc.headline) + "</b>" +
+        (calc.bestDiff > 0
+          ? '<p class="of-verdict__meta">현재 ① 외식 위주 월 ' + esc(Core.comma(calc.baseMonthly)) + "원 대비 · 최저시급(" + esc(Core.comma(Core.OFFICE_ASSUME.hourly)) + "원) 기준 연 약 " + calc.hoursYearly + "시간어치</p>"
+          : '<p class="of-verdict__meta">① 외식 위주 월 ' + esc(Core.comma(calc.baseMonthly)) + "원 · 다른 방식이 더 비싸면 지금 방식을 유지하세요</p>") +
+      "</div>" +
+      '<div class="of-cards">' + cards + "</div>";
+  }
+
+  function ofMenusMarkup(rows, picked) {
+    if (!rows.length) return '<li class="of-menu of-menu--empty">이 예산에 맞는 점심 메뉴가 없어요. 예산을 넓혀 보세요.</li>';
+    return rows.map(function (r, i) {
+      var on = picked && picked.id === r.id;
+      return '<li class="of-menu' + (on ? " is-picked" : "") + '">' +
+        '<span class="of-menu__rank" aria-hidden="true">' + (i + 1) + "</span>" +
+        '<div class="of-menu__body"><b class="of-menu__name">' + esc(r.emoji + " " + r.name) + "</b>" +
+          '<small class="of-menu__meta">' + esc(r.group + " · " + r.priceLabel + " · 약 " + Core.comma(r.kcal) + "kcal · 단백질 " + r.protein + "g · 1,000원당 " + r.kcalPer1000 + "kcal") + "</small></div>" +
+      "</li>";
+    }).join("");
+  }
+
+  function ofPickMarkup(pick, budgetLabel) {
+    if (!pick) return "";
+    return '<article class="of-pick">' +
+      '<p class="of-pick__kicker">오늘의 가성비 점심 · 예산 ' + esc(budgetLabel) + "</p>" +
+      '<h4 class="of-pick__name">' + esc(pick.emoji + " " + pick.name) + "</h4>" +
+      '<p class="of-pick__meta">' + esc(pick.group + " · " + pick.priceLabel + " · 약 " + Core.comma(pick.kcal) + "kcal · 단백질 " + pick.protein + "g · 1,000원당 " + pick.kcalPer1000 + "kcal") + "</p>" +
+      '<p class="of-pick__why">1,000원당 칼로리와 단백질을 함께 본 가성비 점수 ' + pick.valueScore + "점으로 상위권이에요.</p>" +
+      '<div class="of-pick__actions"><button type="button" class="btn btn--ghost btn--sm" data-act="of-again">🔄 다른 메뉴 뽑기</button></div>' +
+    "</article>";
+  }
+
+  function renderOffice() {
+    if (!$("office-pane")) return null;
+    html($("of-type"), ofChipsMarkup("of-type", Core.OFFICE_TYPES, state.of.type, function (o) { return o.emoji + " " + o.label; }));
+    html($("of-prep"), ofChipsMarkup("of-prep", Core.OFFICE_PREPS, state.of.prep, function (o) { return o.label; }));
+    html($("of-budget"), ofChipsMarkup("of-budget", Core.OFFICE_BUDGETS, state.of.budget, function (o) { return o.label; }));
+    [["of-days", "days"], ["of-avg", "avg"]].forEach(function (p) {
+      var el = $(p[0]);
+      if (!el) return;
+      var focused = typeof document !== "undefined" && document.activeElement === el;
+      if (!focused && String(el.value) !== String(state.of[p[1]])) el.value = state.of[p[1]];
+    });
+    var calc = officeNow();
+    var rows = Core.officeValueMenus(state.of.budget, 5);
+    if (state.ofPick && !Core.officeValuePool(state.of.budget).some(function (r) { return r.id === state.ofPick.id; })) state.ofPick = null;
+    if ($("of-summary")) html($("of-summary"), ofSummaryMarkup(calc));
+    if ($("of-assume")) txt($("of-assume"), Core.officeAssumptionsText());
+    if ($("of-menus")) html($("of-menus"), ofMenusMarkup(rows, state.ofPick));
+    if ($("of-slot")) {
+      html($("of-slot"), state.ofPick ? ofPickMarkup(state.ofPick, calc.budget.label) : "");
+      show($("of-slot"), !!state.ofPick);
+    }
+    state.ofText = Core.officeText(calc, state.ofPick, SITE_URL);
+    var prev = $("of-preview");
+    if (prev) { html(prev, state.ofText ? esc(state.ofText) : ""); show(prev, !!state.ofText); }
+    return calc;
+  }
+
+  function setOfType(id) {
+    var t = Core.officeTypeById(id);
+    if (!t) return false;
+    state.of.type = id;
+    state.of.avg = t.avg;
+    renderOffice();
+    syncCoupangReco();
+    toast(t.emoji + " " + t.label + " 기준 기본 점심값 " + Core.comma(t.avg) + "원을 채웠어요");
+    return true;
+  }
+
+  function setOfPrep(v) {
+    var p = Core.officePrepById(v);
+    if (!p) return false;
+    state.of.prep = p.id;
+    renderOffice();
+    return true;
+  }
+
+  function setOfBudget(id) {
+    var b = Core.officeBudgetById(id);
+    if (!b) return false;
+    state.of.budget = b.id;
+    state.ofPick = null;
+    renderOffice();
+    return true;
+  }
+
+  function setOfField(field, raw) {
+    if (!Core.OFFICE_LIMITS || !Core.OFFICE_LIMITS[field]) return false;
+    var digits = String(raw == null ? "" : raw).replace(/[^0-9]/g, "");
+    if (digits === "") return false; /* 지우는 동안에는 이전 값 유지 */
+    var next = Core.officeClampField(field, digits, state.of);
+    if (next[field] === state.of[field]) return false;
+    state.of = next;
+    renderOffice();
+    return true;
+  }
+
+  function drawOfficeValue(avoidId) {
+    var pick = Core.officePickValue(state.of.budget, Math.random, avoidId || null);
+    if (!pick) { toast("예산에 맞는 점심 메뉴가 없어요. 예산을 넓혀 보세요"); return null; }
+    state.ofPick = pick;
+    renderOffice();
+    toast(pick.name + " — 오늘의 가성비 점심으로 뽑았어요");
+    return pick;
+  }
+
+  function drawOfficeValueAgain() {
+    return drawOfficeValue(state.ofPick ? state.ofPick.id : null);
+  }
+
+  function copyOffice() {
+    var text = state.ofText || Core.officeText(officeNow(), state.ofPick, SITE_URL);
+    if (!text) { toast("복사할 비교 결과가 없어요"); return false; }
+    copyToClipboard(text,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -6078,6 +6335,8 @@
     var isSolo = state.appMode === "solo";
     var isLeftover = state.appMode === "leftover";
     var isNight = state.appMode === "night";
+    var isSpike = state.appMode === "spike";
+    var isOffice = state.appMode === "office";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -6102,6 +6361,8 @@
     show($("solo-pane"), isSolo);
     show($("leftover-pane"), isLeftover);
     show($("night-pane"), isNight);
+    show($("spike-pane"), isSpike);
+    show($("office-pane"), isOffice);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -6129,6 +6390,8 @@
       { el: $("app-switch-solo"), on: isSolo },
       { el: $("app-switch-leftover"), on: isLeftover },
       { el: $("app-switch-night"), on: isNight },
+      { el: $("app-switch-spike"), on: isSpike },
+      { el: $("app-switch-office"), on: isOffice },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -6152,7 +6415,9 @@
       { el: $("quick-workout"), on: isWorkout },
       { el: $("quick-solo"), on: isSolo },
       { el: $("quick-leftover"), on: isLeftover },
-      { el: $("quick-night"), on: isNight }
+      { el: $("quick-night"), on: isNight },
+      { el: $("quick-spike"), on: isSpike },
+      { el: $("quick-office"), on: isOffice }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -6191,7 +6456,7 @@
     meals: "meals-pane", anju: "anju-pane", cafe: "cafe-pane", delivery: "delivery-pane",
     cvs: "cvs-pane", party: "party-pane", homevs: "homevs-pane", safe: "safe-pane",
     mealprep: "mealprep-pane", caffeine: "caffeine-pane", workout: "workout-pane", solo: "solo-pane",
-    leftover: "leftover-pane", night: "night-pane"
+    leftover: "leftover-pane", night: "night-pane", spike: "spike-pane", office: "office-pane"
   };
 
   function validAppMode(mode) {
@@ -6226,7 +6491,9 @@
     workout: function () { return true; },
     solo: function () { return !!state.sbResult; },
     leftover: function () { return !!state.lfResult || (state.lf.selected || []).length > 0; },
-    night: function () { return !!state.ngResult; }
+    night: function () { return !!state.ngResult; },
+    spike: function () { return true; },
+    office: function () { return true; }
   };
 
   function coupangRecoContext(mode) {
@@ -6376,6 +6643,10 @@
       renderLeftover();
     } else if (state.appMode === "night") {
       renderNight();
+    } else if (state.appMode === "spike") {
+      renderSpike();
+    } else if (state.appMode === "office") {
+      renderOffice();
     }
   }
 
@@ -7758,6 +8029,22 @@
       copyNight();
     } else if (act === "ng-meal") {
       nightToMeal();
+    } else if (act === "sp-alt") {
+      setSpMenu(el.getAttribute("data-id"));
+    } else if (act === "sp-copy") {
+      copySpike();
+    } else if (act === "of-type") {
+      setOfType(el.getAttribute("data-value"));
+    } else if (act === "of-prep") {
+      setOfPrep(parseInt(el.getAttribute("data-value"), 10));
+    } else if (act === "of-budget") {
+      setOfBudget(el.getAttribute("data-value"));
+    } else if (act === "of-draw") {
+      drawOfficeValue(null);
+    } else if (act === "of-again") {
+      drawOfficeValueAgain();
+    } else if (act === "of-copy") {
+      copyOffice();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -7861,6 +8148,8 @@
     else if (act === "hm-custom") setHmCustomName(el.value);
     else if (act === "meal-add-date") setMealAddDate(el.value);
     else if (act === "wo-input") setWoField(el.getAttribute("data-field"), el.value);
+    else if (act === "sp-menu") setSpMenu(el.value);
+    else if (act === "of-input") setOfField(el.getAttribute("data-field"), el.value);
     syncCoupangReco();
   }
 
@@ -7885,6 +8174,7 @@
     else if (act === "hm-input") setHmField(event.target.getAttribute("data-field"), event.target.value, event.target);
     else if (act === "hm-custom") setHmCustomName(event.target.value);
     else if (act === "wo-input") setWoField(event.target.getAttribute("data-field"), event.target.value);
+    else if (act === "of-input") setOfField(event.target.getAttribute("data-field"), event.target.value);
     syncCoupangReco();
   }
 
@@ -8348,6 +8638,25 @@
     drawNightAgain: drawNightAgain,
     copyNight: copyNight,
     nightToMeal: nightToMeal,
+    renderSpike: renderSpike,
+    setSpMenu: setSpMenu,
+    spikeMenuOptionsMarkup: spikeMenuOptionsMarkup,
+    spSummaryMarkup: spSummaryMarkup,
+    spAltsMarkup: spAltsMarkup,
+    copySpike: copySpike,
+    renderOffice: renderOffice,
+    officeNow: officeNow,
+    ofChipsMarkup: ofChipsMarkup,
+    ofSummaryMarkup: ofSummaryMarkup,
+    ofMenusMarkup: ofMenusMarkup,
+    ofPickMarkup: ofPickMarkup,
+    setOfType: setOfType,
+    setOfPrep: setOfPrep,
+    setOfBudget: setOfBudget,
+    setOfField: setOfField,
+    drawOfficeValue: drawOfficeValue,
+    drawOfficeValueAgain: drawOfficeValueAgain,
+    copyOffice: copyOffice,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,
