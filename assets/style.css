@@ -9366,3 +9366,101 @@ button { font: inherit; color: inherit; }
   .lf-facts > div { grid-template-columns: 70px minmax(0, 1fr); gap: 6px; }
   .ng-facts > div { grid-template-columns: 66px minmax(0, 1fr); gap: 6px; padding: 6px 8px; }
 }
+
+/* ============================================================
+   모드별 맞춤 쿠팡 추천 (.creco) + 복사 미리보기(절약·식사·칼로리·카페인)
+   ------------------------------------------------------------
+   · 결과를 뽑은 뒤 결과 카드 바로 아래에만 나타나는 작은 추천 상자
+   · 첫 화면(히어로·뽑기 버튼)을 가리지 않도록 컨테이너는 hidden으로 시작
+   · 680px 배너 iframe은 app.js(fitCoupangRecoBanners)가 상자 너비에 맞춰 줄임
+   · 모바일 390px에서 가로 넘침이 없도록 고정 px 폭을 쓰지 않음
+   ============================================================ */
+.creco { margin: 16px 0 6px; }
+
+.creco__box {
+  padding: 16px 16px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.creco__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+
+.creco__kicker {
+  margin: 0;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--butter);
+  color: var(--butter-ink);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.creco__title { margin: 0; color: var(--ink); font-size: .98rem; font-weight: 800; letter-spacing: -0.02em; }
+
+.creco__lead {
+  margin: 8px 0 10px;
+  color: var(--ink-2);
+  font-size: .84rem;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.creco__chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+
+.creco__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid var(--butter-line);
+  border-radius: var(--radius-pill);
+  background: #fffaf0;
+  color: var(--butter-ink);
+  font-size: .82rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.creco__chip:hover { border-color: #f3c93f; background: var(--butter); color: var(--butter-ink); }
+
+.creco__chip-arrow { font-size: .74rem; opacity: .7; }
+
+.creco__banner { margin: 4px auto 8px; }
+
+.creco__disclosure {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.creco__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: .7rem;
+  line-height: 1.45;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.sav-preview, .meal-preview, .nut-preview, .cf-preview {
+  margin: 10px 0 2px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.meal-actions, .nut-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }

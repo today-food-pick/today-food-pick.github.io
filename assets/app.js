@@ -734,6 +734,7 @@
       drawBtn.innerHTML = '다시 뽑기';
     }
     toggleClass($("result-slot"), "is-shown", true);
+    syncCoupangReco();
     if (opts.scroll && $("result-slot") && $("result-slot").scrollIntoView) {
       try { $("result-slot").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { /* 무시 */ }
     }
@@ -745,6 +746,7 @@
     state.lastResult = null;
     state.lastResultCategory = null;
     state.confirmedKey = null;
+    syncCoupangReco();
   }
 
   /* ---------- 렌더: 월드컵 ---------- */
@@ -2185,6 +2187,7 @@
     renderSituation();
     var sit = sitCurrent();
     toast((sit ? sit.label + " 추천: " : "추천: ") + (item ? item.name : ""));
+    syncCoupangReco();
     return item;
   }
 
@@ -2552,7 +2555,21 @@
       show(more, list.length > shown.length);
       more.textContent = "더 보기 (" + (list.length - shown.length) + "가지 남음)";
     }
+    var nutText = Core.nutritionText(list, { query: state.nutQuery }, SITE_URL);
+    var nutPrev = $("nut-preview");
+    if (nutPrev) { html(nutPrev, nutText ? esc(nutText) : ""); show(nutPrev, !!nutText); }
+    var nutCopyBtn = $("nut-copy");
+    if (nutCopyBtn) nutCopyBtn.disabled = !nutText;
     renderDietFilterBar();
+  }
+
+  function copyNutrition() {
+    var list = nutritionResultsNow();
+    var text = Core.nutritionText(list, { query: state.nutQuery }, SITE_URL);
+    if (!text) { toast("복사할 검색 결과가 없어요. 검색어나 조건을 바꿔 보세요"); return; }
+    copyToClipboard(text,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
   }
 
   function setNutFilter(field, value) {
@@ -3702,7 +3719,18 @@
     var calc = savingsNow();
     if ($("sav-summary")) html($("sav-summary"), savSummaryMarkup(calc));
     if ($("sav-items")) html($("sav-items"), savItemsMarkup(calc));
+    var savText = Core.savingText(calc, SITE_URL);
+    var savPrev = $("sav-preview");
+    if (savPrev) { html(savPrev, savText ? esc(savText) : ""); show(savPrev, !!savText); }
     return calc;
+  }
+
+  function copySavings() {
+    var text = Core.savingText(savingsNow(), SITE_URL);
+    if (!text) { toast("먼저 절약 조건을 입력해 주세요"); return; }
+    copyToClipboard(text,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
   }
 
   function setSavField(field, raw) {
@@ -3872,6 +3900,22 @@
       mealMetricMarkup("1끼 평균 칼로리", Core.comma(st.avgKcal) + "kcal", "최근 30일 · 음료 포함") +
       mealMetricMarkup("1끼 평균 예상 식비", Core.comma(st.avgCost) + "원", "최근 30일 · 가격 중간값") +
       mealMetricMarkup("이번 달 예상 식비", Core.comma(st.monthCost) + "원", st.monthCount + "끼 기록 기준"));
+    var mealText = Core.mealsText(state.meals, now, SITE_URL);
+    var mealPrev = $("meal-preview");
+    if (mealPrev) { html(mealPrev, mealText ? esc(mealText) : ""); show(mealPrev, !!mealText); }
+    var mealCopyBtn = $("meal-copy");
+    if (mealCopyBtn) mealCopyBtn.disabled = !mealText;
+  }
+
+  function copyMeals() {
+    var text = Core.mealsText(state.meals, new Date(), SITE_URL);
+    if (!text) {
+      toast("복사할 식사 기록이 없어요. ‘🍚 오늘 먹음’이나 직접 기록으로 먼저 남겨 주세요");
+      return;
+    }
+    copyToClipboard(text,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
   }
 
   function setMealMonth(delta) {
@@ -5288,7 +5332,19 @@
     if ($("cf-summary")) html($("cf-summary"), cfSummaryMarkup(calc));
     if ($("cf-recs-head")) txt($("cf-recs-head"), calc.recHeadline);
     if ($("cf-recs")) html($("cf-recs"), cfRecsMarkup(calc));
+    var cfText = Core.caffeineText(calc, SITE_URL);
+    state.cfText = cfText;
+    var cfPrev = $("cf-preview");
+    if (cfPrev) { html(cfPrev, cfText ? esc(cfText) : ""); show(cfPrev, !!cfText); }
     return calc;
+  }
+
+  function copyCaffeine() {
+    var text = state.cfText || Core.caffeineText(cfNow(), SITE_URL);
+    if (!text) { toast("복사할 카페인·당류 기록이 없어요"); return; }
+    copyToClipboard(text,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
   }
 
   function setCfGroup(id) {
@@ -6107,6 +6163,7 @@
       toggleClass(b.el, "is-active", b.on);
     });
     renderDietFilterBar();
+    syncCoupangReco();
   }
 
   /* 첫 화면 빠른 바로가기에서 섹션으로 부드럽게 이동 */
@@ -6139,6 +6196,115 @@
 
   function validAppMode(mode) {
     return (mode && Object.prototype.hasOwnProperty.call(APP_PANE_IDS, mode)) ? mode : "menu";
+  }
+
+  /* ---------- 모드별 맞춤 쿠팡 추천 (결과 카드 바로 아래) ----------
+     결과가 나온 모드에서만 그 패널 안의 #creco-<mode> 상자를 채워 보여 줍니다.
+     첫 화면은 가리지 않고, 추천 검색어(쿠팡 검색 URL)와 사이트 하단과 같은
+     다이나믹 배너(위젯 1068092 · AF5533407 · 모드별 subId)를 함께 둡니다. */
+  var COUPANG_RECO_VISIBLE = {
+    menu: function () { return !!state.lastResult; },
+    brand: function () { return !!state.brandResult; },
+    fridge: function () { return !!state.fridgePick || (state.fridgeSelected || []).length > 0; },
+    diet: function () { return !!state.diet.pickId; },
+    weekly: function () { return !!state.weeklyPlan; },
+    nutrition: function () { return true; },
+    situation: function () { return !!state.sitPick; },
+    value: function () { return !!state.valPickId; },
+    shopping: function () { return (state.shopMenus || []).length > 0 || (state.shopCustom || []).length > 0; },
+    saving: function () { return true; },
+    meals: function () { return (state.meals || []).length > 0; },
+    anju: function () { return !!state.anjuResult; },
+    cafe: function () { return !!state.cafeResult; },
+    delivery: function () { return true; },
+    cvs: function () { return !!state.cvsResult; },
+    party: function () { return true; },
+    homevs: function () { return true; },
+    safe: function () { return !!state.sfResult; },
+    mealprep: function () { return true; },
+    caffeine: function () { return true; },
+    workout: function () { return true; },
+    solo: function () { return !!state.sbResult; },
+    leftover: function () { return !!state.lfResult || (state.lf.selected || []).length > 0; },
+    night: function () { return !!state.ngResult; }
+  };
+
+  function coupangRecoContext(mode) {
+    if (mode === "menu") return { category: state.lastResultCategory || state.categoryId };
+    if (mode === "brand") {
+      var g = "";
+      if (state.brandResult) g = state.brandResult.kind === "combo" ? "cvs" : (state.brandResult.group || "");
+      if (!g && state.brandGroup && state.brandGroup !== "all") g = state.brandGroup;
+      return { group: g };
+    }
+    if (mode === "situation") return { situation: state.sit && state.sit.id };
+    if (mode === "night") return { situation: state.ng && state.ng.situation };
+    return {};
+  }
+
+  function coupangRecoMarkup(rec) {
+    if (!rec) return "";
+    var chips = (rec.items || []).map(function (it) {
+      return '<li><a class="creco__chip" data-coupang="1" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer sponsored">' +
+        esc(it.label) + '<span class="creco__chip-arrow" aria-hidden="true">↗</span></a></li>';
+    }).join("");
+    return '<section class="creco__box" aria-label="' + esc(rec.title) + '">' +
+      '<div class="creco__head">' +
+        '<p class="creco__kicker">' + esc(rec.kicker) + '</p>' +
+        '<p class="creco__title">' + esc(rec.title) + '</p>' +
+      '</div>' +
+      '<p class="creco__lead">' + esc(rec.lead) + '</p>' +
+      '<ul class="creco__chips">' + chips + '</ul>' +
+      '<div class="coupang-banner creco__banner">' +
+        '<iframe class="coupang-banner__frame" src="' + esc(rec.bannerSrc) + '" width="680" height="140" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" loading="lazy" title="쿠팡 추천 상품 배너"></iframe>' +
+      '</div>' +
+      '<p class="creco__disclosure">' + esc(rec.disclosure) + '</p>' +
+      '<p class="creco__note">검색어를 누르면 쿠팡 검색 결과로 열려요. 가격·배송은 쿠팡에서 확인하세요.</p>' +
+    '</section>';
+  }
+
+  /* 배너 iframe(680×140)을 상자 너비에 맞춰 줄입니다 (index.html 하단 배너와 같은 방식) */
+  function fitCoupangRecoBanners(el) {
+    if (!el || typeof el.querySelectorAll !== "function") return;
+    var boxes = el.querySelectorAll(".creco__banner");
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box && box.querySelector ? box.querySelector("iframe") : null;
+      if (!frame || !box.clientWidth) continue;
+      var s = Math.min(1, box.clientWidth / 680);
+      frame.style.transform = "scale(" + s + ")";
+      box.style.height = Math.ceil(140 * s) + "px";
+    }
+  }
+
+  function syncCoupangReco() {
+    var mode = state.appMode;
+    Object.keys(APP_PANE_IDS).forEach(function (m) {
+      if (m === mode) return;
+      var other = $("creco-" + m);
+      if (other && !other.hidden) show(other, false);
+    });
+    var el = $("creco-" + mode);
+    if (!el) return null;
+    var visible = COUPANG_RECO_VISIBLE[mode] ? !!COUPANG_RECO_VISIBLE[mode]() : false;
+    if (!visible) {
+      if (el.innerHTML) html(el, "");
+      el._recoKey = "";
+      show(el, false);
+      return null;
+    }
+    var rec = Core.coupangReco(mode, coupangRecoContext(mode));
+    if (!rec) { show(el, false); return null; }
+    var key = Core.coupangRecoKey(rec);
+    if (el._recoKey !== key || !el.innerHTML) {
+      html(el, coupangRecoMarkup(rec));
+      el._recoKey = key;
+      show(el, true);
+      fitCoupangRecoBanners(el);
+    } else {
+      show(el, true);
+    }
+    return rec;
   }
 
   /* 전용 페이지인지: <body data-initial-app="party"> 처럼 첫 화면 모드를 지정한 페이지 */
@@ -7278,6 +7444,14 @@
     } else if (act === "quick-jump") {
       if (state.appMode !== "menu") setAppMode("menu");
       jumpToSection(el.getAttribute("data-target"));
+    } else if (act === "sav-copy") {
+      copySavings();
+    } else if (act === "meal-copy") {
+      copyMeals();
+    } else if (act === "nut-copy") {
+      copyNutrition();
+    } else if (act === "cf-copy") {
+      copyCaffeine();
     } else if (act === "diet-sex") {
       setDietSex(el.getAttribute("data-sex"));
     } else if (act === "diet-goal") {
@@ -7659,6 +7833,7 @@
       showResult(item, { category: cat, confirmed: true, scroll: true });
       updateUrl(itemId);
     }
+    syncCoupangReco();
   }
 
   /* 출발 칸 이름·도착 메뉴를 직접 고쳤을 때 (칸을 벗어나면 적용) */
@@ -7686,6 +7861,7 @@
     else if (act === "hm-custom") setHmCustomName(el.value);
     else if (act === "meal-add-date") setMealAddDate(el.value);
     else if (act === "wo-input") setWoField(el.getAttribute("data-field"), el.value);
+    syncCoupangReco();
   }
 
   /* 숫자를 입력하는 동안에도 계산 결과가 바로 바뀌도록 */
@@ -7709,6 +7885,7 @@
     else if (act === "hm-input") setHmField(event.target.getAttribute("data-field"), event.target.value, event.target);
     else if (act === "hm-custom") setHmCustomName(event.target.value);
     else if (act === "wo-input") setWoField(event.target.getAttribute("data-field"), event.target.value);
+    syncCoupangReco();
   }
 
   /* 사다리 출발 칸은 Enter·스페이스로도 태울 수 있게 */
@@ -7848,6 +8025,11 @@
       document.addEventListener("change", onDocumentChange);
       document.addEventListener("input", onDocumentInput);
       document.addEventListener("keydown", onDocumentKeydown);
+    }
+    if (typeof window.addEventListener === "function") {
+      window.addEventListener("resize", function () {
+        fitCoupangRecoBanners($("creco-" + state.appMode));
+      });
     }
     var tabs = $("category-tabs");
     if (tabs && tabs.addEventListener) tabs.addEventListener("keydown", onTabsKeydown);
@@ -8020,6 +8202,12 @@
     copyShop: copyShop,
     shopListMarkup: shopListMarkup,
     renderSavings: renderSavings,
+    copySavings: copySavings,
+    copyMeals: copyMeals,
+    copyNutrition: copyNutrition,
+    copyCaffeine: copyCaffeine,
+    coupangRecoMarkup: coupangRecoMarkup,
+    syncCoupangReco: syncCoupangReco,
     savingsNow: savingsNow,
     setSavField: setSavField,
     savSummaryMarkup: savSummaryMarkup,

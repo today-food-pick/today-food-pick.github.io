@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=44">
+<link rel="stylesheet" href="assets/style.css?v=45">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -205,6 +205,8 @@
         </section>
 
         <div class="cvs-slot" id="cvs-slot" hidden></div>
+        <div class="creco" id="creco-cvs" data-creco="cvs" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+
         <p class="cvs-foot">가격·칼로리·단백질은 2026년 서울·수도권 편의점 기준의 대략값이라 매장·행사·제품에 따라 달라질 수 있어요. 브랜드별 조합은 각 편의점에서 흔히 팔리는 구성을 바탕으로 했고, 브랜드명은 설명을 위해서만 쓰며 제휴 관계는 없어요. 결과 카드의 ‘🛒 장보기 담기’는 조합 구성 메뉴를 장보기 체크리스트의 ‘직접 추가’에, ‘🍚 오늘 먹음’은 조합의 대표 메뉴를 식사 기록 달력에 남깁니다.</p>
       </div>
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
@@ -435,21 +437,24 @@
 <script src="assets/solo-data.js?v=1"></script>
 <script src="assets/leftover-data.js?v=1"></script>
 <script src="assets/night-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=35"></script>
-<script src="assets/app.js?v=40"></script>
+<script src="assets/picker-core.js?v=37"></script>
+<script src="assets/app.js?v=41"></script>
 <script>
 (function () {
-  var box = document.querySelector('.coupang-banner');
-  if (!box) return;
-  var frame = box.querySelector('iframe');
-  if (!frame) return;
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
   var W = 680, H = 140;
   function fit() {
-    var avail = box.clientWidth;
-    if (!avail) return;
-    var s = Math.min(1, avail / W);
-    frame.style.transform = 'scale(' + s + ')';
-    box.style.height = Math.ceil(H * s) + 'px';
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
   }
   fit();
   window.addEventListener('resize', fit);

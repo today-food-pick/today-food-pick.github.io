@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=44">
+<link rel="stylesheet" href="assets/style.css?v=45">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -835,6 +835,8 @@
       <!-- 결과 카드: 뽑기 버튼(또는 월드컵 결승) 바로 아래에 뜹니다 -->
       <div class="result-slot" id="result-slot" aria-live="polite"></div>
 
+      <div class="creco" id="creco-menu" data-creco="menu" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+
       <!-- 월~금 5일 점심 식단 뽑기 (점심 탭에서만 보임) -->
       <div class="week-bar" id="week-bar" hidden>
         <button type="button" class="btn btn--week" id="week-btn" data-act="week">월~금 5일 점심 뽑기</button>
@@ -1018,6 +1020,7 @@
           <p class="brand-stage__note" id="brand-note"></p>
         </div>
         <div class="brand-result" id="brand-result" aria-live="polite"></div>
+        <div class="creco" id="creco-brand" data-creco="brand" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
       </div>
 
       <!-- 냉장고 재료로 메뉴 찾기 ('냉장고 파먹기', 세 번째 모드) -->
@@ -1038,6 +1041,7 @@
           <div class="fridge-results" id="fridge-results" aria-live="polite"></div>
           <button type="button" class="btn btn--ghost btn--sm fridge-more" id="fridge-more" data-act="fridge-more" aria-expanded="false" hidden>더 보기</button>
         </section>
+        <div class="creco" id="creco-fridge" data-creco="fridge" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="fridge-foot">조리법은 자취·1인 가구 기준의 간단한 방법이고, 칼로리는 1인분 대략값입니다. 양념은 집에 있는 것으로 바꿔도 됩니다. 고른 재료는 이 화면에서만 쓰이고 저장되지 않습니다.</p>
       </div>
 
@@ -1094,6 +1098,8 @@
             <button type="button" class="btn btn--ghost btn--sm" id="diet-copy-btn" data-act="diet-copy">식단 기록 복사</button>
           </div>
           <div class="diet-pick" id="diet-pick" aria-live="polite" hidden></div>
+        <div class="creco" id="creco-diet" data-creco="diet" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+
           <ul class="diet-list" id="diet-list"><!-- 식단 목록은 app.js가 그립니다 --></ul>
           <p class="diet-foot">칼로리·영양값과 예상 금액은 1인분 기준의 대략값입니다. 조리법·양·브랜드에 따라 달라질 수 있고, 의학적 조언이 아닙니다. 질환이 있거나 임신 중이라면 전문가와 상담하세요. 입력한 값은 이 브라우저에만 저장됩니다.</p>
         </section>
@@ -1127,6 +1133,8 @@
         </section>
 
         <div class="weekly-slot" id="weekly-slot" hidden></div>
+        <div class="creco" id="creco-weekly" data-creco="weekly" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+
         <p class="weekly-foot">가격·칼로리·영양값은 1인분 기준의 대략값입니다. 조리법·양·브랜드에 따라 달라질 수 있고, 의학적 조언이 아닙니다. 식단표는 이 브라우저에서만 만들어지며 서버에 저장되지 않습니다.</p>
       </div>
 
@@ -1162,6 +1170,11 @@
 
         <ul class="nut-list" id="nut-list"><!-- 검색 결과는 app.js가 그립니다 --></ul>
         <button type="button" class="btn btn--ghost btn--sm nut-more" id="nut-more" data-act="nut-more" hidden>더 보기</button>
+        <div class="nut-actions">
+          <button type="button" class="btn btn--ghost btn--sm" id="nut-copy" data-act="nut-copy">📋 검색 결과 복사</button>
+        </div>
+        <pre class="nut-preview" id="nut-preview" aria-label="복사할 문구" hidden></pre>
+        <div class="creco" id="creco-nutrition" data-creco="nutrition" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="nut-foot">칼로리 범위 필터와 정렬은 칼로리 범위의 중간값 기준입니다. 단백질·탄수·지방은 273종·브랜드·편의점 메뉴의 kcal 범위와 음식 유형으로 추정한 대략값(1인분, 음료 1잔, 치킨 1마리·피자 1판 기준)이고, 다이어트·고단백 35종은 식단 데이터의 값을 그대로 씁니다. 브랜드·매장·양에 따라 달라질 수 있습니다.</p>
       </div>
 
@@ -1183,6 +1196,8 @@
         </section>
 
         <div class="sit-slot" id="sit-slot" hidden></div>
+        <div class="creco" id="creco-situation" data-creco="situation" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+
         <p class="sit-foot">칼로리·가격·예산대는 1인분 기준의 대략값입니다. 조리법·양·브랜드에 따라 달라질 수 있고, 예산대는 가격 범위의 중간값(1만 원 이하 / 1~2만 원 / 2만 원 이상) 기준입니다.</p>
       </div>
 
@@ -1219,6 +1234,8 @@
         </section>
 
         <div class="val-slot" id="val-slot" hidden></div>
+        <div class="creco" id="creco-value" data-creco="value" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+
         <h3 class="val-list-title" id="val-list-title">이런 조합도 있어요</h3>
         <ul class="val-list" id="val-list"><!-- 조합 목록은 app.js가 그립니다 --></ul>
         <button type="button" class="btn btn--ghost btn--sm val-more" id="val-more" data-act="val-more" aria-expanded="false" hidden>더 보기</button>
@@ -1266,6 +1283,7 @@
           </div>
           <pre class="shop-preview" id="shop-preview" aria-label="복사할 장보기 목록" hidden></pre>
         </section>
+        <div class="creco" id="creco-shopping" data-creco="shopping" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="shop-foot">재료는 메뉴 이름과 분류를 바탕으로 고른 대표 재료이고, 양념·채소는 집에 있는 것을 빼고 장봐도 됩니다. ‘쿠팡 검색’은 재료 이름으로 쿠팡 일반 검색을 여는 링크이며 특정 상품·가격을 보장하지 않습니다. 담은 메뉴와 보유 체크 상태는 이 브라우저(localStorage)에만 저장됩니다.</p>
       </div>
 
@@ -1328,11 +1346,14 @@
           <h3 class="sav-setup__title" id="sav-result-title">이렇게 바꾸면</h3>
           <div class="sav-summary" id="sav-summary" role="status" aria-live="polite"><!-- 계산 결과는 app.js가 그립니다 --></div>
           <div class="sav-items" id="sav-items"><!-- 살 수 있는 것은 app.js가 그립니다 --></div>
+          <pre class="sav-preview" id="sav-preview" aria-label="복사할 문구" hidden></pre>
           <div class="sav-links">
-            <button type="button" class="btn btn--primary btn--sm" id="save-go-weekly" data-act="save-go-weekly">주간 식단표 짜기 →</button>
+            <button type="button" class="btn btn--primary btn--sm" id="sav-copy" data-act="sav-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="save-go-weekly" data-act="save-go-weekly">주간 식단표 짜기 →</button>
             <button type="button" class="btn btn--ghost btn--sm" id="save-go-value" data-act="save-go-value">1인분 가성비 보기 →</button>
           </div>
         </section>
+        <div class="creco" id="creco-saving" data-creco="saving" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="sav-foot">한 달은 52주÷12(약 4.35주) 기준으로 계산합니다. 배달·외식 1회 비용에는 배달비·포장비를 포함한 평균값을, 집밥 1끼 재료비는 장보기 기준 대략값을 넣어 주세요. 커피·간식은 사 먹는 횟수를 줄이는 만큼 그대로 절약으로 계산합니다. 실제 금액은 메뉴·가게·장보기 방식에 따라 달라집니다.</p>
       </div>
 
@@ -1386,7 +1407,12 @@
           <div class="meal-kinds" id="meal-kinds"></div>
           <h4 class="meal-stats__sub">평균 칼로리 · 예상 식비</h4>
           <div class="meal-metrics" id="meal-stats"></div>
+          <div class="meal-actions">
+            <button type="button" class="btn btn--ghost btn--sm" id="meal-copy" data-act="meal-copy">📋 이번 달 식사 요약 복사</button>
+          </div>
+          <pre class="meal-preview" id="meal-preview" aria-label="복사할 문구" hidden></pre>
         </section>
+        <div class="creco" id="creco-meals" data-creco="meals" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="meal-foot">칼로리·가격은 기존 메뉴 273종의 대략 범위 중간값으로 계산한 참고값이에요. 음료 탭 메뉴는 ‘음료·카페’로 따로 세고, 아시안·이국적 메뉴는 양식에 포함합니다. 기록은 이 브라우저(localStorage)에만 저장되고 서버로 전송되지 않습니다.</p>
       </div>
 
@@ -1414,6 +1440,8 @@
         </section>
 
         <div class="anju-slot" id="anju-slot" hidden></div>
+        <div class="creco" id="creco-anju" data-creco="anju" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+
         <p class="anju-foot">안주 가격·칼로리는 2026년 서울·수도권 기준의 대략값이고, 예상 금액에는 주류·음료 값이 들어가지 않아요. 예상 금액으로 ‘N빵 정산’을 누르면 정산 도우미에 총액과 인원이 채워집니다. 술은 적당히, 음주 후 운전은 하지 마세요.</p>
       </div>
 
@@ -1442,6 +1470,8 @@
         </section>
 
         <div class="cafe-slot" id="cafe-slot" hidden></div>
+        <div class="creco" id="creco-cafe" data-creco="cafe" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+
         <p class="cafe-foot">가격·칼로리·당류는 2026년 서울·수도권 카페·베이커리·편의점 기준의 대략값이에요. 카페인·당류는 음료와 간식을 합친 참고 추정치라 실제 제품과 다를 수 있어요. 결과 카드의 ‘🛒 장보기 담기’는 뽑은 음료를 장보기 체크리스트에, ‘🍚 오늘 먹음’은 식사 기록 달력에 남깁니다.</p>
       </div>
 
@@ -1523,6 +1553,7 @@
             <button type="button" class="btn btn--ghost btn--sm" id="dv-go-saving" data-act="dv-go-saving">식비 절약 시뮬레이터 →</button>
           </div>
         </section>
+        <div class="creco" id="creco-delivery" data-creco="delivery" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="dv-foot">배달 결제액 = 음식 가격 + 최소주문 충족용 추가 메뉴 + 배달팁 − 배달 쿠폰(음식 금액까지 적용)이고, 포장 결제액 = 음식 가격 − 포장 할인(금액 또는 비율) + 왕복 교통비입니다. 월 절약액은 주 2회(월 8회), 연 절약액은 월 8회×12개월(연 96회) 기준이며 실제 가게·쿠폰·배달 앱 조건에 따라 달라질 수 있어요. 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
       </div>
 
@@ -1551,6 +1582,8 @@
         </section>
 
         <div class="cvs-slot" id="cvs-slot" hidden></div>
+        <div class="creco" id="creco-cvs" data-creco="cvs" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+
         <p class="cvs-foot">가격·칼로리·단백질은 2026년 서울·수도권 편의점 기준의 대략값이라 매장·행사·제품에 따라 달라질 수 있어요. 브랜드별 조합은 각 편의점에서 흔히 팔리는 구성을 바탕으로 했고, 브랜드명은 설명을 위해서만 쓰며 제휴 관계는 없어요. 결과 카드의 ‘🛒 장보기 담기’는 조합 구성 메뉴를 장보기 체크리스트의 ‘직접 추가’에, ‘🍚 오늘 먹음’은 조합의 대표 메뉴를 식사 기록 달력에 남깁니다.</p>
       </div>
 
@@ -1610,6 +1643,7 @@
             <button type="button" class="btn btn--ghost btn--sm" id="party-settle" data-act="party-settle">🧾 N빵 정산 도우미로 →</button>
           </div>
         </section>
+        <div class="creco" id="creco-party" data-creco="party" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="party-foot">권장 수량은 성인 보통 1명을 1.0명분으로 보고, 음식 종류별 1주문 단위가 몇 명분인지로 계산한 참고값이에요. 실제 식사량·메뉴·배달 앱 가격에 따라 달라질 수 있고, 술·음료 값과 배달비는 빠져 있어요. 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
       </div>
 
@@ -1675,6 +1709,7 @@
             <button type="button" class="btn btn--ghost btn--sm" id="hm-saving" data-act="hm-saving">🍚 식비 절약 시뮬레이터로 →</button>
           </div>
         </section>
+        <div class="creco" id="creco-homevs" data-creco="homevs" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="hm-foot">기본값은 2026년 서울·수도권 기준의 대략적인 1인 외식비·재료비와 조리·설거지 시간이고, 인원에 맞춰 채운 뒤 직접 고칠 수 있어요. 체감 손익 = (외식·배달 예상 총액 − 집밥 재료비) − (조리·설거지 시간 × 시급). 월·연 절약액은 주 2회(월 8회·연 96회) 집밥으로 바꿨을 때의 금액 기준이며 실제 가격·시간은 달라질 수 있어요. 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
       </div>
 
@@ -1699,6 +1734,8 @@
         </section>
 
         <div class="sf-slot" id="sf-slot" hidden></div>
+        <div class="creco" id="creco-safe" data-creco="safe" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+
         <p class="safe-foot">안전 판정은 일반적인 조리법과 재료를 기준으로 한 참고 정보예요. 매장·조리법·제품에 따라 같은 메뉴도 달라질 수 있으니, 알레르기가 심하면 주문 전에 매장에 꼭 한 번 더 확인하세요. 이 추천은 의학적 조언이 아니며, 입력값은 이 브라우저에 저장되지 않습니다.</p>
       </div>
 
@@ -1731,6 +1768,7 @@
             <button type="button" class="btn btn--ghost btn--sm" id="mp-shop" data-act="mp-shop">🛒 장보기 담기</button>
           </div>
         </section>
+        <div class="creco" id="creco-mealprep" data-creco="mealprep" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="mp-foot">테마별 1끼 단가·장보기 재료비는 2026년 서울·수도권 기준의 대략값이라 마트·행사·장보기 단위에 따라 달라질 수 있어요. 3일 치는 5일 치 중 앞의 3일 식단만 쓰고, 장보기 목록 수량은 5일 치 1인 기준이에요(3일 치는 남는 재료를 냉동 보관, 2인은 2배). 외식 절약액은 1끼 1만 원 기준이고, 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
       </div>
 
@@ -1757,10 +1795,13 @@
             <p class="cf-recs__head" id="cf-recs-head"></p>
             <ul class="cf-recs" id="cf-recs"><!-- 추천 음료는 app.js가 그립니다 --></ul>
           </div>
+          <pre class="cf-preview" id="cf-preview" aria-label="복사할 문구" hidden></pre>
           <div class="cf-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="cf-copy" data-act="cf-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm" id="cf-reset" data-act="cf-reset">🔄 초기화</button>
           </div>
         </section>
+        <div class="creco" id="creco-caffeine" data-creco="caffeine" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="cf-foot">카페인·당류 수치는 1잔·1개(1인분) 기준의 대략값(식약처·한국소비자원·브랜드 공개값 참고)이라 매장·레시피·얼음 양·토핑에 따라 크게 달라질 수 있어요. 기준은 성인 카페인 400mg(식약처·FDA)·임산부·청소년 200mg, 당류는 WHO 기준 상한 50g·권고 25g이며 의학적 조언이 아니에요. 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
       </div>
 
@@ -1793,6 +1834,7 @@
           <h3 class="wo-setup__title" id="wo-result-title">운동별 소모 시간 · 현실 팩트</h3>
           <div class="wo-summary" id="wo-summary" role="status" aria-live="polite"><!-- 계산 결과는 app.js가 그립니다 --></div>
         </section>
+        <div class="creco" id="creco-workout" data-creco="workout" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="wo-foot">칼로리는 1인분(반마리·1조각·1잔) 기준 대략값(식약처·브랜드 공개값·일반 조리법 참고)이고, MET은 Compendium of Physical Activities 기준값이에요. 개인 체력·속도·경사에 따라 실제 소모량은 달라지며 의학적 조언이 아니에요. 입력값은 이 브라우저에 저장되지 않고 계산만 합니다.</p>
       </div>
 
@@ -1822,6 +1864,8 @@
         </section>
 
         <div class="sb-slot" id="sb-slot" hidden></div>
+        <div class="creco" id="creco-solo" data-creco="solo" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+
         <p class="sb-foot">가격은 2026년 서울·수도권 기준의 대략값이고, 1인석·주문 방식·한산한 시간대는 매장마다 달라요. 방문 전 네이버 지도·카카오맵에서 영업시간과 좌석을 확인해 주세요. ‘🍚 오늘 먹음’은 추천 메뉴와 연결된 기존 메뉴를 식사 기록 달력에 남깁니다. 입력값은 이 브라우저에 저장되지 않습니다.</p>
       </div>
 
@@ -1854,6 +1898,7 @@
           <div class="lf-results" id="lf-results" aria-live="polite"></div>
           <button type="button" class="btn btn--ghost btn--sm lf-more" id="lf-more" data-act="lf-more" aria-expanded="false" hidden>더 보기</button>
         </section>
+        <div class="creco" id="creco-leftover" data-creco="leftover" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="lf-foot">조리법은 자취·1인 가구 기준의 간단한 방법이고, 칼로리는 1인분 대략값입니다. 양념은 집에 있는 것으로 바꿔도 됩니다. 고른 재료는 이 화면에서만 쓰이고 저장되지 않습니다.</p>
       </div>
 
@@ -1878,6 +1923,8 @@
           <p class="ng-count" id="ng-count" role="status" aria-live="polite"></p>
         </section>
         <div class="ng-slot" id="ng-slot" hidden></div>
+        <div class="creco" id="creco-night" data-creco="night" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+
         <p class="ng-foot">가격·칼로리는 1인분 기준의 대략값이라 배달비·매장·양에 따라 달라집니다. 해장 메뉴는 의학적 조언이 아니니 속이 많이 아프면 병원에 가세요. ‘🍚 오늘 먹음’은 추천 메뉴와 연결된 기존 메뉴를 식사 기록에 남깁니다.</p>
       </div>
 
@@ -2503,21 +2550,24 @@
 <script src="assets/solo-data.js?v=1"></script>
 <script src="assets/leftover-data.js?v=1"></script>
 <script src="assets/night-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=35"></script>
-<script src="assets/app.js?v=40"></script>
+<script src="assets/picker-core.js?v=37"></script>
+<script src="assets/app.js?v=41"></script>
 <script>
 (function () {
-  var box = document.querySelector('.coupang-banner');
-  if (!box) return;
-  var frame = box.querySelector('iframe');
-  if (!frame) return;
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
   var W = 680, H = 140;
   function fit() {
-    var avail = box.clientWidth;
-    if (!avail) return;
-    var s = Math.min(1, avail / W);
-    frame.style.transform = 'scale(' + s + ')';
-    box.style.height = Math.ceil(H * s) + 'px';
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
   }
   fit();
   window.addEventListener('resize', fit);

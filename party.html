@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=44">
+<link rel="stylesheet" href="assets/style.css?v=45">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -236,6 +236,7 @@
             <button type="button" class="btn btn--ghost btn--sm" id="party-settle" data-act="party-settle">🧾 N빵 정산 도우미로 →</button>
           </div>
         </section>
+        <div class="creco" id="creco-party" data-creco="party" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="party-foot">권장 수량은 성인 보통 1명을 1.0명분으로 보고, 음식 종류별 1주문 단위가 몇 명분인지로 계산한 참고값이에요. 실제 식사량·메뉴·배달 앱 가격에 따라 달라질 수 있고, 술·음료 값과 배달비는 빠져 있어요. 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
       </div>
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
@@ -466,21 +467,24 @@
 <script src="assets/solo-data.js?v=1"></script>
 <script src="assets/leftover-data.js?v=1"></script>
 <script src="assets/night-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=35"></script>
-<script src="assets/app.js?v=40"></script>
+<script src="assets/picker-core.js?v=37"></script>
+<script src="assets/app.js?v=41"></script>
 <script>
 (function () {
-  var box = document.querySelector('.coupang-banner');
-  if (!box) return;
-  var frame = box.querySelector('iframe');
-  if (!frame) return;
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
   var W = 680, H = 140;
   function fit() {
-    var avail = box.clientWidth;
-    if (!avail) return;
-    var s = Math.min(1, avail / W);
-    frame.style.transform = 'scale(' + s + ')';
-    box.style.height = Math.ceil(H * s) + 'px';
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
   }
   fit();
   window.addEventListener('resize', fit);

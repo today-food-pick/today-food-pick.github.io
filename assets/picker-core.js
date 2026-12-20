@@ -5935,6 +5935,305 @@
     return lines.join("\n");
   }
 
+
+  /* ---------- 모드별 맞춤 쿠팡 추천 ----------
+     쿠팡 파트너스 설정(파트너 ID AF5533407 · 다이나믹 배너 위젯 1068092)은
+     사이트 하단 배너와 같은 검증값만 그대로 씁니다. 지어낸 파트너스 단축링크는
+     만들지 않고, 추천 검색어는 누구나 쓰는 쿠팡 검색 URL(coupangKeywordUrl)로 엽니다.
+     모드·상황마다 다이나믹 배너 subId만 달리해 어느 모드에서 수수료가 나왔는지
+     쿠팡 파트너스 리포트에서 구분할 수 있게 했습니다. */
+  var COUPANG_PARTNER_ID = "AF5533407";
+  var COUPANG_WIDGET_ID = "1068092";
+  var COUPANG_DISCLOSURE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+
+  function coupangKeywordUrl(query) {
+    var q = String(query == null ? "" : query).replace(/·/g, " ").replace(/\s+/g, " ").trim();
+    return "https://www.coupang.com/np/search?q=" + encodeURIComponent(q);
+  }
+
+  function coupangBannerSrc(subId) {
+    return "https://ads-partners.coupang.com/widgets.html?id=" + COUPANG_WIDGET_ID +
+      "&template=carousel&trackingCode=" + COUPANG_PARTNER_ID +
+      "&subId=" + encodeURIComponent(subId || "") +
+      "&width=680&height=140&tsource=";
+  }
+
+  /* 모드별 추천 묶음 — base는 상황 키가 없을 때, variants는 모드 안 상황별 값 */
+  var COUPANG_RECO_SETS = {
+    menu: {
+      base: { kicker: "점심 집밥", title: "집에서 해 먹는 점심 재료",
+        lead: "뽑은 메뉴를 집에서 만들 때 같이 찾기 좋은 것들이에요.",
+        queries: ["밀키트", "즉석국", "간편 반찬"] },
+      variants: {
+        lunch: { kicker: "점심 집밥", title: "집에서 해 먹는 점심 재료",
+          lead: "뽑은 점심 메뉴를 집에서 만들 때 같이 찾기 좋은 것들이에요.",
+          queries: ["밀키트", "즉석국", "간편 반찬"] },
+        drinks: { kicker: "홈카페", title: "집에서 마시는 한 잔",
+          lead: "카페 대신 집에서 즐길 때 많이 찾는 것들이에요.",
+          queries: ["커피 캡슐", "티백", "제로음료"] },
+        dinner: { kicker: "저녁 집밥", title: "저녁 재료·간편식",
+          lead: "저녁을 집에서 해 먹을 때 같이 찾기 좋은 것들이에요.",
+          queries: ["밀키트", "즉석국", "간편 반찬"] },
+        late: { kicker: "야식·안주", title: "야식과 다음 날 해장",
+          lead: "안주·야식, 다음 날 해장까지 같이 챙겨 보세요.",
+          queries: ["안주·마른안주", "즉석 해장국", "숙취해소제"] }
+      }
+    },
+    brand: {
+      base: { kicker: "치킨·피자 홈파티", title: "집에서 데워 먹을 때 함께 찾는 것",
+        lead: "배달 음식을 집에서 데워 먹거나 안주를 곁들일 때.",
+        queries: ["에어프라이어 종이호일", "치킨무", "치킨 소스"] },
+      variants: {
+        chicken: { kicker: "치킨 홈파티", title: "치킨과 함께 찾는 것",
+          lead: "집에서 치킨을 데워 먹거나 안주를 곁들일 때.",
+          queries: ["에어프라이어 종이호일", "치킨무", "치킨 소스"] },
+        pizza: { kicker: "피자 홈파티", title: "피자와 함께 찾는 것",
+          lead: "집에서 피자를 구워 먹거나 곁들일 때.",
+          queries: ["피자 치즈", "페퍼로니", "피자 소스"] },
+        cvs: { kicker: "편의점 조합", title: "편의점 인기 간식",
+          lead: "편의점 꿀조합을 집에 쌓아 두고 찾을 때.",
+          queries: ["컵라면", "즉석밥", "간식·과자"] }
+      }
+    },
+    fridge: { kicker: "냉장고 정리", title: "재료 보관·조리 준비",
+      lead: "남은 재료를 담아 두고 데워 먹기 좋은 것들.",
+      queries: ["유리 밀폐용기", "소분 용기", "에어프라이어 종이호일"] },
+    leftover: { kicker: "냉장고 파먹기", title: "재료 보관·조리 준비",
+      lead: "남은 재료를 살려 먹을 때 같이 찾기 좋은 것들.",
+      queries: ["유리 밀폐용기", "소분 용기", "에어프라이어 종이호일"] },
+    diet: { kicker: "다이어트·고단백", title: "고단백 한 끼 재료",
+      lead: "목표 칼로리·단백질을 채울 때 많이 찾는 것들.",
+      queries: ["닭가슴살", "프로틴", "저칼로리 소스"] },
+    weekly: { kicker: "주간 식단", title: "일주일 보관·조리 준비",
+      lead: "한 주 식단을 만들어 두고 데워 먹기 좋은 것들.",
+      queries: ["유리 밀폐용기", "소분 용기", "에어프라이어 종이호일"] },
+    nutrition: { kicker: "칼로리 사전", title: "단백질·저칼로리 식품",
+      lead: "검색한 음식과 함께 많이 찾는 것들.",
+      queries: ["닭가슴살", "프로틴", "저칼로리 간식"] },
+    situation: {
+      base: { kicker: "상황별 추천", title: "오늘 상황에 함께 찾는 것",
+        lead: "상황에 맞는 메뉴와 같이 찾기 좋은 것들.",
+        queries: ["즉석 해장국", "간편식", "안주·마른안주"] },
+      variants: {
+        "late-light": { kicker: "가벼운 야식", title: "야식과 다음 날 해장",
+          lead: "부담 없는 야식, 다음 날 해장까지 같이 챙겨 보세요.",
+          queries: ["안주·마른안주", "즉석 해장국", "숙취해소제"] },
+        "late-heavy": { kicker: "든든한 야식", title: "야식과 다음 날 해장",
+          lead: "든든한 야식, 다음 날 해장까지 같이 챙겨 보세요.",
+          queries: ["안주·마른안주", "즉석 해장국", "숙취해소제"] },
+        "hangover-spicy": { kicker: "얼큰 해장", title: "해장에 함께 찾는 것",
+          lead: "얼큰 국물 해장과 같이 찾기 좋은 것들.",
+          queries: ["숙취해소제", "즉석 해장국", "해장 라면"] },
+        "hangover-mild": { kicker: "담백 해장", title: "해장에 함께 찾는 것",
+          lead: "담백한 해장과 같이 찾기 좋은 것들.",
+          queries: ["숙취해소제", "즉석 해장국", "해장 라면"] },
+        rain: { kicker: "비 오는 날", title: "비 오는 날 부침·국물",
+          lead: "전·국물이 땡기는 날 같이 찾기 좋은 것들.",
+          queries: ["부침가루", "간편 전", "즉석 국물"] },
+        cold: { kicker: "한파·추운 날", title: "뜨끈한 국물·전골",
+          lead: "찌개·전골이 땡기는 날 같이 찾기 좋은 것들.",
+          queries: ["즉석국", "밀키트", "누룽지"] },
+        solo: { kicker: "혼밥", title: "혼밥 간편식",
+          lead: "혼자 간단히 먹을 때 찾기 좋은 것들.",
+          queries: ["즉석밥", "1인분 간편식", "간편 반찬"] }
+      }
+    },
+    value: { kicker: "1인분 가성비", title: "남은 음식 보관 준비",
+      lead: "다음 날 남은 음식을 데워 먹기 좋은 것들.",
+      queries: ["유리 밀폐용기", "소분 용기", "전자레인지 용기"] },
+    shopping: { kicker: "장보기", title: "장보기와 함께 찾는 것",
+      lead: "재료를 담아 두고 정리할 때 같이 찾기 좋은 것들.",
+      queries: ["유리 밀폐용기", "소분 용기", "에어프라이어 종이호일"] },
+    saving: { kicker: "식비 절약", title: "집밥·집 커피로 바꾸기",
+      lead: "사 먹는 대신 집에서 만들어 먹을 때 찾는 것들.",
+      queries: ["커피 캡슐", "유리 밀폐용기", "소분 용기"] },
+    meals: { kicker: "식사 기록", title: "식단 관리 준비",
+      lead: "먹은 메뉴를 기록하며 같이 찾기 좋은 것들.",
+      queries: ["유리 밀폐용기", "소분 용기", "주방 저울"] },
+    anju: { kicker: "회식·안주", title: "안주와 다음 날 해장",
+      lead: "술자리 안주와 다음 날 해장까지 같이 챙겨 보세요.",
+      queries: ["숙취해소제", "마른안주", "즉석 해장국"] },
+    cafe: { kicker: "카페·간식", title: "홈카페와 간식",
+      lead: "카페 대신 집에서 즐길 때 많이 찾는 것들.",
+      queries: ["커피 캡슐", "디저트·간식", "제로음료"] },
+    delivery: { kicker: "배달 vs 포장", title: "집에서 해 먹는 재료",
+      lead: "배달 대신 집밥으로 바꿀 때 같이 찾기 좋은 것들.",
+      queries: ["밀키트", "유리 밀폐용기", "에어프라이어 종이호일"] },
+    cvs: { kicker: "편의점 조합", title: "편의점 인기 메뉴",
+      lead: "편의점 조합을 집에서도 찾을 때.",
+      queries: ["컵라면", "즉석밥", "닭가슴살"] },
+    party: { kicker: "모임 주문", title: "모임 준비와 다음 날 해장",
+      lead: "여럿이 모일 때 챙기면 좋은 것들.",
+      queries: ["종이컵·1회용 식기", "탄산음료", "숙취해소제"] },
+    homevs: { kicker: "집밥 vs 외식", title: "집밥 재료·보관",
+      lead: "외식 대신 집밥으로 바꿀 때 같이 찾기 좋은 것들.",
+      queries: ["밀키트", "유리 밀폐용기", "소분 용기"] },
+    safe: { kicker: "안심 외식", title: "제한 조건 맞춤 식품",
+      lead: "알레르기·식성 제한이 있을 때 찾아보기 좋은 것들.",
+      queries: ["글루텐프리 간식", "저당 소스", "무첨가 간식"] },
+    mealprep: { kicker: "밀프렙", title: "밀프렙 용기·포장",
+      lead: "한 번 만들어 두고 나눠 담을 때 많이 찾는 것들.",
+      queries: ["유리 밀폐용기", "소분 용기", "에어프라이어 종이호일"] },
+    caffeine: { kicker: "카페인·당류", title: "제로·디카페인 대체",
+      lead: "카페인과 당류를 줄일 때 찾는 대체 음료.",
+      queries: ["제로음료", "디카페인 캡슐", "스테비아"] },
+    workout: { kicker: "운동 환산", title: "고단백·저칼로리 간식",
+      lead: "먹은 만큼 움직여야 할 때 같이 찾기 좋은 것들.",
+      queries: ["닭가슴살", "프로틴", "저칼로리 간식"] },
+    solo: { kicker: "혼밥 추천", title: "혼밥 간편식",
+      lead: "혼자 간단히 먹을 때 찾기 좋은 것들.",
+      queries: ["1인분 간편식", "즉석밥", "소분 용기"] },
+    night: {
+      base: { kicker: "야식·해장", title: "야식과 다음 날 해장",
+        lead: "야식, 다음 날 해장까지 같이 챙겨 보세요.",
+        queries: ["안주·마른안주", "즉석 해장국", "숙취해소제"] },
+      variants: {
+        "late-light": { kicker: "부담 없는 야식", title: "야식과 다음 날 해장",
+          lead: "부담 없는 야식, 다음 날 해장까지 같이 챙겨 보세요.",
+          queries: ["안주·마른안주", "즉석 해장국", "숙취해소제"] },
+        "late-heavy": { kicker: "든든한 야식", title: "야식과 다음 날 해장",
+          lead: "든든한 야식, 다음 날 해장까지 같이 챙겨 보세요.",
+          queries: ["안주·마른안주", "즉석 해장국", "숙취해소제"] },
+        "cure-spicy": { kicker: "얼큰 해장", title: "해장에 함께 찾는 것",
+          lead: "얼큰 국물 해장과 같이 찾기 좋은 것들.",
+          queries: ["숙취해소제", "즉석 해장국", "해장 라면"] },
+        "cure-mild": { kicker: "담백 해장", title: "해장에 함께 찾는 것",
+          lead: "맑고 담백한 해장과 같이 찾기 좋은 것들.",
+          queries: ["숙취해소제", "즉석 해장국", "해장 라면"] },
+        "cure-soft": { kicker: "죽·음료 해장", title: "해장에 함께 찾는 것",
+          lead: "죽 한 그릇과 따뜻한 음료로 달래는 날.",
+          queries: ["숙취해소제", "즉석 죽", "생강차"] }
+      }
+    }
+  };
+
+  var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
+    "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
+    "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
+    "leftover", "night"];
+
+  function coupangRecoContextKey(mode, ctx) {
+    var node = COUPANG_RECO_SETS[mode];
+    if (!node || !node.variants) return "";
+    var c = ctx || {};
+    var keys = [c.category, c.group, c.situation];
+    for (var i = 0; i < keys.length; i++) {
+      if (keys[i] && Object.prototype.hasOwnProperty.call(node.variants, keys[i])) return keys[i];
+    }
+    return "";
+  }
+
+  function coupangReco(mode, ctx) {
+    var m = String(mode || "");
+    if (!Object.prototype.hasOwnProperty.call(COUPANG_RECO_SETS, m)) return null;
+    var node = COUPANG_RECO_SETS[m];
+    var hasVariants = !!(node.variants && typeof node.variants === "object");
+    var vkey = hasVariants ? coupangRecoContextKey(m, ctx) : "";
+    var set = (hasVariants && vkey) ? node.variants[vkey] : (hasVariants ? node.base : node);
+    var subId = ("foodpick_" + m + (vkey ? "_" + vkey : "")).replace(/[^a-zA-Z0-9_]/g, "_");
+    var items = (set.queries || []).map(function (q) {
+      return { label: q, query: q, url: coupangKeywordUrl(q) };
+    });
+    return {
+      mode: m, variant: vkey, kicker: set.kicker, title: set.title, lead: set.lead,
+      items: items, subId: subId, bannerSrc: coupangBannerSrc(subId),
+      partnerId: COUPANG_PARTNER_ID, widgetId: COUPANG_WIDGET_ID, disclosure: COUPANG_DISCLOSURE
+    };
+  }
+
+  function coupangRecoKey(rec) {
+    if (!rec) return "";
+    return rec.mode + "|" + rec.subId + "|" + (rec.items || []).map(function (i) { return i.label; }).join(",");
+  }
+
+  /* ---------- 식비 절약·식사 기록·칼로리 사전·카페인·당류 복사 문구 ---------- */
+  function savingText(calc, url) {
+    if (!calc) return "";
+    var o = calc.input;
+    var lines = ["💰 푸드픽 식비 절약 시뮬레이터", ""];
+    lines.push("• 배달·외식 주 " + o.deliveryFreq + "회(1회 " + comma(o.deliveryCost) + "원) 중 " + o.deliverySwap +
+      "회 → 집밥(" + comma(o.homeMealCost) + "원)");
+    lines.push("• 커피·간식 주 " + o.coffeeFreq + "회(1회 " + comma(o.coffeeCost) + "원) 중 " + o.coffeeCut + "회 줄이기");
+    lines.push("• 절약액: 주 " + comma(calc.weeklySaved) + "원 · 월 " + comma(calc.monthlySaved) +
+      "원 · 연 " + comma(calc.yearlySaved) + "원");
+    lines.push("• 지금 월 식비 약 " + comma(calc.currentMonthly) + "원 → 바꾸면 약 " + comma(calc.afterMonthly) + "원" +
+      (calc.savedRatio ? " (약 " + Math.round(calc.savedRatio * 100) + "% 절약)" : ""));
+    if (calc.monthlySaved > 0) {
+      var aff = savingsAffordable(calc.yearlySaved);
+      if (aff && aff.length) lines.push("• 연 절약액이면: " + aff[0].emoji + " " + aff[0].label + " " + comma(aff[0].count) + "개·번");
+      var next = savingsNextItem(calc.yearlySaved);
+      if (next) lines.push("• 다음 목표: " + next.emoji + " " + next.label + " (" + comma(next.remain) + "원 남음)");
+    } else {
+      lines.push("• 바꿀 횟수를 1회 이상 올리면 절약액이 쌓여요.");
+    }
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  function mealsText(list, now, url) {
+    var entries = mealNormalize(list);
+    if (!entries.length) return "";
+    var base = toDate(now) || new Date();
+    var y = base.getFullYear(), m = base.getMonth() + 1;
+    var prefix = y + "-" + (m < 10 ? "0" : "") + m;
+    var monthCount = entries.filter(function (e) { return e && String(e.date || "").slice(0, 7) === prefix; }).length;
+    var st = mealStats(entries, base);
+    var lines = ["🍚 푸드픽 식사 기록 — " + y + "년 " + m + "월", ""];
+    lines.push("• 이번 달 " + monthCount + "끼 · 전체 " + st.totalAll + "끼(" + st.days30 + "일 기록)");
+    var top = mealTop(entries, base, 30, 5);
+    if (top.length) {
+      lines.push("• 최근 30일 단골: " + top.map(function (r) { return (r.emoji || "🍽️") + " " + r.name + " " + r.count + "회"; }).join(", "));
+    }
+    var kinds = mealKindCounts(entries).filter(function (k) { return k.count > 0; });
+    if (kinds.length) {
+      lines.push("• 음식 종류: " + kinds.map(function (k) { return k.label + " " + k.pct + "%"; }).join(" · "));
+    }
+    lines.push("• 1끼 평균: 약 " + comma(st.avgKcal) + "kcal · 약 " + comma(st.avgCost) + "원 (최근 30일)");
+    lines.push("• 이번 달 예상 식비: 약 " + comma(st.monthCost) + "원");
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  function nutritionText(rows, opts, url) {
+    var list = (rows || []).slice(0, 15);
+    if (!list.length) return "";
+    var o = opts || {};
+    var q = String(o.query || "").trim();
+    var lines = ["🥗 푸드픽 칼로리 사전" + (q ? " — ‘" + q + "’ 검색 결과" : " — 상위 " + list.length + "가지")];
+    lines.push("");
+    list.forEach(function (e, i) {
+      lines.push((i + 1) + ". " + e.name + " (" + e.sourceLabel + ") — " + e.kcalLabel +
+        " · 단백질 " + e.protein + "g · 탄수 " + e.carb + "g · 지방 " + e.fat + "g" + (e.estimated ? " (추정)" : ""));
+    });
+    if ((rows || []).length > list.length) lines.push("… 외 " + ((rows || []).length - list.length) + "가지");
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  function caffeineText(calc, url) {
+    if (!calc) return "";
+    var lines = ["☕ 푸드픽 카페인·당류 체크 — " + calc.group.label + " 기준", ""];
+    if (calc.lines.length) {
+      calc.lines.forEach(function (l) {
+        lines.push("• " + l.emoji + " " + l.name + " ×" + l.qty + " — 카페인 " + comma(l.caffeineMg) + "mg · 당류 " + comma(l.sugarG) + "g");
+      });
+    } else {
+      lines.push("• 오늘 담은 커피·간식 없음");
+    }
+    lines.push("• 합계: 카페인 " + comma(calc.totalCaffeine) + "mg(" + calc.pct.caffeine + "%) · 당류 " + comma(calc.totalSugar) + "g(" + calc.pct.sugar + "%)");
+    lines.push("• 기준: 카페인 " + comma(calc.limits.caffeine) + "mg · 당류 상한 " + comma(calc.limits.sugar) + "g(권고 " + comma(calc.limits.sugarIdeal) + "g)");
+    calc.warnings.forEach(function (w) { lines.push("• " + w.text); });
+    if (calc.recs && calc.recs.length) {
+      lines.push("• 남은 하루 추천: " + calc.recs.map(function (r) { return r.name; }).join(", "));
+    }
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   global.MenuPickerCore = {
     cvsBrands: cvsBrands,
     cvsPurposes: cvsPurposes,
@@ -6430,6 +6729,19 @@
     savingsCalc: savingsCalc,
     savingsAffordable: savingsAffordable,
     savingsNextItem: savingsNextItem,
+    savingText: savingText,
+    mealsText: mealsText,
+    nutritionText: nutritionText,
+    caffeineText: caffeineText,
+    COUPANG_PARTNER_ID: COUPANG_PARTNER_ID,
+    COUPANG_WIDGET_ID: COUPANG_WIDGET_ID,
+    COUPANG_DISCLOSURE: COUPANG_DISCLOSURE,
+    COUPANG_RECO_MODES: COUPANG_RECO_MODES,
+    coupangKeywordUrl: coupangKeywordUrl,
+    coupangBannerSrc: coupangBannerSrc,
+    coupangRecoContextKey: coupangRecoContextKey,
+    coupangReco: coupangReco,
+    coupangRecoKey: coupangRecoKey,
     parseQuery: parseQuery
   };
 })(typeof window !== "undefined" ? window : globalThis);

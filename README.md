@@ -90,7 +90,7 @@ menu-picker-site/
 │   └── icon-512.png           # 매니페스트 아이콘
 ├── tests/
 │   ├── verify_site.py         # 전체 검증(HTTP·HTML·CSS·JS·DOM 통합)
-│   ├── picker.test.js         # 로직 단위 테스트 251건
+│   ├── picker.test.js         # 로직 단위 테스트 257건
 │   ├── smoke.js               # 실제 app.js DOM 스모크 시나리오
 │   └── dom-stub.js            # quickjs용 최소 DOM 스텁
 └── tools/
@@ -130,7 +130,7 @@ python3 tests/verify_site.py
 2. HTML 구조, 중복 id, 메타·canonical·OG, 내부 링크, JSON-LD, 광고 슬롯
 3. CSS 중괄호·변수·다크 모드 분기 없음(항상 라이트 파스텔)·모션 최소화, 루트 절대 경로 금지
 4. 데이터 무결성(카테고리 수량, 고유 id, 가격·태그, 273종 제외 재료·칼로리·식사 형태 완결성)
-5. 로직 단위 테스트 251건 — 필터 OR/AND, 상황·기분 태그, 온도, 예산 구간, **제외 필터(AND·칩 개수·메타 정합성)**,
+5. 로직 단위 테스트 257건 — 필터 OR/AND, 상황·기분 태그, 온도, 예산 구간, **제외 필터(AND·칩 개수·메타 정합성)**,
    최근 제외, 랜덤, 토너먼트 16→8→4→2→1, 되돌리기, 기록, **찜 토글·카테고리별 모아보기**, 공유 문구, 내 근처 지도 URL,
    음료·디저트 페어링 추천, 야식·술안주 곁들일 한 잔, 후보 3종 뽑기·투표 문구, 월~금 5일 식단(중복 없음·요일별 다시 뽑기·복사 문구),
    **사다리 발판 생성(이웃 겹침 없음)·출발↔도착 일대일 매핑·경로/좌표·복사 문구**, **복불복 룰렛 회전각↔당첨자 일치·조각 각도·결과 문구**,
@@ -190,6 +190,18 @@ pip install quickjs
 
 ## 최근 추가 기능
 
+- **💸 모드별 맞춤 쿠팡 추천 + 결과 공유 다듬기 (25차)**: 결과를 뽑은 모드의 결과 카드 바로 아래에 작은 추천 상자(`#creco-<mode>`, 시작은 `hidden`)가
+  나타납니다. `Core.coupangReco(mode, ctx)`가 모드·상황(메뉴 카테고리, 브랜드 그룹, 상황별 추천·야식·해장 상황)에 맞는 추천 검색어 3개를 고르고,
+  누구나 쓰는 쿠팡 검색 URL(`Core.coupangKeywordUrl`, `https://www.coupang.com/np/search?q=…`)로 엽니다. 예: 밀프렙·냉장고 파먹기·장보기 → 유리 밀폐용기·소분 용기·에어프라이어 종이호일,
+  카페인·당류 → 제로음료·디카페인 캡슐, 회식·야식·해장 → 숙취해소제·즉석 해장국, 다이어트·운동 → 닭가슴살·프로틴.
+  지어낸 파트너스 단축링크는 쓰지 않고, 사이트 하단과 같은 검증된 다이나믹 배너(위젯 `1068092` · `AF5533407`)를 **모드별 subId**(`foodpick_<mode>`, 예: `foodpick_mealprep`,
+  `foodpick_menu_late`, `foodpick_situation_hangover_spicy`)로 불러 어느 모드에서 수수료가 나왔는지 리포트에서 구분합니다.
+  상자에는 공정위 고지 문구(“이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.”)를 그대로 넣고, 배너 iframe은 `fitCoupangRecoBanners`가 상자 너비에 맞춰 줄입니다.
+  첫 화면은 가리지 않으며(뽑기 전에는 `hidden`), 결과가 나온 모드에서만 보입니다(`COUPANG_RECO_VISIBLE`, `syncCoupangReco`).
+- **결과 공유·복사 점검(25차)**: 24개 모드 중 빠져 있던 4개 모드에 복사 기능을 채웠습니다 —
+  식비 절약(`Core.savingText`, `sav-copy`), 식사 기록 요약(`Core.mealsText`, `meal-copy`), 칼로리 사전 검색 결과(`Core.nutritionText`, `nut-copy`),
+  카페인·당류 체크(`Core.caffeineText`, `cf-copy`). 각 모드 결과 영역에 복사할 문구 미리보기(`sav-preview`·`meal-preview`·`nut-preview`·`cf-preview`)가 함께 보입니다.
+  이제 24개 모드 모두 결과 복사 문구가 있고, 사이트 링크(`https://today-food-pick.github.io/`)로 끝납니다.
 - **🧊 냉장고 파먹기 — 재료 조합 추천 (`냉장고 파먹기` 탭)**: `assets/leftover-data.js`의 흔한 재료 27종(달걀·두부·스팸·참치·베이컨·소시지·어묵·대파·양파·버섯·감자·당근·마늘·콩나물·토마토·밥·국수·라면·식빵·김치·우유·치즈·버터·고추장·된장·간장·김)을 다중 선택하면 `Core.leftoverRank`가 집밥·자취 레시피 71종(밥·볶음 19·국·찌개 17·면 15·반찬·간식 20)을 **매칭률 순**으로 정렬합니다.
   카드마다 매칭률 막대·일치 재료·**부족한 재료 1~2개**(3개 이상이면 ‘외 N개’)·‘부족한 재료 1개: 달걀 (1개만 더 있으면 완성)’ 한 줄·3줄 조리법·팁이 나오고, ‘바로 가능 / 1개만 더 / 1~2개만 더’와 종류 필터, ‘추천 메뉴 하나 뽑기’(`Core.leftoverPick`, 직전 레시피 회피), ‘부족 재료·레시피 복사’(`Core.leftoverShareText`)로 이어집니다. (`renderLeftover`·`leftoverOptsNow`·`leftoverGroupMarkup`·`leftoverCardMarkup`·`leftoverPickMarkup`·`toggleLeftoverIngredient`·`resetLeftover`·`setLeftoverFilter`·`setLeftoverKind`·`toggleLeftoverMore`·`drawLeftover`·`drawLeftoverAgain`·`copyLeftover`·`Core.leftoverMatch`·`Core.leftoverCounts`·`Core.leftoverGapLabel`·`Core.leftoverMissingLine`)
 - **🌙 야식·해장 전용 추천 (`야식·해장` 탭)**: `assets/night-data.js`의 상황 5종(부담 없는 야식·든든한 고칼로리 야식·얼큰 국물 해장·담백 맑은 국물·속 달래는 죽·음료), 장소 3종(배달·포장 / 편의점 / 집밥, 전체 포함), 예산 3종(전체·1만 원 이하·1.5만 원 이하)으로 `Core.nightPool`이 메뉴 61종을 거르고 `Core.nightPick`이 하나를 뽑습니다(모든 상황×장소×예산 조합에 후보 존재).
