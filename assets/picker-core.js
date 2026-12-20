@@ -5219,6 +5219,212 @@
     return lines.join("\n");
   }
 
+  /* ---------- 도시락·밀프렙 3·5일 치 1끼 단가 & 장보기 계산기 (mealprep 모드) ----------
+     MEALPREP_DATA의 테마 5종·기간 2종(3일·5일)·인원(1~2인)을 받아
+     식단 구성, 총 예상 장보기 재료비, 1끼당 단가, 외식(1만 원) 대비 절약액을 계산합니다. */
+  function mealprepData() { return global.MEALPREP_DATA || {}; }
+  function mealprepThemes() { return mealprepData().themes || []; }
+  function mealprepTheme(id) { return cvsBy(mealprepThemes(), id); }
+  function mealprepPeriods() { return mealprepData().periods || []; }
+  function mealprepPeriod(id) { return cvsBy(mealprepPeriods(), id); }
+  var MEALPREP_DEFAULTS = { theme: "highprotein", period: "d3", people: 1 };
+  var MEALPREP_PEOPLE_LIMIT = { min: 1, max: 2, default: 1 };
+
+  function mealprepPeopleLimit() {
+    var lim = mealprepData().people || {};
+    var min = typeof lim.min === "number" ? lim.min : MEALPREP_PEOPLE_LIMIT.min;
+    var max = typeof lim.max === "number" ? lim.max : MEALPREP_PEOPLE_LIMIT.max;
+    var def = typeof lim.default === "number" ? lim.default : MEALPREP_PEOPLE_LIMIT.default;
+    return { min: min, max: max, default: def };
+  }
+
+  function mealprepPeople(raw, fallback) {
+    var lim = mealprepPeopleLimit();
+    var n;
+    if (typeof raw === "number") n = Math.round(raw);
+    else n = parseInt(String(raw == null ? "" : raw).replace(/[^0-9]/g, ""), 10);
+    if (!isFinite(n) || n <= 0) n = fallback == null ? lim.default : fallback;
+    if (n < lim.min) n = lim.min;
+    if (n > lim.max) n = lim.max;
+    return n;
+  }
+
+  function mealprepNormalize(opts) {
+    var o = opts || {};
+    var themes = mealprepThemes();
+    var periods = mealprepPeriods();
+    var themeId = mealprepTheme(o.theme) ? o.theme : (themes[0] ? themes[0].id : MEALPREP_DEFAULTS.theme);
+    var periodId;
+    if (mealprepPeriod(o.period)) periodId = o.period;
+    else if (Number(o.days) === 5) periodId = "d5";
+    else if (Number(o.days) === 3) periodId = "d3";
+    else periodId = mealprepPeriod(MEALPREP_DEFAULTS.period) ? MEALPREP_DEFAULTS.period : (periods[0] ? periods[0].id : "d3");
+    return { theme: themeId, period: periodId, people: mealprepPeople(o.people, mealprepPeopleLimit().default) };
+  }
+
+  function mealprepCalc(opts) {
+    var i = mealprepNormalize(opts);
+    var theme = mealprepTheme(i.theme) ||
+      { id: i.theme, name: "", short: "", emoji: "🍱", tagline: "", costPerMeal: 0, meals: [], shopping: [], tips: [] };
+    var period = mealprepPeriod(i.period) || { id: i.period, days: 3, label: "3일 치" };
+    var days = period.days;
+    var meals = (theme.meals || []).slice(0, days);
+    var perMeal = theme.costPerMeal || 0;
+    var eatOutPrice = mealprepData().eatOutPrice;
+    if (!(typeof eatOutPrice === "number" && eatOutPrice > 0)) eatOutPrice = 10000;
+    var total = perMeal * days * i.people;
+    var eatOutTotal = eatOutPrice * days * i.people;
+    var saving = Math.max(0, eatOutTotal - total);
+    var savingPerMeal = Math.max(0, eatOutPrice - perMeal);
+    var savingRate = eatOutTotal > 0 ? Math.round(saving / eatOutTotal * 100) : 0;
+    return {
+      input: i, theme: theme, period: period,
+      themeId: theme.id, themeName: theme.name, shortName: theme.short || theme.name,
+      emoji: theme.emoji || "🍱", tagline: theme.tagline || "",
+      days: days, periodLabel: period.label || (days + "일 치"),
+      people: i.people, meals: meals, mealCount: days * i.people,
+      perMeal: perMeal, perMealAll: perMeal * i.people,
+      total: total, eatOutPerMeal: eatOutPrice, eatOutTotal: eatOutTotal,
+      saving: saving, savingPerMeal: savingPerMeal, savingRate: savingRate,
+      shopping: (theme.shopping || []).slice(), tips: (theme.tips || []).slice()
+    };
+  }
+
+  function mealprepText(calc, url) {
+    if (!calc) return "";
+    var lines = [
+      "🍱 푸드픽 밀프렙 장보기 — " + calc.themeName + " · " + calc.periodLabel + " · " + calc.people + "인",
+      ""
+    ];
+    calc.meals.forEach(function (m, idx) {
+      lines.push("• " + (idx + 1) + "일 차: " + m.name + " (" + (m.parts || []).join(" · ") + ")");
+    });
+    lines.push("• 총 예상 장보기 재료비: " + comma(calc.total) + "원 (1끼당 " + comma(calc.perMeal) + "원" +
+      (calc.people > 1 ? " · 1인 기준, " + calc.people + "인 1끼 " + comma(calc.perMealAll) + "원" : "") + ")");
+    lines.push("• 외식(1만 원) 대비: " + comma(calc.eatOutTotal) + "원 → " + comma(calc.saving) + "원 절약 (" + calc.savingRate + "%)");
+    if (calc.shopping.length) lines.push("• 장보기: " + calc.shopping.join(", "));
+    (calc.tips || []).forEach(function (t) { lines.push("• 팁: " + t); });
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* ---------- 오늘 카페인·당류 권장량 체크 (caffeine 모드) ----------
+     CAFFEINE_DATA의 대표 메뉴 20종을 여러 번 눌러 수량을 누적하고,
+     성인/임산부·청소년 기준으로 총 카페인(mg)·총 당류(g)와 상한 대비 퍼센트,
+     주의 경고, 남은 하루에 마셔도 괜찮은 저카페인·저당 대체 음료를 계산합니다. */
+  var CAFFEINE_MAX_QTY = 9;
+  var CAFFEINE_REC_COUNT = 4;
+  function caffeineData() { return global.CAFFEINE_DATA || {}; }
+  function caffeineGroups() { return caffeineData().groups || []; }
+  function caffeineGroup(id) { return cvsBy(caffeineGroups(), id); }
+  function caffeineItems() { return caffeineData().items || []; }
+  function caffeineItem(id) { return cvsBy(caffeineItems(), id); }
+  function caffeineAlternatives() { return caffeineData().alternatives || []; }
+  function caffeineAlt(id) { return cvsBy(caffeineAlternatives(), id); }
+
+  function caffeineNormalize(opts) {
+    var o = opts || {};
+    var groups = caffeineGroups();
+    var groupId = caffeineGroup(o.group) ? o.group : (groups[0] ? groups[0].id : "adult");
+    var picks = {};
+    var src = (o.picks && typeof o.picks === "object") ? o.picks : {};
+    caffeineItems().forEach(function (it) {
+      var n = src[it.id];
+      if (typeof n === "number") n = Math.round(n);
+      else n = parseInt(String(n == null ? "" : n).replace(/[^0-9]/g, ""), 10);
+      if (!isFinite(n) || n <= 0) return;
+      if (n > CAFFEINE_MAX_QTY) n = CAFFEINE_MAX_QTY;
+      picks[it.id] = n;
+    });
+    return { group: groupId, picks: picks };
+  }
+
+  function caffeineCalc(opts) {
+    var i = caffeineNormalize(opts);
+    var g = caffeineGroup(i.group) ||
+      { id: "adult", label: "성인", emoji: "🧑", caffeineLimit: 400, sugarLimit: 50, sugarIdeal: 25, note: "" };
+    var cLimit = g.caffeineLimit, sLimit = g.sugarLimit, sIdeal = g.sugarIdeal;
+    var lines = [];
+    var totalCaffeine = 0, totalSugar = 0;
+    caffeineItems().forEach(function (it) {
+      var qty = i.picks[it.id];
+      if (!qty) return;
+      var c = it.caffeineMg * qty;
+      var s = it.sugarG * qty;
+      totalCaffeine += c;
+      totalSugar += s;
+      lines.push({
+        id: it.id, name: it.name, emoji: it.emoji, unit: it.unit, qty: qty,
+        unitCaffeine: it.caffeineMg, unitSugar: it.sugarG,
+        caffeineMg: c, sugarG: s
+      });
+    });
+    var cPct = cLimit > 0 ? Math.round(totalCaffeine / cLimit * 100) : 0;
+    var sPct = sLimit > 0 ? Math.round(totalSugar / sLimit * 100) : 0;
+    var sIdealPct = sIdeal > 0 ? Math.round(totalSugar / sIdeal * 100) : 0;
+    var caffeineLevel = totalCaffeine >= cLimit ? "over" : (totalCaffeine >= cLimit * 0.8 ? "caution" : "ok");
+    var sugarLevel = totalSugar >= sLimit ? "over" : (totalSugar >= sIdeal ? "caution" : "ok");
+    var warnings = [];
+    if (totalCaffeine >= cLimit) {
+      warnings.push({ key: "caffeine", level: "over",
+        text: "카페인 " + comma(totalCaffeine) + "mg — " + g.label + " 하루 상한 " + comma(cLimit) + "mg에 닿았거나 넘었어요. 오늘은 카페인 음료를 더 마시지 마세요." });
+    } else if (caffeineLevel === "caution") {
+      warnings.push({ key: "caffeine", level: "caution",
+        text: "카페인 " + comma(totalCaffeine) + "mg — 하루 상한 " + comma(cLimit) + "mg의 " + cPct + "%예요. 남은 하루는 카페인 적은 음료로 채우세요." });
+    }
+    if (totalSugar >= sLimit) {
+      warnings.push({ key: "sugar", level: "over",
+        text: "당류 " + comma(totalSugar) + "g — WHO 하루 상한 50g에 닿았거나 넘었어요. 남은 하루는 무가당 음료로." });
+    } else if (sugarLevel === "caution") {
+      warnings.push({ key: "sugar", level: "caution",
+        text: "당류 " + comma(totalSugar) + "g — WHO 권고량 25g을 넘었어요(상한 50g의 " + sPct + "%). 다음 간식은 당류 0g으로 골라 보세요." });
+    }
+    var remC = Math.max(0, cLimit - totalCaffeine);
+    var remS = Math.max(0, sLimit - totalSugar);
+    var recs = [];
+    caffeineAlternatives().forEach(function (alt) {
+      if (recs.length >= CAFFEINE_REC_COUNT) return;
+      if (alt.caffeineMg > remC || alt.sugarG > remS) return;
+      var why;
+      if (alt.caffeineMg === 0 && alt.sugarG === 0) {
+        why = (remC === 0 || remS === 0)
+          ? "카페인·당류 0 — 오늘은 물처럼 부담 없이"
+          : "카페인 0mg · 당류 0g — 남은 여유 카페인 " + comma(remC) + "mg · 당류 " + comma(remS) + "g";
+      } else {
+        why = "남은 여유(카페인 " + comma(remC) + "mg · 당류 " + comma(remS) + "g) 안에 들어와요";
+      }
+      recs.push({ id: alt.id, name: alt.name, emoji: alt.emoji, unit: alt.unit,
+        caffeineMg: alt.caffeineMg, sugarG: alt.sugarG, note: alt.note, why: why });
+    });
+    var recHeadline;
+    if (!lines.length) recHeadline = "아직 기록이 없어요 — 여유 기준으로 가볍게 고를 수 있는 음료";
+    else if (caffeineLevel === "over" && sugarLevel === "over") recHeadline = "카페인·당류 모두 상한 — 남은 하루는 0mg·0g 음료로";
+    else if (caffeineLevel === "over") recHeadline = "카페인은 오늘 여기까지 — 당류 0g 음료로";
+    else if (sugarLevel === "over") recHeadline = "당류는 오늘 여기까지 — 무가당 음료로";
+    else if (caffeineLevel === "caution" && sugarLevel === "caution") recHeadline = "카페인·당류 둘 다 슬슬 주의 — 남은 여유 안의 음료";
+    else if (caffeineLevel === "caution") recHeadline = "카페인 여유가 적어요 — 저카페인 음료 위주로";
+    else if (sugarLevel === "caution") recHeadline = "당류 여유가 적어요 — 저당·무가당 음료 위주로";
+    else recHeadline = "남은 여유 안에서 마시기 좋은 저카페인·저당 음료";
+    var statusText;
+    if (!lines.length) statusText = "오늘 마신·먹은 항목을 눌러 담으면 총 카페인·당류와 게이지가 바로 계산돼요.";
+    else if (!warnings.length) statusText = "오늘은 카페인·당류 모두 권고 범위 안이에요. 이대로면 걱정 없어요.";
+    else if (warnings.some(function (w) { return w.level === "over"; })) statusText = "오늘 권장량을 넘었어요. 남은 하루는 0mg·0g 음료로 채워 주세요.";
+    else statusText = "슬슬 주의할 양이에요. 남은 하루는 조금 가볍게 드세요.";
+    return {
+      input: i, group: g,
+      lines: lines, count: lines.reduce(function (a, l) { return a + l.qty; }, 0),
+      totalCaffeine: totalCaffeine, totalSugar: totalSugar,
+      limits: { caffeine: cLimit, sugar: sLimit, sugarIdeal: sIdeal },
+      pct: { caffeine: cPct, sugar: sPct, sugarIdeal: sIdealPct },
+      bar: { caffeine: Math.min(100, cPct), sugar: Math.min(100, sPct) },
+      levels: { caffeine: caffeineLevel, sugar: sugarLevel },
+      warnings: warnings, statusText: statusText,
+      remaining: { caffeine: remC, sugar: remS },
+      recs: recs, recHeadline: recHeadline
+    };
+  }
+
   global.MenuPickerCore = {
     cvsBrands: cvsBrands,
     cvsPurposes: cvsPurposes,
@@ -5274,6 +5480,26 @@
     safePick: safePick,
     safeText: safeText,
     SAFE_CONTAINS: SAFE_CONTAINS,
+    mealprepThemes: mealprepThemes,
+    mealprepTheme: mealprepTheme,
+    mealprepPeriods: mealprepPeriods,
+    mealprepPeriod: mealprepPeriod,
+    mealprepPeopleLimit: mealprepPeopleLimit,
+    mealprepNormalize: mealprepNormalize,
+    mealprepCalc: mealprepCalc,
+    mealprepText: mealprepText,
+    MEALPREP_DEFAULTS: MEALPREP_DEFAULTS,
+    MEALPREP_PEOPLE_LIMIT: MEALPREP_PEOPLE_LIMIT,
+    caffeineGroups: caffeineGroups,
+    caffeineGroup: caffeineGroup,
+    caffeineItems: caffeineItems,
+    caffeineItem: caffeineItem,
+    caffeineAlternatives: caffeineAlternatives,
+    caffeineAlt: caffeineAlt,
+    caffeineNormalize: caffeineNormalize,
+    caffeineCalc: caffeineCalc,
+    CAFFEINE_MAX_QTY: CAFFEINE_MAX_QTY,
+    CAFFEINE_REC_COUNT: CAFFEINE_REC_COUNT,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,

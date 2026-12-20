@@ -141,6 +141,9 @@
     sf: { situation: "lunch", restr: [] }, /* 안심 외식: 식사 상황·동행인 제한 조건 */
     sfResult: null,
     sfText: "",
+    mp: { theme: "highprotein", period: "d3", people: 1 }, /* 도시락·밀프렙: 테마·기간(3·5일)·인원 */
+    mpText: "",
+    cf: { group: "adult", picks: {} }, /* 카페인·당류: 기준·오늘 마신·먹은 항목 수량 */
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -5020,6 +5023,295 @@
       "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
   }
 
+  /* ---------- 도시락·밀프렙 3·5일 치 1끼 단가 & 장보기 계산기 (mealprep 모드) ----------
+     state.mp(테마·기간·인원)를 Core.mealprepCalc가 바로 계산해 식단 구성·총 재료비·
+     1끼당 단가·외식(1만 원) 대비 절약액·보관 팁을 그리고, 카톡 복사·장보기 담기로 잇습니다. */
+  function mpNow() {
+    return Core.mealprepCalc(state.mp);
+  }
+
+  function mpThemeChipsMarkup(list, current) {
+    return list.map(function (t) {
+      var on = t.id === current;
+      return '<button type="button" class="mp-chip mp-chip--theme' + (on ? " is-active" : "") + '"' +
+        ' data-act="mp-theme" data-value="' + esc(t.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span aria-hidden="true">' + esc(t.emoji) + "</span> " + esc(t.name) + "</button>";
+    }).join("");
+  }
+
+  function mpPeriodChipsMarkup(list, current) {
+    return list.map(function (p) {
+      var on = p.id === current;
+      return '<button type="button" class="mp-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="mp-period" data-value="' + esc(p.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        esc(p.label) + "</button>";
+    }).join("");
+  }
+
+  function mpPeopleChipsMarkup(lim, current) {
+    var out = [];
+    for (var n = lim.min; n <= lim.max; n++) {
+      var on = n === current;
+      out.push('<button type="button" class="mp-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="mp-people" data-value="' + n + '" aria-pressed="' + (on ? "true" : "false") + '">' + n + "인</button>");
+    }
+    return out.join("");
+  }
+
+  function mpSummaryMarkup(calc) {
+    if (!calc) return "";
+    var won = function (n) { return Core.comma(n) + "원"; };
+    var i = calc.input;
+    var planItems = calc.meals.map(function (m, idx) {
+      return '<li class="mp-day">' +
+        '<span class="mp-day__no">' + (idx + 1) + "일 차</span>" +
+        '<span class="mp-day__emoji" aria-hidden="true">' + esc(m.emoji || "🍱") + "</span>" +
+        '<div class="mp-day__body">' +
+          '<b class="mp-day__name">' + esc(m.name) + "</b>" +
+          '<small class="mp-day__parts">' + esc((m.parts || []).join(" · ")) + "</small>" +
+        "</div></li>";
+    }).join("");
+    var shopItems = calc.shopping.map(function (s) {
+      return '<li class="mp-shopitem">' + esc(s) + "</li>";
+    }).join("");
+    var tipItems = calc.tips.map(function (t) {
+      return '<li class="mp-tip">' + esc(t) + "</li>";
+    }).join("");
+    return '<div class="mp-verdict">' +
+        '<span class="mp-verdict__kicker">' + esc(calc.emoji + " " + calc.themeName + " · " + calc.periodLabel + " · " + i.people + "인") + "</span>" +
+        '<b class="mp-verdict__headline">' + esc(calc.periodLabel + " 장보기 약 " + won(calc.total) + " · 1끼당 " + won(calc.perMeal)) + "</b>" +
+        '<span class="mp-verdict__sub">' + esc(calc.tagline) + "</span>" +
+      "</div>" +
+      '<div class="mp-metrics">' +
+        '<div class="mp-metric mp-metric--main"><span class="mp-metric__label">총 예상 장보기 재료비</span>' +
+          '<p class="mp-metric__value">' + esc(won(calc.total)) + "</p>" +
+          '<span class="mp-metric__hint">' + calc.days + "일 × " + i.people + "인 = " + calc.mealCount + "끼 · 1끼 " + esc(won(calc.perMeal)) + " 기준</span></div>" +
+        '<div class="mp-metric"><span class="mp-metric__label">1끼당 단가 (1인)</span>' +
+          '<p class="mp-metric__value">' + esc(won(calc.perMeal)) + "</p>" +
+          '<span class="mp-metric__hint">' + i.people + "인이면 1끼 " + esc(won(calc.perMealAll)) + "</span></div>" +
+        '<div class="mp-metric mp-metric--saving"><span class="mp-metric__label">외식(1만 원) 대비 절약</span>' +
+          '<p class="mp-metric__value">' + esc(won(calc.saving)) + "</p>" +
+          '<span class="mp-metric__hint">외식 ' + calc.mealCount + "끼 " + esc(won(calc.eatOutTotal)) + " → 절약률 " + calc.savingRate + "%</span></div>" +
+      "</div>" +
+      '<p class="mp-note">' + esc(calc.periodLabel + " 식단 구성 — 장보기 한 번으로 " + calc.days + "일 치를 준비해요.") + "</p>" +
+      '<ol class="mp-plan" aria-label="' + esc(calc.periodLabel + " 식단 구성") + '">' + planItems + "</ol>" +
+      '<div class="mp-shoplist">' +
+        '<p class="mp-shoplist__title">🛒 장보기 재료 <small>5일 치 1인 기준 수량 · 3일 치는 남는 재료를 냉동 보관, 2인은 2배</small></p>' +
+        '<ul class="mp-shopitems">' + shopItems + "</ul>" +
+      "</div>" +
+      '<div class="mp-tips">' +
+        '<p class="mp-tips__title">🧊 보관·냉동 팁</p>' +
+        '<ul class="mp-tiplist">' + tipItems + "</ul>" +
+      "</div>";
+  }
+
+  function renderMealprep() {
+    if (!$("mealprep-pane")) return null;
+    var lim = Core.mealprepPeopleLimit();
+    html($("mp-theme"), mpThemeChipsMarkup(Core.mealprepThemes(), state.mp.theme));
+    html($("mp-period"), mpPeriodChipsMarkup(Core.mealprepPeriods(), state.mp.period));
+    html($("mp-people"), mpPeopleChipsMarkup(lim, state.mp.people));
+    var calc = mpNow();
+    if ($("mp-summary")) html($("mp-summary"), mpSummaryMarkup(calc));
+    state.mpText = Core.mealprepText(calc, SITE_URL);
+    var prev = $("mp-preview");
+    if (prev) prev.textContent = state.mpText;
+    return calc;
+  }
+
+  function setMpOption(field, value) {
+    if (field === "theme" && !Core.mealprepTheme(value)) return false;
+    if (field === "period" && !Core.mealprepPeriod(value)) return false;
+    if (field !== "theme" && field !== "period" && field !== "people") return false;
+    var next = { theme: state.mp.theme, period: state.mp.period, people: state.mp.people };
+    next[field] = value;
+    var norm = Core.mealprepNormalize(next);
+    var changed = norm.theme !== state.mp.theme || norm.period !== state.mp.period || norm.people !== state.mp.people;
+    state.mp = norm;
+    renderMealprep();
+    return changed;
+  }
+
+  function copyMp() {
+    var text = state.mpText || Core.mealprepText(mpNow(), SITE_URL);
+    copyToClipboard(text,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  /* 장보기: 테마의 재료 목록을 직접 추가 재료로 한 번에 담고, 이미 있는 재료는 건너뜁니다. */
+  function mpToShop() {
+    var calc = mpNow();
+    var added = 0;
+    calc.shopping.forEach(function (raw) {
+      var label = Core.shoppingNormalizeCustom(raw);
+      if (!label) return;
+      var exists = state.shopCustom.indexOf(label) > -1;
+      if (!exists) {
+        var entries = shopEntriesNow();
+        for (var i = 0; i < entries.length; i++) if (entries[i].label === label) exists = true;
+      }
+      if (exists) return;
+      state.shopCustom.push(label);
+      added += 1;
+    });
+    if (!added) {
+      toast("이미 장보기 목록에 있는 재료예요");
+      return false;
+    }
+    saveShopping();
+    renderShopping();
+    setAppMode("shopping");
+    revealAppSwitch();
+    toast(calc.shortName + " 재료 " + added + "가지를 장보기 목록에 담았어요");
+    return true;
+  }
+
+  /* ---------- 오늘 카페인·당류 권장량 체크 & 저당 대체 음료 추천 (caffeine 모드) ----------
+     state.cf(성인/임산부·청소년 기준, 대표 메뉴 20종 수량)를 Core.caffeineCalc가
+     총 카페인(mg)·총 당류(g), 상한 대비 퍼센트 게이지, 주의 경고,
+     남은 하루에 마셔도 괜찮은 저카페인·저당 대체 음료 추천으로 그립니다. */
+  function cfNow() {
+    return Core.caffeineCalc(state.cf);
+  }
+
+  function cfGroupMarkup(list, current) {
+    return list.map(function (g) {
+      var on = g.id === current;
+      return '<button type="button" class="cf-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="cf-group" data-value="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span aria-hidden="true">' + esc(g.emoji) + "</span> " + esc(g.label) + "</button>";
+    }).join("");
+  }
+
+  function cfItemsMarkup(list, picks) {
+    return list.map(function (it) {
+      var qty = picks[it.id] || 0;
+      return '<button type="button" class="cf-item' + (qty ? " is-active" : "") + '"' +
+        ' data-act="cf-add" data-id="' + esc(it.id) + '" aria-pressed="' + (qty ? "true" : "false") + '"' +
+        ' aria-label="' + esc(it.name + " " + it.unit + " · 카페인 " + it.caffeineMg + "mg · 당류 " + it.sugarG + "g" + (qty ? " · " + qty + "개 담음" : "")) + '">' +
+        '<span class="cf-item__emoji" aria-hidden="true">' + esc(it.emoji) + "</span>" +
+        '<span class="cf-item__body"><b class="cf-item__name">' + esc(it.name) + "</b>" +
+        '<small class="cf-item__nut">카페인 ' + it.caffeineMg + "mg · 당류 " + it.sugarG + "g</small></span>" +
+        (qty ? '<span class="cf-item__qty">×' + qty + "</span>" : "") +
+      "</button>";
+    }).join("");
+  }
+
+  function cfPickedMarkup(calc) {
+    if (!calc.lines.length) {
+      return '<p class="cf-picked__empty">아직 담은 항목이 없어요. 위에서 오늘 마신·먹은 것을 누르면 1개씩 추가되고, 같은 것을 또 누르면 수량이 늘어나요.</p>';
+    }
+    var rows = calc.lines.map(function (l) {
+      return '<li class="cf-picked__row">' +
+        '<span class="cf-picked__emoji" aria-hidden="true">' + esc(l.emoji) + "</span>" +
+        '<div class="cf-picked__body"><b class="cf-picked__name">' + esc(l.name) + " <em>×" + l.qty + "</em></b>" +
+          '<small class="cf-picked__nut">카페인 ' + Core.comma(l.caffeineMg) + "mg · 당류 " + Core.comma(l.sugarG) + "g</small></div>" +
+        '<span class="cf-picked__btns">' +
+          '<button type="button" class="cf-step" data-act="cf-dec" data-id="' + esc(l.id) + '" aria-label="' + esc(l.name + " 하나 빼기") + '">−</button>' +
+          '<button type="button" class="cf-step" data-act="cf-add" data-id="' + esc(l.id) + '" aria-label="' + esc(l.name + " 하나 더하기") + '">+</button>' +
+        "</span></li>";
+    }).join("");
+    return '<ul class="cf-picked__list" aria-label="오늘 담은 항목">' + rows + "</ul>";
+  }
+
+  function cfGaugeMarkup(kind, calc) {
+    if (kind === "caffeine") {
+      return '<div class="cf-gauge cf-gauge--' + esc(calc.levels.caffeine) + '">' +
+        '<div class="cf-gauge__head"><span class="cf-gauge__label">☕ 카페인</span>' +
+          '<b class="cf-gauge__value">' + Core.comma(calc.totalCaffeine) + "<span>mg</span></b></div>" +
+        '<div class="cf-gauge__bar" role="progressbar" aria-label="카페인 하루 상한 대비" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + calc.bar.caffeine + '" style="--cf-pct:' + calc.bar.caffeine + '%"><span></span></div>' +
+        '<p class="cf-gauge__meta">' + esc(calc.group.label + " 상한 " + calc.limits.caffeine + "mg의 ") + "<b>" + calc.pct.caffeine + "%</b>" +
+          esc(" · 남은 여유 " + Core.comma(calc.remaining.caffeine) + "mg") + "</p>" +
+      "</div>";
+    }
+    return '<div class="cf-gauge cf-gauge--' + esc(calc.levels.sugar) + '">' +
+      '<div class="cf-gauge__head"><span class="cf-gauge__label">🍬 당류</span>' +
+        '<b class="cf-gauge__value">' + Core.comma(calc.totalSugar) + "<span>g</span></b></div>" +
+      '<div class="cf-gauge__bar" role="progressbar" aria-label="당류 하루 상한 대비" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + calc.bar.sugar + '" style="--cf-pct:' + calc.bar.sugar + '%"><span></span></div>' +
+      '<p class="cf-gauge__meta">' + esc("WHO 상한 " + calc.limits.sugar + "g의 ") + "<b>" + calc.pct.sugar + "%</b>" +
+        esc(" · 권고 " + calc.limits.sugarIdeal + "g의 ") + "<b>" + calc.pct.sugarIdeal + "%</b>" +
+        esc(" · 남은 여유 " + Core.comma(calc.remaining.sugar) + "g") + "</p>" +
+    "</div>";
+  }
+
+  function cfSummaryMarkup(calc) {
+    if (!calc) return "";
+    var warnItems = calc.warnings.map(function (w) {
+      return '<li class="cf-warning cf-warning--' + esc(w.level) + '">' + (w.level === "over" ? "⚠️ " : "• ") + esc(w.text) + "</li>";
+    }).join("");
+    var st = (calc.levels.caffeine === "over" || calc.levels.sugar === "over") ? "over" : (calc.warnings.length ? "caution" : "ok");
+    return '<div class="cf-gauges">' + cfGaugeMarkup("caffeine", calc) + cfGaugeMarkup("sugar", calc) + "</div>" +
+      (warnItems ? '<ul class="cf-warnings" aria-label="주의 경고">' + warnItems + "</ul>" : "") +
+      '<p class="cf-status cf-status--' + st + '">' + esc(calc.statusText) + "</p>" +
+      '<p class="cf-basis">기준: ' + esc(calc.group.note) + "</p>";
+  }
+
+  function cfRecsMarkup(calc) {
+    if (!calc) return "";
+    return calc.recs.map(function (r) {
+      return '<li class="cf-rec">' +
+        '<span class="cf-rec__emoji" aria-hidden="true">' + esc(r.emoji) + "</span>" +
+        '<div class="cf-rec__body"><b class="cf-rec__name">' + esc(r.name) + "</b>" +
+          '<small class="cf-rec__nut">카페인 ' + r.caffeineMg + "mg · 당류 " + r.sugarG + "g · " + esc(r.unit) + "</small>" +
+          '<p class="cf-rec__note">' + esc(r.note) + "</p>" +
+          '<p class="cf-rec__why">' + esc(r.why) + "</p></div></li>";
+    }).join("");
+  }
+
+  function renderCaffeine() {
+    if (!$("caffeine-pane")) return null;
+    html($("cf-group"), cfGroupMarkup(Core.caffeineGroups(), state.cf.group));
+    html($("cf-items"), cfItemsMarkup(Core.caffeineItems(), state.cf.picks));
+    var calc = cfNow();
+    if ($("cf-group-note")) txt($("cf-group-note"), calc.group.note);
+    if ($("cf-picked")) html($("cf-picked"), cfPickedMarkup(calc));
+    if ($("cf-summary")) html($("cf-summary"), cfSummaryMarkup(calc));
+    if ($("cf-recs-head")) txt($("cf-recs-head"), calc.recHeadline);
+    if ($("cf-recs")) html($("cf-recs"), cfRecsMarkup(calc));
+    return calc;
+  }
+
+  function setCfGroup(id) {
+    if (!Core.caffeineGroup(id)) return false;
+    state.cf = Core.caffeineNormalize({ group: id, picks: state.cf.picks });
+    renderCaffeine();
+    return true;
+  }
+
+  function addCaffeine(id) {
+    if (!Core.caffeineItem(id)) return false;
+    var picks = {};
+    Object.keys(state.cf.picks).forEach(function (k) { picks[k] = state.cf.picks[k]; });
+    var cur = picks[id] || 0;
+    if (cur >= Core.CAFFEINE_MAX_QTY) {
+      toast("한 항목은 최대 " + Core.CAFFEINE_MAX_QTY + "개까지 담을 수 있어요");
+      return false;
+    }
+    picks[id] = cur + 1;
+    state.cf = Core.caffeineNormalize({ group: state.cf.group, picks: picks });
+    renderCaffeine();
+    return true;
+  }
+
+  function removeCaffeine(id) {
+    var picks = {};
+    Object.keys(state.cf.picks).forEach(function (k) { picks[k] = state.cf.picks[k]; });
+    var cur = picks[id] || 0;
+    if (!cur) return false;
+    if (cur <= 1) delete picks[id]; else picks[id] = cur - 1;
+    state.cf = Core.caffeineNormalize({ group: state.cf.group, picks: picks });
+    renderCaffeine();
+    return true;
+  }
+
+  function resetCaffeine() {
+    state.cf = Core.caffeineNormalize({ group: "adult", picks: {} });
+    renderCaffeine();
+    toast("오늘 카페인·당류 기록을 비웠어요");
+    return state.cf;
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -5042,6 +5334,8 @@
     var isParty = state.appMode === "party";
     var isHomevs = state.appMode === "homevs";
     var isSafe = state.appMode === "safe";
+    var isMealprep = state.appMode === "mealprep";
+    var isCaffeine = state.appMode === "caffeine";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -5060,6 +5354,8 @@
     show($("party-pane"), isParty);
     show($("homevs-pane"), isHomevs);
     show($("safe-pane"), isSafe);
+    show($("mealprep-pane"), isMealprep);
+    show($("caffeine-pane"), isCaffeine);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -5081,6 +5377,8 @@
       { el: $("app-switch-party"), on: isParty },
       { el: $("app-switch-homevs"), on: isHomevs },
       { el: $("app-switch-safe"), on: isSafe },
+      { el: $("app-switch-mealprep"), on: isMealprep },
+      { el: $("app-switch-caffeine"), on: isCaffeine },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -5098,7 +5396,9 @@
       { el: $("quick-cvs"), on: isCvs },
       { el: $("quick-party"), on: isParty },
       { el: $("quick-homevs"), on: isHomevs },
-      { el: $("quick-safe"), on: isSafe }
+      { el: $("quick-safe"), on: isSafe },
+      { el: $("quick-mealprep"), on: isMealprep },
+      { el: $("quick-caffeine"), on: isCaffeine }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -5136,7 +5436,8 @@
       mode === "meals" || mode === "anju" ||
       mode === "cafe" || mode === "delivery" ||
       mode === "cvs" || mode === "party" ||
-      mode === "homevs" || mode === "safe") ? mode : "menu";
+      mode === "homevs" || mode === "safe" ||
+      mode === "mealprep" || mode === "caffeine") ? mode : "menu";
     renderAppMode();
     if (state.appMode === "brand") {
       renderBrand();
@@ -5175,6 +5476,10 @@
       renderHomevs();
     } else if (state.appMode === "safe") {
       renderSafe();
+    } else if (state.appMode === "mealprep") {
+      renderMealprep();
+    } else if (state.appMode === "caffeine") {
+      renderCaffeine();
     }
   }
 
@@ -6154,6 +6459,8 @@
     renderParty();
     renderHomevs();
     renderSafe();
+    renderMealprep();
+    renderCaffeine();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -6481,6 +6788,20 @@
       drawSafeAgain();
     } else if (act === "sf-copy") {
       copySafe();
+    } else if (act === "mp-theme" || act === "mp-period" || act === "mp-people") {
+      setMpOption(act.slice(3), el.getAttribute("data-value"));
+    } else if (act === "mp-copy") {
+      copyMp();
+    } else if (act === "mp-shop") {
+      mpToShop();
+    } else if (act === "cf-group") {
+      setCfGroup(el.getAttribute("data-value"));
+    } else if (act === "cf-add") {
+      addCaffeine(el.getAttribute("data-id"));
+    } else if (act === "cf-dec") {
+      removeCaffeine(el.getAttribute("data-id"));
+    } else if (act === "cf-reset") {
+      resetCaffeine();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -6944,6 +7265,26 @@
     drawSafe: drawSafe,
     drawSafeAgain: drawSafeAgain,
     copySafe: copySafe,
+    renderMealprep: renderMealprep,
+    mpNow: mpNow,
+    mpThemeChipsMarkup: mpThemeChipsMarkup,
+    mpPeriodChipsMarkup: mpPeriodChipsMarkup,
+    mpPeopleChipsMarkup: mpPeopleChipsMarkup,
+    mpSummaryMarkup: mpSummaryMarkup,
+    setMpOption: setMpOption,
+    copyMp: copyMp,
+    mpToShop: mpToShop,
+    renderCaffeine: renderCaffeine,
+    cfNow: cfNow,
+    cfGroupMarkup: cfGroupMarkup,
+    cfItemsMarkup: cfItemsMarkup,
+    cfPickedMarkup: cfPickedMarkup,
+    cfSummaryMarkup: cfSummaryMarkup,
+    cfRecsMarkup: cfRecsMarkup,
+    setCfGroup: setCfGroup,
+    addCaffeine: addCaffeine,
+    removeCaffeine: removeCaffeine,
+    resetCaffeine: resetCaffeine,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,
