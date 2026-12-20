@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=38">
+<link rel="stylesheet" href="assets/style.css?v=39">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -464,6 +464,8 @@
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
           <button type="button" class="quick-chip" id="quick-meals" data-act="quick-mode" data-app="meals" aria-pressed="false">식사 기록</button>
           <button type="button" class="quick-chip" id="quick-anju" data-act="quick-mode" data-app="anju" aria-pressed="false">회식·안주</button>
+          <button type="button" class="quick-chip" id="quick-cafe" data-act="quick-mode" data-app="cafe" aria-pressed="false">카페·간식</button>
+          <button type="button" class="quick-chip" id="quick-delivery" data-act="quick-mode" data-app="delivery" aria-pressed="false">배달 vs 포장</button>
           <span class="quick-bar__sep" aria-hidden="true"></span>
           <button type="button" class="quick-chip" id="quick-course" data-act="quick-jump" data-target="course-bar">회식 풀코스</button>
           <button type="button" class="quick-chip" id="quick-vote" data-act="quick-jump" data-target="vote-link-bar">단톡방 투표</button>
@@ -588,6 +590,10 @@
                 aria-selected="false" data-act="app-mode" data-app="meals">식사 기록</button>
         <button type="button" class="app-switch__btn" id="app-switch-anju" role="tab"
                 aria-selected="false" data-act="app-mode" data-app="anju">회식·안주</button>
+        <button type="button" class="app-switch__btn" id="app-switch-cafe" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="cafe">카페·간식</button>
+        <button type="button" class="app-switch__btn" id="app-switch-delivery" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="delivery">배달 vs 포장</button>
       </div>
 
       <!-- 식단 제한·알레르기 필터 (메뉴 뽑기·주간 식단·상황별 추천·칼로리 사전에 공통 적용) -->
@@ -1269,6 +1275,115 @@
         <p class="anju-foot">안주 가격·칼로리는 2026년 서울·수도권 기준의 대략값이고, 예상 금액에는 주류·음료 값이 들어가지 않아요. 예상 금액으로 ‘N빵 정산’을 누르면 정산 도우미에 총액과 인원이 채워집니다. 술은 적당히, 음주 후 운전은 하지 마세요.</p>
       </div>
 
+      <!-- 오늘의 카페·디저트·간식 뽑기 (열세 번째 모드) -->
+      <div class="cafe-pane" id="cafe-pane" hidden>
+        <p class="brand-pane__lead">상황과 카페인 여부, 예산만 고르면 오늘 어울리는 <strong>음료 + 디저트·간식</strong> 조합을 1초 만에 뽑아 드려요. 음료·카페 64종과 디저트·간식 50종을 짝지었어요.</p>
+
+        <section class="cafe-setup" aria-labelledby="cafe-setup-title">
+          <h3 class="cafe-setup__title" id="cafe-setup-title">상황 · 카페인 · 예산 고르기</h3>
+          <div class="cafe-opt">
+            <span class="cafe-opt__label" id="cafe-sit-label">상황</span>
+            <div class="cafe-chips" id="cafe-sit" role="group" aria-labelledby="cafe-sit-label"><!-- 상황 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="cafe-opt">
+            <span class="cafe-opt__label" id="cafe-caffeine-label">카페인</span>
+            <div class="cafe-chips" id="cafe-caffeine" role="group" aria-labelledby="cafe-caffeine-label"><!-- 카페인 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="cafe-opt">
+            <span class="cafe-opt__label" id="cafe-budget-label">예산</span>
+            <div class="cafe-chips" id="cafe-budget" role="group" aria-labelledby="cafe-budget-label"><!-- 예산 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="cafe-actions-bar">
+            <button type="button" class="btn btn--primary" id="cafe-draw-btn" data-act="cafe-draw">카페·간식 조합 뽑기</button>
+          </div>
+          <p class="cafe-count" id="cafe-count" role="status" aria-live="polite"></p>
+        </section>
+
+        <div class="cafe-slot" id="cafe-slot" hidden></div>
+        <p class="cafe-foot">가격·칼로리·당류는 2026년 서울·수도권 카페·베이커리·편의점 기준의 대략값이에요. 카페인·당류는 음료와 간식을 합친 참고 추정치라 실제 제품과 다를 수 있어요. 결과 카드의 ‘🛒 장보기 담기’는 뽑은 음료를 장보기 체크리스트에, ‘🍚 오늘 먹음’은 식사 기록 달력에 남깁니다.</p>
+      </div>
+
+      <!-- 배달 vs 포장·매장 실결제 비교기 (열네 번째 모드) -->
+      <div class="dv-pane" id="delivery-pane" hidden>
+        <p class="brand-pane__lead">음식 가격·배달팁·쿠폰과 포장 할인·교통비를 넣으면 <strong>실제 최종 결제액</strong>과 1인당 단가, 배달 vs 포장 차액, 주 2회·월 8회 기준 <strong>월·연 절약액</strong>을 바로 계산해 드려요.</p>
+
+        <section class="dv-setup" aria-labelledby="dv-setup-title">
+          <h3 class="dv-setup__title" id="dv-setup-title">결제 조건 입력</h3>
+          <div class="dv-row">
+            <label class="dv-row__label" for="dv-food">음식 가격</label>
+            <div class="dv-row__ctrl">
+              <span class="dv-money"><input class="dv-input" id="dv-food" type="number" inputmode="numeric" min="0" max="1000000" step="500" value="15000" data-act="dv-input" data-field="foodPrice" enterkeyhint="done"><em>원</em></span>
+            </div>
+          </div>
+          <div class="dv-row">
+            <label class="dv-row__label" for="dv-tip">배달팁</label>
+            <div class="dv-row__ctrl">
+              <span class="dv-money"><input class="dv-input" id="dv-tip" type="number" inputmode="numeric" min="0" max="20000" step="500" value="3000" data-act="dv-input" data-field="deliveryTip" enterkeyhint="done"><em>원</em></span>
+            </div>
+          </div>
+          <div class="dv-row">
+            <label class="dv-row__label" for="dv-extra">최소주문 충족용<br>추가 메뉴</label>
+            <div class="dv-row__ctrl">
+              <span class="dv-money"><input class="dv-input" id="dv-extra" type="number" inputmode="numeric" min="0" max="200000" step="500" value="0" data-act="dv-input" data-field="extraMenu" enterkeyhint="done"><em>원</em></span>
+              <small class="dv-row__hint">배달 최소주문금액에 모자라 더 담는 금액</small>
+            </div>
+          </div>
+          <div class="dv-row">
+            <label class="dv-row__label" for="dv-coupon">배달 할인쿠폰</label>
+            <div class="dv-row__ctrl">
+              <span class="dv-money"><input class="dv-input" id="dv-coupon" type="number" inputmode="numeric" min="0" max="200000" step="500" value="0" data-act="dv-input" data-field="deliveryCoupon" enterkeyhint="done"><em>원</em></span>
+            </div>
+          </div>
+          <hr class="dv-divider">
+          <div class="dv-row">
+            <span class="dv-row__label" id="dv-pickup-type-label">포장 할인 방식</span>
+            <div class="dv-row__ctrl">
+              <div class="dv-chips" id="dv-pickup-type" role="group" aria-labelledby="dv-pickup-type-label"><!-- 금액·비율 칩은 app.js가 그립니다 --></div>
+            </div>
+          </div>
+          <div class="dv-row">
+            <label class="dv-row__label" for="dv-pickup-value">포장 할인</label>
+            <div class="dv-row__ctrl">
+              <span class="dv-money"><input class="dv-input" id="dv-pickup-value" type="number" inputmode="numeric" min="0" max="200000" step="500" value="0" data-act="dv-input" data-field="pickupValue" enterkeyhint="done"><em id="dv-pickup-unit">원</em></span>
+              <small class="dv-row__hint" id="dv-pickup-hint">매장 포장 주문 시 깎아 주는 금액</small>
+            </div>
+          </div>
+          <div class="dv-row">
+            <label class="dv-row__label" for="dv-time">포장 이동 시간<br>(왕복)</label>
+            <div class="dv-row__ctrl">
+              <span class="dv-money"><input class="dv-input" id="dv-time" type="number" inputmode="numeric" min="0" max="300" step="5" value="20" data-act="dv-input" data-field="pickupTime" enterkeyhint="done"><em>분</em></span>
+              <small class="dv-row__hint">걸어가거나 다녀오는 왕복 시간</small>
+            </div>
+          </div>
+          <div class="dv-row">
+            <label class="dv-row__label" for="dv-fare">포장 교통비<br>(왕복)</label>
+            <div class="dv-row__ctrl">
+              <span class="dv-money"><input class="dv-input" id="dv-fare" type="number" inputmode="numeric" min="0" max="50000" step="500" value="0" data-act="dv-input" data-field="pickupFare" enterkeyhint="done"><em>원</em></span>
+              <small class="dv-row__hint">버스·지하철·주차 등 왕복 비용 (걸으면 0원)</small>
+            </div>
+          </div>
+          <div class="dv-row">
+            <label class="dv-row__label" for="dv-people">함께 먹는 인원</label>
+            <div class="dv-row__ctrl">
+              <span class="dv-money"><input class="dv-input" id="dv-people" type="number" inputmode="numeric" min="1" max="8" step="1" value="1" data-act="dv-input" data-field="people" enterkeyhint="done"><em>명</em></span>
+              <small class="dv-row__hint">1인당 단가를 나눠 계산해요 (1~8명)</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="dv-result" aria-labelledby="dv-result-title">
+          <h3 class="dv-setup__title" id="dv-result-title">실결제 비교 결과</h3>
+          <div class="dv-summary" id="dv-summary" role="status" aria-live="polite"><!-- 계산 결과는 app.js가 그립니다 --></div>
+          <pre class="dv-preview" id="dv-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="dv-links">
+            <button type="button" class="btn btn--primary btn--sm" id="dv-copy" data-act="dv-copy">카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="dv-go-value" data-act="dv-go-value">1인분 가성비 보기 →</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="dv-go-saving" data-act="dv-go-saving">식비 절약 시뮬레이터 →</button>
+          </div>
+        </section>
+        <p class="dv-foot">배달 결제액 = 음식 가격 + 최소주문 충족용 추가 메뉴 + 배달팁 − 배달 쿠폰(음식 금액까지 적용)이고, 포장 결제액 = 음식 가격 − 포장 할인(금액 또는 비율) + 왕복 교통비입니다. 월 절약액은 주 2회(월 8회), 연 절약액은 월 8회×12개월(연 96회) 기준이며 실제 가게·쿠폰·배달 앱 조건에 따라 달라질 수 있어요. 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
+      </div>
+
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
         <!-- AdSense Slot: 기록 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
         <span class="ad-slot__label">AD</span>
@@ -1343,6 +1458,11 @@
           <span class="step__num">12</span>
           <h3>먹은 메뉴는 달력으로, 회식 안주는 주종별 궁합으로</h3>
           <p>결과 카드의 ‘🍚 오늘 먹음’을 누르면 <strong>식사 기록</strong> 탭의 <strong>내 식사 달력</strong>에 메뉴가 쌓입니다. 날짜를 누르면 그날 먹은 메뉴를 보고 지울 수 있고, 직접 날짜와 메뉴를 골라 추가할 수도 있어요. 최근 7일·30일 <strong>단골 메뉴 TOP 5</strong>, 한식·중식·일식·양식·분식·야식·음료·카페 <strong>음식 종류 비율</strong>, 평균 칼로리·예상 식비도 함께 계산합니다. 회식·술자리 안주는 <strong>회식·안주</strong> 탭에서 주종(소주·맥주·와인·막걸리·하이볼·위스키·논알콜), 인원, 분위기(조용한 대화·시끌벅적·가성비)를 고르면 대표 안주 + 서브 안주 + 해장·마무리 조합을 추천하고, ‘다시 추천’·‘투표 링크 만들기’·‘N빵 정산’·‘카톡 복사’로 이어집니다.</p>
+        </li>
+        <li class="step">
+          <span class="step__num">13</span>
+          <h3>카페·간식은 짝으로, 배달과 포장은 실결제로</h3>
+          <p><strong>카페·간식</strong> 탭에서 상황(오후 당충전·야근·공부 간식·브런치·빵·시원한 음료·따뜻한 음료), 카페인 여부(전체·카페인·디카페인·논카페인), 예산(5천 원 이하·1만 원 이하·전체)을 고르면 어울리는 <strong>음료 + 디저트·간식 조합</strong>을 뽑아 줍니다. 결과 카드의 ‘다시 뽑기’·‘카톡 복사’·‘칼로리·당류 참고’와 ‘장보기 담기’·‘오늘 먹음’으로 이어지고요. <strong>배달 vs 포장</strong> 탭에서는 음식 가격·배달팁·최소주문 충족용 추가 메뉴·배달 쿠폰과 포장 할인(금액/%)·이동 시간·교통비·인원을 넣어 배달·포장 <strong>실제 최종 결제액</strong>, 1인당 단가, 차액과 주 2회·월 8회 기준 <strong>월·연 절약액</strong>을 바로 비교합니다. ‘1인분 가성비’와 ‘식비 절약 시뮬레이터’로 바로 넘어갈 수 있어요.</p>
         </li>
       </ol>
     </section>
@@ -1760,8 +1880,9 @@
 <script src="assets/value-data.js?v=1"></script>
 <script src="assets/shopping-data.js?v=1"></script>
 <script src="assets/anju-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=29"></script>
-<script src="assets/app.js?v=33"></script>
+<script src="assets/cafe-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=30"></script>
+<script src="assets/app.js?v=34"></script>
 <script>
 (function () {
   var box = document.querySelector('.coupang-banner');

@@ -4333,7 +4333,354 @@
     return lines.join("\n");
   }
 
+  /* ---------- 오늘의 카페·디저트·간식 뽑기 (cafe 모드) ----------
+     기존 음료·카페 64종(MENU_DATA drinks)과 CAFE_DATA.snacks 55종을
+     상황·카페인·예산으로 걸러 ‘음료 + 디저트·간식’ 조합을 만듭니다.
+     음료의 pairing(어울리는 디저트)과 pairGroups(어울리는 음료 묶음),
+     맛 태그(달달함·깔끔함·고소함·상큼함)로 궁합 점수를 매겨 한 음료당
+     최대 6가지 간식까지 고릅니다. */
+  var CAFE_MAX_SNACKS = 6;
+  var CAFE_TASTES = ["달달함", "깔끔함", "고소함", "상큼함"];
+
+  function cafeData() { return global.CAFE_DATA || {}; }
+  function cafeSituations() { return cafeData().situations || []; }
+  function cafeCaffeines() { return cafeData().caffeines || []; }
+  function cafeBudgets() { return cafeData().budgets || []; }
+  function cafeSnacks() { return cafeData().snacks || []; }
+
+  function cafeBy(list, id) {
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+  function cafeSituation(id) { return cafeBy(cafeSituations(), id); }
+  function cafeCaffeine(id) { return cafeBy(cafeCaffeines(), id); }
+  function cafeBudget(id) { return cafeBy(cafeBudgets(), id); }
+  function cafeSnackById(id) { return cafeBy(cafeSnacks(), id); }
+  function cafeDrinks() { return itemsOf("drinks"); }
+
+  function cafeDrinkIsCaffeine(drink) {
+    return !!drink && (drink.ex || []).indexOf("caffeine") > -1;
+  }
+
+  function cafeDrinkMatches(drink, sitId) {
+    if (!drink) return false;
+    var tags = drink.tags || [];
+    if (sitId === "sugar") return tags.indexOf("달달함") > -1 || tags.indexOf("달달한") > -1;
+    if (sitId === "study") return cafeDrinkIsCaffeine(drink) || tags.indexOf("든든한") > -1;
+    if (sitId === "brunch") return true;
+    if (sitId === "cold") return drink.temp === "ice" || drink.temp === "both";
+    if (sitId === "warm") return drink.temp === "hot" || drink.temp === "both";
+    return true;
+  }
+
+  function cafeSnackMatches(snack, sitId) {
+    if (!snack) return false;
+    if (sitId === "cold" || sitId === "warm") return true;
+    return (snack.situations || []).indexOf(sitId) > -1;
+  }
+
+  function cafeCaffeineMatches(drink, cafId) {
+    if (cafId === "caffeine") return cafeDrinkIsCaffeine(drink);
+    if (cafId === "decaf") return !cafeDrinkIsCaffeine(drink);
+    return true;
+  }
+
+  function cafePairScore(drink, snack) {
+    if (!drink || !snack) return 0;
+    var s = 0;
+    if (snack.name === drink.pairing) s += 10;
+    if ((snack.pairGroups || []).indexOf(drink.group) > -1) s += 2;
+    var sTags = snack.tags || [], dTags = drink.tags || [];
+    CAFE_TASTES.forEach(function (t) {
+      if (sTags.indexOf(t) > -1 && dTags.indexOf(t) > -1) s += 1;
+    });
+    return s;
+  }
+
+  function cafeMid(range) {
+    if (!range || range.length < 2) return 0;
+    return (range[0] + range[1]) / 2;
+  }
+
+  function cafeSnackPool(drink, sitId, budgetId) {
+    var bud = cafeBudget(budgetId) || null;
+    var max = bud && bud.max != null ? bud.max : null;
+    var out = [];
+    cafeSnacks().forEach(function (sn, idx) {
+      if (!cafeSnackMatches(sn, sitId)) return;
+      var score = cafePairScore(drink, sn);
+      if (score < 2) return; /* pairing 이름 일치(10점) 또는 pairGroups 일치(2점) 이상만 */
+      if (max != null && cafeMid(drink.price) + cafeMid(sn.price) > max) return;
+      out.push({ snack: sn, score: score, idx: idx });
+    });
+    out.sort(function (a, b) { return b.score - a.score || a.idx - b.idx; });
+    return out.slice(0, CAFE_MAX_SNACKS).map(function (x) { return x.snack; });
+  }
+
+  function cafeComboBuild(drink, snack, sitId, cafId, budId) {
+    if (!drink || !snack) return null;
+    var dp = drink.price || [0, 0], sp = snack.price || [0, 0];
+    var dk = drink.kcal || [0, 0], sk = snack.kcal || [0, 0];
+    var flag = dietFlagFor("menu", drink.id);
+    var baseSugar = flag && flag.sugarG != null ? flag.sugarG : 0;
+    var min = dp[0] + sp[0], max = dp[1] + sp[1];
+    return {
+      key: drink.id + "|" + snack.id,
+      drink: drink, snack: snack,
+      primary: snack.name === drink.pairing,
+      situationId: sitId || "", caffeineId: cafId || "", budgetId: budId || "",
+      price: { min: min, max: max, mid: Math.round((min + max) / 2) },
+      kcal: { min: dk[0] + sk[0], max: dk[1] + sk[1], mid: Math.round((dk[0] + dk[1] + sk[0] + sk[1]) / 2) },
+      sugarG: baseSugar + (snack.sugarG || 0),
+      caffeineMg: flag && flag.caffeineMg != null ? flag.caffeineMg : 0
+    };
+  }
+
+  /* 조건(상황·카페인·예산)에 맞는 음료 + 간식 조합 목록 */
+  function cafePool(opts) {
+    opts = opts || {};
+    var sitList = cafeSituations();
+    var sitId = cafeSituation(opts.situation) ? opts.situation : (sitList[0] && sitList[0].id);
+    var cafId = cafeCaffeine(opts.caffeine) ? opts.caffeine : "all";
+    var budId = cafeBudget(opts.budget) ? opts.budget : "all";
+    var out = [];
+    cafeDrinks().forEach(function (drink) {
+      if (!cafeCaffeineMatches(drink, cafId)) return;
+      if (!cafeDrinkMatches(drink, sitId)) return;
+      cafeSnackPool(drink, sitId, budId).forEach(function (sn) {
+        var c = cafeComboBuild(drink, sn, sitId, cafId, budId);
+        if (c) out.push(c);
+      });
+    });
+    return out;
+  }
+
+  function cafePick(opts, rng, excludeKey) {
+    var pool = cafePool(opts);
+    if (!pool.length) return null;
+    var choices = excludeKey ? pool.filter(function (c) { return c.key !== excludeKey; }) : pool;
+    if (!choices.length) choices = pool;
+    var rand = rng || Math.random;
+    var r = rand();
+    if (!(r >= 0) || r >= 1) r = 0;
+    if (r >= 1) r = 0.999999999;
+    return choices[Math.floor(r * choices.length)];
+  }
+
+  function cafeBadges(combo) {
+    if (!combo) return [];
+    var out = [];
+    if (combo.sugarG >= 40) out.push({ key: "sugar", emoji: "🍬", label: "당류 주의", detail: "음료+간식 당류 약 " + combo.sugarG + "g" });
+    else if (combo.sugarG >= 25) out.push({ key: "sugar", emoji: "🍬", label: "당류 있음", detail: "음료+간식 당류 약 " + combo.sugarG + "g" });
+    if (combo.caffeineMg >= 100) out.push({ key: "caffeine", emoji: "☕", label: "카페인 주의", detail: "카페인 약 " + combo.caffeineMg + "mg" });
+    else if (combo.caffeineMg >= 30) out.push({ key: "caffeine", emoji: "☕", label: "카페인 함유", detail: "카페인 약 " + combo.caffeineMg + "mg" });
+    return out;
+  }
+
+  function cafeReason(combo, sitId) {
+    if (!combo) return "";
+    var sit = cafeSituation(sitId || combo.situationId);
+    var lead = combo.primary
+      ? combo.drink.name + "에 " + combo.snack.name + withJosa(combo.snack.name, "을", "를") + " 곁들인 기본 페어링이에요."
+      : combo.drink.name + withJosa(combo.drink.name, "과", "와") + " " + combo.snack.name + " 조합도 잘 어울려요.";
+    return lead + (sit && sit.tip ? " " + sit.tip : "");
+  }
+
+  function cafeText(combo, url) {
+    if (!combo) return "";
+    var sit = cafeSituation(combo.situationId);
+    var d = combo.drink, s = combo.snack;
+    var lines = [
+      "☕ 푸드픽 카페·간식 페어링" + (sit ? " — " + sit.label : ""),
+      "",
+      "• 음료: " + (d.emoji ? d.emoji + " " : "") + d.name + " (" + priceLabel(d) + " · " + kcalLabel(d) +
+        (combo.caffeineMg ? " · 카페인 약 " + combo.caffeineMg + "mg" : "") + ")",
+      "• 간식: " + (s.emoji ? s.emoji + " " : "") + s.name + " (" + comma(s.price[0]) + "~" + comma(s.price[1]) + "원 · 약 " +
+        s.kcal[0] + "~" + s.kcal[1] + "kcal · 당류 약 " + s.sugarG + "g)",
+      "• 합계: 약 " + comma(combo.price.min) + "~" + comma(combo.price.max) + "원 (평균 " + comma(combo.price.mid) + "원 · 약 " +
+        combo.kcal.min + "~" + combo.kcal.max + "kcal · 당류 약 " + combo.sugarG + "g)",
+      "👉 " + (url || "https://today-food-pick.github.io/")
+    ];
+    return lines.join("\n");
+  }
+
+  /* ---------- 배달 vs 포장·매장 실결제 비교기 (delivery 모드) ----------
+     음식 가격·배달팁·최소주문 충족용 추가 메뉴·배달 쿠폰과 포장 할인(금액/%)
+     ·포장 이동 시간·교통비·인원을 받아 실제 최종 결제액, 1인당 단가,
+     배달 vs 포장 차액, 주 2회(월 8회·연 96회) 기준 월·연 절약액을 계산합니다. */
+  var DELIVERY_DEFAULTS = {
+    foodPrice: 15000, deliveryTip: 3000, extraMenu: 0, deliveryCoupon: 0,
+    pickupType: "amount", pickupValue: 0, pickupTime: 20, pickupFare: 0, people: 1
+  };
+  var DELIVERY_LIMITS = {
+    foodPrice: { min: 0, max: 1000000 },
+    deliveryTip: { min: 0, max: 20000 },
+    extraMenu: { min: 0, max: 200000 },
+    deliveryCoupon: { min: 0, max: 200000 },
+    pickupValue: { min: 0, max: 200000 },
+    pickupTime: { min: 0, max: 300 },
+    pickupFare: { min: 0, max: 50000 },
+    people: { min: 1, max: 8 }
+  };
+  var DELIVERY_FIELDS = ["foodPrice", "deliveryTip", "extraMenu", "deliveryCoupon", "pickupValue", "pickupTime", "pickupFare", "people"];
+  var DELIVERY_TYPES = [
+    { id: "amount", label: "금액(원)" },
+    { id: "percent", label: "비율(%)" }
+  ];
+  var DELIVERY_WEEK_ORDERS = 2;
+  var DELIVERY_MONTH_ORDERS = 8;
+  var DELIVERY_YEAR_ORDERS = 96; /* 주 2회 = 월 8회 × 12개월 */
+
+  function deliveryType(id) { return cafeBy(DELIVERY_TYPES, id); }
+
+  /* 입력값을 정수로 읽습니다. 음수(-5000)는 음수로 살려 두어 하한(0)으로 보정하게 합니다. */
+  function deliveryParse(raw) {
+    if (typeof raw === "number") return isFinite(raw) ? Math.round(raw) : NaN;
+    var s = String(raw == null ? "" : raw).trim();
+    if (!s) return NaN;
+    var neg = s.charAt(0) === "-";
+    var digits = s.replace(/[^0-9]/g, "");
+    if (!digits) return NaN;
+    var n = parseInt(digits, 10);
+    return neg ? -n : n;
+  }
+
+  function deliveryNormalize(opts) {
+    var o = opts || {};
+    var out = {};
+    DELIVERY_FIELDS.forEach(function (k) {
+      var lim = DELIVERY_LIMITS[k];
+      var n = deliveryParse(o[k]);
+      if (isNaN(n)) n = DELIVERY_DEFAULTS[k];
+      if (n < lim.min) n = lim.min;
+      if (n > lim.max) n = lim.max;
+      out[k] = n;
+    });
+    out.pickupType = o.pickupType === "percent" ? "percent" : "amount";
+    if (out.pickupType === "percent" && out.pickupValue > 100) out.pickupValue = 100;
+    return out;
+  }
+
+  /* 한 칸을 바꿀 때: 비운 칸은 이전 값을 유지하고 범위 안으로 맞춥니다. */
+  function deliveryClampField(field, raw, base) {
+    if (!DELIVERY_LIMITS[field]) return deliveryNormalize(base);
+    var cur = deliveryNormalize(base);
+    var lim = DELIVERY_LIMITS[field];
+    var n = deliveryParse(raw);
+    if (isNaN(n)) return cur;
+    if (n < lim.min) n = lim.min;
+    if (n > lim.max) n = lim.max;
+    if (field === "pickupValue" && cur.pickupType === "percent" && n > 100) n = 100;
+    cur[field] = n;
+    return cur;
+  }
+
+  function deliveryCalc(opts) {
+    var i = deliveryNormalize(opts);
+    var food = i.foodPrice;
+    var deliveryFood = food + i.extraMenu;
+    var deliveryDiscount = Math.min(i.deliveryCoupon, deliveryFood);
+    var deliveryTotal = deliveryFood + i.deliveryTip - deliveryDiscount;
+    var rawPickup = i.pickupType === "percent" ? Math.round(food * i.pickupValue / 100) : i.pickupValue;
+    var pickupDiscount = Math.min(rawPickup, food);
+    var pickupPay = food - pickupDiscount;
+    var pickupTotal = pickupPay + i.pickupFare;
+    var diff = deliveryTotal - pickupTotal; /* 양수면 포장이 저렴 */
+    var absDiff = Math.abs(diff);
+    var cheaper = diff > 0 ? "pickup" : (diff < 0 ? "delivery" : "same");
+    var monthlySaving = absDiff * DELIVERY_MONTH_ORDERS;
+    var yearlySaving = absDiff * DELIVERY_YEAR_ORDERS;
+    var monthlyMinutes = i.pickupTime * DELIVERY_MONTH_ORDERS;
+    var yearlyMinutes = i.pickupTime * DELIVERY_YEAR_ORDERS;
+    var hourlySaving = cheaper === "pickup" && monthlyMinutes > 0
+      ? Math.round(monthlySaving / (monthlyMinutes / 60)) : 0;
+    return {
+      input: i,
+      delivery: {
+        food: food, extra: i.extraMenu, tip: i.deliveryTip, coupon: i.deliveryCoupon,
+        discount: deliveryDiscount, subtotal: deliveryFood, total: deliveryTotal
+      },
+      pickup: {
+        food: food, type: i.pickupType, value: i.pickupValue, discount: pickupDiscount,
+        pay: pickupPay, fare: i.pickupFare, total: pickupTotal
+      },
+      diff: diff, absDiff: absDiff, cheaper: cheaper, same: diff === 0,
+      perPerson: {
+        delivery: Math.round(deliveryTotal / i.people),
+        pickup: Math.round(pickupTotal / i.people),
+        diff: Math.round(absDiff / i.people)
+      },
+      monthOrders: DELIVERY_MONTH_ORDERS, yearOrders: DELIVERY_YEAR_ORDERS,
+      monthlySaving: monthlySaving, yearlySaving: yearlySaving,
+      monthlyMinutes: monthlyMinutes, yearlyMinutes: yearlyMinutes,
+      monthlyHours: Math.round(monthlyMinutes / 6) / 10,
+      yearlyHours: Math.round(yearlyMinutes / 6) / 10,
+      hourlySaving: hourlySaving
+    };
+  }
+
+  function deliveryText(calc, url) {
+    if (!calc) return "";
+    var i = calc.input;
+    var lines = ["🛵 배달 vs 🥡 포장 실결제 비교", ""];
+    lines.push("• 배달: 음식 " + comma(i.foodPrice) + "원" +
+      (i.extraMenu ? " + 최소주문 추가 " + comma(i.extraMenu) + "원" : "") +
+      " + 배달팁 " + comma(i.deliveryTip) + "원" +
+      (calc.delivery.discount ? " − 쿠폰 " + comma(calc.delivery.discount) + "원" : "") +
+      " = " + comma(calc.delivery.total) + "원");
+    lines.push("• 포장: 음식 " + comma(i.foodPrice) + "원 − 포장 할인 " + comma(calc.pickup.discount) + "원" +
+      (i.pickupFare ? " + 교통비 " + comma(i.pickupFare) + "원" : "") +
+      " = " + comma(calc.pickup.total) + "원");
+    if (calc.same) lines.push("• 차액: 배달과 포장이 같아요 (" + comma(calc.delivery.total) + "원)");
+    else lines.push("• 차액: " + (calc.cheaper === "pickup" ? "포장" : "배달") + "이 " + comma(calc.absDiff) + "원 저렴" +
+      (i.people > 1 ? " (1인 " + comma(calc.perPerson.diff) + "원)" : ""));
+    lines.push("• 1인당: 배달 " + comma(calc.perPerson.delivery) + "원 · 포장 " + comma(calc.perPerson.pickup) + "원 (" + i.people + "명 기준)");
+    lines.push("• 주 " + DELIVERY_WEEK_ORDERS + "회·월 " + DELIVERY_MONTH_ORDERS + "회 기준 월 " + comma(calc.monthlySaving) + "원 · 연 " + comma(calc.yearlySaving) + "원 절약");
+    if (i.pickupTime > 0) {
+      lines.push("• 포장 왕복 " + i.pickupTime + "분 → 월 " + calc.monthlyMinutes + "분 · 연 " + calc.yearlyHours + "시간" +
+        (calc.hourlySaving ? " (시간당 약 " + comma(calc.hourlySaving) + "원 절약)" : ""));
+    }
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   global.MenuPickerCore = {
+    cafeSituations: cafeSituations,
+    cafeCaffeines: cafeCaffeines,
+    cafeBudgets: cafeBudgets,
+    cafeSnacks: cafeSnacks,
+    cafeSituation: cafeSituation,
+    cafeCaffeine: cafeCaffeine,
+    cafeBudget: cafeBudget,
+    cafeSnackById: cafeSnackById,
+    cafeDrinks: cafeDrinks,
+    cafeDrinkIsCaffeine: cafeDrinkIsCaffeine,
+    cafeDrinkMatches: cafeDrinkMatches,
+    cafeSnackMatches: cafeSnackMatches,
+    cafeCaffeineMatches: cafeCaffeineMatches,
+    cafePairScore: cafePairScore,
+    cafeSnackPool: cafeSnackPool,
+    cafeComboBuild: cafeComboBuild,
+    cafePool: cafePool,
+    cafePick: cafePick,
+    cafeBadges: cafeBadges,
+    cafeReason: cafeReason,
+    cafeText: cafeText,
+    CAFE_MAX_SNACKS: CAFE_MAX_SNACKS,
+    DELIVERY_DEFAULTS: DELIVERY_DEFAULTS,
+    DELIVERY_LIMITS: DELIVERY_LIMITS,
+    DELIVERY_TYPES: DELIVERY_TYPES,
+    DELIVERY_WEEK_ORDERS: DELIVERY_WEEK_ORDERS,
+    DELIVERY_MONTH_ORDERS: DELIVERY_MONTH_ORDERS,
+    DELIVERY_YEAR_ORDERS: DELIVERY_YEAR_ORDERS,
+    deliveryType: deliveryType,
+    deliveryNormalize: deliveryNormalize,
+    deliveryClampField: deliveryClampField,
+    deliveryCalc: deliveryCalc,
+    deliveryText: deliveryText,
     MEAL_KINDS: MEAL_KINDS,
     MEAL_LIMIT: MEAL_LIMIT,
     mealKindOf: mealKindOf,

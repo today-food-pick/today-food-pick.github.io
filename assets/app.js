@@ -121,6 +121,14 @@
     anjuMood: "lively",     /* 회식·안주: 분위기 */
     anjuResult: null,
     anjuText: "",
+    cafeSit: "sugar",       /* 카페·간식: 상황 */
+    cafeCaffeine: "all",    /* 카페·간식: 카페인 여부 */
+    cafeBudget: "all",      /* 카페·간식: 예산 */
+    cafeResult: null,
+    cafeText: "",
+    cafeNutri: false,       /* 칼로리·당류 참고 펼침 */
+    dv: { foodPrice: 15000, deliveryTip: 3000, extraMenu: 0, deliveryCoupon: 0, pickupType: "amount", pickupValue: 0, pickupTime: 20, pickupFare: 0, people: 1 },
+    dvText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -4061,6 +4069,308 @@
     return res;
   }
 
+  /* ---------- 오늘의 카페·디저트·간식 뽑기 (cafe 모드) ----------
+     음료·카페 64종과 CAFE_DATA 간식 50종을 상황·카페인·예산으로 걸러
+     음료 + 간식 조합을 뽑고, 칼로리·당류 참고와 장보기·식사 기록으로 잇습니다. */
+  function cafeOptsNow() {
+    return { situation: state.cafeSit, caffeine: state.cafeCaffeine, budget: state.cafeBudget };
+  }
+
+  function cafeChipsMarkup(act, list, current) {
+    return list.map(function (o) {
+      var on = o.id === current;
+      return '<button type="button" class="cafe-chip' + (on ? " is-active" : "") + '"' +
+        ' data-act="' + act + '" data-value="' + esc(o.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        (o.emoji ? '<span aria-hidden="true">' + esc(o.emoji) + "</span> " : "") + esc(o.label) + "</button>";
+    }).join("");
+  }
+
+  function cafeResultMarkup(combo) {
+    if (!combo) return "";
+    var d = combo.drink, s = combo.snack;
+    var sit = Core.cafeSituation(combo.situationId);
+    var photo = d.photo
+      ? '<img class="cafe-drink__photo" src="' + esc(d.photo) + '" alt="" width="96" height="72" loading="lazy" decoding="async">'
+      : "";
+    var badges = Core.cafeBadges(combo);
+    var tempLabel = d.temp === "ice" ? "아이스" : (d.temp === "hot" ? "핫" : "아이스/핫");
+    var nutri = state.cafeNutri
+      ? '<div class="cafe-nutri">' +
+          '<p class="cafe-nutri__title">🔍 칼로리·당류 참고</p>' +
+          '<ul class="cafe-nutri__list">' +
+            '<li><span>음료</span><b>' + esc(Core.kcalLabel(d)) + '</b><small>' + esc(Core.priceLabel(d)) + '</small></li>' +
+            '<li><span>간식</span><b>약 ' + esc(s.kcal[0] + "~" + s.kcal[1]) + 'kcal</b><small>' + esc(Core.comma(s.price[0]) + "~" + Core.comma(s.price[1]) + "원 · 당류 약 " + s.sugarG + "g") + '</small></li>' +
+            '<li class="cafe-nutri__sum"><span>합계</span><b>약 ' + esc(combo.kcal.min + "~" + combo.kcal.max) + 'kcal</b><small>당류 약 ' + esc(combo.sugarG) + 'g' + (combo.caffeineMg ? " · 카페인 약 " + esc(combo.caffeineMg) + "mg" : " · 카페인 없음") + '</small></li>' +
+          '</ul>' +
+          (badges.length ? '<p class="cafe-nutri__badges">' + dietBadgesMarkup(badges) + '</p>' : "") +
+          '<p class="cafe-nutri__note">음료 kcal·카페인·당류는 영양 사전의 대략 추정치에 간식 추정값을 더한 참고값이에요.</p>' +
+        '</div>'
+      : '<p class="cafe-nutri-line">' + (badges.length ? dietBadgesMarkup(badges) + " " : "") +
+          '합계 약 ' + esc(Core.comma(combo.kcal.min) + "~" + Core.comma(combo.kcal.max)) + 'kcal · 당류 약 ' + esc(combo.sugarG) + 'g' +
+          (combo.caffeineMg ? ' · 카페인 약 ' + esc(combo.caffeineMg) + 'mg' : ' · 카페인 없음') + '</p>';
+    return '<article class="cafe-result" aria-live="polite">' +
+      '<p class="cafe-result__kicker">' + esc((sit ? sit.emoji + " " + sit.label : "카페·간식") + " · " + tempLabel) + '</p>' +
+      '<div class="cafe-drink">' + photo +
+        '<div class="cafe-drink__body"><span class="cafe-drink__tag">음료 · ' + esc(d.group) + '</span>' +
+          '<b>' + esc(d.name) + '</b>' +
+          '<small>' + esc([Core.priceLabel(d), Core.kcalLabel(d)].filter(Boolean).join(" · ")) + '</small></div></div>' +
+      '<div class="cafe-snack">' +
+        '<span class="cafe-snack__emoji" aria-hidden="true">' + esc(s.emoji || "🍪") + '</span>' +
+        '<div class="cafe-snack__body"><span class="cafe-snack__tag">간식 · ' + esc(s.group) + (combo.primary ? " · 기본 페어링" : "") + '</span>' +
+          '<b>' + esc(s.name) + '</b>' +
+          '<small>' + esc(Core.comma(s.price[0]) + "~" + Core.comma(s.price[1]) + "원 · 약 " + s.kcal[0] + "~" + s.kcal[1] + "kcal · 당류 약 " + s.sugarG + "g") + '</small>' +
+          '<small class="cafe-snack__note">' + esc(s.note || "") + '</small></div></div>' +
+      '<p class="cafe-total"><span>합계 약 <b>' + esc(Core.comma(combo.price.min)) + "~" + esc(Core.comma(combo.price.max)) + "원</b></span>" +
+        '<span class="cafe-total__mid">평균 ' + esc(Core.comma(combo.price.mid)) + "원</span>" +
+        '<small>음료 1잔 + 간식 1개 기준 · 대략</small></p>' +
+      '<p class="cafe-reason">' + esc(Core.cafeReason(combo, combo.situationId)) + '</p>' +
+      nutri +
+      '<pre class="cafe-preview" aria-label="복사할 문구">' + esc(state.cafeText) + '</pre>' +
+      '<div class="cafe-actions">' +
+        '<button type="button" class="btn btn--primary btn--sm" data-act="cafe-again">🔄 다시 뽑기</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="cafe-copy">📋 카톡 복사</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="cafe-nutri" aria-expanded="' + (state.cafeNutri ? "true" : "false") + '">🔍 칼로리·당류 참고</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="cafe-shop">🛒 장보기 담기</button>' +
+        '<button type="button" class="btn btn--ghost btn--sm" data-act="cafe-meal">🍚 오늘 먹음</button>' +
+      '</div></article>';
+  }
+
+  function renderCafe() {
+    if (!$("cafe-pane")) return;
+    html($("cafe-sit"), cafeChipsMarkup("cafe-sit", Core.cafeSituations(), state.cafeSit));
+    html($("cafe-caffeine"), cafeChipsMarkup("cafe-caffeine", Core.cafeCaffeines(), state.cafeCaffeine));
+    html($("cafe-budget"), cafeChipsMarkup("cafe-budget", Core.cafeBudgets(), state.cafeBudget));
+    var pool = Core.cafePool(cafeOptsNow());
+    var count = $("cafe-count");
+    if (count) {
+      var sit = Core.cafeSituation(state.cafeSit);
+      count.textContent = pool.length
+        ? (sit ? sit.label + " · " : "") + "지금 조건에 맞는 음료+간식 조합 " + pool.length + "가지"
+        : "이 조건에 맞는 조합이 없어요. 예산을 넓히거나 카페인을 ‘전체’로 바꿔 보세요.";
+      toggleClass(count, "is-error", !pool.length);
+    }
+    var slot = $("cafe-slot");
+    if (!slot) return;
+    if (!state.cafeResult) {
+      html(slot, "");
+      show(slot, false);
+      return;
+    }
+    html(slot, cafeResultMarkup(state.cafeResult));
+    show(slot, true);
+  }
+
+  function setCafeOption(field, value) {
+    if (field === "sit") {
+      if (!Core.cafeSituation(value)) return;
+      state.cafeSit = value;
+    } else if (field === "caffeine") {
+      if (!Core.cafeCaffeine(value)) return;
+      state.cafeCaffeine = value;
+    } else if (field === "budget") {
+      if (!Core.cafeBudget(value)) return;
+      state.cafeBudget = value;
+    } else return;
+    state.cafeResult = null;
+    state.cafeText = "";
+    state.cafeNutri = false;
+    renderCafe();
+  }
+
+  function drawCafe(avoidKey) {
+    var combo = Core.cafePick(cafeOptsNow(), Math.random, avoidKey || null);
+    if (!combo) {
+      renderCafe();
+      toast("조건에 맞는 카페·간식 조합을 찾지 못했어요. 예산을 넓혀 보세요");
+      return null;
+    }
+    state.cafeResult = combo;
+    state.cafeText = Core.cafeText(combo, SITE_URL);
+    renderCafe();
+    toast(combo.drink.name + " + " + combo.snack.name + " 조합을 뽑았어요");
+    return combo;
+  }
+
+  function drawCafeAgain() {
+    var prevKey = state.cafeResult ? state.cafeResult.key : null;
+    return drawCafe(prevKey);
+  }
+
+  function copyCafe() {
+    if (!state.cafeText) {
+      toast("먼저 카페·간식 조합을 뽑아 주세요");
+      return;
+    }
+    copyToClipboard(state.cafeText,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  function toggleCafeNutri() {
+    if (!state.cafeResult) return;
+    state.cafeNutri = !state.cafeNutri;
+    renderCafe();
+  }
+
+  function cafeToShop() {
+    if (!state.cafeResult) return false;
+    var item = Core.itemById("drinks", state.cafeResult.drink.id);
+    if (!item) return false;
+    var added = shopMenuAdd(item, "drinks");
+    saveShopping();
+    renderShopping();
+    setAppMode("shopping");
+    revealAppSwitch();
+    toast(added ? item.name + " · 장보기 목록에 담았어요" : "이미 장보기 목록에 있는 음료예요");
+    return added;
+  }
+
+  function cafeToMeal() {
+    if (!state.cafeResult) return false;
+    var item = Core.itemById("drinks", state.cafeResult.drink.id);
+    if (!item) return false;
+    state.meals = Core.mealAdd(state.meals, item, "drinks", new Date().toISOString());
+    saveMeals();
+    renderMeals();
+    setAppMode("meals");
+    revealAppSwitch();
+    toast("🍚 " + item.name + " 오늘 먹음으로 식사 기록에 남겼어요");
+    return true;
+  }
+
+  /* ---------- 배달 vs 포장·매장 실결제 비교기 (delivery 모드) ----------
+     state.dv 의 입력값을 Core.deliveryCalc가 계산해 결과 카드를 그립니다. */
+  function dvNow() {
+    return Core.deliveryCalc(state.dv);
+  }
+
+  function dvMetricMarkup(label, value, unit, hint, cls) {
+    return '<div class="dv-metric' + (cls ? " " + cls : "") + '">' +
+      '<span class="dv-metric__label">' + esc(label) + '</span>' +
+      '<p class="dv-metric__value">' + esc(value) + '<small>' + esc(unit) + '</small></p>' +
+      '<span class="dv-metric__hint">' + esc(hint) + '</span>' +
+    '</div>';
+  }
+
+  function dvSummaryMarkup(calc) {
+    var i = calc.input;
+    var winnerLabel = calc.cheaper === "pickup" ? "🥡 포장이 저렴"
+      : (calc.cheaper === "delivery" ? "🛵 배달이 저렴" : "🛵 배달 = 🥡 포장");
+    var savingName = calc.cheaper === "pickup" ? "포장" : (calc.cheaper === "delivery" ? "배달" : "차이");
+    var diffHint = calc.same ? "두 방식의 최종 결제액이 같아요"
+      : "배달 " + Core.comma(calc.delivery.total) + "원 − 포장 " + Core.comma(calc.pickup.total) + "원" +
+        (i.people > 1 ? " · 1인당 " + Core.comma(calc.perPerson.diff) + "원 차이" : "");
+    return '<div class="dv-verdict dv-verdict--' + esc(calc.cheaper) + '">' +
+        '<b>' + winnerLabel + (calc.same ? "" : " · " + Core.comma(calc.absDiff) + "원 차이") + '</b>' +
+        '<span>' + esc(diffHint) + '</span>' +
+      '</div>' +
+      '<div class="dv-metrics">' +
+        dvMetricMarkup("🛵 배달 최종 결제액", Core.comma(calc.delivery.total), "원",
+          "음식 " + Core.comma(i.foodPrice) + (i.extraMenu ? " + 추가 " + Core.comma(i.extraMenu) : "") +
+          " + 팁 " + Core.comma(i.deliveryTip) + (calc.delivery.discount ? " − 쿠폰 " + Core.comma(calc.delivery.discount) : ""), "dv-metric--delivery") +
+        dvMetricMarkup("🥡 포장 최종 결제액", Core.comma(calc.pickup.total), "원",
+          "음식 " + Core.comma(i.foodPrice) + (calc.pickup.discount ? " − 할인 " + Core.comma(calc.pickup.discount) : "") +
+          (i.pickupFare ? " + 교통비 " + Core.comma(i.pickupFare) : ""), "dv-metric--pickup") +
+        dvMetricMarkup("1인당 단가", Core.comma(calc.perPerson.delivery) + " / " + Core.comma(calc.perPerson.pickup), "원",
+          "배달 / 포장 · " + i.people + "명 기준", "") +
+        dvMetricMarkup("월 절약액", Core.comma(calc.monthlySaving), "원",
+          "주 2회 · 월 8회 기준" + (calc.same ? "" : " · " + savingName + " 선택 시"), "dv-metric--main") +
+        dvMetricMarkup("연 절약액", Core.comma(calc.yearlySaving), "원", "월 8회 × 12개월(연 96회) 기준", "") +
+        dvMetricMarkup("포장 이동 시간", String(calc.yearlyHours), "시간/년",
+          "왕복 " + i.pickupTime + "분 → 월 " + calc.monthlyMinutes + "분" +
+          (calc.hourlySaving ? " · 시간당 약 " + Core.comma(calc.hourlySaving) + "원 절약" : ""), "") +
+      '</div>' +
+      '<ul class="dv-breakdown">' +
+        '<li class="dv-break-row"><span>🛵 배달</span><b>' + Core.comma(calc.delivery.total) + '원</b><small>음식 ' + Core.comma(i.foodPrice) + '원' +
+          (i.extraMenu ? ' + 최소주문 추가 ' + Core.comma(i.extraMenu) + '원' : '') + ' + 배달팁 ' + Core.comma(i.deliveryTip) + '원' +
+          (calc.delivery.discount ? ' − 쿠폰 ' + Core.comma(calc.delivery.discount) + '원' : '') + '</small></li>' +
+        '<li class="dv-break-row"><span>🥡 포장</span><b>' + Core.comma(calc.pickup.total) + '원</b><small>음식 ' + Core.comma(i.foodPrice) + '원 − 포장 할인 ' + Core.comma(calc.pickup.discount) + '원' +
+          (i.pickupFare ? ' + 교통비 ' + Core.comma(i.pickupFare) + '원' : '') + '</small></li>' +
+      '</ul>';
+  }
+
+  function renderDelivery() {
+    if (!$("delivery-pane")) return null;
+    if ($("dv-pickup-type")) {
+      html($("dv-pickup-type"), Core.DELIVERY_TYPES.map(function (t) {
+        var on = t.id === state.dv.pickupType;
+        return '<button type="button" class="dv-chip' + (on ? " is-active" : "") + '"' +
+          ' data-act="dv-type" data-value="' + esc(t.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(t.label) + "</button>";
+      }).join(""));
+    }
+    [
+      ["dv-food", "foodPrice"], ["dv-tip", "deliveryTip"], ["dv-extra", "extraMenu"], ["dv-coupon", "deliveryCoupon"],
+      ["dv-pickup-value", "pickupValue"], ["dv-time", "pickupTime"], ["dv-fare", "pickupFare"], ["dv-people", "people"]
+    ].forEach(function (p) {
+      var el = $(p[0]);
+      if (!el) return;
+      var focused = typeof document !== "undefined" && document.activeElement === el;
+      if (!focused && String(el.value) !== String(state.dv[p[1]])) el.value = state.dv[p[1]];
+    });
+    var isPct = state.dv.pickupType === "percent";
+    txt($("dv-pickup-unit"), isPct ? "%" : "원");
+    var valEl = $("dv-pickup-value");
+    if (valEl) valEl.setAttribute("max", isPct ? "100" : "200000");
+    txt($("dv-pickup-hint"), isPct ? "음식 가격의 몇 %를 깎아 주는지 (0~100%)" : "매장 포장 주문 시 깎아 주는 금액");
+    var calc = dvNow();
+    if ($("dv-summary")) html($("dv-summary"), dvSummaryMarkup(calc));
+    state.dvText = Core.deliveryText(calc, SITE_URL);
+    var prev = $("dv-preview");
+    if (prev) { prev.textContent = state.dvText; show(prev, true); }
+    return calc;
+  }
+
+  function setDvField(field, raw, el) {
+    if (!Core.DELIVERY_LIMITS || !Core.DELIVERY_LIMITS[field]) return false;
+    var next = Core.deliveryClampField(field, raw, state.dv);
+    var changed = false;
+    Object.keys(next).forEach(function (k) { if (next[k] !== state.dv[k]) changed = true; });
+    if (!changed) {
+      /* 값이 그대로면 칩·입력칸을 다시 그리지 않습니다. (누르던 칩이 바뀌어 클릭이 끊기는 일 방지) */
+      if (el && String(el.value) !== String(state.dv[field]) &&
+          (typeof document === "undefined" || document.activeElement !== el)) {
+        el.value = state.dv[field];
+      }
+      return false;
+    }
+    state.dv = next;
+    renderDelivery();
+    return true;
+  }
+
+  function setDvType(type) {
+    if (!Core.deliveryType(type)) return;
+    var next = {};
+    Object.keys(state.dv).forEach(function (k) { next[k] = state.dv[k]; });
+    next.pickupType = type;
+    state.dv = Core.deliveryNormalize(next);
+    renderDelivery();
+  }
+
+  function copyDelivery() {
+    var text = state.dvText || Core.deliveryText(dvNow(), SITE_URL);
+    copyToClipboard(text,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  function dvGo(mode) {
+    if (mode === "value") {
+      setAppMode("value");
+      revealAppSwitch();
+      toast("1인분 가성비 조합으로 이동했어요");
+    } else if (mode === "saving") {
+      var calc = dvNow();
+      state.sav = Core.savingsClampField("deliveryFreq", "2", state.sav);
+      state.sav = Core.savingsClampField("deliveryCost", String(calc.perPerson.delivery), state.sav);
+      if (state.sav.deliverySwap > state.sav.deliveryFreq) state.sav.deliverySwap = state.sav.deliveryFreq;
+      saveSavings();
+      setAppMode("saving");
+      revealAppSwitch();
+      toast("식비 절약에 주 2회 · 1회 " + Core.comma(state.sav.deliveryCost) + "원을 채웠어요");
+    }
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -4077,6 +4387,8 @@
     var isSav = state.appMode === "saving";
     var isMeals = state.appMode === "meals";
     var isAnju = state.appMode === "anju";
+    var isCafe = state.appMode === "cafe";
+    var isDelivery = state.appMode === "delivery";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -4089,6 +4401,8 @@
     show($("savings-pane"), isSav);
     show($("meals-pane"), isMeals);
     show($("anju-pane"), isAnju);
+    show($("cafe-pane"), isCafe);
+    show($("delivery-pane"), isDelivery);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -4104,6 +4418,8 @@
       { el: $("app-switch-save"), on: isSav },
       { el: $("app-switch-meals"), on: isMeals },
       { el: $("app-switch-anju"), on: isAnju },
+      { el: $("app-switch-cafe"), on: isCafe },
+      { el: $("app-switch-delivery"), on: isDelivery },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -4115,7 +4431,9 @@
       { el: $("quick-shop"), on: isShop },
       { el: $("quick-save"), on: isSav },
       { el: $("quick-meals"), on: isMeals },
-      { el: $("quick-anju"), on: isAnju }
+      { el: $("quick-anju"), on: isAnju },
+      { el: $("quick-cafe"), on: isCafe },
+      { el: $("quick-delivery"), on: isDelivery }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -4150,7 +4468,8 @@
       mode === "weekly" || mode === "nutrition" ||
       mode === "situation" || mode === "value" ||
       mode === "shopping" || mode === "saving" ||
-      mode === "meals" || mode === "anju") ? mode : "menu";
+      mode === "meals" || mode === "anju" ||
+      mode === "cafe" || mode === "delivery") ? mode : "menu";
     renderAppMode();
     if (state.appMode === "brand") {
       renderBrand();
@@ -4177,6 +4496,10 @@
       renderMeals();
     } else if (state.appMode === "anju") {
       renderAnju();
+    } else if (state.appMode === "cafe") {
+      renderCafe();
+    } else if (state.appMode === "delivery") {
+      renderDelivery();
     }
   }
 
@@ -5150,6 +5473,8 @@
     renderSavings();
     renderMeals();
     renderAnju();
+    renderCafe();
+    renderDelivery();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -5417,6 +5742,28 @@
       anjuToVote();
     } else if (act === "anju-settle") {
       anjuToSettle();
+    } else if (act === "cafe-sit" || act === "cafe-caffeine" || act === "cafe-budget") {
+      setCafeOption(act.slice(5), el.getAttribute("data-value"));
+    } else if (act === "cafe-draw") {
+      drawCafe(null);
+    } else if (act === "cafe-again") {
+      drawCafeAgain();
+    } else if (act === "cafe-copy") {
+      copyCafe();
+    } else if (act === "cafe-nutri") {
+      toggleCafeNutri();
+    } else if (act === "cafe-shop") {
+      cafeToShop();
+    } else if (act === "cafe-meal") {
+      cafeToMeal();
+    } else if (act === "dv-type") {
+      setDvType(el.getAttribute("data-value"));
+    } else if (act === "dv-copy") {
+      copyDelivery();
+    } else if (act === "dv-go-value") {
+      dvGo("value");
+    } else if (act === "dv-go-saving") {
+      dvGo("saving");
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -5513,6 +5860,7 @@
     else if (act === "val-min-input") setValMinInput(el.value);
     else if (act === "shop-check") setShopOwned(el.getAttribute("data-id"), el.checked);
     else if (act === "save-input") setSavField(el.getAttribute("data-field"), el.value);
+    else if (act === "dv-input") setDvField(el.getAttribute("data-field"), el.value, el);
     else if (act === "meal-add-date") setMealAddDate(el.value);
   }
 
@@ -5532,6 +5880,7 @@
     }
     else if (act === "val-min-input") setValMinInput(event.target.value);
     else if (act === "save-input") setSavField(event.target.getAttribute("data-field"), event.target.value);
+    else if (act === "dv-input") setDvField(event.target.getAttribute("data-field"), event.target.value, event.target);
   }
 
   /* 사다리 출발 칸은 Enter·스페이스로도 태울 수 있게 */
@@ -5814,6 +6163,24 @@
     anjuToVote: anjuToVote,
     anjuToSettle: anjuToSettle,
     anjuResultMarkup: anjuResultMarkup,
+    renderCafe: renderCafe,
+    cafeOptsNow: cafeOptsNow,
+    cafeChipsMarkup: cafeChipsMarkup,
+    cafeResultMarkup: cafeResultMarkup,
+    setCafeOption: setCafeOption,
+    drawCafe: drawCafe,
+    drawCafeAgain: drawCafeAgain,
+    copyCafe: copyCafe,
+    toggleCafeNutri: toggleCafeNutri,
+    cafeToShop: cafeToShop,
+    cafeToMeal: cafeToMeal,
+    renderDelivery: renderDelivery,
+    dvNow: dvNow,
+    dvSummaryMarkup: dvSummaryMarkup,
+    setDvField: setDvField,
+    setDvType: setDvType,
+    copyDelivery: copyDelivery,
+    dvGo: dvGo,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,
