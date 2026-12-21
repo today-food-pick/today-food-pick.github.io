@@ -20,6 +20,7 @@
   var LS_MEALS = "menuPicker.meals.v1";
   var LS_EXPIRY = "menuPicker.expiry.v1";
   var LS_MONTHBUDGET = "menuPicker.monthbudget.v1";
+  var SS_LF_HANDOFF = "menuPicker.lfHandoff.v1";
   var MAX_HISTORY = 12;
   var MAX_FAVORITES = 60;
   var photoCache = {};      /* 사진 경로 → 로드된 Image (결과 카드 PNG 저장시 재사용) */
@@ -7294,6 +7295,26 @@
     return true;
   }
 
+  /* 전용 페이지(expiry.html)에서 냉장고 파먹기로 넘길 때 페이지를 이동해도
+     고른 재료가 남도록 sessionStorage에 잠깐 맡겼다가 메인 앱이 한 번만 꺼내 씁니다. */
+  function stashLeftoverHandoff(ids) {
+    try {
+      if (typeof sessionStorage === "undefined" || !sessionStorage) return;
+      sessionStorage.setItem(SS_LF_HANDOFF, JSON.stringify(ids || []));
+    } catch (e) { /* 저장소를 막아 둔 브라우저는 무시 */ }
+  }
+
+  function takeLeftoverHandoff() {
+    try {
+      if (typeof sessionStorage === "undefined" || !sessionStorage) return null;
+      var raw = sessionStorage.getItem(SS_LF_HANDOFF);
+      if (!raw) return null;
+      sessionStorage.removeItem(SS_LF_HANDOFF);
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : null;
+    } catch (e) { return null; }
+  }
+
   function openLeftoverFromExpiry() {
     var calc = Core.expiryCalc(state.exItems, new Date());
     var ids = calc.inventoryLeftoverIds || [];
@@ -7304,6 +7325,7 @@
     state.lf.showAll = false;
     state.lfResult = null;
     state.lfText = "";
+    if (isStandalonePage() && !$("leftover-pane")) stashLeftoverHandoff(ids);
     setAppMode("leftover");
     revealAppSwitch();
     toast("재료 " + ids.length + "개를 냉장고 파먹기에 옮겼어요");
@@ -9687,6 +9709,14 @@
     if ($("diet-activity")) $("diet-activity").value = state.diet.activity;
 
     var initialApp = applyAppQuery();
+    if (initialApp === "leftover") {
+      var lfHandoff = takeLeftoverHandoff();
+      if (lfHandoff && lfHandoff.length) {
+        var lfValid = {};
+        Core.leftoverIngredients().forEach(function (it) { lfValid[it.id] = 1; });
+        state.lf.selected = lfHandoff.filter(function (id) { return lfValid[id]; });
+      }
+    }
     var backupActive = applyBackupQuery(initialApp);
     var settleActive = initialApp ? false : applySettleQuery();
     var voteActive = applyVoteQuery();

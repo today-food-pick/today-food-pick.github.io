@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>월 식비 페이스 계산기 — 예산 소진율·하루 권장 한도와 한도 안 메뉴 | 푸드픽</title>
+<meta name="description" content="월 식비 목표(35만·45만·60만 원 또는 직접 입력)와 이번 달 며칠째, 오늘까지 쓴 식비를 넣으면 일평균 지출과 월말 예상 총식비, 목표 대비 여유·초과액, 남은 날 하루 권장 한도와 예산 소진율을 계산합니다. 하루 한도의 60%를 한 끼 기준으로 잡아 273종 메뉴에서 한도 안의 메뉴 4가지도 추천하고, 식사 기록을 불러와 합산할 수 있습니다.">
+<link rel="canonical" href="https://today-food-pick.github.io/monthbudget.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="월 식비 페이스 계산기 — 예산 소진율과 하루 권장 한도">
+<meta property="og:description" content="월 목표와 오늘까지 쓴 식비로 월말 예상·하루 한도·한도 안 메뉴를 계산합니다.">
+<meta property="og:url" content="https://today-food-pick.github.io/monthbudget.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-monthbudget.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="월 식비 페이스 계산기 — 예산 소진율과 하루 권장 한도">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="월 식비 페이스 계산기 — 예산 소진율과 하루 권장 한도">
+<meta name="twitter:description" content="월 목표와 오늘까지 쓴 식비로 월말 예상·하루 한도·한도 안 메뉴를 계산합니다.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-monthbudget.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="assets/style.css?v=49">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/monthbudget.html#app",
+      "name": "월 식비 페이스·예산 소진율 계산기",
+      "url": "https://today-food-pick.github.io/monthbudget.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "월 식비 목표(35만·45만·60만 원 프리셋 또는 100,000~3,000,000원 직접 입력), 이번 달 며칠째(비우면 오늘), 오늘까지 쓴 식비(0~5,000,000원)를 넣으면 일평균 지출, 월말 예상 총식비, 목표 대비 여유·초과액, 남은 날 하루 권장 한도, 오늘까지 적정선, 예산 소진율(%)과 여유·아슬아슬·페이스 초과·예산 초과 판정을 계산합니다. 하루 한도의 60%를 한 끼 기준으로 273종 메뉴 중 한도 안 메뉴 4가지를 추천하고, 이번 달 식사를 기록으로 합산·달력에 표시합니다.",
+      "featureList": [
+        "월 식비 목표 프리셋 3종(35만·45만·60만 원) 또는 직접 입력(100,000~3,000,000원)",
+        "일평균 지출·월말 예상 총식비·목표 대비 여유/초과·오늘까지 적정선·예산 소진율 계산",
+        "남은 날(오늘 포함) 하루 권장 한도와 여유·아슬아슬·페이스 초과·예산 초과 4단계 판정",
+        "하루 한도의 60%를 한 끼 기준으로 273종 메뉴 중 한도 안 메뉴 4가지 추천·다른 메뉴 보기",
+        "이번 달 식사 기록 불러와 메뉴 가격 중간값으로 합산·달력 날짜별 추정 식비 표시",
+        "카톡·클립보드 복사와 이 브라우저(localStorage) 저장"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/monthbudget.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "월 식비 페이스·예산 소진율 계산기",
+          "item": "https://today-food-pick.github.io/monthbudget.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/monthbudget.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "월 식비 페이스는 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "일평균 지출 = 오늘까지 쓴 식비 ÷ 며칠째, 월말 예상 총식비 = 일평균 × 이번 달 전체 일수(원 단위 반올림), 하루 권장 한도 = (목표 − 쓴 식비) ÷ 남은 날(오늘 포함)입니다. 목표 45만 원·12월 21일째·18만 원이면 일평균 8,571원, 월말 예상 265,714원으로 목표보다 184,286원 여유이고, 남은 예산 270,000원을 남은 11일로 나눈 하루 권장 한도는 24,545원이에요. 목표의 40%를 쓴 상태이고, 오늘까지 적정선 304,839원보다 124,839원 덜 썼습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "‘여유·아슬아슬·페이스 초과·예산 초과’는 어떻게 나뉘나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "쓴 식비가 이미 목표를 넘었으면 예산 초과, 월말 예상이 목표를 넘으면 페이스 초과, 월말 예상이 목표의 95%를 넘으면 아슬아슬, 그 밖에는 여유입니다. 목표 45만 원·21일째 기준으로 30만 원은 월말 예상 442,857원(98.4%)으로 아슬아슬(하루 한도 13,636원), 33만 원은 월말 예상 487,143원으로 37,143원 초과하는 페이스 초과(하루 한도 10,909원), 47만 원은 이미 20,000원 더 쓴 예산 초과로 하루 한도가 0원이 됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "하루 권장 한도와 한 끼 기준은 어떻게 정하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "하루 권장 한도는 (목표 − 쓴 식비) ÷ 남은 날(오늘 포함)을 원 단위 아래로 버린 값이고, 한 끼 기준은 그 한도의 60%를 다시 버린 금액입니다. 기본값(하루 한도 24,545원)이면 한 끼 기준 14,727원이에요. 점심 92종·야식·술안주 38종 모두 130종 중 가격 중간값이 하루 한도 안에 드는 127종, 한 끼 기준 안에 드는 105종에서 가격 상한까지 기준 안에 드는 메뉴를 우선으로 음식 분류가 겹치지 않게 4가지를 골라요. 기본값에서는 고등어구이·마라탕·월남쌈·추어탕(모두 10,000~14,000원)이 나옵니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "입력할 수 있는 범위와 기본값은 어떻게 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "목표는 35만·45만·60만 원 칩 또는 100,000~3,000,000원 직접 입력(기본 45만 원), 오늘까지 쓴 식비는 0~5,000,000원(기본 18만 원), 이번 달 며칠째는 1일~그 달의 전체 일수(12월 31일)이고 비우면 오늘 날짜로 계산합니다. 범위를 벗어나면 가까운 경계값으로 맞춰요. 목표·쓴 식비·며칠째는 이 브라우저(localStorage, menuPicker.monthbudget.v1)에만 저장되고, ‘카톡·클립보드 복사’로 요약을 옮길 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "‘이번 달 식사 기록 불러오기’는 무엇을 합산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "식사 기록 달력에 남긴 이번 달 기록을 메뉴 가격 범위의 중간값으로 합산해 ‘오늘까지 쓴 식비’에 채웁니다. 예를 들어 김치찌개(8,000~10,000원) 1끼면 중간값 9,000원이에요. 불러온 뒤에는 달력의 날짜별 추정 식비와 ‘이번 달 식사 기록 1끼 · 약 9,000원’ 안내에 반영되고, 기록이 없으면 식사 달력에서 ‘오늘 먹음’을 먼저 남겨 달라고 안내합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "21일째에 쓴 식비가 다르면 판정과 하루 한도가 어떻게 바뀌나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "목표 45만 원·12월 21일째(남은 11일) 기준으로 쓴 식비가 100,000원이면 일평균 4,762원·월말 예상 147,619원으로 여유, 하루 권장 한도 31,818원(한 끼 기준 19,090원)입니다. 180,000원이면 월말 265,714원·여유·하루 한도 24,545원, 260,000원이면 월말 383,810원·여유·하루 한도 17,272원이에요. 300,000원이면 월말 442,857원(98.4%)으로 아슬아슬·하루 한도 13,636원, 330,000원이면 월말 487,143원으로 37,143원 초과하는 페이스 초과·하루 한도 10,909원이고, 470,000원이면 이미 20,000원 더 쓴 예산 초과로 하루 한도가 0원이에요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="monthbudget">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘월 식비 페이스·예산 소진율 계산기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html" aria-current="page">월 식비 페이스</a>
+      <a href="weekplan.html">7일 식단</a>
+      <a href="coupon.html">배달 쿠폰</a>
+      <a href="mealprep.html">밀프렙</a>
+      <a href="homevs.html">집밥 외식</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 🎄 XMAS-SEASON-START — 크리스마스·연말 시즌 리본 (2026-12-26까지 한정, 12/27 원복 시 이 블록 삭제) -->
+<div class="xmas-season xmas-bar" id="xmas-season" role="note" aria-label="크리스마스·연말 시즌 에디션 안내">
+  <span class="xmas-season__snow xmas-season__snow--a" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--b" aria-hidden="true">✦</span>
+  <span class="xmas-season__snow xmas-season__snow--c" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--d" aria-hidden="true">✦</span>
+  <div class="container xmas-season__inner">
+    <p class="xmas-season__badge">
+      <span class="xmas-season__tree" aria-hidden="true">🎄</span>
+      크리스마스·연말 시즌 에디션
+      <span class="xmas-season__sub">· 연말 모임/홈파티 메뉴부터 룰렛까지!</span>
+    </p>
+  </div>
+</div>
+<!-- XMAS-SEASON-END -->
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>월 식비 페이스·예산 소진율 계산기</li>
+      </ol>
+      <h1>월 식비 페이스·예산 소진율 계산기</h1>
+      <p>월 식비 목표와 오늘까지 쓴 식비만 넣으면 지금 페이스로 월말에 얼마나 쓸지, 남은 날 하루 권장 한도는 얼마인지, 그 한도 안에서 고를 수 있는 메뉴까지 바로 계산해 드려요.</p>
+    </div>
+
+    <!-- ===================== 월 식비 페이스·예산 소진율 계산기 — index.html의 monthbudget 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title">
+      <h2 class="sr-only" id="app-title">월 식비 페이스·예산 소진율 계산기</h2>
+<div class="monthbudget-pane" id="monthbudget-pane">
+        <p class="brand-pane__lead">이번 달 <strong>식비 목표</strong>와 <strong>오늘까지 쓴 식비</strong>를 넣으면 지금 페이스로 월말에 얼마나 쓸지, 남은 날 <strong>하루 한도</strong>는 얼마인지, 그리고 그 한도 안에서 고를 수 있는 <strong>메뉴</strong>까지 계산해 드려요. 식사 기록을 불러와 합산할 수도 있어요.</p>
+
+        <section class="mb-setup" aria-labelledby="mb-setup-title">
+          <h3 class="mb-setup__title" id="mb-setup-title">이번 달 식비 조건</h3>
+          <div class="mb-opt">
+            <span class="mb-opt__label" id="mb-budget-label">월 식비 목표</span>
+            <div class="mb-chips" id="mb-budget" role="group" aria-labelledby="mb-budget-label"><!-- 예산 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="mb-grid">
+            <label class="mb-opt mb-opt--field" for="mb-budget-input"><span class="mb-opt__label">목표 직접 입력 <small>(원)</small></span>
+              <input class="mb-input" id="mb-budget-input" type="number" inputmode="numeric" min="100000" max="3000000" step="50000" value="450000" data-act="mb-input" data-field="budget" aria-label="월 식비 목표 직접 입력" enterkeyhint="done">
+            </label>
+            <label class="mb-opt mb-opt--field" for="mb-day-input"><span class="mb-opt__label">이번 달 며칠째 <small>(비우면 오늘)</small></span>
+              <input class="mb-input" id="mb-day-input" type="number" inputmode="numeric" min="1" max="31" step="1" value="21" data-act="mb-input" data-field="day" aria-label="이번 달 며칠째인지" enterkeyhint="done">
+            </label>
+            <label class="mb-opt mb-opt--field mb-opt--wide" for="mb-spent-input"><span class="mb-opt__label">오늘까지 쓴 식비 <small>(원)</small></span>
+              <input class="mb-input" id="mb-spent-input" type="number" inputmode="numeric" min="0" max="5000000" step="10000" value="180000" data-act="mb-input" data-field="spent" aria-label="오늘까지 쓴 식비" enterkeyhint="done">
+            </label>
+          </div>
+          <div class="mb-actions">
+            <button type="button" class="btn btn--ghost btn--sm" id="mb-meals-btn" data-act="mb-from-meals">🍚 이번 달 식사 기록 불러오기</button>
+            <button type="button" class="btn btn--primary btn--sm" id="mb-calc-btn" data-act="mb-calc">페이스 다시 보기</button>
+          </div>
+          <p class="mb-opt__hint" id="mb-meals-note"></p>
+        </section>
+
+        <section class="mb-result" aria-labelledby="mb-result-title">
+          <h3 class="mb-setup__title" id="mb-result-title">이번 달 식비 페이스</h3>
+          <div class="mb-summary" id="mb-summary" role="status" aria-live="polite"><!-- 요약 카드 --></div>
+          <div class="mb-cal-wrap">
+            <h4 class="mb-cal__title" id="mb-cal-title">이번 달 식비 캘린더</h4>
+            <div class="mb-cal" id="mb-cal" role="grid" aria-labelledby="mb-cal-title"><!-- 달력 --></div>
+            <p class="mb-cal__legend"><span class="mb-cal__key mb-cal__key--past"></span>지난 날 <span class="mb-cal__key mb-cal__key--today"></span>오늘 <span class="mb-cal__key mb-cal__key--future"></span>남은 날 · 날짜 아래 금액은 식사 기록 기준 추정 식비</p>
+          </div>
+          <div class="mb-recos-wrap">
+            <div class="mb-recos-head">
+              <h4 class="mb-cal__title" id="mb-recos-title">한도 안에서 고를 수 있는 메뉴</h4>
+              <button type="button" class="btn btn--ghost btn--sm" id="mb-more-btn" data-act="mb-more">다른 메뉴 보기</button>
+            </div>
+            <p class="mb-recos-note" id="mb-recos-note"></p>
+            <div class="mb-recos" id="mb-recos"><!-- 추천 메뉴 카드 --></div>
+          </div>
+          <pre class="mb-preview" id="mb-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="mb-actions mb-actions--copy">
+            <button type="button" class="btn btn--primary btn--sm" id="mb-copy" data-act="mb-copy">📋 카톡·클립보드 복사</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-monthbudget" data-creco="monthbudget" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="mb-foot">월말 예상 = 오늘까지 쓴 식비 ÷ 며칠째 × 이번 달 전체 일수, 하루 권장 한도 = 남은 예산 ÷ 남은 날(오늘 포함)이에요. 식사 기록 합산은 273종 메뉴의 가격 범위 중간값으로 추정한 금액이라 실제 결제액과 다를 수 있어요. 목표·쓴 식비·며칠째는 이 브라우저에 저장됩니다.</p>
+      </div>
+      <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
+        <!-- AdSense Slot: 계산기 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
+        <span class="ad-slot__label">AD</span>
+        <p>광고</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 일평균·월말 예상·하루 한도, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">일평균·월말 예상·하루 한도, 이렇게 계산합니다</h2>
+        <p>
+          <strong>일평균 지출 = 오늘까지 쓴 식비 ÷ 며칠째</strong>, <strong>월말 예상 총식비 = 일평균 × 이번 달 전체 일수</strong>예요(원 단위 반올림).
+          <strong>남은 날 하루 권장 한도 = (목표 − 쓴 식비) ÷ 남은 날</strong>이고, 남은 날은 오늘을 포함해 ‘이번 달 전체 일수 − 며칠째 + 1’이에요.
+        </p>
+        <p>
+          기본값인 목표 45만 원 · 12월 21일째 · 18만 원으로 계산하면 일평균 8,571원, 월말 예상 265,714원, 목표보다 184,286원 여유예요.
+          남은 예산 270,000원을 남은 11일로 나눈 하루 권장 한도는 24,545원이고, 목표의 40%를 쓴 상태예요.
+          오늘까지 적정선(목표 × 며칠째 ÷ 전체 일수 = 304,839원)보다 124,839원 덜 쓴 페이스입니다.
+        </p>
+        <p>
+          예산 소진율(%)은 쓴 식비 ÷ 목표, 월말 예상 소진율은 월말 예상 ÷ 목표로 계산해요. 목표 45만 원·21일째 기준으로 18만 원은 40%(월말 59%), 30만 원은 66.7%(월말 98.4%), 33만 원은 73.3%(월말 108.3%)예요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 판정은 4단계 — 여유 · 아슬아슬 · 페이스 초과 · 예산 초과 ===================== -->
+    <section class="section" id="verdict" aria-labelledby="verdict-title">
+      <div class="card prose">
+        <h2 id="verdict-title">판정은 4단계 — 여유 · 아슬아슬 · 페이스 초과 · 예산 초과</h2>
+        <p>
+          쓴 식비가 이미 목표를 넘었으면 <strong>예산 초과</strong>, 월말 예상이 목표를 넘으면 <strong>페이스 초과</strong>,
+          월말 예상이 목표의 95%를 넘으면 <strong>아슬아슬</strong>, 그 밖에는 <strong>여유</strong>예요. 아슬아슬 기준은 목표 45만 원이면 427,500원이에요.
+        </p>
+        <p>
+          목표 45만 원·21일째 기준으로 30만 원을 썼으면 월말 예상 442,857원(98.4%)으로 아슬아슬, 하루 한도 13,636원이에요.
+          33만 원이면 월말 예상 487,143원으로 목표보다 37,143원 초과하는 페이스 초과이고, 하루 한도는 10,909원이에요.
+          47만 원을 썼으면 이미 예산보다 20,000원 더 쓴 예산 초과로 하루 한도가 0원이 되고, 남은 날은 지출을 줄여야 해요.
+        </p>
+        <p>
+          예산을 이미 넘었거나 남은 예산이 없으면 추천 메뉴도 보여 주지 않아요. 여유가 있으면 ‘남은 N일 하루 한도’와 남은 예산을 함께 보여 줍니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 한도 안에서 고를 수 있는 메뉴 — 한 끼 기준은 하루 한도의 60% ===================== -->
+    <section class="section" id="reco" aria-labelledby="reco-title">
+      <div class="card prose">
+        <h2 id="reco-title">한도 안에서 고를 수 있는 메뉴 — 한 끼 기준은 하루 한도의 60%</h2>
+        <p>
+          남은 날 하루 권장 한도를 <strong>60%</strong>로 줄인 금액을 한 끼 기준으로 잡아요. 기본값(하루 한도 24,545원)이면 한 끼 기준이 14,727원이에요.
+          점심 92종과 야식·술안주 38종, 모두 130종을 가격 범위 중간값으로 보고, 하루 한도 안에 드는 127종 중 한 끼 기준 안에 드는 105종에서 가격 상한까지 기준 안에 드는 메뉴를 우선으로 고르되 음식 분류가 겹치지 않게 4가지를 골라요.
+        </p>
+        <p>
+          기본값에서는 고등어구이(한식), 마라탕(중식), 월남쌈(아시안), 추어탕(국물·탕)이 나와요. 네 메뉴 모두 10,000~14,000원(중간값 12,000원)으로 가격 상한까지 한 끼 기준 14,727원 안에 들어요.
+          한 끼 기준 안에 드는 메뉴가 4가지가 안 되면 하루 한도 전체로 넓히고, 하루 한도로도 맞는 메뉴가 없으면 가장 저렴한 메뉴를 보여 드려요.
+        </p>
+        <p>
+          ‘다른 메뉴 보기’를 누르면 방금 본 4가지를 빼고 다음 추천을 보여 주고, ‘카톡·클립보드 복사’로 목표·일평균·월말 예상·하루 한도·추천 메뉴를 문구로 복사할 수 있어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 입력 범위 · 식사 기록 불러오기 · 저장 ===================== -->
+    <section class="section" id="input" aria-labelledby="input-title">
+      <div class="card prose">
+        <h2 id="input-title">입력 범위 · 식사 기록 불러오기 · 저장</h2>
+        <p>
+          목표는 35만·45만·60만 원 칩으로 고르거나 100,000~3,000,000원까지 직접 입력해요(기본 45만 원). 오늘까지 쓴 식비는 0~5,000,000원(기본 18만 원),
+          이번 달 며칠째는 1일~그 달의 전체 일수(12월은 31일)까지 넣고, 비우면 오늘 날짜로 계산해요. 범위를 벗어난 값은 가까운 경계값으로 맞춰요.
+        </p>
+        <p>
+          <strong>‘이번 달 식사 기록 불러오기’</strong>는 식사 기록 달력에 남긴 이번 달 기록을 메뉴 가격 범위 중간값으로 합산해 ‘오늘까지 쓴 식비’에 채워요. 예를 들어 김치찌개(8,000~10,000원, 중간값 9,000원) 1끼면 9,000원이에요.
+          불러온 달력에는 날짜별 추정 식비가 함께 표시돼요. 이번 달 기록이 없으면 먼저 식사 달력에서 ‘오늘 먹음’을 남겨 달라고 안내해요.
+        </p>
+        <p>
+          목표·쓴 식비·며칠째는 이 브라우저(localStorage, menuPicker.monthbudget.v1)에만 저장되고 서버로 보내지 않아요. 달력은 일요일부터 토요일까지 7칸으로 그려 지난 날·오늘·남은 날을 나눠 보여 줍니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 12월(31일)·목표 45만 원 기준 쓴 식비별 페이스 (21일째·남은 11일) ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">12월(31일)·목표 45만 원 기준 쓴 식비별 페이스 (21일째·남은 11일)</h2>
+        <p>
+          목표 45만 원을 그대로 두고 12월 21일째(남은 11일)에 오늘까지 쓴 식비만 바꿔 계산한 결과예요.
+          같은 목표라도 쓴 식비에 따라 판정과 하루 권장 한도가 크게 달라지고, 추천 메뉴도 한 끼 기준(하루 한도의 60%)에 맞춰 바뀌어요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">12월 21일째, 목표 45만 원 기준 오늘까지 쓴 식비별 일평균·월말 예상·판정·하루 한도와 추천 메뉴</caption>
+            <thead>
+              <tr><th scope="col">오늘까지 쓴 식비</th><th scope="col">일평균</th><th scope="col">월말 예상</th><th scope="col">목표 대비</th><th scope="col">판정</th><th scope="col">하루 권장 한도</th><th scope="col">한 끼 기준(60%)</th><th scope="col">추천 메뉴 예</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">100,000원</th><td>4,762원</td><td>147,619원</td><td>302,381원 여유</td><td>여유</td><td>31,818원</td><td>19,090원</td><td>막창구이 외 3</td></tr>
+              <tr><th scope="row">150,000원</th><td>7,143원</td><td>221,429원</td><td>228,571원 여유</td><td>여유</td><td>27,272원</td><td>16,363원</td><td>갈비탕 외 3</td></tr>
+              <tr><th scope="row">180,000원</th><td>8,571원</td><td>265,714원</td><td>184,286원 여유</td><td>여유</td><td>24,545원</td><td>14,727원</td><td>고등어구이 외 3</td></tr>
+              <tr><th scope="row">220,000원</th><td>10,476원</td><td>324,762원</td><td>125,238원 여유</td><td>여유</td><td>20,909원</td><td>12,545원</td><td>냉면 외 3</td></tr>
+              <tr><th scope="row">260,000원</th><td>12,381원</td><td>383,810원</td><td>66,190원 여유</td><td>여유</td><td>17,272원</td><td>10,363원</td><td>규동 외 3</td></tr>
+              <tr><th scope="row">300,000원</th><td>14,286원</td><td>442,857원</td><td>7,143원 여유</td><td>아슬아슬</td><td>13,636원</td><td>8,181원</td><td>반미 외 3</td></tr>
+              <tr><th scope="row">330,000원</th><td>15,714원</td><td>487,143원</td><td>37,143원 초과</td><td>페이스 초과</td><td>10,909원</td><td>6,545원</td><td>라면 외 3</td></tr>
+              <tr><th scope="row">470,000원</th><td>22,381원</td><td>693,810원</td><td>243,810원 초과</td><td>예산 초과</td><td>0원</td><td>–</td><td>추천 없음</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          쓴 식비 30만 원은 월말 예상 442,857원으로 목표의 95%(427,500원)를 넘어 아슬아슬, 33만 원은 목표를 넘는 페이스 초과예요.
+          47만 원은 이미 목표를 20,000원 넘겨 쓴 예산 초과라 하루 한도가 0원이 되고 추천 메뉴도 나오지 않아요.
+        </p>
+        <p>
+          표는 12월(31일)·21일째 기준 예시예요. 실제 화면에서는 이번 달 실제 일수와 ‘이번 달 며칠째’(비우면 오늘)로 계산하고,
+          목표를 35만·60만 원으로 바꾸면 같은 18만 원·21일째에도 하루 한도가 15,454원·38,181원으로 달라집니다.
+        </p>
+      </div>
+    </section>
+
+    <div class="ad-slot ad-slot--banner" aria-label="광고 영역">
+      <!-- AdSense Slot: 본문 하단 배너 (승인 후 ins 태그로 교체) -->
+      <span class="ad-slot__label">AD</span>
+      <p>광고</p>
+    </div>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>월 식비 페이스는 어떻게 계산하나요?</summary>
+          <p class="faq-a">일평균 지출 = 오늘까지 쓴 식비 ÷ 며칠째, 월말 예상 총식비 = 일평균 × 이번 달 전체 일수(원 단위 반올림), 하루 권장 한도 = (목표 − 쓴 식비) ÷ 남은 날(오늘 포함)입니다. 목표 45만 원·12월 21일째·18만 원이면 일평균 8,571원, 월말 예상 265,714원으로 목표보다 184,286원 여유이고, 남은 예산 270,000원을 남은 11일로 나눈 하루 권장 한도는 24,545원이에요. 목표의 40%를 쓴 상태이고, 오늘까지 적정선 304,839원보다 124,839원 덜 썼습니다.</p>
+        </details>
+        <details>
+          <summary>‘여유·아슬아슬·페이스 초과·예산 초과’는 어떻게 나뉘나요?</summary>
+          <p class="faq-a">쓴 식비가 이미 목표를 넘었으면 예산 초과, 월말 예상이 목표를 넘으면 페이스 초과, 월말 예상이 목표의 95%를 넘으면 아슬아슬, 그 밖에는 여유입니다. 목표 45만 원·21일째 기준으로 30만 원은 월말 예상 442,857원(98.4%)으로 아슬아슬(하루 한도 13,636원), 33만 원은 월말 예상 487,143원으로 37,143원 초과하는 페이스 초과(하루 한도 10,909원), 47만 원은 이미 20,000원 더 쓴 예산 초과로 하루 한도가 0원이 됩니다.</p>
+        </details>
+        <details>
+          <summary>하루 권장 한도와 한 끼 기준은 어떻게 정하나요?</summary>
+          <p class="faq-a">하루 권장 한도는 (목표 − 쓴 식비) ÷ 남은 날(오늘 포함)을 원 단위 아래로 버린 값이고, 한 끼 기준은 그 한도의 60%를 다시 버린 금액입니다. 기본값(하루 한도 24,545원)이면 한 끼 기준 14,727원이에요. 점심 92종·야식·술안주 38종 모두 130종 중 가격 중간값이 하루 한도 안에 드는 127종, 한 끼 기준 안에 드는 105종에서 가격 상한까지 기준 안에 드는 메뉴를 우선으로 음식 분류가 겹치지 않게 4가지를 골라요. 기본값에서는 고등어구이·마라탕·월남쌈·추어탕(모두 10,000~14,000원)이 나옵니다.</p>
+        </details>
+        <details>
+          <summary>입력할 수 있는 범위와 기본값은 어떻게 되나요?</summary>
+          <p class="faq-a">목표는 35만·45만·60만 원 칩 또는 100,000~3,000,000원 직접 입력(기본 45만 원), 오늘까지 쓴 식비는 0~5,000,000원(기본 18만 원), 이번 달 며칠째는 1일~그 달의 전체 일수(12월 31일)이고 비우면 오늘 날짜로 계산합니다. 범위를 벗어나면 가까운 경계값으로 맞춰요. 목표·쓴 식비·며칠째는 이 브라우저(localStorage, menuPicker.monthbudget.v1)에만 저장되고, ‘카톡·클립보드 복사’로 요약을 옮길 수 있습니다.</p>
+        </details>
+        <details>
+          <summary>‘이번 달 식사 기록 불러오기’는 무엇을 합산하나요?</summary>
+          <p class="faq-a">식사 기록 달력에 남긴 이번 달 기록을 메뉴 가격 범위의 중간값으로 합산해 ‘오늘까지 쓴 식비’에 채웁니다. 예를 들어 김치찌개(8,000~10,000원) 1끼면 중간값 9,000원이에요. 불러온 뒤에는 달력의 날짜별 추정 식비와 ‘이번 달 식사 기록 1끼 · 약 9,000원’ 안내에 반영되고, 기록이 없으면 식사 달력에서 ‘오늘 먹음’을 먼저 남겨 달라고 안내합니다.</p>
+        </details>
+        <details>
+          <summary>21일째에 쓴 식비가 다르면 판정과 하루 한도가 어떻게 바뀌나요?</summary>
+          <p class="faq-a">목표 45만 원·12월 21일째(남은 11일) 기준으로 쓴 식비가 100,000원이면 일평균 4,762원·월말 예상 147,619원으로 여유, 하루 권장 한도 31,818원(한 끼 기준 19,090원)입니다. 180,000원이면 월말 265,714원·여유·하루 한도 24,545원, 260,000원이면 월말 383,810원·여유·하루 한도 17,272원이에요. 300,000원이면 월말 442,857원(98.4%)으로 아슬아슬·하루 한도 13,636원, 330,000원이면 월말 487,143원으로 37,143원 초과하는 페이스 초과·하루 한도 10,909원이고, 470,000원이면 이미 20,000원 더 쓴 예산 초과로 하루 한도가 0원이에요.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 30가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="weekplan.html">주간 7일 식단·장보기 플래너</a></h3>
+          <p>예산과 식사 형태, 선호 스타일만 고르면 273종 메뉴에서 월~일 7일 식단을 겹치지 않게 짜고 주간 식비·칼로리와 장보기 목록까지 정리합니다.</p>
+          <p class="pick__menu">점심만·점심+저녁 · 주간 예산 · 장보기 담기</p>
+        </article>
+        <article class="pick">
+          <h3><a href="expiry.html">냉장고 소비기한 관리·장보기 알림</a></h3>
+          <p>자주 사는 재료 30종을 누르면 보관 방법별 권장 소비기한 D-day와 장보기 시기, 곧 만료되는 재료로 바로 되는 메뉴를 알려 줍니다.</p>
+          <p class="pick__menu">재료 30종 · 냉장·냉동·실온 · 레시피 71종</p>
+        </article>
+        <article class="pick">
+          <h3><a href="homevs.html">집밥 vs 외식 손익 비교기</a></h3>
+          <p>재료비와 조리·설거지 시간을 시급으로 환산한 체감 손익과 주 2회 집밥 전환 절약액을 계산합니다.</p>
+          <p class="pick__menu">시간 가치 · 최저시급 10,320원</p>
+        </article>
+        <article class="pick">
+          <h3><a href="office.html">직장인 점심·도시락 비교기</a></h3>
+          <p>월 출근일수와 평균 점심값으로 외식·편의점·도시락 구독·밀프렙 지참의 월·연 식비를 비교합니다.</p>
+          <p class="pick__menu">3가지 방식 · 월·연 절약액 · 가성비 메뉴</p>
+        </article>
+        <article class="pick">
+          <h3><a href="delivery.html">배달 vs 포장 실결제 비교기</a></h3>
+          <p>배달팁·쿠폰·최소주문 추가 메뉴·포장 할인·교통비까지 넣은 최종 결제액과 월·연 절약액을 비교합니다.</p>
+          <p class="pick__menu">차액 · 월 8회 절약 · 시간당 절약액</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 30가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 30가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 ksakist4@gmail.com</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=23"></script>
+<script src="assets/brand-data.js?v=1"></script>
+<script src="assets/fridge-data.js?v=1"></script>
+<script src="assets/course-data.js?v=2"></script>
+<script src="assets/diet-data.js?v=1"></script>
+<script src="assets/nutrition-data.js?v=2"></script>
+<script src="assets/situation-data.js?v=1"></script>
+<script src="assets/value-data.js?v=1"></script>
+<script src="assets/shopping-data.js?v=1"></script>
+<script src="assets/anju-data.js?v=1"></script>
+<script src="assets/cafe-data.js?v=1"></script>
+<script src="assets/cvs-data.js?v=1"></script>
+<script src="assets/home-data.js?v=1"></script>
+<script src="assets/safe-data.js?v=1"></script>
+<script src="assets/mealprep-data.js?v=1"></script>
+<script src="assets/caffeine-data.js?v=1"></script>
+<script src="assets/workout-data.js?v=1"></script>
+<script src="assets/solo-data.js?v=1"></script>
+<script src="assets/leftover-data.js?v=1"></script>
+<script src="assets/night-data.js?v=1"></script>
+<script src="assets/expiry-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=41"></script>
+<script src="assets/app.js?v=47"></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

@@ -63,13 +63,15 @@ menu-picker-site/
 ├── workout.html               # 검색용 전용(2차): 칼로리 운동시간 환산기(workout 모드)
 ├── weekplan.html              # 검색용 전용(3차): 주간 7일 식단·장보기 자동 플래너(weekplan 모드)
 ├── coupon.html                # 검색용 전용(3차): 배달앱 쿠폰·배달팁 실결제 역산기(coupon 모드)
+├── expiry.html                # 검색용 전용(4차): 냉장고 소비기한 관리·장보기 주기 알림기(expiry 모드)
+├── monthbudget.html           # 검색용 전용(4차): 월 식비 페이스·예산 소진율 계산기(monthbudget 모드)
 ├── guide.html                 # 오늘 뭐 먹지? 상황·예산별 메뉴 선택 가이드(결정 기준·상황별 추천·카페 페어링·5일 순환표·냉장고 재료·모임 회식 2차·3차 풀코스·정산·투표 링크)
 ├── about.html                 # 사이트 소개·푸드픽 운영·수익 구조·데이터 기준·운영자
 ├── privacy.html               # 개인정보처리방침(localStorage·AdSense 맞춤형 광고·쿠팡 파트너스)
 ├── 404.html                   # 오류 페이지(noindex)
 ├── ads.txt                    # Google AdSense 게시자 확인 파일(pub-2802554156227715)
 ├── robots.txt                 # 사이트맵 안내
-├── sitemap.xml                # 배포 URL 기준 18개 페이지(홈·전용 14종·가이드·소개·방침)
+├── sitemap.xml                # 배포 URL 기준 20개 페이지(홈·전용 16종·가이드·소개·방침)
 ├── site.webmanifest           # 홈 화면 추가용 매니페스트
 ├── assets/
 │   ├── style.css              # 전체 스타일(파스텔 테마 고정, 다크 모드 미지원, 모바일 우선)
@@ -93,10 +95,11 @@ menu-picker-site/
 │   ├── solo-data.js           # 혼밥 추천 데이터(레벨 4단계·기분 3종·예산 3종, 혼밥 메뉴 36종 — 식당 유형·1인석·주문 방식·한산한 시간대·팁, 기존 MENU_DATA 메뉴 연결) — 사진 없음
 │   ├── leftover-data.js       # 냉장고 파먹기 데이터(흔한 재료 27종·요리 종류 5개·부족 재료 필터 4개, 집밥·자취 레시피 71종 — 매칭률·부족 재료 1~2개·3줄 조리법·팁) — 사진 없음
 │   ├── night-data.js          # 야식·해장 전용 데이터(상황 5종: 부담 없는/든든한 야식·얼큰/담백 해장·죽·음료, 장소 3종: 배달·포장/편의점/집밥, 예산 3종, 메뉴 61종 — 기존 MENU_DATA 메뉴 연결) — 사진 없음
-│   ├── picker-core.js         # 필터(포함·제외·식단/알레르기)·랜덤·토너먼트·기록·최근 3일/7일/5회 제외·찜·페어링·투표 문구·5일 식단·주간 식단·사다리·룰렛·브랜드·냉장고 재료·코스 뽑기·정산 도우미·투표 링크(?vote=)·다이어트 칼로리 계산·칼로리 사전 검색·당류/카페인/나트륨 뱃지·상황별 추천·1인분 가성비 계산·장보기 재료 합산·식비 절약 시뮬레이터·식사 달력/통계·안주 궁합·카페 간식 궁합 뽑기·배달 vs 포장 실결제 비교·편의점 꿀조합 뽑기·모임 주문량 계산·집밥 vs 외식 손익 계산·안심 외식 추천·밀프렙 3·5일 단가 계산·카페인·당류 권장량 계산·운동 환산(MET) 계산·혼밥 추천 뽑기·냉장고 파먹기 재료 조합 매칭·야식·해장 추천·7일 식단 플래너(주간 예산·스타일·점심+저녁)·배달 쿠폰 실결제 역산기(정액/정률·최대 한도·최소주문 채우기·포장 비교)·기록 백업/공유 링크(meals·shopping) 순수 로직
+│   ├── expiry-data.js         # 소비기한 관리 데이터(자주 사는 재료 30종·분류 5개·보관 방법 3종(냉장·냉동·실온)별 권장 소비기한·장보기 주기·냉장고 파먹기 재료 id) — 사진 없음
+│   ├── picker-core.js         # 필터(포함·제외·식단/알레르기)·랜덤·토너먼트·기록·최근 3일/7일/5회 제외·찜·페어링·투표 문구·5일 식단·주간 식단·사다리·룰렛·브랜드·냉장고 재료·코스 뽑기·정산 도우미·투표 링크(?vote=)·다이어트 칼로리 계산·칼로리 사전 검색·당류/카페인/나트륨 뱃지·상황별 추천·1인분 가성비 계산·장보기 재료 합산·식비 절약 시뮬레이터·식사 달력/통계·안주 궁합·카페 간식 궁합 뽑기·배달 vs 포장 실결제 비교·편의점 꿀조합 뽑기·모임 주문량 계산·집밥 vs 외식 손익 계산·안심 외식 추천·밀프렙 3·5일 단가 계산·카페인·당류 권장량 계산·운동 환산(MET) 계산·혼밥 추천 뽑기·냉장고 파먹기 재료 조합 매칭·야식·해장 추천·7일 식단 플래너(주간 예산·스타일·점심+저녁)·배달 쿠폰 실결제 역산기(정액/정률·최대 한도·최소주문 채우기·포장 비교)·소비기한 D-day·장보기 주기·바로 되는 레시피 추천·월 식비 페이스/예산 소진율·하루 한도 메뉴 추천·기록 백업/공유 링크(meals·shopping) 순수 로직
 │   ├── app.js                 # 화면 렌더링·이벤트·localStorage·기록 백업/공유 링크 연결
 │   ├── og.png                 # 공유 이미지 1200×630(홈·소개·방침·404)
-│   ├── og-party.png 외 14장   # 전용 페이지 14종·가이드 공유 이미지 1200×630(make_images.py가 생성)
+│   ├── og-party.png 외 16장   # 전용 페이지 16종·가이드 공유 이미지 1200×630(make_images.py가 생성)
 │   ├── icon-180.png           # iOS 홈 화면 아이콘
 │   └── icon-512.png           # 매니페스트 아이콘
 ├── tests/
@@ -106,7 +109,7 @@ menu-picker-site/
 │   ├── smoke_backup.js        # 기록 백업·공유 링크(?app=…&backup=…) DOM 스모크 시나리오
 │   └── dom-stub.js            # quickjs용 최소 DOM 스텁
 └── tools/
-    ├── build_seo_pages.py     # 검색용 전용 페이지 14종 생성기(index.html의 패널·스크립트를 그대로 추출해 동기화)
+    ├── build_seo_pages.py     # 검색용 전용 페이지 16종 생성기(index.html의 패널·스크립트를 그대로 추출해 동기화)
     ├── sync_faq_jsonld.py     # index·guide·about의 화면 FAQ와 FAQPage JSON-LD(질문·답변) 동기화
     ├── make_images.py         # og.png·전용 페이지 OG 이미지·아이콘 재생성
     ├── fill_menu_meta.py      # menu_meta.tsv → 메뉴별 제외 재료·칼로리·식사 형태 채우기
@@ -124,10 +127,10 @@ python3 -m http.server 8000
 
 `index.html`을 파일로 직접 열어도 동작하지만, 지도 링크·클립보드 등은 HTTP 환경에서 더 자연스럽습니다.
 
-검색 유입용 전용 페이지 14종(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`,
-`leftover.html`·`night.html`·`spike.html`·`office.html`·`solo.html`·`workout.html`, `weekplan.html`·`coupon.html`)은
+검색 유입용 전용 페이지 16종(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`,
+`leftover.html`·`night.html`·`spike.html`·`office.html`·`solo.html`·`workout.html`, `weekplan.html`·`coupon.html`, `expiry.html`·`monthbudget.html`)은
 `index.html`의 해당 모드 패널과 같은 스크립트·스타일을 그대로 쓰며, `<body data-initial-app="모드">`로 그 모드만 첫 화면에 바로 띄웁니다.
-상단 한 줄 바로가기 바는 1차 6종·2차 6종·3차 2종이 각각 9개 링크 줄을 쓰고, 모든 전용 페이지의 바닥글·본문 카드는 14종 전체와 연결됩니다.
+상단 한 줄 바로가기 바는 1차 6종·2차 6종·3차 2종·4차 2종이 각각 9개 링크 줄을 쓰고, 모든 전용 페이지의 바닥글·본문 카드는 16종 전체와 연결됩니다.
 `index.html`의 패널을 고쳤다면 `python3 tools/build_seo_pages.py`를 다시 실행해 전용 페이지를 동기화하세요(`verify_site.py`가 패널 불일치를 잡아냅니다).
 `index.html`·`guide.html`·`about.html`의 화면 FAQ를 고쳤다면 `python3 tools/sync_faq_jsonld.py`로 FAQPage JSON-LD(질문·답변)를 함께 맞춰 주세요.
 

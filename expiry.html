@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>냉장고 소비기한 관리 — 유통기한 임박 재료·장보기 주기 알림 | 푸드픽</title>
+<meta name="description" content="우유·달걀·두부·고기·채소·김치 등 자주 사는 재료 30종을 누르면 보관 방법(냉장·냉동·실온)별 권장 소비기한과 D-day, 남은 일수 색(초록 여유·노랑 곧 만료·빨강 오늘·지남), 다음 장보기 시기를 계산합니다. 곧 먹어야 할 재료로 바로 만들 수 있는 71가지 레시피 메뉴도 알려 드려요.">
+<link rel="canonical" href="https://today-food-pick.github.io/expiry.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="냉장고 소비기한 관리 — 임박 재료 D-day와 장보기 알림">
+<meta property="og:description" content="재료 30종을 누르면 권장 소비기한 D-day·장보기 시기·바로 되는 메뉴를 계산합니다.">
+<meta property="og:url" content="https://today-food-pick.github.io/expiry.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-expiry.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="냉장고 소비기한 관리 — 임박 재료 D-day와 장보기 알림">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="냉장고 소비기한 관리 — 임박 재료 D-day와 장보기 알림">
+<meta name="twitter:description" content="재료 30종을 누르면 권장 소비기한 D-day·장보기 시기·바로 되는 메뉴를 계산합니다.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-expiry.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="assets/style.css?v=49">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/expiry.html#app",
+      "name": "냉장고 소비기한 관리·장보기 주기 알림기",
+      "url": "https://today-food-pick.github.io/expiry.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "자주 사는 재료 30종(유제품·달걀 5, 고기·두부·가공 10, 채소·과일 10, 빵·밥·면 4, 김치·반찬 1)과 직접 추가 재료를 등록하면 구매일과 보관 방법(냉장·냉동·실온)별 권장 소비기한 D-day·남은 일수(초록 여유·노랑 곧 만료·빨강 오늘·지남)·다음 장보기 D-day를 계산하고, 소비기한이 지나지 않은 재료로 바로 만들 수 있는 냉장고 파먹기 레시피 메뉴를 추천합니다. 목록·알림 복사, 백업 JSON 복사·붙여넣기 불러오기, localStorage 저장을 지원합니다.",
+      "featureList": [
+        "자주 사는 재료 30종(5개 분류)과 직접 추가(이름·보관 방법·권장 1~365일, 최대 80개)",
+        "구매일·보관 방법(냉장·냉동·실온)별 권장 소비기한 D-day와 만료일 계산",
+        "남은 일수 색 구분 — 4일 이상 초록 여유 · 1~3일 노랑 곧 만료 · 오늘·지남 빨강",
+        "보통 다시 사는 주기로 다음 장보기 D-day와 장보기 시기 알림",
+        "소비기한이 남은 재료 23종을 냉장고 파먹기 71가지 레시피와 매칭해 바로 되는 메뉴·1개만 더 있으면 되는 메뉴 추천",
+        "목록·알림 복사, 백업 JSON 복사·붙여넣기 불러오기, 이 브라우저(localStorage)에만 저장"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/expiry.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "냉장고 소비기한 관리·장보기 주기 알림",
+          "item": "https://today-food-pick.github.io/expiry.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/expiry.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "소비기한 D-day는 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "재료를 누르면 오늘 산 걸로 등록되고, 만료일 = 구매일 + 보관 방법별 권장 소비기한(일), D-day = 만료일 − 오늘로 계산합니다. 예를 들어 오늘 산 우유(냉장 7일)는 일주일 뒤가 만료일이라 D-7이에요. 남은 일수가 4일 이상이면 초록(여유), 1~3일이면 노랑(곧 만료), 오늘이거나 지났으면 빨강(오늘·지남)이고, D-DAY·D+1·D-3·D-7처럼 표시해요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "보관 방법을 바꾸면 소비기한도 달라지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네. 재료마다 냉장·냉동·실온 권장 기한이 따로 있습니다. 두부는 냉장 5일·냉동 30일·실온 1일, 달걀은 냉장 21일·실온 7일, 식빵은 실온 3일·냉장 7일·냉동 30일, 소고기는 냉장 3일·냉동 90일이에요. 우유·요거트·콩나물처럼 냉장만 권장하는 재료는 냉동·실온으로 바꿔도 적용되지 않고, 라면·국수·소면은 실온(180일)만 고를 수 있어요. 스팸·햄은 실온·냉장 30일·냉동 60일, 참치캔은 실온·냉장 365일입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "다음 장보기 시기는 어떻게 알려 주나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "재료마다 정해 둔 ‘보통 다시 사는 주기’에서 구매 후 지난 날을 뺀 값입니다. 오늘 산 기준 우유(7일) D-7, 두부(5일) D-5, 닭가슴살(10일) D-10이고, 남은 날이 1일 이하가 되면 ‘장보기 시기’로 알림에 올라요. 곧 만료되는 재료와 장보기 시기가 없으면 ‘다음 장보기는 ○○ D-N부터예요’처럼 가장 이른 재료를 알려 줍니다. 구매일을 바꾸면 D-day와 함께 다시 계산돼요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "곧 만료되는 재료로 어떤 메뉴를 추천하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "재료 30종 중 23종이 냉장고 파먹기 레시피 71가지와 연결돼 있고, 소비기한이 지나지 않은(D-day 0 이상) 재료만 모아 ‘바로 가능한 메뉴’(필요한 재료를 모두 가진 레시피)와 ‘1개만 더 있으면 되는 메뉴’를 곧 만료되는 재료를 쓰는 순 → 남은 기한이 짧은 순 → 조리시간 순으로 골라요. 우유·달걀·두부·식빵·밥·햇반 5종을 오늘 등록하고 김치를 30일 전에 산 걸로 넣으면 김치볶음밥(15분·약 520kcal), 프렌치토스트(12분·약 420kcal), 두부 달걀부침(12분·약 270kcal) 3가지가 바로 가능하고 1개만 더 있으면 되는 메뉴는 27가지예요. 화면에는 바로 가능한 메뉴 최대 4가지와 1개만 더 있으면 되는 메뉴 최대 2가지를 카드로 보여 주고, ‘조리법 복사’와 ‘냉장고 파먹기에서 조리법 보기’를 지원합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "등록한 목록은 저장되고 다른 기기로 옮길 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "목록은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.expiry.v1)에만 저장됩니다. ‘목록·알림 복사’로 날짜·D-day·보관 방법·다음 장보기가 담긴 문구를 카톡·메모에 옮기고, ‘백업 JSON 복사’로 내보낸 내용을 ‘백업 붙여넣어 불러오기’에 넣으면 다른 기기에 옮길 수 있어요(이미 있는 재료는 건너뛰고 새 재료만 추가). 직접 추가는 이름 20자·권장 1~365일이고, 목록은 최대 80개까지 저장돼요. ‘목록 비우기’는 한 번 더 눌러야 비워집니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "자주 사는 재료 30종은 어떻게 나뉘고, 오늘 산 걸로 모두 등록하면 어떻게 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "유제품·달걀 5종, 고기·두부·가공 10종, 채소·과일 10종, 빵·밥·면 4종, 김치·반찬 1종으로 모두 30종입니다. 기본 보관 방법으로 오늘 산 걸로 모두 등록하면 노랑(곧 만료) 5종 — 닭가슴살(D-2), 돼지고기·소고기·시금치·식빵(D-3) — 과 초록(여유) 25종으로 나뉘고 빨강(오늘·지남)은 없어요. 이 상태로 바로 가능한 레시피는 50가지, 1개만 더 있으면 되는 메뉴는 20가지입니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="expiry">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘냉장고 소비기한 관리·장보기 주기 알림’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="expiry.html" aria-current="page">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="weekplan.html">7일 식단</a>
+      <a href="coupon.html">배달 쿠폰</a>
+      <a href="mealprep.html">밀프렙</a>
+      <a href="homevs.html">집밥 외식</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 🎄 XMAS-SEASON-START — 크리스마스·연말 시즌 리본 (2026-12-26까지 한정, 12/27 원복 시 이 블록 삭제) -->
+<div class="xmas-season xmas-bar" id="xmas-season" role="note" aria-label="크리스마스·연말 시즌 에디션 안내">
+  <span class="xmas-season__snow xmas-season__snow--a" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--b" aria-hidden="true">✦</span>
+  <span class="xmas-season__snow xmas-season__snow--c" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--d" aria-hidden="true">✦</span>
+  <div class="container xmas-season__inner">
+    <p class="xmas-season__badge">
+      <span class="xmas-season__tree" aria-hidden="true">🎄</span>
+      크리스마스·연말 시즌 에디션
+      <span class="xmas-season__sub">· 연말 모임/홈파티 메뉴부터 룰렛까지!</span>
+    </p>
+  </div>
+</div>
+<!-- XMAS-SEASON-END -->
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>냉장고 소비기한 관리·장보기 주기 알림</li>
+      </ol>
+      <h1>냉장고 소비기한 관리·장보기 주기 알림</h1>
+      <p>자주 사는 재료를 누르면 오늘 산 걸로 등록돼요. 보관 방법(냉장·냉동·실온)별 권장 소비기한 D-day와 장보기 시기를 색으로 보여 주고, 곧 먹어야 할 재료로 바로 되는 메뉴까지 찾아 드려요.</p>
+    </div>
+
+    <!-- ===================== 냉장고 소비기한 관리·장보기 주기 알림 — index.html의 expiry 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title">
+      <h2 class="sr-only" id="app-title">냉장고 소비기한 관리·장보기 주기 알림</h2>
+<div class="expiry-pane" id="expiry-pane">
+        <p class="brand-pane__lead">자주 사는 재료를 누르면 오늘 산 걸로 바로 등록돼요. 구매일과 보관 방법(냉장·냉동·실온)을 고르면 권장 소비기한(D-day)과 남은 일수를 <strong>초록 여유 / 노랑 곧 만료 / 빨강 오늘·지남</strong>으로 보여 주고, 곧 먹어야 할 재료로 <strong>바로 만들 수 있는 메뉴</strong>도 찾아 드려요.</p>
+
+        <section class="ex-add" aria-labelledby="ex-add-title">
+          <h3 class="ex-setup__title" id="ex-add-title">재료 추가</h3>
+          <p class="ex-opt__hint">누르면 오늘 구매한 것으로 등록돼요. 구매일과 보관 방법은 아래 목록에서 바꿀 수 있어요.</p>
+          <div class="ex-quick" id="ex-quick" role="group" aria-label="자주 사는 재료 빠른 추가"><!-- 재료 칩은 app.js가 그립니다 --></div>
+          <details class="ex-custom">
+            <summary>목록에 없는 재료 직접 추가</summary>
+            <div class="ex-custom__grid">
+              <label class="ex-custom__field" for="ex-custom-name"><span>재료 이름</span>
+                <input class="ex-input" id="ex-custom-name" type="text" maxlength="20" placeholder="예: 고추장" data-act="ex-custom-input" data-field="name" aria-label="직접 추가할 재료 이름" enterkeyhint="done">
+              </label>
+              <div class="ex-custom__field">
+                <span id="ex-custom-storage-label">보관 방법</span>
+                <div class="ex-chips" id="ex-custom-storage" role="group" aria-labelledby="ex-custom-storage-label"><!-- 보관 칩은 app.js가 그립니다 --></div>
+              </div>
+              <label class="ex-custom__field" for="ex-custom-days"><span>권장 일수</span>
+                <span class="ex-field"><input class="ex-input" id="ex-custom-days" type="number" inputmode="numeric" min="1" max="365" step="1" value="7" data-act="ex-custom-input" data-field="days" aria-label="직접 추가할 재료의 권장 소비기한 일수"><em>일</em></span>
+              </label>
+              <button type="button" class="btn btn--primary btn--sm ex-custom__add" id="ex-custom-add" data-act="ex-custom-add">재료 추가</button>
+            </div>
+            <p class="ex-opt__hint" id="ex-custom-hint">보관 방법과 권장 일수를 정하면 그대로 D-day를 계산해요. (1~365일)</p>
+          </details>
+        </section>
+
+        <section class="ex-list-wrap" aria-labelledby="ex-list-title">
+          <div class="ex-list-head">
+            <h3 class="ex-setup__title" id="ex-list-title">내 냉장고 소비기한 <span class="ex-count" id="ex-count">0개</span></h3>
+            <div class="ex-list-actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="ex-copy" data-act="ex-copy">📋 목록·알림 복사</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="ex-backup" data-act="ex-backup">🗂 백업 JSON 복사</button>
+            </div>
+          </div>
+          <div class="ex-alert" id="ex-alert" role="status" aria-live="polite"><!-- 곧 만료·장보기 알림 --></div>
+          <ul class="ex-list" id="ex-list"><!-- 등록한 재료 목록 --></ul>
+          <p class="ex-empty" id="ex-empty">아직 등록한 재료가 없어요. 위에서 자주 사는 재료를 눌러 보세요.</p>
+          <details class="ex-backup-box" id="ex-backup-box">
+            <summary>백업 붙여넣어 불러오기</summary>
+            <label class="sr-only" for="ex-backup-text">백업 JSON 붙여넣기</label>
+            <textarea class="ex-backup-text" id="ex-backup-text" rows="3" placeholder="‘백업 JSON 복사’로 복사한 내용을 여기에 붙여넣으세요" data-act="ex-backup-input"></textarea>
+            <div class="ex-backup-actions">
+              <button type="button" class="btn btn--primary btn--sm" id="ex-import-btn" data-act="ex-import">백업 불러오기</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="ex-clear-btn" data-act="ex-clear">목록 비우기</button>
+            </div>
+          </details>
+        </section>
+
+        <section class="ex-reco-wrap" aria-labelledby="ex-reco-title">
+          <div class="ex-reco-head">
+            <h3 class="ex-setup__title" id="ex-reco-title">지금 있는 재료로 바로 되는 메뉴</h3>
+            <button type="button" class="btn btn--ghost btn--sm" id="ex-leftover-btn" data-act="ex-to-leftover">냉장고 파먹기에서 조리법 보기</button>
+          </div>
+          <p class="ex-reco-summary" id="ex-reco-summary"></p>
+          <div class="ex-recos" id="ex-recos"><!-- 레시피 추천 카드 --></div>
+        </section>
+
+        <pre class="ex-preview" id="ex-preview" aria-label="복사할 문구" hidden></pre>
+        <div class="creco" id="creco-expiry" data-creco="expiry" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="ex-foot">권장 소비기한은 식약처·농식품 안내를 참고한 대략값이라 개봉 여부·보관 온도·신선도에 따라 달라질 수 있어요. 목록은 이 브라우저에만 저장되며 서버로 보내지 않아요. ‘백업 JSON 복사’로 다른 기기에 옮길 수 있습니다.</p>
+      </div>
+      <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
+        <!-- AdSense Slot: 계산기 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
+        <span class="ad-slot__label">AD</span>
+        <p>광고</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 소비기한 D-day, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">소비기한 D-day, 이렇게 계산합니다</h2>
+        <p>
+          재료를 누르면 구매일이 오늘이고 보관 방법은 그 재료의 기본값(우유·두부·고기·채소는 냉장, 양파·감자·라면·스팸은 실온, 만두는 냉동)으로 등록돼요.
+          <strong>만료일 = 구매일 + 보관 방법별 권장 소비기한(일)</strong>이고, <strong>D-day = 만료일 − 오늘</strong>이에요.
+          예를 들어 오늘 산 우유(냉장 7일)는 일주일 뒤까지, D-7이에요.
+        </p>
+        <p>
+          남은 일수는 세 가지 색으로 나눠요. <strong>4일 이상 초록(여유)</strong>, <strong>1~3일 노랑(곧 만료)</strong>, <strong>오늘이거나 지났으면 빨강(오늘·지남)</strong>이에요.
+          빨강은 D-DAY 또는 D+1처럼, 노랑·초록은 D-3·D-7처럼 표시하고, 목록은 빨강 → 노랑 → 초록 → 남은 기한이 짧은 순으로 줄 세워요.
+        </p>
+        <p>
+          <strong>다음 장보기</strong>는 재료마다 정해 둔 ‘보통 다시 사는 주기’에서 구매 후 지난 날을 뺀 값이에요. 오늘 산 우유(주기 7일)는 D-7, 두부(5일)는 D-5, 닭가슴살(10일)은 D-10이고,
+          남은 날이 1일 이하면 ‘장보기 시기’로 알림에 올라요. 구매일을 바꾸면 D-day와 장보기 시기가 함께 다시 계산됩니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 보관 방법만 바꿔도 기한이 달라져요 ===================== -->
+    <section class="section" id="storage" aria-labelledby="storage-title">
+      <div class="card prose">
+        <h2 id="storage-title">보관 방법만 바꿔도 기한이 달라져요</h2>
+        <p>
+          재료마다 냉장·냉동·실온 권장 기한이 따로 있어요. 두부는 냉장 5일이지만 냉동하면 30일(D-30)로 늘고, 달걀은 냉장 21일·실온 7일이에요.
+          식빵은 실온 3일·냉장 7일·냉동 30일이라, 먹을 만큼만 두고 나머지는 냉동해 두는 게 오래 가요. 소고기는 냉장 3일·냉동 90일이에요.
+        </p>
+        <p>
+          보관하지 않는 방법은 아예 고를 수 없게 막아요. 우유·요거트·콩나물은 냉장만 권장해서 냉동·실온으로 바꿔도 적용되지 않고, 라면·국수·소면은 실온(180일)만 돼요.
+          반대로 스팸·햄은 실온과 냉장 모두 30일, 냉동 60일이고, 참치캔은 실온·냉장 365일이에요.
+        </p>
+        <p>
+          목록에 없는 재료는 ‘목록에 없는 재료 직접 추가’에서 이름(20자), 보관 방법, 권장 일수(1~365일)를 넣어 추가해요. 직접 추가한 재료의 장보기 주기는 권장 일수가 30일을 넘지 않으면 그대로, 넘으면 30일로 잡아요.
+          목록은 최대 80개까지 저장돼요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 자주 사는 재료 30종 — 오늘 산 걸로 등록하면 ===================== -->
+    <section class="section" id="items" aria-labelledby="items-title">
+      <div class="card prose">
+        <h2 id="items-title">자주 사는 재료 30종 — 오늘 산 걸로 등록하면</h2>
+        <p>
+          재료는 5개 분류 30종이에요. 유제품·달걀 5종(우유·달걀·치즈·요거트·버터), 고기·두부·가공 10종(두부·돼지고기·닭가슴살·소고기·스팸·햄·소시지·베이컨·참치캔·만두·어묵),
+          채소·과일 10종(양파·감자·당근·대파·마늘·버섯·콩나물·토마토·시금치·바나나), 빵·밥·면 4종(식빵·밥·햇반·라면·국수·소면), 김치·반찬 1종(김치)이에요.
+        </p>
+        <p>
+          모두 오늘 산 걸로 등록하면 <strong>노랑(곧 만료) 5종</strong> — 닭가슴살(D-2), 돼지고기·소고기·시금치·식빵(D-3) — 과 여유 25종으로 나뉘어요.
+          빨강(오늘·지남)은 없어요. 구매일을 며칠 앞으로 당기면 그만큼 D-day가 줄어 노랑·빨강으로 바뀌어요.
+        </p>
+        <p>
+          목록 위 알림에는 먼저 먹을 재료(D-3 이하)와 장보기 시기가 된 재료(남은 날 1일 이하)가 뜨고, ‘목록·알림 복사’를 누르면 날짜·D-day·보관 방법·다음 장보기까지 담긴 문구가 카톡·메모용으로 복사돼요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 곧 만료되는 재료로 바로 되는 메뉴 ===================== -->
+    <section class="section" id="recipes" aria-labelledby="recipes-title">
+      <div class="card prose">
+        <h2 id="recipes-title">곧 만료되는 재료로 바로 되는 메뉴</h2>
+        <p>
+          30종 중 23종은 냉장고 파먹기 레시피 71가지와 재료가 연결돼 있어요. 소비기한이 지나지 않은(D-day 0 이상) 재료만 모아서
+          <strong>지금 바로 만들 수 있는 메뉴</strong>와 <strong>1개만 더 있으면 되는 메뉴</strong>를 곧 만료되는 재료를 쓰는 순 → 남은 기한이 짧은 순 → 조리시간 순으로 보여 줘요.
+        </p>
+        <p>
+          예를 들어 우유·달걀·두부·식빵·밥·햇반을 오늘 등록하고 김치를 30일 전에 산 걸로 넣으면 김치는 D-DAY(빨강), 식빵은 D-3(노랑)이 돼요.
+          이때 바로 가능한 메뉴는 김치볶음밥(15분·약 520kcal · 먼저 쓸 재료 김치), 프렌치토스트(12분·약 420kcal · 식빵), 두부 달걀부침(12분·약 270kcal) 3가지이고,
+          1개만 더 있으면 되는 메뉴도 27가지 나와요.
+        </p>
+        <p>
+          재료 30종을 모두 오늘 산 걸로 넣으면 바로 가능한 메뉴가 50가지, 1개만 더 있으면 되는 메뉴가 20가지예요.
+          화면에는 바로 가능한 메뉴를 최대 4가지, 1개만 더 있으면 되는 메뉴를 최대 2가지 카드로 보여 줘요.
+          카드의 ‘조리법 복사’로 재료·분량·순서를 복사하거나, ‘냉장고 파먹기에서 조리법 보기’를 누르면 등록 재료를 그대로 넘겨 냉장고 파먹기 화면으로 이어져요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 대표 재료 12종 — 보관 방법별 권장 소비기한과 장보기 주기 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">대표 재료 12종 — 보관 방법별 권장 소비기한과 장보기 주기</h2>
+        <p>
+          재료 30종 가운데 분류마다 대표 재료를 골라 보관 방법별 권장 소비기한(일)과 다시 사는 장보기 주기를 정리했어요.
+          ‘–’는 그 보관 방법을 권장하지 않아 화면에서 고를 수 없는 경우예요. 표의 기본 보관은 재료를 눌렀을 때 처음 잡히는 방법입니다.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">대표 재료 12종의 냉장·냉동·실온 권장 소비기한과 다시 사는 장보기 주기</caption>
+            <thead>
+              <tr><th scope="col">재료</th><th scope="col">분류</th><th scope="col">기본 보관</th><th scope="col">냉장</th><th scope="col">냉동</th><th scope="col">실온</th><th scope="col">다시 사는 주기</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">우유</th><td>유제품·달걀</td><td>냉장</td><td>7일</td><td>–</td><td>–</td><td>7일</td></tr>
+              <tr><th scope="row">달걀</th><td>유제품·달걀</td><td>냉장</td><td>21일</td><td>–</td><td>7일</td><td>14일</td></tr>
+              <tr><th scope="row">치즈</th><td>유제품·달걀</td><td>냉장</td><td>14일</td><td>60일</td><td>–</td><td>14일</td></tr>
+              <tr><th scope="row">두부</th><td>고기·두부·가공</td><td>냉장</td><td>5일</td><td>30일</td><td>1일</td><td>5일</td></tr>
+              <tr><th scope="row">돼지고기</th><td>고기·두부·가공</td><td>냉장</td><td>3일</td><td>60일</td><td>–</td><td>10일</td></tr>
+              <tr><th scope="row">닭가슴살</th><td>고기·두부·가공</td><td>냉장</td><td>2일</td><td>60일</td><td>–</td><td>10일</td></tr>
+              <tr><th scope="row">만두</th><td>고기·두부·가공</td><td>냉동</td><td>3일</td><td>60일</td><td>–</td><td>21일</td></tr>
+              <tr><th scope="row">당근</th><td>채소·과일</td><td>냉장</td><td>21일</td><td>90일</td><td>4일</td><td>14일</td></tr>
+              <tr><th scope="row">대파</th><td>채소·과일</td><td>냉장</td><td>10일</td><td>60일</td><td>3일</td><td>10일</td></tr>
+              <tr><th scope="row">식빵</th><td>빵·밥·면</td><td>실온</td><td>7일</td><td>30일</td><td>3일</td><td>5일</td></tr>
+              <tr><th scope="row">밥·햇반</th><td>빵·밥·면</td><td>실온</td><td>3일</td><td>30일</td><td>180일</td><td>14일</td></tr>
+              <tr><th scope="row">김치</th><td>김치·반찬</td><td>냉장</td><td>30일</td><td>–</td><td>2일</td><td>21일</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          같은 재료라도 보관 방법에 따라 기한이 크게 달라요. 두부는 냉장 5일에서 냉동 30일로, 식빵은 실온 3일에서 냉동 30일로 늘고, 밥·햇반은 실온 180일·냉동 30일·냉장 3일이에요.
+          반대로 우유·김치는 냉장(7일·30일)만 권장하고, 만두는 냉동이 기본이고 냉장 3일까지만 돼요.
+        </p>
+        <p>
+          표에 있는 12종을 포함해 30종 중 23종이 냉장고 파먹기 레시피 71가지와 연결돼 있어, 소비기한이 지나지 않은 재료만 모아 바로 되는 메뉴를 곧 만료되는 순으로 추천합니다.
+          30종을 모두 오늘 산 걸로 등록하면 노랑(곧 만료) 5종·초록(여유) 25종, 바로 가능한 메뉴 50가지가 나와요.
+        </p>
+      </div>
+    </section>
+
+    <div class="ad-slot ad-slot--banner" aria-label="광고 영역">
+      <!-- AdSense Slot: 본문 하단 배너 (승인 후 ins 태그로 교체) -->
+      <span class="ad-slot__label">AD</span>
+      <p>광고</p>
+    </div>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>소비기한 D-day는 어떻게 계산하나요?</summary>
+          <p class="faq-a">재료를 누르면 오늘 산 걸로 등록되고, 만료일 = 구매일 + 보관 방법별 권장 소비기한(일), D-day = 만료일 − 오늘로 계산합니다. 예를 들어 오늘 산 우유(냉장 7일)는 일주일 뒤가 만료일이라 D-7이에요. 남은 일수가 4일 이상이면 초록(여유), 1~3일이면 노랑(곧 만료), 오늘이거나 지났으면 빨강(오늘·지남)이고, D-DAY·D+1·D-3·D-7처럼 표시해요.</p>
+        </details>
+        <details>
+          <summary>보관 방법을 바꾸면 소비기한도 달라지나요?</summary>
+          <p class="faq-a">네. 재료마다 냉장·냉동·실온 권장 기한이 따로 있습니다. 두부는 냉장 5일·냉동 30일·실온 1일, 달걀은 냉장 21일·실온 7일, 식빵은 실온 3일·냉장 7일·냉동 30일, 소고기는 냉장 3일·냉동 90일이에요. 우유·요거트·콩나물처럼 냉장만 권장하는 재료는 냉동·실온으로 바꿔도 적용되지 않고, 라면·국수·소면은 실온(180일)만 고를 수 있어요. 스팸·햄은 실온·냉장 30일·냉동 60일, 참치캔은 실온·냉장 365일입니다.</p>
+        </details>
+        <details>
+          <summary>다음 장보기 시기는 어떻게 알려 주나요?</summary>
+          <p class="faq-a">재료마다 정해 둔 ‘보통 다시 사는 주기’에서 구매 후 지난 날을 뺀 값입니다. 오늘 산 기준 우유(7일) D-7, 두부(5일) D-5, 닭가슴살(10일) D-10이고, 남은 날이 1일 이하가 되면 ‘장보기 시기’로 알림에 올라요. 곧 만료되는 재료와 장보기 시기가 없으면 ‘다음 장보기는 ○○ D-N부터예요’처럼 가장 이른 재료를 알려 줍니다. 구매일을 바꾸면 D-day와 함께 다시 계산돼요.</p>
+        </details>
+        <details>
+          <summary>곧 만료되는 재료로 어떤 메뉴를 추천하나요?</summary>
+          <p class="faq-a">재료 30종 중 23종이 냉장고 파먹기 레시피 71가지와 연결돼 있고, 소비기한이 지나지 않은(D-day 0 이상) 재료만 모아 ‘바로 가능한 메뉴’(필요한 재료를 모두 가진 레시피)와 ‘1개만 더 있으면 되는 메뉴’를 곧 만료되는 재료를 쓰는 순 → 남은 기한이 짧은 순 → 조리시간 순으로 골라요. 우유·달걀·두부·식빵·밥·햇반 5종을 오늘 등록하고 김치를 30일 전에 산 걸로 넣으면 김치볶음밥(15분·약 520kcal), 프렌치토스트(12분·약 420kcal), 두부 달걀부침(12분·약 270kcal) 3가지가 바로 가능하고 1개만 더 있으면 되는 메뉴는 27가지예요. 화면에는 바로 가능한 메뉴 최대 4가지와 1개만 더 있으면 되는 메뉴 최대 2가지를 카드로 보여 주고, ‘조리법 복사’와 ‘냉장고 파먹기에서 조리법 보기’를 지원합니다.</p>
+        </details>
+        <details>
+          <summary>등록한 목록은 저장되고 다른 기기로 옮길 수 있나요?</summary>
+          <p class="faq-a">목록은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.expiry.v1)에만 저장됩니다. ‘목록·알림 복사’로 날짜·D-day·보관 방법·다음 장보기가 담긴 문구를 카톡·메모에 옮기고, ‘백업 JSON 복사’로 내보낸 내용을 ‘백업 붙여넣어 불러오기’에 넣으면 다른 기기에 옮길 수 있어요(이미 있는 재료는 건너뛰고 새 재료만 추가). 직접 추가는 이름 20자·권장 1~365일이고, 목록은 최대 80개까지 저장돼요. ‘목록 비우기’는 한 번 더 눌러야 비워집니다.</p>
+        </details>
+        <details>
+          <summary>자주 사는 재료 30종은 어떻게 나뉘고, 오늘 산 걸로 모두 등록하면 어떻게 되나요?</summary>
+          <p class="faq-a">유제품·달걀 5종, 고기·두부·가공 10종, 채소·과일 10종, 빵·밥·면 4종, 김치·반찬 1종으로 모두 30종입니다. 기본 보관 방법으로 오늘 산 걸로 모두 등록하면 노랑(곧 만료) 5종 — 닭가슴살(D-2), 돼지고기·소고기·시금치·식빵(D-3) — 과 초록(여유) 25종으로 나뉘고 빨강(오늘·지남)은 없어요. 이 상태로 바로 가능한 레시피는 50가지, 1개만 더 있으면 되는 메뉴는 20가지입니다.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 30가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="leftover.html">냉장고 파먹기 — 남은 재료 레시피</a></h3>
+          <p>냉장고 재료 27종을 체크하면 71가지 레시피를 매칭률 순으로 보여 주고, 부족한 재료와 3줄 조리법을 알려 줍니다.</p>
+          <p class="pick__menu">재료 27종 · 레시피 71종 · 8~25분</p>
+        </article>
+        <article class="pick">
+          <h3><a href="weekplan.html">주간 7일 식단·장보기 플래너</a></h3>
+          <p>예산과 식사 형태, 선호 스타일만 고르면 273종 메뉴에서 월~일 7일 식단을 겹치지 않게 짜고 주간 식비·칼로리와 장보기 목록까지 정리합니다.</p>
+          <p class="pick__menu">점심만·점심+저녁 · 주간 예산 · 장보기 담기</p>
+        </article>
+        <article class="pick">
+          <h3><a href="monthbudget.html">월 식비 페이스·예산 소진율 계산기</a></h3>
+          <p>월 목표와 오늘까지 쓴 식비를 넣으면 월말 예상 총식비, 남은 날 하루 권장 한도, 한도 안의 메뉴 4종을 계산합니다.</p>
+          <p class="pick__menu">목표 35·45·60만 · 하루 한도 · 한 끼 60%</p>
+        </article>
+        <article class="pick">
+          <h3><a href="mealprep.html">3·5일 치 밀프렙 단가·장보기 계산기</a></h3>
+          <p>5가지 테마 25개 식단의 1끼당 단가와 장보기 재료비, 외식 대비 절약액, 보관·냉동 팁을 계산합니다.</p>
+          <p class="pick__menu">1끼 2,400~4,300원 · 5일 식단</p>
+        </article>
+        <article class="pick">
+          <h3><a href="homevs.html">집밥 vs 외식 손익 비교기</a></h3>
+          <p>재료비와 조리·설거지 시간을 시급으로 환산한 체감 손익과 주 2회 집밥 전환 절약액을 계산합니다.</p>
+          <p class="pick__menu">시간 가치 · 최저시급 10,320원</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 30가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 30가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 ksakist4@gmail.com</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=23"></script>
+<script src="assets/brand-data.js?v=1"></script>
+<script src="assets/fridge-data.js?v=1"></script>
+<script src="assets/course-data.js?v=2"></script>
+<script src="assets/diet-data.js?v=1"></script>
+<script src="assets/nutrition-data.js?v=2"></script>
+<script src="assets/situation-data.js?v=1"></script>
+<script src="assets/value-data.js?v=1"></script>
+<script src="assets/shopping-data.js?v=1"></script>
+<script src="assets/anju-data.js?v=1"></script>
+<script src="assets/cafe-data.js?v=1"></script>
+<script src="assets/cvs-data.js?v=1"></script>
+<script src="assets/home-data.js?v=1"></script>
+<script src="assets/safe-data.js?v=1"></script>
+<script src="assets/mealprep-data.js?v=1"></script>
+<script src="assets/caffeine-data.js?v=1"></script>
+<script src="assets/workout-data.js?v=1"></script>
+<script src="assets/solo-data.js?v=1"></script>
+<script src="assets/leftover-data.js?v=1"></script>
+<script src="assets/night-data.js?v=1"></script>
+<script src="assets/expiry-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=41"></script>
+<script src="assets/app.js?v=47"></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>
