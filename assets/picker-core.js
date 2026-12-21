@@ -6654,6 +6654,352 @@
     return lines.join("\n");
   }
 
+  /* ---------- 기록 백업 · 기기 옮기기 · 공유 링크 (내 식사 기록 · 장보기 체크리스트) ----------
+     내 식사 기록(menuPicker.meals.v1)과 장보기 체크리스트(menuPicker.shopping.v1)를
+     JSON 파일로 내보내고/불러오며, 주소(?app=…&backup=…)에 담은 공유 링크로 다른 기기·카톡에 옮깁니다.
+     · 공유 링크에는 기록만 들어가고 서버로 보내지 않습니다. 받는 쪽은 ‘불러오기’를 눌러야 합쳐집니다.
+     · 불러오기는 기존 기록을 지우지 않고, 겹치지 않는 기록만 더합니다(합치기). */
+  var BACKUP_APP = "foodpick";
+  var BACKUP_VERSION = 1;
+  var BACKUP_LINK_MAX = 12000;
+  var BACKUP_FILE_MAX = 200000;
+  var BACKUP_OWNED_LIMIT = 200;
+  var BACKUP_MENU_LIMIT = 200;
+  var BACKUP_CUSTOM_LIMIT = 40;
+  var BACKUP_B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+  function backupTypeOf(type) {
+    var t = String(type == null ? "" : type);
+    return (t === "meals" || t === "shopping") ? t : "";
+  }
+
+  /* 문자열 → UTF-8 바이트 배열 (btoa/unescape 없이 quickjs·브라우저 모두에서 동작) */
+  function backupUtf8Bytes(str) {
+    var out = [], i, c, c2;
+    str = String(str == null ? "" : str);
+    for (i = 0; i < str.length; i++) {
+      c = str.charCodeAt(i);
+      if (c >= 0xD800 && c <= 0xDBFF && i + 1 < str.length) {
+        c2 = str.charCodeAt(i + 1);
+        if (c2 >= 0xDC00 && c2 <= 0xDFFF) { c = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00); i += 1; }
+      }
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0x10000) out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else out.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return out;
+  }
+
+  function backupBytesText(bytes) {
+    var out = "", i = 0, b, cp, extra, min, k, nb;
+    while (i < bytes.length) {
+      b = bytes[i]; i += 1;
+      if (b < 0x80) { out += String.fromCharCode(b); continue; }
+      if ((b & 0xE0) === 0xC0) { cp = b & 31; extra = 1; min = 0x80; }
+      else if ((b & 0xF0) === 0xE0) { cp = b & 15; extra = 2; min = 0x800; }
+      else if ((b & 0xF8) === 0xF0) { cp = b & 7; extra = 3; min = 0x10000; }
+      else return null;
+      if (i + extra > bytes.length) return null;
+      for (k = 0; k < extra; k++) {
+        nb = bytes[i]; i += 1;
+        if ((nb & 0xC0) !== 0x80) return null;
+        cp = (cp << 6) | (nb & 63);
+      }
+      if (cp < min || cp > 0x10FFFF) return null;
+      if (cp > 0xFFFF) {
+        cp -= 0x10000;
+        out += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 1023));
+      } else out += String.fromCharCode(cp);
+    }
+    return out;
+  }
+
+  function backupB64UrlEncode(str) {
+    var bytes = backupUtf8Bytes(str), out = "", i, b0, b1, b2;
+    for (i = 0; i < bytes.length; i += 3) {
+      b0 = bytes[i]; b1 = i + 1 < bytes.length ? bytes[i + 1] : 0; b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
+      out += BACKUP_B64.charAt(b0 >> 2);
+      out += BACKUP_B64.charAt(((b0 & 3) << 4) | (b1 >> 4));
+      if (i + 1 < bytes.length) out += BACKUP_B64.charAt(((b1 & 15) << 2) | (b2 >> 6));
+      if (i + 2 < bytes.length) out += BACKUP_B64.charAt(b2 & 63);
+    }
+    return out;
+  }
+
+  function backupB64UrlDecode(payload) {
+    var raw = String(payload == null ? "" : payload).replace(/=+$/, "");
+    if (!raw || raw.length > BACKUP_LINK_MAX || raw.length % 4 === 1) return null;
+    if (!/^[A-Za-z0-9_-]+$/.test(raw)) return null;
+    var bytes = [], i, c0, c1, c2, c3;
+    for (i = 0; i < raw.length; i += 4) {
+      c0 = BACKUP_B64.indexOf(raw.charAt(i));
+      c1 = BACKUP_B64.indexOf(raw.charAt(i + 1));
+      c2 = i + 2 < raw.length ? BACKUP_B64.indexOf(raw.charAt(i + 2)) : -1;
+      c3 = i + 3 < raw.length ? BACKUP_B64.indexOf(raw.charAt(i + 3)) : -1;
+      if (c0 < 0 || c1 < 0) return null;
+      bytes.push(((c0 << 2) | (c1 >> 4)) & 255);
+      if (c2 >= 0) bytes.push(((c1 << 4) | (c2 >> 2)) & 255);
+      if (c2 >= 0 && c3 >= 0) bytes.push(((c2 << 6) | c3) & 255);
+    }
+    return backupBytesText(bytes);
+  }
+
+  /* 내 식사 기록 — 저장된 배열에서 필요한 값만 추리고, JSON 봉투로 감쌉니다. */
+  function mealsBackupData(list) {
+    return mealNormalize(list).map(function (e) {
+      return { id: e.id, category: e.category, date: e.date, at: e.at };
+    });
+  }
+
+  function mealsBackupJson(list, nowIso) {
+    var data = mealsBackupData(list);
+    var at = toDate(nowIso) || new Date();
+    return JSON.stringify({
+      app: BACKUP_APP, type: "meals", version: BACKUP_VERSION,
+      exportedAt: at.toISOString(), count: data.length, data: data
+    }, null, 2);
+  }
+
+  /* 보유 체크 id 정리 — 실제 재료 id이거나 직접 추가한 재료(custom:)일 때만 남깁니다. */
+  function backupCleanOwned(list, customList) {
+    var okIng = {}, custom = {}, out = [], seen = {};
+    shoppingIngredients().forEach(function (ing) { okIng[ing.id] = 1; });
+    (Array.isArray(customList) ? customList : []).forEach(function (c) { custom["custom:" + c] = 1; });
+    (Array.isArray(list) ? list : []).forEach(function (raw) {
+      var id = String(raw == null ? "" : raw);
+      if (!id || seen[id]) return;
+      if (!okIng[id] && !custom[id]) return;
+      if (out.length >= BACKUP_OWNED_LIMIT) return;
+      seen[id] = 1;
+      out.push(id);
+    });
+    return out;
+  }
+
+  /* 장보기 체크리스트 — 담은 메뉴·직접 추가 재료·보유 체크를 정리합니다. */
+  function shoppingBackupData(menus, custom, owned) {
+    var m = shoppingNormalizeMenus(menus).slice(0, BACKUP_MENU_LIMIT).map(function (x) {
+      return { id: x.id, name: x.name, category: x.category };
+    });
+    var c = shoppingCleanCustom(custom);
+    return { menus: m, custom: c, owned: backupCleanOwned(owned, c) };
+  }
+
+  function shoppingBackupJson(state, nowIso) {
+    var st = state || {};
+    var data = shoppingBackupData(st.menus, st.custom, st.owned);
+    var at = toDate(nowIso) || new Date();
+    return JSON.stringify({
+      app: BACKUP_APP, type: "shopping", version: BACKUP_VERSION,
+      exportedAt: at.toISOString(),
+      count: { menus: data.menus.length, custom: data.custom.length, owned: data.owned.length },
+      data: data
+    }, null, 2);
+  }
+
+  /* 공유 링크에 넣을 짧은 JSON — 키를 한 글자로 줄이고 날짜·메뉴 id만 담습니다. */
+  function backupLinkJson(type, data) {
+    var t = backupTypeOf(type);
+    if (t === "meals") {
+      if (!Array.isArray(data)) return "";
+      var list = mealNormalize(data);
+      if (!list.length) return "";
+      return JSON.stringify({ v: BACKUP_VERSION, t: "meals", d: list.map(function (e) { return [e.date, e.category, e.id, e.at]; }) });
+    }
+    if (t === "shopping") {
+      var s = shoppingBackupData(data && data.menus, data && data.custom, data && data.owned);
+      if (!s.menus.length && !s.custom.length && !s.owned.length) return "";
+      return JSON.stringify({ v: BACKUP_VERSION, t: "shopping", d: {
+        m: s.menus.map(function (x) { return x.id; }), c: s.custom, o: s.owned
+      } });
+    }
+    return "";
+  }
+
+  function backupEncode(type, data) {
+    var json = backupLinkJson(type, data);
+    if (!json) return "";
+    var payload = backupB64UrlEncode(json);
+    return payload.length <= BACKUP_LINK_MAX ? payload : "";
+  }
+
+  function backupExpand(type, raw) {
+    if (raw == null) return null;
+    if (type === "meals") {
+      var arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.meals) ? raw.meals : (raw && Array.isArray(raw.d) ? raw.d : null));
+      if (!arr) return null;
+      var list = [];
+      arr.forEach(function (e) {
+        if (Array.isArray(e)) {
+          if (e.length >= 3) list.push({ id: e[2], category: e[1], date: e[0], at: e[3] });
+        } else if (e && typeof e === "object") {
+          list.push({ id: e.id, category: e.category, date: e.date, at: e.at });
+        }
+      });
+      return mealNormalize(list);
+    }
+    if (type === "shopping") {
+      if (typeof raw !== "object") return null;
+      var menus = raw.menus != null ? raw.menus : raw.m;
+      var custom = raw.custom != null ? raw.custom : raw.c;
+      var owned = raw.owned != null ? raw.owned : raw.o;
+      if (menus == null && custom == null && owned == null) return null;
+      return shoppingBackupData(menus, custom, owned);
+    }
+    return null;
+  }
+
+  function backupDecode(payload) {
+    var text = backupB64UrlDecode(payload);
+    if (!text || text.length > BACKUP_LINK_MAX) return null;
+    var obj;
+    try { obj = JSON.parse(text); } catch (e) { return null; }
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+    var type = backupTypeOf(obj.t || obj.type);
+    if (!type) return null;
+    var data = backupExpand(type, obj.d != null ? obj.d : obj.data);
+    if (data == null || backupEmpty(type, data)) return null;
+    return { type: type, data: data };
+  }
+
+  function backupEmpty(type, data) {
+    if (type === "meals") return !(Array.isArray(data) && data.length);
+    if (type === "shopping") return !data || (!data.menus.length && !data.custom.length && !data.owned.length);
+    return true;
+  }
+
+  function backupUrl(type, data, baseUrl) {
+    var t = backupTypeOf(type);
+    var payload = backupEncode(t, data);
+    if (!t || !payload) return "";
+    var base = String(baseUrl || "https://today-food-pick.github.io/").replace(/[?#].*$/, "");
+    if (base.charAt(base.length - 1) !== "/") base += "/";
+    return base + "?app=" + t + "&backup=" + payload;
+  }
+
+  /* 파일(JSON 텍스트) 읽기 — 봉투(foodpick), 예전 저장값(배열·객체) 모두 받습니다. */
+  function backupParse(text) {
+    var raw = String(text == null ? "" : text).replace(/^\uFEFF/, "").trim();
+    if (!raw || raw.length > BACKUP_FILE_MAX) return null;
+    var obj;
+    try { obj = JSON.parse(raw); } catch (e) { return null; }
+    var type = "", body = obj;
+    if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+      if (obj.app != null && String(obj.app) !== BACKUP_APP) return null;
+      var typed = backupTypeOf(obj.type || obj.t);
+      if (typed) {
+        type = typed;
+        body = obj.data != null ? obj.data : (obj.d != null ? obj.d : obj);
+      } else if (obj.menus != null || obj.custom != null || obj.owned != null) {
+        type = "shopping";
+      }
+    }
+    if (!type && Array.isArray(body)) type = "meals";
+    if (!type) return null;
+    var data = backupExpand(type, body);
+    if (data == null || backupEmpty(type, data)) return null;
+    return { type: type, data: data };
+  }
+
+  function backupSortMeals(list) {
+    return list.slice().sort(function (a, b) { return a.at < b.at ? 1 : (a.at > b.at ? -1 : 0); }).slice(0, MEAL_LIMIT);
+  }
+
+  /* 불러오기 — 지금 기록은 그대로 두고, 겹치지 않는 기록만 더합니다. */
+  function mealsBackupImport(current, incoming) {
+    var cur = mealNormalize(current);
+    var inc = mealNormalize(incoming);
+    var seen = {}, added = 0, skipped = 0;
+    cur.forEach(function (e) { seen[mealKey(e)] = 1; });
+    inc.forEach(function (e) {
+      var key = mealKey(e);
+      if (seen[key]) { skipped += 1; return; }
+      seen[key] = 1;
+      cur.push(e);
+      added += 1;
+    });
+    cur = backupSortMeals(cur);
+    return { meals: cur, added: added, skipped: skipped, total: cur.length };
+  }
+
+  function shoppingBackupImport(current, incoming) {
+    var c0 = current || {};
+    var curMenus = shoppingNormalizeMenus(c0.menus).slice(0, BACKUP_MENU_LIMIT);
+    var curCustom = shoppingCleanCustom(c0.custom);
+    var curOwned = backupCleanOwned(c0.owned, curCustom);
+
+    var inc = incoming || {};
+    var incMenus = shoppingNormalizeMenus(inc.menus);
+    var incCustom = shoppingCleanCustom(inc.custom);
+
+    var menuSeen = {}, addedMenus = 0, skippedMenus = 0;
+    curMenus.forEach(function (m) { menuSeen[m.id] = 1; });
+    incMenus.forEach(function (m) {
+      if (menuSeen[m.id]) { skippedMenus += 1; return; }
+      if (curMenus.length >= BACKUP_MENU_LIMIT) { skippedMenus += 1; return; }
+      menuSeen[m.id] = 1;
+      curMenus.push(m);
+      addedMenus += 1;
+    });
+
+    var customSeen = {}, addedCustom = 0, skippedCustom = 0;
+    curCustom.forEach(function (c) { customSeen[c] = 1; });
+    incCustom.forEach(function (c) {
+      if (customSeen[c]) { skippedCustom += 1; return; }
+      if (curCustom.length >= BACKUP_CUSTOM_LIMIT) { skippedCustom += 1; return; }
+      customSeen[c] = 1;
+      curCustom.push(c);
+      addedCustom += 1;
+    });
+
+    var okIng = {}, allowed = {}, mergedOwned = [], seenOwned = {}, addedOwned = 0;
+    shoppingIngredients().forEach(function (ing) { okIng[ing.id] = 1; });
+    curCustom.forEach(function (c) { allowed["custom:" + c] = 1; });
+    function pushOwned(id) {
+      if (!id || seenOwned[id] || mergedOwned.length >= BACKUP_OWNED_LIMIT) return false;
+      if (!okIng[id] && !allowed[id]) return false;
+      seenOwned[id] = 1;
+      mergedOwned.push(id);
+      return true;
+    }
+    curOwned.forEach(function (id) { pushOwned(id); });
+    backupCleanOwned(inc.owned, curCustom).forEach(function (id) { if (pushOwned(id)) addedOwned += 1; });
+
+    return {
+      menus: curMenus, custom: curCustom, owned: mergedOwned,
+      addedMenus: addedMenus, skippedMenus: skippedMenus,
+      addedCustom: addedCustom, skippedCustom: skippedCustom, addedOwned: addedOwned,
+      totalMenus: curMenus.length, totalCustom: curCustom.length
+    };
+  }
+
+  function backupDateLabel(dateKey) {
+    var p = String(dateKey || "").split("-");
+    if (p.length !== 3) return "";
+    return parseInt(p[1], 10) + "월 " + parseInt(p[2], 10) + "일";
+  }
+
+  function backupSummary(type, data) {
+    var t = backupTypeOf(type);
+    if (t === "meals") {
+      var list = mealNormalize(data);
+      if (!list.length) return "식사 기록 0끼";
+      var dates = list.map(function (e) { return e.date; }).sort();
+      var a = backupDateLabel(dates[0]), b = backupDateLabel(dates[dates.length - 1]);
+      return "식사 기록 " + list.length + "끼 (" + (a === b ? a : a + "~" + b) + ")";
+    }
+    if (t === "shopping") {
+      var d = data || {};
+      var s = shoppingBackupData(d.menus, d.custom, d.owned);
+      var entries = shoppingList(s.menus, s.custom);
+      if (!s.menus.length && !s.custom.length && !s.owned.length) return "장보기 목록 0개";
+      return "장보기 메뉴 " + s.menus.length + "개 · 재료 " + entries.length + "가지" +
+        (s.owned.length ? " · 보유 체크 " + shoppingOwnedCount(entries, s.owned) + "가지" : "");
+    }
+    return "";
+  }
+
   function nutritionText(rows, opts, url) {
     var list = (rows || []).slice(0, 15);
     if (!list.length) return "";
@@ -7214,6 +7560,17 @@
     savingsNextItem: savingsNextItem,
     savingText: savingText,
     mealsText: mealsText,
+    mealsBackupJson: mealsBackupJson,
+    mealsBackupImport: mealsBackupImport,
+    shoppingBackupJson: shoppingBackupJson,
+    shoppingBackupImport: shoppingBackupImport,
+    backupEncode: backupEncode,
+    backupDecode: backupDecode,
+    backupUrl: backupUrl,
+    backupParse: backupParse,
+    backupSummary: backupSummary,
+    BACKUP_LINK_MAX: BACKUP_LINK_MAX,
+    BACKUP_FILE_MAX: BACKUP_FILE_MAX,
     nutritionText: nutritionText,
     caffeineText: caffeineText,
     COUPANG_PARTNER_ID: COUPANG_PARTNER_ID,

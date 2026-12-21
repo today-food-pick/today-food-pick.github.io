@@ -186,7 +186,8 @@
     voteUrl: "",
     voteLinkText: "",
     voteEntry: null,
-    voteChoiceText: ""
+    voteChoiceText: "",
+    pendingBackup: null   /* 공유 링크(?backup=)로 받은 식사 기록·장보기 목록: { type, data } */
   };
 
   /* ---------- 작은 도우미 ---------- */
@@ -3473,6 +3474,7 @@
     if (copyBtn) copyBtn.disabled = !entries.length;
     var resetBtn = $("shop-reset-owned");
     if (resetBtn) resetBtn.disabled = !ownedN;
+    renderBackupBanner("shopping");
   }
 
   function shopMenuAdd(item, categoryId) {
@@ -3910,6 +3912,7 @@
     if (mealPrev) { html(mealPrev, mealText ? esc(mealText) : ""); show(mealPrev, !!mealText); }
     var mealCopyBtn = $("meal-copy");
     if (mealCopyBtn) mealCopyBtn.disabled = !mealText;
+    renderBackupBanner("meals");
   }
 
   function copyMeals() {
@@ -3921,6 +3924,243 @@
     copyToClipboard(text,
       "복사했어요. 단톡방에 붙여넣으면 끝.",
       "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+  }
+
+  /* ---------- 기록 백업 · 기기 옮기기 · 공유 링크 (내 식사 기록 · 장보기 체크리스트) ----------
+     식사 기록과 장보기 목록을 JSON 파일로 내보내고/불러오며, ?app=meals&backup=… 공유 링크로
+     다른 기기나 카톡에 옮깁니다. 불러오기는 기존 기록에 합치고, 공유 링크는 ‘불러오기’를 누를 때만 반영합니다. */
+  function backupStampNow() {
+    var d = new Date();
+    return d.getFullYear() + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + (d.getDate() < 10 ? "0" : "") + d.getDate();
+  }
+
+  function downloadTextFile(filename, text, mime) {
+    try {
+      var url = window.URL || window.webkitURL;
+      if (typeof Blob === "function" && url && typeof url.createObjectURL === "function") {
+        var blob = new Blob([text], { type: mime || "application/json" });
+        var href = url.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = href;
+        a.download = filename;
+        a.rel = "noopener";
+        if (document.body && document.body.appendChild) document.body.appendChild(a);
+        if (typeof a.click === "function") a.click();
+        if (document.body && document.body.removeChild) document.body.removeChild(a);
+        if (typeof window.setTimeout === "function") {
+          window.setTimeout(function () { try { url.revokeObjectURL(href); } catch (e) { /* 무시 */ } }, 1500);
+        }
+        return true;
+      }
+    } catch (e) { /* 아래 복사 대체 경로 */ }
+    return false;
+  }
+
+  function backupEmpty(kind) {
+    if (kind === "meals") return !state.meals.length;
+    return !state.shopMenus.length && !state.shopCustom.length && !state.shopOwned.length;
+  }
+
+  function backupDataNow(kind) {
+    if (kind === "meals") return state.meals;
+    return { menus: state.shopMenus, custom: state.shopCustom, owned: state.shopOwned };
+  }
+
+  function exportBackupJson(kind) {
+    var isMeals = kind === "meals";
+    if (backupEmpty(kind)) {
+      toast(isMeals ? "내보낼 식사 기록이 없어요. ‘🍚 오늘 먹음’이나 직접 기록으로 먼저 남겨 주세요"
+        : "내보낼 장보기 목록이 없어요. 먼저 메뉴나 재료를 담아 주세요");
+      return "";
+    }
+    var json = isMeals ? Core.mealsBackupJson(state.meals, new Date().toISOString())
+      : Core.shoppingBackupJson(backupDataNow("shopping"), new Date().toISOString());
+    var name = (isMeals ? "foodpick-meals-" : "foodpick-shopping-") + backupStampNow() + ".json";
+    if (downloadTextFile(name, json, "application/json")) {
+      toast(isMeals ? "식사 기록 " + state.meals.length + "끼를 JSON 파일로 내보냈어요"
+        : "장보기 목록 " + (state.shopMenus.length + state.shopCustom.length) + "개를 JSON 파일로 내보냈어요");
+    } else {
+      copyToClipboard(json, "파일 저장 대신 JSON을 복사했어요. 메모장에 붙여넣어 보관하세요",
+        "파일에 저장하지 못했어요. 이 브라우저에서 다시 시도해 주세요");
+    }
+    return json;
+  }
+
+  function shareBackupLink(kind, useShare) {
+    var isMeals = kind === "meals";
+    if (backupEmpty(kind)) {
+      toast(isMeals ? "공유할 식사 기록이 없어요. 먼저 기록을 남겨 주세요" : "공유할 장보기 목록이 없어요. 먼저 메뉴나 재료를 담아 주세요");
+      return "";
+    }
+    var url = Core.backupUrl(kind, backupDataNow(kind), SITE_URL);
+    if (!url) {
+      toast("기록이 너무 많아 링크 하나에 담기 어려워요. JSON 내보내기를 써 주세요");
+      return "";
+    }
+    var prev = $(isMeals ? "meal-link-preview" : "shop-link-preview");
+    if (prev) { html(prev, esc(url)); show(prev, true); }
+    if (useShare) {
+      var nav = window.navigator;
+      if (nav && typeof nav.share === "function") {
+        try {
+          var p = nav.share({
+            title: isMeals ? "푸드픽 내 식사 기록" : "푸드픽 장보기 체크리스트",
+            text: isMeals ? "푸드픽 식사 기록을 보냈어요. 링크를 열고 ‘불러오기’를 누르면 내 식사 달력에 합쳐져요."
+              : "푸드픽 장보기 체크리스트를 보냈어요. 링크를 열고 ‘불러오기’를 누르면 장보기 목록에 합쳐져요.",
+            url: url
+          });
+          if (p && typeof p.then === "function") p.then(function () {}, function () { /* 취소 */ });
+          return url;
+        } catch (e) { /* 아래 복사로 대체 */ }
+      }
+      copyToClipboard(url, "공유 기능이 없는 브라우저라 링크를 복사했어요. 카톡에 붙여넣어 보내세요",
+        "자동 복사가 안 됐어요. 아래 링크를 길게 눌러 복사해 주세요");
+      return url;
+    }
+    copyToClipboard(url, "공유 링크를 복사했어요. 받는 사람이 열고 ‘불러오기’를 누르면 기록이 합쳐져요",
+      "자동 복사가 안 됐어요. 아래 링크를 길게 눌러 복사해 주세요");
+    return url;
+  }
+
+  function renderBackupBanner(kind) {
+    var isMeals = kind === "meals";
+    var box = $(isMeals ? "meal-share-banner" : "shop-share-banner");
+    var text = $(isMeals ? "meal-share-text" : "shop-share-text");
+    var pending = state.pendingBackup;
+    var on = !!(pending && pending.type === kind);
+    if (box) show(box, on);
+    if (text) txt(text, on ? Core.backupSummary(kind, pending.data) + " — 불러오면 지금 기록에 합쳐져요." : "");
+  }
+
+  function clearBackupQuery() {
+    try {
+      if (window.location && typeof history !== "undefined" && history.replaceState) {
+        var q = Core.parseQuery(location.search || "");
+        if (q.backup) {
+          var params = [];
+          Object.keys(q).forEach(function (k) {
+            if (k === "backup") return;
+            params.push(encodeURIComponent(k) + "=" + encodeURIComponent(q[k]));
+          });
+          var url = (location.pathname || "/") + (params.length ? "?" + params.join("&") : "") + (location.hash || "");
+          history.replaceState(null, "", url);
+        }
+      }
+    } catch (e) { /* 주소 정리 실패는 무시 */ }
+  }
+
+  /* ?app=meals&backup=… 링크로 들어오면 자동으로 합치지 않고 ‘불러오기’ 안내만 띄웁니다. */
+  function applyBackupQuery(initialApp) {
+    var q = Core.parseQuery(window.location ? location.search : "");
+    if (!q.backup) return "";
+    var parsed = Core.backupDecode(q.backup);
+    if (!parsed) return "";
+    state.pendingBackup = { type: parsed.type, data: parsed.data };
+    if (!initialApp) state.appMode = validAppMode(parsed.type);
+    return parsed.type;
+  }
+
+  function applyMealsBackup(data) {
+    var res = Core.mealsBackupImport(state.meals, data);
+    state.meals = res.meals;
+    saveMeals();
+    renderMeals();
+    return res;
+  }
+
+  function applyShoppingBackup(data) {
+    var res = Core.shoppingBackupImport({ menus: state.shopMenus, custom: state.shopCustom, owned: state.shopOwned }, data);
+    state.shopMenus = res.menus;
+    state.shopCustom = res.custom;
+    state.shopOwned = res.owned;
+    saveShopping();
+    renderShopping();
+    return res;
+  }
+
+  function backupImportToast(type, res) {
+    if (type === "meals") {
+      if (res.added) toast("식사 기록 " + res.added + "끼를 불러왔어요" + (res.skipped ? " · 이미 있던 " + res.skipped + "끼는 건너뜀" : ""));
+      else toast("이미 있는 식사 기록이에요 (" + res.skipped + "끼)");
+      return;
+    }
+    var added = res.addedMenus + res.addedCustom;
+    var skipped = res.skippedMenus + res.skippedCustom;
+    if (added) toast("장보기 메뉴 " + res.addedMenus + "개 · 재료 " + res.addedCustom + "가지를 불러왔어요" + (skipped ? " · 이미 있던 " + skipped + "개는 건너뜀" : ""));
+    else toast("이미 장보기 목록에 있는 항목이에요 (" + skipped + "개)");
+  }
+
+  /* 파일 선택으로 받은 JSON — 종류(meals/shopping)를 보고 알맞은 탭에 합칩니다. */
+  function importBackupText(raw) {
+    var parsed = Core.backupParse(raw);
+    if (!parsed) {
+      toast("불러올 수 없는 내용이에요. 푸드픽에서 내보낸 JSON 파일인지 확인해 주세요");
+      return null;
+    }
+    if (parsed.type === "meals") {
+      var res = applyMealsBackup(parsed.data);
+      if (state.appMode !== "meals") setAppMode("meals"); else renderMeals();
+      backupImportToast("meals", res);
+      return res;
+    }
+    var res2 = applyShoppingBackup(parsed.data);
+    if (state.appMode !== "shopping") setAppMode("shopping"); else renderShopping();
+    backupImportToast("shopping", res2);
+    return res2;
+  }
+
+  function confirmBackupImport(kind) {
+    var pending = state.pendingBackup;
+    if (!pending || (kind && pending.type !== kind)) return null;
+    state.pendingBackup = null;
+    clearBackupQuery();
+    if (pending.type === "meals") {
+      var res = applyMealsBackup(pending.data);
+      state.appMode = validAppMode("meals");
+      renderAppMode();
+      renderMeals();
+      backupImportToast("meals", res);
+      return res;
+    }
+    var res2 = applyShoppingBackup(pending.data);
+    state.appMode = validAppMode("shopping");
+    renderAppMode();
+    renderShopping();
+    backupImportToast("shopping", res2);
+    return res2;
+  }
+
+  function cancelBackupImport(kind) {
+    var pending = state.pendingBackup;
+    if (!pending || (kind && pending.type !== kind)) return;
+    state.pendingBackup = null;
+    clearBackupQuery();
+    renderMeals();
+    renderShopping();
+    toast("공유받은 기록 불러오기를 취소했어요");
+  }
+
+  function openBackupPicker(inputId) {
+    var input = $(inputId);
+    if (input && typeof input.click === "function") input.click();
+  }
+
+  function readBackupFile(input) {
+    if (!input || !input.files || !input.files.length) return;
+    var file = input.files[0];
+    if (!file) return;
+    if (typeof FileReader !== "function") {
+      toast("이 브라우저에서는 파일 불러오기를 쓸 수 없어요");
+      input.value = "";
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      try { importBackupText(String(reader.result || "")); } catch (e) { /* 무시 */ }
+      input.value = "";
+    };
+    reader.onerror = function () { toast("파일을 읽지 못했어요. 다시 시도해 주세요"); input.value = ""; };
+    reader.readAsText(file);
   }
 
   function setMealMonth(delta) {
@@ -7721,6 +7961,30 @@
       copySavings();
     } else if (act === "meal-copy") {
       copyMeals();
+    } else if (act === "meal-export") {
+      exportBackupJson("meals");
+    } else if (act === "meal-import") {
+      openBackupPicker("meal-import-file");
+    } else if (act === "meal-link") {
+      shareBackupLink("meals", false);
+    } else if (act === "meal-share") {
+      shareBackupLink("meals", true);
+    } else if (act === "meal-share-apply") {
+      confirmBackupImport("meals");
+    } else if (act === "meal-share-cancel") {
+      cancelBackupImport("meals");
+    } else if (act === "shop-export") {
+      exportBackupJson("shopping");
+    } else if (act === "shop-import") {
+      openBackupPicker("shop-import-file");
+    } else if (act === "shop-link") {
+      shareBackupLink("shopping", false);
+    } else if (act === "shop-share") {
+      shareBackupLink("shopping", true);
+    } else if (act === "shop-share-apply") {
+      confirmBackupImport("shopping");
+    } else if (act === "shop-share-cancel") {
+      cancelBackupImport("shopping");
     } else if (act === "nut-copy") {
       copyNutrition();
     } else if (act === "cf-copy") {
@@ -8149,6 +8413,7 @@
     else if (act === "hm-input") setHmField(el.getAttribute("data-field"), el.value, el);
     else if (act === "hm-custom") setHmCustomName(el.value);
     else if (act === "meal-add-date") setMealAddDate(el.value);
+    else if (act === "meal-import-file" || act === "shop-import-file") readBackupFile(el);
     else if (act === "wo-input") setWoField(el.getAttribute("data-field"), el.value);
     else if (act === "sp-menu") setSpMenu(el.value);
     else if (act === "of-input") setOfField(el.getAttribute("data-field"), el.value);
@@ -8308,6 +8573,7 @@
     if ($("diet-activity")) $("diet-activity").value = state.diet.activity;
 
     var initialApp = applyAppQuery();
+    var backupActive = applyBackupQuery(initialApp);
     var settleActive = initialApp ? false : applySettleQuery();
     var voteActive = applyVoteQuery();
     var deepItem = (voteActive || initialApp) ? null : applyQuery();
@@ -8340,6 +8606,10 @@
     if (rwSel) rwSel.value = state.recentWindow;
 
     renderAll();
+
+    if (backupActive) {
+      toast("공유받은 " + (backupActive === "meals" ? "식사 기록" : "장보기 목록") + "이 있어요. ‘불러오기’를 누르면 지금 기록에 합쳐져요");
+    }
 
     if (settleActive) {
       var settleRes = computeSettle();
@@ -8399,6 +8669,11 @@
     dietBadgesMarkup: dietBadgesMarkup,
     recentExcludeIds: recentExcludeIds,
     recordEaten: recordEaten,
+    importBackupText: importBackupText,
+    confirmBackupImport: confirmBackupImport,
+    cancelBackupImport: cancelBackupImport,
+    exportBackupJson: exportBackupJson,
+    shareBackupLink: shareBackupLink,
     sitPoolNow: sitPoolNow,
     currentPool: currentPool,
     startRandom: startRandom,

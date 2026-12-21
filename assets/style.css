@@ -9715,3 +9715,90 @@ button { font: inherit; color: inherit; }
   .sp-factor__value { font-size: .8rem; }
   .of-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ============================================================
+   기록 백업 · 기기 옮기기 · 공유 링크 (backup-*) — 29차
+   ------------------------------------------------------------
+   · 내 식사 기록(meals)과 장보기 체크리스트(shopping)를 JSON 파일·공유 링크로 옮깁니다.
+   · 390px에서도 넘치지 않도록 고정 px 폭 없이 flex-wrap·min-width:0만 씁니다.
+   ============================================================ */
+.backup {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 16px 14px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.backup__title {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: .98rem;
+  font-weight: 850;
+  letter-spacing: -.01em;
+  word-break: keep-all;
+}
+.backup__note {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 700;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+.backup-share {
+  min-width: 0;
+  margin: 0 0 10px;
+  padding: 12px 12px 10px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+.backup-share[hidden] { display: none; }
+.backup-share__title {
+  margin: 0 0 4px;
+  color: var(--accent-dark);
+  font-size: .86rem;
+  font-weight: 850;
+  word-break: keep-all;
+}
+.backup-share__text {
+  margin: 0 0 8px;
+  color: var(--ink-2);
+  font-size: .8rem;
+  font-weight: 750;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.backup__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.backup__actions .btn { flex: 1 1 150px; min-width: 0; }
+.backup-preview {
+  margin: 10px 0 2px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .78rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.backup-preview[hidden] { display: none; }
+@media (max-width: 420px) {
+  .backup { padding: 14px 11px 12px; }
+  .backup__actions .btn { flex: 1 1 130px; }
+}
+
+/* 비교 표가 열이 많을 때: 글자를 조금 줄이고 가로 스크롤(.table-scroll) 안에서만 넘칩니다. */
+.guide-table--dense { min-width: 640px; font-size: .8rem; }
+.guide-table--dense th,
+.guide-table--dense td { padding: 8px 9px; }
+.guide-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

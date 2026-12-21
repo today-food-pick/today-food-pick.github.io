@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=46">
+<link rel="stylesheet" href="assets/style.css?v=47">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -127,6 +127,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "고른 재료는 이 화면에서만 쓰이고 저장되지 않습니다. 새로고침하면 선택이 비워지고, ‘선택 비우기’를 누르면 고른 재료와 필터가 한 번에 초기화돼요. 칼로리는 1인분 기준의 대략값이고 양념은 집에 있는 것으로 바꿔도 됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "냉장고에 달걀만 있을 때 뭐가 나오나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "달걀만 골라도 달걀과 겹치는 레시피 25가지가 나오고, 이 중 1개만 더하면 되는 메뉴가 7가지예요. 라면 달걀 한 그릇(50%·8분·550kcal), 달걀국(10분·180kcal), 계란찜(12분·170kcal), 계란말이(12분·260kcal)가 대표적이에요. 대파를 하나 더 고르면 달걀국·계란말이·계란찜 3가지가 바로 가능해지고, 라면까지 있으면 라면 달걀 한 그릇까지 4가지로 늘어나요."
           }
         }
       ]
@@ -314,6 +322,45 @@
       </div>
     </section>
 
+    <!-- ===================== 6. 자주 있는 재료 조합, 몇 가지가 바로 되나 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">자주 있는 재료 조합, 몇 가지가 바로 되나</h2>
+        <p>
+          냉장고에 흔히 같이 있는 재료 조합으로 계산기가 실제로 몇 가지를 찾아 주는지 정리했어요. ‘바로 가능’은 부족한 재료 0개, ‘1개만 더’는 1개만 있으면 되는 레시피 수예요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">냉장고 재료 조합별 레시피 후보 수와 바로 가능·1개만 더 메뉴</caption>
+            <thead>
+              <tr><th scope="col">가진 재료</th><th scope="col">후보</th><th scope="col">바로 가능</th><th scope="col">1개만 더</th><th scope="col">1~2개만 더</th><th scope="col">대표 메뉴</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">달걀 + 밥·햇반 + 김치</th><td>43가지</td><td>1</td><td>19</td><td>38</td><td>김치볶음밥(15분·520kcal)</td></tr>
+              <tr><th scope="row">라면 + 달걀 + 대파</th><td>45가지</td><td>4</td><td>13</td><td>34</td><td>라면 달걀 한 그릇(8분·550kcal), 달걀국(10분·180kcal), 계란말이(12분·260kcal), 계란찜(12분·170kcal)</td></tr>
+              <tr><th scope="row">스팸·햄 + 밥·햇반 + 달걀</th><td>39가지</td><td>2</td><td>14</td><td>32</td><td>스팸 달걀덮밥(12분·610kcal), 스팸 달걀볶음(10분·320kcal)</td></tr>
+              <tr><th scope="row">두부 + 김치 + 대파</th><td>36가지</td><td>1</td><td>15</td><td>32</td><td>김치찌개(25분·420kcal)</td></tr>
+              <tr><th scope="row">참치 캔 + 밥·햇반 + 김치</th><td>31가지</td><td>1</td><td>8</td><td>23</td><td>참치 김치 덮밥(10분·540kcal)</td></tr>
+              <tr><th scope="row">식빵 + 치즈 + 달걀</th><td>29가지</td><td>1</td><td>12</td><td>25</td><td>치즈토스트(8분·360kcal)</td></tr>
+              <tr><th scope="row">우유 + 식빵 + 달걀</th><td>30가지</td><td>1</td><td>10</td><td>26</td><td>프렌치토스트(12분·420kcal)</td></tr>
+              <tr><th scope="row">국수·소면 + 김치 + 고추장</th><td>24가지</td><td>1</td><td>3</td><td>20</td><td>김치 비빔국수(15분·470kcal)</td></tr>
+              <tr><th scope="row">양파 + 감자 + 달걀</th><td>35가지</td><td>0</td><td>13</td><td>30</td><td>1개만 더하면 토마토 달걀볶음·감자채볶음·감자 달걀볶음밥</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          표를 보면 재료 세 가지로도 후보가 24~45가지나 돼요. 중요한 건 ‘후보 수’보다 <strong>‘바로 가능’과 ‘1개만 더’의 수</strong>예요.
+          달걀·밥·김치가 있으면 바로 되는 건 김치볶음밥 하나뿐이지만, 여기에 양파 하나만 더하면 후보가 43가지에서 50가지로 늘고 1개만 더하면 되는 메뉴도 19가지에서 21가지로 늘어나요.
+          라면·달걀·대파가 있으면 바로 되는 메뉴가 4가지(라면 달걀 한 그릇, 달걀국, 계란말이, 계란찜)로 가장 많아요.
+        </p>
+        <p>
+          실전 조합 팁을 하나 더하면, 부족한 재료가 1개일 때 무엇을 더 살지 고민되면 카드의 ‘있으면 좋은 재료’를 보면 돼요.
+          두부·김치·대파만 있으면 김치찌개가 바로 되고, 여기에 참치 캔을 더하면 참치 김치찌개까지 바로 가능해져요.
+          김치가 시어졌으면 끓이거나 양념에 버무리는 쪽이 낫고, 남은 밥은 한 끼씩 소분해 냉동해 두면 볶음밥·덮밥 재료로 쓰기 좋아요.
+        </p>
+      </div>
+    </section>
+
     <div class="ad-slot ad-slot--banner" aria-label="광고 영역">
       <!-- AdSense Slot: 본문 하단 배너 (승인 후 ins 태그로 교체) -->
       <span class="ad-slot__label">AD</span>
@@ -346,6 +393,10 @@
         <details>
           <summary>고른 재료나 레시피는 저장되나요?</summary>
           <p class="faq-a">고른 재료는 이 화면에서만 쓰이고 저장되지 않습니다. 새로고침하면 선택이 비워지고, ‘선택 비우기’를 누르면 고른 재료와 필터가 한 번에 초기화돼요. 칼로리는 1인분 기준의 대략값이고 양념은 집에 있는 것으로 바꿔도 됩니다.</p>
+        </details>
+        <details>
+          <summary>냉장고에 달걀만 있을 때 뭐가 나오나요?</summary>
+          <p class="faq-a">달걀만 골라도 달걀과 겹치는 레시피 25가지가 나오고, 이 중 1개만 더하면 되는 메뉴가 7가지예요. 라면 달걀 한 그릇(50%·8분·550kcal), 달걀국(10분·180kcal), 계란찜(12분·170kcal), 계란말이(12분·260kcal)가 대표적이에요. 대파를 하나 더 고르면 달걀국·계란말이·계란찜 3가지가 바로 가능해지고, 라면까지 있으면 라면 달걀 한 그릇까지 4가지로 늘어나요.</p>
         </details>
       </div>
     </section>
@@ -471,8 +522,8 @@
 <script src="assets/solo-data.js?v=1"></script>
 <script src="assets/leftover-data.js?v=1"></script>
 <script src="assets/night-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=38"></script>
-<script src="assets/app.js?v=43"></script>
+<script src="assets/picker-core.js?v=39"></script>
+<script src="assets/app.js?v=44"></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=46">
+<link rel="stylesheet" href="assets/style.css?v=47">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -119,6 +119,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "‘단톡방 공유 문구 복사’로 주문 수량과 총액, 1인당 분담금을 그대로 보낼 수 있어요. ‘N빵 정산 도우미로 →’를 누르면 이 페이지의 총액과 인원이 채워진 정산 도우미(메인 앱)로 이동합니다. 정산 도우미에서는 1인 N빵·몰빵 1명 뽑기·사다리 당첨자·등수별 정산까지 계산해 단톡방 안내 문구를 복사할 수 있고, 인원은 최대 8명까지 나눠요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "4명이 치킨을 시키면 몇 마리가 딱 맞나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "잘 먹는 성인 2명과 보통 성인 2명(4명)을 환산하면 4.6명분이고, 치킨 한 마리를 2.3명분으로 나누면 2마리예요. 여기에 사이드 1개를 더해 50,000원, 1인당 12,500원이에요. 6명이면 3마리 + 사이드 1개로 73,000원(1인 12,167원)이고, 술·안주 위주 6명이면 사이드가 2개로 늘어 77,000원이 돼요. 단가를 배달 앱 가격으로 바꾸면 금액도 함께 바뀝니다."
           }
         }
       ]
@@ -320,6 +328,43 @@
       </div>
     </section>
 
+    <!-- ===================== 6. 4명·6명일 때 음식별 주문량과 금액 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">4명·6명일 때 음식별 주문량과 금액</h2>
+        <p>
+          같은 네 명이 모여도 치킨은 두 마리, 피자는 L 한 판, 떡볶이는 세 인분이면 충분해요. 아래 표는 기본 단가와
+          ‘보통 성인’(1.0명분) 기준으로 계산기를 그대로 돌린 값이에요. 잘 먹는 성인과 소식가가 섞여 있으면 계산기에서 인원을 바꿔 보세요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">음식 종류별 4명·6명 주문 수량과 예상 금액(식사 위주, 기본 단가 기준)</caption>
+            <thead>
+              <tr><th scope="col">음식 (1주문 기준)</th><th scope="col">4명 식사 위주</th><th scope="col">6명 식사 위주</th><th scope="col">1인당 (4명)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">치킨 (한 마리 2.3명분)</th><td>2마리 + 사이드 1개 · 50,000원</td><td>3마리 + 사이드 1개 · 73,000원</td><td>12,500원</td></tr>
+              <tr><th scope="row">피자 (L 1판 3.1명분)</th><td>L 1판 + 파스타·윙 1개 · 43,000원</td><td>L 2판 + 파스타·윙 1개 · 71,000원</td><td>10,750원</td></tr>
+              <tr><th scope="row">삼겹살·고기 (1인분 200g)</th><td>4.5인분(900g) + 세트 1개 · 78,000원</td><td>7인분(1,400g) + 세트 1개 · 118,000원</td><td>19,500원</td></tr>
+              <tr><th scope="row">모둠회·해산물 (1접시 3.2명분)</th><td>1접시 + 구이·조개탕 1개 · 55,000원</td><td>2접시 + 구이·조개탕 1개 · 90,000원</td><td>13,750원</td></tr>
+              <tr><th scope="row">족발·보쌈 (중 3.3명분)</th><td>중 1개 + 막국수 1개 · 43,000원</td><td>중 2개 + 막국수 1개 · 76,000원</td><td>10,750원</td></tr>
+              <tr><th scope="row">중식 (그릇 1.1명분)</th><td>4그릇 + 탕수육 1접시 · 56,000원</td><td>6그릇 + 탕수육 2접시 · 97,000원</td><td>14,000원</td></tr>
+              <tr><th scope="row">분식·떡볶이 (1인분 1.4명분)</th><td>3인분 + 튀김·순대 1인분 · 20,000원</td><td>5인분 + 튀김·순대 2인분 · 35,000원</td><td>5,000원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          표에서 눈여겨볼 건 <strong>‘인분’으로 세는 메뉴와 ‘개·마리’로 세는 메뉴의 차이</strong>예요. 고기·회는 4명에서 6명으로 늘면 거의 두 배가 되지만,
+          치킨·피자·족발은 한 단계만 올라가요. 술을 곁들이는 술·안주 위주 모임에서는 고기 1인분이 1.0명분에서 0.85명분으로 줄어 4명 기준 5.5인분(94,000원),
+          6명 기준 8인분(140,000원)처럼 한 단계 더 잡게 돼요. 반대로 치킨·피자는 4명일 때 수량이 그대로라 사이드만 늘어나요.
+        </p>
+        <p>
+          남는 메뉴를 다음 날로 돌려 쓰는 것도 주문량을 줄이는 방법이에요. 치킨은 남은 살을 발라 볶음밥·덮밥으로, 족발은 얇게 썰어 족발덮밥이나 무침으로,
+          탕수육은 다음 날 볶음밥에 넣으면 새로 시키지 않고 한 끼가 돼요. 배달 앱 가격이 표의 기본 단가와 다르면 ‘대표 메뉴 단가’를 먼저 고쳐 주세요.
+        </p>
+      </div>
+    </section>
+
     <div class="ad-slot ad-slot--banner" aria-label="광고 영역">
       <!-- AdSense Slot: 본문 하단 배너 (승인 후 ins 태그로 교체) -->
       <span class="ad-slot__label">AD</span>
@@ -348,6 +393,10 @@
         <details>
           <summary>계산한 금액으로 바로 N빵 정산할 수 있나요?</summary>
           <p class="faq-a">‘단톡방 공유 문구 복사’로 주문 수량과 총액, 1인당 분담금을 그대로 보낼 수 있어요. ‘N빵 정산 도우미로 →’를 누르면 이 페이지의 총액과 인원이 채워진 정산 도우미(메인 앱)로 이동합니다. 정산 도우미에서는 1인 N빵·몰빵 1명 뽑기·사다리 당첨자·등수별 정산까지 계산해 단톡방 안내 문구를 복사할 수 있고, 인원은 최대 8명까지 나눠요.</p>
+        </details>
+        <details>
+          <summary>4명이 치킨을 시키면 몇 마리가 딱 맞나요?</summary>
+          <p class="faq-a">잘 먹는 성인 2명과 보통 성인 2명(4명)을 환산하면 4.6명분이고, 치킨 한 마리를 2.3명분으로 나누면 2마리예요. 여기에 사이드 1개를 더해 50,000원, 1인당 12,500원이에요. 6명이면 3마리 + 사이드 1개로 73,000원(1인 12,167원)이고, 술·안주 위주 6명이면 사이드가 2개로 늘어 77,000원이 돼요. 단가를 배달 앱 가격으로 바꾸면 금액도 함께 바뀝니다.</p>
         </details>
       </div>
     </section>
@@ -473,8 +522,8 @@
 <script src="assets/solo-data.js?v=1"></script>
 <script src="assets/leftover-data.js?v=1"></script>
 <script src="assets/night-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=38"></script>
-<script src="assets/app.js?v=43"></script>
+<script src="assets/picker-core.js?v=39"></script>
+<script src="assets/app.js?v=44"></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
