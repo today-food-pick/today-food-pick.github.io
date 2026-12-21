@@ -7562,6 +7562,188 @@
     return lines.join("\n");
   }
 
+  /* ---------- 제철 식재료 · 오늘의 제철 메뉴 (seasonal 모드) ----------
+     월(1~12월)을 받으면 SEASONAL_DATA에서 그 달의 계절·수산물·채소·과일·
+     대표 제철 메뉴·장보기 포인트·보관 팁을 돌려줍니다. 월을 비우거나 범위를
+     벗어나면 오늘 날짜의 달로 맞춥니다. */
+  function seasonalData() { return (typeof window !== "undefined" && window.SEASONAL_DATA) || {}; }
+  function seasonalSeasonById(id) { return (seasonalData().seasons || {})[id] || null; }
+  function seasonalSeasons() {
+    var out = [];
+    ["spring", "summer", "autumn", "winter"].forEach(function (id) {
+      var s = seasonalSeasonById(id);
+      if (s) out.push(s);
+    });
+    return out;
+  }
+  function seasonalMonths() { return seasonalData().months || []; }
+  function seasonalNormalizeMonth(raw, now) {
+    var m = parseInt(String(raw == null ? "" : raw).replace(/[^0-9]/g, ""), 10);
+    if (!isFinite(m) || m < 1 || m > 12) {
+      var base = toDate(now) || new Date();
+      m = base.getMonth() + 1;
+    }
+    return m;
+  }
+  function seasonalMonth(month, now) {
+    var m = seasonalNormalizeMonth(month, now);
+    var list = seasonalMonths();
+    for (var i = 0; i < list.length; i++) if (list[i].month === m) return list[i];
+    return list[0] || null;
+  }
+  function seasonalSeasonOf(month, now) {
+    var info = seasonalMonth(month, now);
+    return info ? info.season : "winter";
+  }
+  function seasonalSeasonLabel(id) {
+    var s = seasonalSeasonById(id);
+    return s ? s.emoji + " " + s.label : "";
+  }
+  function seasonalItemNames(list) {
+    return (list || []).map(function (x) { return x.name; }).join(", ");
+  }
+  function seasonalText(info, url) {
+    if (!info) return "";
+    var s = seasonalSeasonById(info.season);
+    var lines = ["🍽️ 푸드픽 제철 식재료 — " + info.label + (s ? " (" + s.emoji + " " + s.label + ")" : "")];
+    lines.push("• 수산물: " + seasonalItemNames(info.seafood));
+    lines.push("• 채소: " + seasonalItemNames(info.veg));
+    lines.push("• 과일: " + seasonalItemNames(info.fruit));
+    lines.push("• 제철 메뉴: " + seasonalItemNames(info.dishes));
+    lines.push("• 장보기: " + info.shoppingTip);
+    lines.push("• 보관: " + info.storageTip);
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* ---------- 술 깨는 시간 · 혈중알코올농도 계산 (alcohol 모드) ----------
+     Widmark 어림값: BAC(%) = 알코올 g ÷ (체중 g × r) × 100 − 0.015 × 경과 시간.
+     r 남성 0.68 · 여성 0.55, 알코올 g = ml × 도수/100 × 0.789, kcal = g × 7.
+     0.03%(면허 정지)·0.08%(면허 취소) 기준까지 남은 시간도 함께 계산합니다. */
+  function alcoholData() { return (typeof window !== "undefined" && window.ALCOHOL_DATA) || {}; }
+  function alcoholDrinks() { return alcoholData().drinks || []; }
+  function alcoholDrinkById(id) {
+    var list = alcoholDrinks();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function alcoholLimits() { return alcoholData().limits || { weight: { min: 40, max: 150 }, hours: { min: 0, max: 24 }, count: { min: 0, max: 20 } }; }
+  function alcoholNum(raw) {
+    var s = String(raw == null ? "" : raw).replace(/,/g, "").trim();
+    if (!s) return NaN;
+    var n = parseFloat(s);
+    return isFinite(n) ? n : NaN;
+  }
+  function alcoholClampNum(n, lo, hi) {
+    if (n < lo) n = lo;
+    if (n > hi) n = hi;
+    return n;
+  }
+  function alcoholSexId(id) { return id === "female" ? "female" : "male"; }
+  function alcoholNormalize(opts) {
+    var o = opts || {}, data = alcoholData(), lim = alcoholLimits();
+    var def = data.defaults || { sex: "male", weight: 70, hours: 0 };
+    var sex = alcoholSexId(o.sex);
+    var weight = alcoholNum(o.weight);
+    if (isNaN(weight)) weight = def.weight;
+    weight = Math.round(alcoholClampNum(weight, lim.weight.min, lim.weight.max));
+    var hours = alcoholNum(o.hours);
+    if (isNaN(hours)) hours = def.hours;
+    hours = Math.round(alcoholClampNum(hours, lim.hours.min, lim.hours.max) * 10) / 10;
+    var drinks = {}, raw = (o.drinks && typeof o.drinks === "object") ? o.drinks : {};
+    alcoholDrinks().forEach(function (d) {
+      var c = parseInt(raw[d.id], 10);
+      if (!isFinite(c) || c < 0) c = 0;
+      c = Math.min(c, lim.count.max);
+      if (c > 0) drinks[d.id] = c;
+    });
+    return { sex: sex, weight: weight, hours: hours, drinks: drinks };
+  }
+  function alcoholClampField(field, raw, base) {
+    var cur = alcoholNormalize(base), lim = alcoholLimits();
+    if (field === "weight") {
+      var w = alcoholNum(raw);
+      if (!isNaN(w)) cur.weight = Math.round(alcoholClampNum(w, lim.weight.min, lim.weight.max));
+    } else if (field === "hours") {
+      var h = alcoholNum(raw);
+      if (!isNaN(h)) cur.hours = Math.round(alcoholClampNum(h, lim.hours.min, lim.hours.max) * 10) / 10;
+    }
+    return cur;
+  }
+  function alcoholDrinkGrams(d) {
+    var density = alcoholData().density || 0.789;
+    return d.ml * (d.abv / 100) * density;
+  }
+  function alcoholDurationText(hours) {
+    if (!(hours > 0)) return "0분";
+    var mins = Math.round(hours * 60);
+    if (mins < 1) return "1분 미만";
+    if (mins < 60) return mins + "분";
+    var h = Math.floor(mins / 60), m = mins % 60;
+    return h + "시간" + (m ? " " + m + "분" : "");
+  }
+  function alcoholCalc(opts) {
+    var n = alcoholNormalize(opts), data = alcoholData();
+    var density = data.density || 0.789, kpg = data.kcalPerGram || 7;
+    var rMap = data.r || { male: 0.68, female: 0.55 };
+    var r = rMap[n.sex] || 0.68, elim = data.elimPerHour || 0.015;
+    var rows = [], grams = 0, totalCount = 0;
+    alcoholDrinks().forEach(function (d) {
+      var c = n.drinks[d.id] || 0;
+      if (!c) return;
+      var g = alcoholDrinkGrams(d) * c;
+      grams += g; totalCount += c;
+      rows.push({ id: d.id, name: d.name, note: d.note, emoji: d.emoji, count: c, grams: g, kcal: g * kpg });
+    });
+    var peakBac = grams > 0 ? (grams / (n.weight * 1000 * r)) * 100 : 0;
+    var eliminated = Math.min(peakBac, n.hours * elim);
+    var bac = Math.max(0, peakBac - eliminated);
+    var stopLine = 0.03, revokeLine = 0.08;
+    var status;
+    if (totalCount === 0 || grams <= 0) status = "none";
+    else if (bac < stopLine) status = "under";
+    else if (bac < revokeLine) status = "stop";
+    else status = "revoke";
+    var st = (data.statuses || {})[status] || { label: status, tone: "ok" };
+    var timeToZero = bac > 0 ? bac / elim : 0;
+    var timeToStop = bac > stopLine ? (bac - stopLine) / elim : 0;
+    var timeToRevoke = bac > revokeLine ? (bac - revokeLine) / elim : 0;
+    var soju = alcoholDrinkById("soju-shot");
+    var sojuGrams = soju ? alcoholDrinkGrams(soju) : 6.71;
+    var gaugeMax = data.gaugeMax || 0.15;
+    var kcal = grams * kpg;
+    return {
+      sex: n.sex, sexLabel: n.sex === "female" ? "여성" : "남성", weight: n.weight, hours: n.hours, r: r,
+      drinks: rows, totalCount: totalCount,
+      grams: Math.round(grams * 10) / 10, kcal: Math.round(kcal),
+      peakBac: Math.round(peakBac * 1000) / 1000, eliminated: Math.round(eliminated * 1000) / 1000,
+      bac: Math.round(bac * 1000) / 1000, bacRaw: bac,
+      sojuShots: Math.round((grams / sojuGrams) * 10) / 10,
+      timeToZeroH: timeToZero, timeToStopH: timeToStop, timeToRevokeH: timeToRevoke,
+      timeToZeroText: alcoholDurationText(timeToZero), timeToStopText: alcoholDurationText(timeToStop),
+      timeToRevokeText: alcoholDurationText(timeToRevoke),
+      status: status, statusLabel: st.label, tone: st.tone, gaugePct: Math.max(0, Math.min(100, Math.round((bac / gaugeMax) * 1000) / 10))
+    };
+  }
+  function alcoholText(calc, url) {
+    if (!calc) return "";
+    var lines = ["🍶 푸드픽 술 깨는 시간 — " + calc.sexLabel + " " + calc.weight + "kg · 마신 지 " + calc.hours + "시간"];
+    if (!calc.drinks.length) {
+      lines.push("• 아직 마신 술이 없어요.");
+    } else {
+      lines.push("• 마신 술: " + calc.drinks.map(function (d) { return d.name + " ×" + d.count; }).join(" · "));
+      lines.push("• 섭취 알코올: " + calc.grams + "g (소주 " + calc.sojuShots + "잔 분량) · 약 " + comma(calc.kcal) + "kcal");
+      lines.push("• 예상 혈중알코올농도: " + calc.bac.toFixed(3) + "% — " + calc.statusLabel);
+      lines.push("• 0.00%까지: 약 " + calc.timeToZeroText + " · 0.03% 아래까지: " + (calc.bacRaw > 0.03 ? "약 " + calc.timeToStopText : "이미 아래"));
+      if (calc.bacRaw > 0.08) lines.push("• 0.08% 아래까지: 약 " + calc.timeToRevokeText);
+      lines.push("⚠️ Widmark 공식 어림값이에요. 술을 마셨다면 계산과 상관없이 운전하지 마세요.");
+    }
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   /* ---------- 모드별 맞춤 쿠팡 추천 ----------
      쿠팡 파트너스 설정(파트너 ID AF5533407 · 다이나믹 배너 위젯 1068092)은
      사이트 하단 배너와 같은 검증값만 그대로 씁니다. 지어낸 파트너스 단축링크는
@@ -7748,13 +7930,36 @@
       queries: ["유리 밀폐용기", "지퍼백", "냉장고 정리 바구니"] },
     monthbudget: { kicker: "월 식비 페이스", title: "장보기·집밥 준비",
       lead: "한 달 식비를 아낄 때 같이 찾는 것들.",
-      queries: ["햇반", "계란", "닭가슴살"] }
+      queries: ["햇반", "계란", "닭가슴살"] },
+    seasonal: {
+      base: { kicker: "제철 식재료", title: "이번 달 제철 장보기",
+        lead: "제철 재료를 장보고 보관할 때 같이 찾기 좋은 것들.",
+        queries: ["제철 과일", "제철 채소", "제철 수산물"] },
+      variants: {
+        winter: { kicker: "겨울 제철", title: "겨울 제철 장보기",
+          lead: "굴·과메기·딸기가 제맛인 겨울 장보기.",
+          queries: ["과메기", "굴", "딸기"] },
+        spring: { kicker: "봄 제철", title: "봄 제철 장보기",
+          lead: "냉이·도다리·주꾸미가 올라오는 봄 장보기.",
+          queries: ["냉이", "주꾸미", "도다리"] },
+        summer: { kicker: "여름 제철", title: "여름 제철 장보기",
+          lead: "민어·옥수수·복숭아가 제맛인 여름 장보기.",
+          queries: ["민어", "옥수수", "복숭아"] },
+        autumn: { kicker: "가을 제철", title: "가을 제철 장보기",
+          lead: "전어·꽃게·단감이 올라오는 가을 장보기.",
+          queries: ["전어", "꽃게", "단감"] }
+      }
+    },
+    alcohol: { kicker: "술 깨는 시간", title: "음주 후 수분·해장 준비",
+      lead: "다음 날을 위해 미리 챙겨 두기 좋은 것들.",
+      queries: ["숙취해소제", "이온음료", "즉석 해장국"] }
   };
 
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
-    "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget"];
+    "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
+    "seasonal", "alcohol"];
 
   function coupangRecoContextKey(mode, ctx) {
     var node = COUPANG_RECO_SETS[mode];
@@ -8436,6 +8641,26 @@
     monthBudgetMenuRecs: monthBudgetMenuRecs,
     monthBudgetCalendar: monthBudgetCalendar,
     monthBudgetText: monthBudgetText,
+    seasonalData: seasonalData,
+    seasonalSeasons: seasonalSeasons,
+    seasonalSeasonById: seasonalSeasonById,
+    seasonalMonths: seasonalMonths,
+    seasonalNormalizeMonth: seasonalNormalizeMonth,
+    seasonalMonth: seasonalMonth,
+    seasonalSeasonOf: seasonalSeasonOf,
+    seasonalSeasonLabel: seasonalSeasonLabel,
+    seasonalItemNames: seasonalItemNames,
+    seasonalText: seasonalText,
+    alcoholData: alcoholData,
+    alcoholDrinks: alcoholDrinks,
+    alcoholDrinkById: alcoholDrinkById,
+    alcoholLimits: alcoholLimits,
+    alcoholNormalize: alcoholNormalize,
+    alcoholClampField: alcoholClampField,
+    alcoholDrinkGrams: alcoholDrinkGrams,
+    alcoholDurationText: alcoholDurationText,
+    alcoholCalc: alcoholCalc,
+    alcoholText: alcoholText,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,

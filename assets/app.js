@@ -20,6 +20,7 @@
   var LS_MEALS = "menuPicker.meals.v1";
   var LS_EXPIRY = "menuPicker.expiry.v1";
   var LS_MONTHBUDGET = "menuPicker.monthbudget.v1";
+  var LS_SEASONAL = "menuPicker.seasonal.v1";
   var SS_LF_HANDOFF = "menuPicker.lfHandoff.v1";
   var MAX_HISTORY = 12;
   var MAX_FAVORITES = 60;
@@ -181,6 +182,10 @@
     mbRecs: null,
     mbText: "",
     mbExclude: [],          /* 다른 메뉴 보기에서 제외할 메뉴 id */
+    se: { month: "" },      /* 제철 식재료: month "" = 이번 달 */
+    seText: "",
+    al: { sex: "male", weight: 70, hours: 0, drinks: {} }, /* 술 깨는 시간: 성별·체중·경과 시간·음료 잔 수 */
+    alText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -7572,6 +7577,267 @@
     return true;
   }
 
+  /* ---------- 제철 식재료 · 오늘의 제철 메뉴 (seasonal 모드) ----------
+     월 칩(1~12월)을 고르면 SEASONAL_DATA에서 그 달의 수산물·채소·과일·
+     대표 제철 메뉴·장보기/보관 팁을 보여 줍니다. 고른 달은 menuPicker.seasonal.v1에 저장합니다. */
+  function seNow(now) {
+    return Core.seasonalMonth(state.se.month, now || new Date());
+  }
+  function seInfo(now) {
+    var base = now || new Date();
+    return Core.seasonalMonth(Core.seasonalNormalizeMonth(state.se.month, base), base);
+  }
+  function loadSeasonal() {
+    var raw = lsGet(LS_SEASONAL);
+    if (raw == null) return;
+    try {
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== "object") return;
+      var m = parseInt(o.month, 10);
+      if (isFinite(m) && m >= 1 && m <= 12) state.se.month = m;
+    } catch (e) { /* 저장값이 깨졌으면 이번 달 유지 */ }
+  }
+  function saveSeasonal() {
+    lsSet(LS_SEASONAL, JSON.stringify({ month: state.se.month }));
+  }
+  function seMonthChipsMarkup(cur) {
+    return Core.seasonalMonths().map(function (m) {
+      var on = m.month === cur;
+      var s = Core.seasonalSeasonById(m.season);
+      return '<button type="button" class="se-month se-month--' + esc(m.season) + (on ? " is-active" : "") + '"' +
+        ' data-act="se-month" data-value="' + m.month + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span class="se-month__num">' + m.month + '월</span>' +
+        '<span class="se-month__dot" aria-hidden="true">' + (s ? esc(s.emoji) : "") + '</span></button>';
+    }).join("");
+  }
+  function seGroupMarkup(cls, emoji, label, items) {
+    var rows = (items || []).map(function (it) {
+      return '<li class="se-item"><b class="se-item__name">' + esc(it.name) + '</b><span class="se-item__note">' + esc(it.note) + '</span></li>';
+    }).join("");
+    return '<section class="se-group se-group--' + cls + '" aria-label="' + esc(label) + '">' +
+      '<h4 class="se-group__title"><span aria-hidden="true">' + emoji + '</span> ' + esc(label) +
+      '<small class="se-group__n">' + (items || []).length + '가지</small></h4>' +
+      '<ul class="se-items">' + rows + '</ul></section>';
+  }
+  function seBodyMarkup(info) {
+    if (!info) return "";
+    var s = Core.seasonalSeasonById(info.season) || { label: "", emoji: "" };
+    return '<div class="se-head se-head--' + esc(info.season) + '">' +
+        '<span class="se-head__badge">' + esc((s.emoji || "") + " " + s.label + " 제철") + '</span>' +
+        '<b class="se-head__title">' + esc(info.month + "월 · " + info.headline) + '</b>' +
+      '</div>' +
+      '<div class="se-groups">' +
+        seGroupMarkup("sea", "🐟", "수산물", info.seafood) +
+        seGroupMarkup("veg", "🥬", "채소", info.veg) +
+        seGroupMarkup("fruit", "🍓", "과일", info.fruit) +
+        seGroupMarkup("dish", "🍽️", "제철 메뉴", info.dishes) +
+      '</div>' +
+      '<div class="se-tips">' +
+        '<div class="se-tip"><span class="se-tip__k">🛒 장보기 포인트</span><p>' + esc(info.shoppingTip) + '</p></div>' +
+        '<div class="se-tip"><span class="se-tip__k">🧊 보관 팁</span><p>' + esc(info.storageTip) + '</p></div>' +
+      '</div>';
+  }
+  function renderSeasonal() {
+    if (!$("seasonal-pane")) return null;
+    var info = seInfo(new Date());
+    if ($("se-months")) html($("se-months"), seMonthChipsMarkup(info ? info.month : seNow()));
+    if ($("se-body")) html($("se-body"), seBodyMarkup(info));
+    state.seText = Core.seasonalText(info, SITE_URL);
+    var prev = $("se-preview");
+    if (prev) { html(prev, esc(state.seText)); show(prev, true); }
+    syncCoupangReco();
+    return info;
+  }
+  function setSeMonth(month) {
+    var m = parseInt(month, 10);
+    if (!isFinite(m) || m < 1 || m > 12) return false;
+    if (state.se.month === m) return false;
+    state.se.month = m;
+    saveSeasonal();
+    renderSeasonal();
+    return true;
+  }
+  function copySeasonal() {
+    var text = state.seText || Core.seasonalText(seInfo(new Date()), SITE_URL);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "이번 달 제철 목록을 복사했어요. 장보기 메모에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+  function seToShop() {
+    var info = seInfo(new Date());
+    if (!info) return false;
+    var added = 0;
+    [].concat(info.seafood || [], info.veg || [], info.fruit || []).forEach(function (it) {
+      var label = Core.shoppingNormalizeCustom(it.name);
+      if (!label) return;
+      var exists = state.shopCustom.indexOf(label) > -1;
+      if (!exists) {
+        var entries = shopEntriesNow();
+        for (var i = 0; i < entries.length; i++) if (entries[i].label === label) exists = true;
+      }
+      if (exists) return;
+      state.shopCustom.push(label);
+      added += 1;
+    });
+    if (!added) { toast("이달 제철 재료가 이미 장보기 목록에 있어요"); return false; }
+    saveShopping();
+    renderShopping();
+    setAppMode("shopping");
+    revealAppSwitch();
+    toast(info.label + " 제철 재료 " + added + "가지를 장보기 목록에 담았어요");
+    return true;
+  }
+
+  /* ---------- 술 깨는 시간 · 혈중알코올농도 계산 (alcohol 모드) ----------
+     성별·체중·경과 시간·마신 술 잔 수를 Core.alcoholCalc(Widmark 어림값)로 계산해
+     예상 혈중알코올농도·0.00%까지 남은 시간·면허 기준까지 남은 시간·알코올 칼로리를 보여 줍니다. */
+  function alNow() {
+    return Core.alcoholCalc({ sex: state.al.sex, weight: state.al.weight, hours: state.al.hours, drinks: state.al.drinks });
+  }
+  function alSexChipsMarkup() {
+    return (Core.alcoholData().sexes || []).map(function (s) {
+      var on = state.al.sex === s.id;
+      return '<button type="button" class="al-chip' + (on ? " is-active" : "") + '" data-act="al-sex" data-value="' + esc(s.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span aria-hidden="true">' + esc(s.emoji) + '</span> ' + esc(s.label) + '</button>';
+    }).join("");
+  }
+  function alHourChipsMarkup() {
+    var chips = Core.alcoholData().hourChips || [0, 1, 2, 3, 5, 8];
+    return chips.map(function (h) {
+      var on = Number(state.al.hours) === h;
+      return '<button type="button" class="al-chip' + (on ? " is-active" : "") + '" data-act="al-hours" data-value="' + h + '" aria-pressed="' + (on ? "true" : "false") + '">' + (h === 0 ? "지금 막" : h + "시간") + '</button>';
+    }).join("");
+  }
+  function alDrinksMarkup(calc) {
+    return Core.alcoholDrinks().map(function (d) {
+      var c = state.al.drinks[d.id] || 0;
+      var row = null;
+      for (var i = 0; i < (calc.drinks || []).length; i++) if (calc.drinks[i].id === d.id) row = calc.drinks[i];
+      return '<div class="al-drink' + (c ? " is-on" : "") + '" data-drink="' + esc(d.id) + '">' +
+        '<span class="al-drink__emoji" aria-hidden="true">' + esc(d.emoji) + '</span>' +
+        '<span class="al-drink__body"><b class="al-drink__name">' + esc(d.name) + '</b>' +
+          '<small class="al-drink__note">' + esc(d.note) + (row ? " · " + esc(row.grams.toFixed(1)) + "g · " + esc(Core.comma(Math.round(row.kcal))) + "kcal" : "") + '</small></span>' +
+        '<span class="al-drink__ctrl">' +
+          '<button type="button" class="al-step" data-act="al-drink-minus" data-id="' + esc(d.id) + '" aria-label="' + esc(d.name) + ' 한 잔 빼기"' + (c ? "" : " disabled") + '>−</button>' +
+          '<b class="al-drink__count" aria-live="polite">' + c + '</b>' +
+          '<button type="button" class="al-step" data-act="al-drink-plus" data-id="' + esc(d.id) + '" aria-label="' + esc(d.name) + ' 한 잔 더하기">+</button>' +
+        '</span></div>';
+    }).join("");
+  }
+  function alSummaryMarkup(calc) {
+    var tone = calc.tone || "ok";
+    var headline, sub;
+    if (calc.status === "none") {
+      headline = "아직 마신 술이 없어요";
+      sub = "아래에서 마신 술을 눌러 잔 수를 올리면 예상 혈중알코올농도와 깨는 시간을 계산해요.";
+    } else if (calc.status === "under") {
+      headline = "0.03% 미만이지만 운전은 안 돼요";
+      sub = "예상 0.00%까지 약 " + calc.timeToZeroText + " · 술을 마셨다면 계산과 상관없이 운전하지 마세요.";
+    } else if (calc.status === "stop") {
+      headline = "면허 정지 기준을 넘었어요";
+      sub = "0.03% 아래까지 약 " + calc.timeToStopText + " · 0.00%까지 약 " + calc.timeToZeroText;
+    } else {
+      headline = "면허 취소 기준을 넘었어요";
+      sub = "0.08% 아래까지 약 " + calc.timeToRevokeText + " · 0.00%까지 약 " + calc.timeToZeroText;
+    }
+    var gmax = Core.alcoholData().gaugeMax || 0.15;
+    var stopPct = Math.min(100, Math.round((0.03 / gmax) * 1000) / 10);
+    var revokePct = Math.min(100, Math.round((0.08 / gmax) * 1000) / 10);
+    return '<div class="al-verdict al-verdict--' + esc(tone) + '">' +
+        '<span class="al-verdict__kicker">' + esc(calc.sexLabel + " " + calc.weight + "kg · 마신 지 " + calc.hours + "시간") + '</span>' +
+        '<b class="al-verdict__bac">' + esc(calc.bac.toFixed(3)) + '<small>%</small></b>' +
+        '<span class="al-verdict__badge">' + esc(calc.statusLabel) + '</span>' +
+        '<b class="al-verdict__headline">' + esc(headline) + '</b>' +
+        '<p class="al-verdict__sub">' + esc(sub) + '</p>' +
+      '</div>' +
+      '<div class="al-gauge" aria-hidden="true">' +
+        '<div class="al-gauge__bar"><span class="al-gauge__fill al-gauge__fill--' + esc(tone) + '" style="width:' + calc.gaugePct + '%"></span>' +
+          '<span class="al-gauge__mark" style="left:' + stopPct + '%"><small>0.03</small></span>' +
+          '<span class="al-gauge__mark" style="left:' + revokePct + '%"><small>0.08</small></span></div>' +
+        '<p class="al-gauge__meta">예상 혈중알코올농도 막대 (0~0.15%) · 0.03% 면허 정지 · 0.08% 면허 취소 기준</p>' +
+      '</div>' +
+      '<div class="al-metrics">' +
+        '<div class="al-metric"><span class="al-metric__label">0.00%까지</span><p class="al-metric__value">' + esc(calc.status === "none" ? "0분" : calc.timeToZeroText) + '</p><span class="al-metric__hint">시간당 0.015%p씩 분해된다고 본 어림값</span></div>' +
+        '<div class="al-metric"><span class="al-metric__label">0.03% 아래까지</span><p class="al-metric__value">' + esc(calc.bacRaw > 0.03 ? calc.timeToStopText : "이미 아래") + '</p><span class="al-metric__hint">면허 정지 기준 0.03%</span></div>' +
+        '<div class="al-metric"><span class="al-metric__label">섭취 알코올</span><p class="al-metric__value">' + esc(calc.grams) + '<small>g</small></p><span class="al-metric__hint">소주 ' + esc(calc.sojuShots) + '잔 분량</span></div>' +
+        '<div class="al-metric"><span class="al-metric__label">알코올 칼로리</span><p class="al-metric__value">' + esc(Core.comma(calc.kcal)) + '<small>kcal</small></p><span class="al-metric__hint">알코올 1g = 7kcal 기준</span></div>' +
+      '</div>';
+  }
+  function alTipsMarkup() {
+    var tips = Core.alcoholData().tips || [];
+    return tips.map(function (t) {
+      return '<li class="al-tip"><span class="al-tip__emoji" aria-hidden="true">' + esc(t.emoji) + '</span><span><b>' + esc(t.title) + '</b> ' + esc(t.text) + '</span></li>';
+    }).join("");
+  }
+  function renderAlcohol() {
+    if (!$("alcohol-pane")) return null;
+    var calc = alNow();
+    if ($("al-sex")) html($("al-sex"), alSexChipsMarkup());
+    if ($("al-hours")) html($("al-hours"), alHourChipsMarkup());
+    var wEl = $("al-weight");
+    if (wEl && String(wEl.value) !== String(state.al.weight)) {
+      if (typeof document === "undefined" || document.activeElement !== wEl) wEl.value = state.al.weight;
+    }
+    if ($("al-drinks")) html($("al-drinks"), alDrinksMarkup(calc));
+    txt($("al-total"), calc.totalCount + "잔 · " + calc.grams + "g");
+    if ($("al-summary")) html($("al-summary"), alSummaryMarkup(calc));
+    if ($("al-tips")) html($("al-tips"), alTipsMarkup());
+    state.alText = Core.alcoholText(calc, SITE_URL);
+    var prev = $("al-preview");
+    if (prev) { html(prev, esc(state.alText)); show(prev, true); }
+    syncCoupangReco();
+    return calc;
+  }
+  function setAlSex(sex) {
+    sex = sex === "female" ? "female" : "male";
+    if (state.al.sex === sex) return false;
+    state.al.sex = sex;
+    renderAlcohol();
+    return true;
+  }
+  function setAlHours(raw) {
+    var h = Core.alcoholClampField("hours", raw, state.al).hours;
+    if (state.al.hours === h) return false;
+    state.al.hours = h;
+    renderAlcohol();
+    return true;
+  }
+  function setAlWeight(raw) {
+    var w = Core.alcoholClampField("weight", raw, state.al).weight;
+    if (state.al.weight === w) return false;
+    state.al.weight = w;
+    renderAlcohol();
+    return true;
+  }
+  function changeAlDrink(id, delta) {
+    if (!Core.alcoholDrinkById(id)) return false;
+    var cur = state.al.drinks[id] || 0;
+    var next = cur + (delta > 0 ? 1 : -1);
+    var max = Core.alcoholLimits().count.max;
+    if (next < 0) next = 0;
+    if (next > max) next = max;
+    if (next === cur) return false;
+    if (next === 0) delete state.al.drinks[id]; else state.al.drinks[id] = next;
+    renderAlcohol();
+    return true;
+  }
+  function resetAlcohol() {
+    state.al = { sex: "male", weight: 70, hours: 0, drinks: {} };
+    renderAlcohol();
+    toast("음주 기록을 비웠어요");
+    return true;
+  }
+  function copyAlcohol() {
+    var text = state.alText || Core.alcoholText(alNow(), SITE_URL);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "술 깨는 시간 계산을 복사했어요. 단톡방이나 메모에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+  function alToAnju() { setAppMode("anju"); revealAppSwitch(); return true; }
+  function alToNight() { setAppMode("night"); revealAppSwitch(); return true; }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -7606,6 +7872,8 @@
     var isCoupon = state.appMode === "coupon";
     var isExpiry = state.appMode === "expiry";
     var isMonthbudget = state.appMode === "monthbudget";
+    var isSeasonal = state.appMode === "seasonal";
+    var isAlcohol = state.appMode === "alcohol";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -7636,6 +7904,8 @@
     show($("coupon-pane"), isCoupon);
     show($("expiry-pane"), isExpiry);
     show($("monthbudget-pane"), isMonthbudget);
+    show($("seasonal-pane"), isSeasonal);
+    show($("alcohol-pane"), isAlcohol);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -7669,6 +7939,8 @@
       { el: $("app-switch-coupon"), on: isCoupon },
       { el: $("app-switch-expiry"), on: isExpiry },
       { el: $("app-switch-monthbudget"), on: isMonthbudget },
+      { el: $("app-switch-seasonal"), on: isSeasonal },
+      { el: $("app-switch-alcohol"), on: isAlcohol },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -7698,7 +7970,9 @@
       { el: $("quick-weekplan"), on: isWeekplan },
       { el: $("quick-coupon"), on: isCoupon },
       { el: $("quick-expiry"), on: isExpiry },
-      { el: $("quick-monthbudget"), on: isMonthbudget }
+      { el: $("quick-monthbudget"), on: isMonthbudget },
+      { el: $("quick-seasonal"), on: isSeasonal },
+      { el: $("quick-alcohol"), on: isAlcohol }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -7738,7 +8012,8 @@
     cvs: "cvs-pane", party: "party-pane", homevs: "homevs-pane", safe: "safe-pane",
     mealprep: "mealprep-pane", caffeine: "caffeine-pane", workout: "workout-pane", solo: "solo-pane",
     leftover: "leftover-pane", night: "night-pane", spike: "spike-pane", office: "office-pane",
-    weekplan: "weekplan-pane", coupon: "coupon-pane", expiry: "expiry-pane", monthbudget: "monthbudget-pane"
+    weekplan: "weekplan-pane", coupon: "coupon-pane", expiry: "expiry-pane", monthbudget: "monthbudget-pane",
+    seasonal: "seasonal-pane", alcohol: "alcohol-pane"
   };
 
   function validAppMode(mode) {
@@ -7779,7 +8054,9 @@
     weekplan: function () { return !!state.wpPlan; },
     coupon: function () { return true; },
     expiry: function () { return (state.exItems || []).length > 0; },
-    monthbudget: function () { return true; }
+    monthbudget: function () { return true; },
+    seasonal: function () { return true; },
+    alcohol: function () { return true; }
   };
 
   function coupangRecoContext(mode) {
@@ -7792,6 +8069,7 @@
     }
     if (mode === "situation") return { situation: state.sit && state.sit.id };
     if (mode === "night") return { situation: state.ng && state.ng.situation };
+    if (mode === "seasonal") return { situation: Core.seasonalSeasonOf(state.se.month) };
     return {};
   }
 
@@ -7941,6 +8219,10 @@
       renderExpiry();
     } else if (state.appMode === "monthbudget") {
       renderMonthBudget();
+    } else if (state.appMode === "seasonal") {
+      renderSeasonal();
+    } else if (state.appMode === "alcohol") {
+      renderAlcohol();
     }
   }
 
@@ -8932,6 +9214,8 @@
     renderCoupon();
     renderExpiry();
     renderMonthBudget();
+    renderSeasonal();
+    renderAlcohol();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -9424,6 +9708,28 @@
       moreMonthBudget();
     } else if (act === "mb-copy") {
       copyMonthBudget();
+    } else if (act === "se-month") {
+      setSeMonth(el.getAttribute("data-value"));
+    } else if (act === "se-copy") {
+      copySeasonal();
+    } else if (act === "se-shop") {
+      seToShop();
+    } else if (act === "al-sex") {
+      setAlSex(el.getAttribute("data-value"));
+    } else if (act === "al-hours") {
+      setAlHours(el.getAttribute("data-value"));
+    } else if (act === "al-drink-plus") {
+      changeAlDrink(el.getAttribute("data-id"), 1);
+    } else if (act === "al-drink-minus") {
+      changeAlDrink(el.getAttribute("data-id"), -1);
+    } else if (act === "al-reset") {
+      resetAlcohol();
+    } else if (act === "al-copy") {
+      copyAlcohol();
+    } else if (act === "al-to-anju") {
+      alToAnju();
+    } else if (act === "al-to-night") {
+      alToNight();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -9537,6 +9843,7 @@
     else if (act === "ex-custom-input") setExCustomField(el.getAttribute("data-field"), el.value);
     else if (act === "ex-backup-input") state.exBackupText = el.value;
     else if (act === "mb-input") { if (!setMbField(el.getAttribute("data-field"), el.value)) renderMonthBudget(); }
+    else if (act === "al-weight") { if (!setAlWeight(el.value)) renderAlcohol(); }
     syncCoupangReco();
   }
 
@@ -9569,6 +9876,7 @@
     else if (act === "ex-bought") setExpiryBought(event.target.getAttribute("data-id"), event.target.value);
     else if (act === "ex-backup-input") state.exBackupText = event.target.value;
     else if (act === "mb-input") setMbField(event.target.getAttribute("data-field"), event.target.value);
+    else if (act === "al-weight") setAlWeight(event.target.value);
     syncCoupangReco();
   }
 
@@ -9702,6 +10010,7 @@
     loadMeals();
     loadExpiry();
     loadMonthBudget();
+    loadSeasonal();
     ["age", "height", "weight"].forEach(function (k) {
       var input = $("diet-" + k);
       if (input) input.value = state.diet[k];
@@ -10132,6 +10441,30 @@
     mbFromMeals: mbFromMeals,
     copyMonthBudget: copyMonthBudget,
     moreMonthBudget: moreMonthBudget,
+    seNow: seNow,
+    seInfo: seInfo,
+    loadSeasonal: loadSeasonal,
+    seMonthChipsMarkup: seMonthChipsMarkup,
+    seBodyMarkup: seBodyMarkup,
+    renderSeasonal: renderSeasonal,
+    setSeMonth: setSeMonth,
+    copySeasonal: copySeasonal,
+    seToShop: seToShop,
+    alNow: alNow,
+    alSexChipsMarkup: alSexChipsMarkup,
+    alHourChipsMarkup: alHourChipsMarkup,
+    alDrinksMarkup: alDrinksMarkup,
+    alSummaryMarkup: alSummaryMarkup,
+    alTipsMarkup: alTipsMarkup,
+    renderAlcohol: renderAlcohol,
+    setAlSex: setAlSex,
+    setAlHours: setAlHours,
+    setAlWeight: setAlWeight,
+    changeAlDrink: changeAlDrink,
+    resetAlcohol: resetAlcohol,
+    copyAlcohol: copyAlcohol,
+    alToAnju: alToAnju,
+    alToNight: alToNight,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,

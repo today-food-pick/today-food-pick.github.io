@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=49">
+<link rel="stylesheet" href="assets/style.css?v=50">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -526,6 +526,22 @@
             "@type": "Answer",
             "text": "‘월 식비 페이스’ 탭에서 월 식비 목표(35만·45만·60만 원 또는 직접 입력), 이번 달 며칠째(비우면 오늘 날짜), 오늘까지 쓴 식비를 넣으면 일평균 지출(쓴 식비 ÷ 며칠째)과 월말 예상 총식비(일평균 × 이번 달 전체 일수), 목표와 비교한 여유·초과액을 계산해요. 남은 날 하루 권장 한도는 (목표 − 쓴 식비) ÷ 남은 날(오늘 포함)이고, 하루 한도의 60%를 한 끼 기준으로 잡아 가격 범위 중간값이 그 안에 드는 점심·야식 메뉴를 273종에서 최대 4개 추천합니다. ‘이번 달 식사 기록 불러오기’는 식사 기록 달력의 이번 달 기록을 메뉴 가격 범위 중간값으로 합산해 ‘오늘까지 쓴 식비’에 채워요. 목표·쓴 식비·며칠째는 이 브라우저에 저장되고, ‘카톡·클립보드 복사’로 요약을 옮길 수 있습니다."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "제철 식재료는 어떻게 고르나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘제철 식재료’ 탭에서 1~12월 중 한 달을 누르면 그 달의 제철 수산물·채소·과일과 대표 제철 메뉴, 장보기 포인트·보관 팁을 보여 줍니다. 처음 열면 오늘 날짜의 달이 선택되고, 고른 달은 이 브라우저(localStorage)에 저장돼요. 제철 시기는 산지·날씨·수온에 따라 해마다 조금씩 달라지는 대략값이고, ‘12~2월’ 같은 표기는 맛이 가장 좋은 때를 뜻해요. ‘이달 제철 재료 장보기 담기’를 누르면 그 달 수산물·채소·과일 이름이 장보기 체크리스트의 직접 재료로 들어가요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "술 깨는 시간·혈중알코올농도는 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘술 깨는 시간’ 탭에서 성별(남성·여성), 체중(40~150kg), 마신 지 지난 시간(0~24시간)을 고르고 소주·맥주·와인·막걸리·하이볼·위스키 등 마신 술의 잔 수를 올리면 Widmark 공식 어림값으로 예상 혈중알코올농도를 계산합니다. 알코올량(g) = 음료량(ml) × 도수(%) ÷ 100 × 0.789이고, 혈중알코올농도(%) = 알코올량 ÷ (체중(g) × 분포용적 r) × 100 − 0.015 × 경과 시간이며, r은 남성 0.68·여성 0.55입니다. 시간당 0.015%p씩 분해된다고 보고 0.00%까지·0.03%(면허 정지) 아래까지·0.08%(면허 취소) 아래까지 남은 시간과 알코올 칼로리(1g = 7kcal)를 함께 보여 줘요. 체질·음주 속도·안주·복용 중인 약에 따라 크게 달라지는 어림값이니, 술을 마셨다면 계산 결과와 상관없이 운전하지 마세요."
+          }
         }
       ]
     }
@@ -631,6 +647,8 @@
           <button type="button" class="quick-chip" id="quick-coupon" data-act="quick-mode" data-app="coupon" aria-pressed="false">배달 쿠폰</button>
           <button type="button" class="quick-chip" id="quick-expiry" data-act="quick-mode" data-app="expiry" aria-pressed="false">소비기한 관리</button>
           <button type="button" class="quick-chip" id="quick-monthbudget" data-act="quick-mode" data-app="monthbudget" aria-pressed="false">월 식비 페이스</button>
+          <button type="button" class="quick-chip" id="quick-seasonal" data-act="quick-mode" data-app="seasonal" aria-pressed="false">제철 식재료</button>
+          <button type="button" class="quick-chip" id="quick-alcohol" data-act="quick-mode" data-app="alcohol" aria-pressed="false">술 깨는 시간</button>
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
@@ -806,6 +824,10 @@
                 aria-selected="false" data-act="app-mode" data-app="expiry">소비기한 관리</button>
         <button type="button" class="app-switch__btn" id="app-switch-monthbudget" role="tab"
                 aria-selected="false" data-act="app-mode" data-app="monthbudget">월 식비 페이스</button>
+        <button type="button" class="app-switch__btn" id="app-switch-seasonal" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="seasonal">제철 식재료</button>
+        <button type="button" class="app-switch__btn" id="app-switch-alcohol" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="alcohol">술 깨는 시간</button>
       </div>
 
       <!-- 식단 제한·알레르기 필터 (메뉴 뽑기·주간 식단·상황별 추천·칼로리 사전에 공통 적용) -->
@@ -2337,6 +2359,78 @@
         <p class="mb-foot">월말 예상 = 오늘까지 쓴 식비 ÷ 며칠째 × 이번 달 전체 일수, 하루 권장 한도 = 남은 예산 ÷ 남은 날(오늘 포함)이에요. 식사 기록 합산은 273종 메뉴의 가격 범위 중간값으로 추정한 금액이라 실제 결제액과 다를 수 있어요. 목표·쓴 식비·며칠째는 이 브라우저에 저장됩니다.</p>
       </div>
 
+      <!-- 제철 식재료 · 오늘의 제철 메뉴 (서른한 번째 모드) -->
+      <div class="seasonal-pane" id="seasonal-pane" hidden>
+        <p class="brand-pane__lead">월을 누르면 그 달의 <strong>제철 수산물·채소·과일</strong>과 <strong>대표 제철 메뉴</strong>, 장보기 포인트와 보관 팁을 한 번에 보여 드려요. 장보기 전에 이번 달 목록만 훑어도 실패가 줄어요.</p>
+
+        <section class="se-setup" aria-labelledby="se-setup-title">
+          <h3 class="se-setup__title" id="se-setup-title">몇 월 제철을 볼까요?</h3>
+          <div class="se-months" id="se-months" role="group" aria-label="월 선택 (1~12월)"><!-- 월 칩은 app.js가 그립니다 --></div>
+          <p class="se-opt__hint" id="se-months-note">처음 열면 오늘 날짜의 달을 보여 줘요. 다른 달을 누르면 그 달 제철로 바뀌고, 고른 달은 이 브라우저에 저장돼요.</p>
+        </section>
+
+        <section class="se-result" aria-labelledby="se-result-title">
+          <h3 class="se-setup__title" id="se-result-title">이번 달 제철 한눈에</h3>
+          <div class="se-body" id="se-body" role="status" aria-live="polite"><!-- 제철 목록은 app.js가 그립니다 --></div>
+          <pre class="se-preview" id="se-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="se-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="se-copy" data-act="se-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="se-shop" data-act="se-shop">🛒 이달 제철 재료 장보기 담기</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-seasonal" data-creco="seasonal" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="se-foot">제철 시기는 산지·날씨·수온에 따라 해마다 조금씩 달라지는 대략값이에요. ‘12~2월’ 같은 시기는 맛이 가장 좋은 때를 뜻하고 가격·품질을 보장하지는 않아요. ‘장보기 담기’는 이달 수산물·채소·과일 이름을 장보기 체크리스트의 직접 재료로 넣어요.</p>
+      </div>
+
+      <!-- 술 깨는 시간 · 혈중알코올농도 계산 (서른두 번째 모드) -->
+      <div class="alcohol-pane" id="alcohol-pane" hidden>
+        <p class="brand-pane__lead">마신 술을 누르고 성별·체중·지난 시간을 넣으면 <strong>예상 혈중알코올농도</strong>와 <strong>0.00%까지 남은 시간</strong>, <strong>알코올 칼로리</strong>를 계산해요. 계산 결과와 상관없이 술을 마신 뒤에는 운전하면 안 돼요.</p>
+
+        <section class="al-setup" aria-labelledby="al-setup-title">
+          <h3 class="al-setup__title" id="al-setup-title">내 조건</h3>
+          <div class="al-grid">
+            <div class="al-opt">
+              <span class="al-opt__label" id="al-sex-label">성별</span>
+              <div class="al-chips" id="al-sex" role="group" aria-labelledby="al-sex-label"><!-- 성별 칩은 app.js가 그립니다 --></div>
+            </div>
+            <label class="al-opt al-opt--field" for="al-weight"><span class="al-opt__label">체중 <small>(kg)</small></span>
+              <input class="al-input" id="al-weight" type="number" inputmode="numeric" min="40" max="150" step="1" value="70" data-act="al-weight" aria-label="체중 (kg)" enterkeyhint="done">
+            </label>
+          </div>
+          <div class="al-opt">
+            <span class="al-opt__label" id="al-hours-label">마신 지 얼마나 지났나요?</span>
+            <div class="al-chips" id="al-hours" role="group" aria-labelledby="al-hours-label"><!-- 경과 시간 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="al-opt__hint">체중은 40~150kg, 경과 시간은 0~24시간(0.1시간 단위)으로 맞춰요. 합계 알코올을 한 번에 마신 것으로 보고 경과 시간만큼 분해량을 뺀 어림값이에요.</p>
+        </section>
+
+        <section class="al-drinks-wrap" aria-labelledby="al-drinks-title">
+          <div class="al-drinks-head">
+            <h3 class="al-setup__title" id="al-drinks-title">마신 술 <span class="al-total" id="al-total">0잔</span></h3>
+            <button type="button" class="btn btn--ghost btn--sm" id="al-reset" data-act="al-reset">🔄 비우기</button>
+          </div>
+          <div class="al-drinks" id="al-drinks" role="group" aria-label="음료별 잔 수"><!-- 음료 목록은 app.js가 그립니다 --></div>
+        </section>
+
+        <section class="al-result" aria-labelledby="al-result-title">
+          <h3 class="al-setup__title" id="al-result-title">예상 혈중알코올농도와 깨는 시간</h3>
+          <div class="al-summary" id="al-summary" role="status" aria-live="polite"><!-- 결과는 app.js가 그립니다 --></div>
+          <pre class="al-preview" id="al-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="al-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="al-copy" data-act="al-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="al-to-anju" data-act="al-to-anju">🍻 안주 궁합 보기</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="al-to-night" data-act="al-to-night">🥣 해장 메뉴 보기</button>
+          </div>
+        </section>
+
+        <section class="al-tips-wrap" aria-labelledby="al-tips-title">
+          <h3 class="al-setup__title" id="al-tips-title">음주 후 안전·해장 수칙</h3>
+          <ul class="al-tips" id="al-tips"><!-- 수칙은 app.js가 그립니다 --></ul>
+        </section>
+        <div class="creco" id="creco-alcohol" data-creco="alcohol" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="al-foot">계산은 Widmark 공식(남성 0.68·여성 0.55, 시간당 0.015%p 분해)을 쓴 어림값이에요. 체질·음주 속도·안주·복용 중인 약에 따라 실제 혈중알코올농도는 크게 달라지고 의학적·법적 판단의 근거가 될 수 없어요. 술을 마셨다면 계산과 상관없이 운전하지 마세요. 입력값은 이 브라우저에 저장되지 않습니다.</p>
+      </div>
+
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
         <!-- AdSense Slot: 기록 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
         <span class="ad-slot__label">AD</span>
@@ -2958,6 +3052,14 @@
           <summary>월 식비 페이스 체크는 어떻게 계산하나요?</summary>
           <p class="faq-a">‘월 식비 페이스’ 탭에서 월 식비 목표(35만·45만·60만 원 또는 직접 입력), 이번 달 며칠째(비우면 오늘 날짜), 오늘까지 쓴 식비를 넣으면 일평균 지출(쓴 식비 ÷ 며칠째)과 월말 예상 총식비(일평균 × 이번 달 전체 일수), 목표와 비교한 여유·초과액을 계산해요. 남은 날 하루 권장 한도는 (목표 − 쓴 식비) ÷ 남은 날(오늘 포함)이고, 하루 한도의 60%를 한 끼 기준으로 잡아 가격 범위 중간값이 그 안에 드는 점심·야식 메뉴를 273종에서 최대 4개 추천합니다. ‘이번 달 식사 기록 불러오기’는 식사 기록 달력의 이번 달 기록을 메뉴 가격 범위 중간값으로 합산해 ‘오늘까지 쓴 식비’에 채워요. 목표·쓴 식비·며칠째는 이 브라우저에 저장되고, ‘카톡·클립보드 복사’로 요약을 옮길 수 있습니다.</p>
         </details>
+        <details>
+          <summary>제철 식재료는 어떻게 고르나요?</summary>
+          <p class="faq-a">‘제철 식재료’ 탭에서 1~12월 중 한 달을 누르면 그 달의 제철 수산물·채소·과일과 대표 제철 메뉴, 장보기 포인트·보관 팁을 보여 줍니다. 처음 열면 오늘 날짜의 달이 선택되고, 고른 달은 이 브라우저(localStorage)에 저장돼요. 제철 시기는 산지·날씨·수온에 따라 해마다 조금씩 달라지는 대략값이고, ‘12~2월’ 같은 표기는 맛이 가장 좋은 때를 뜻해요. ‘이달 제철 재료 장보기 담기’를 누르면 그 달 수산물·채소·과일 이름이 장보기 체크리스트의 직접 재료로 들어가요.</p>
+        </details>
+        <details>
+          <summary>술 깨는 시간·혈중알코올농도는 어떻게 계산하나요?</summary>
+          <p class="faq-a">‘술 깨는 시간’ 탭에서 성별(남성·여성), 체중(40~150kg), 마신 지 지난 시간(0~24시간)을 고르고 소주·맥주·와인·막걸리·하이볼·위스키 등 마신 술의 잔 수를 올리면 Widmark 공식 어림값으로 예상 혈중알코올농도를 계산합니다. 알코올량(g) = 음료량(ml) × 도수(%) ÷ 100 × 0.789이고, 혈중알코올농도(%) = 알코올량 ÷ (체중(g) × 분포용적 r) × 100 − 0.015 × 경과 시간이며, r은 남성 0.68·여성 0.55입니다. 시간당 0.015%p씩 분해된다고 보고 0.00%까지·0.03%(면허 정지) 아래까지·0.08%(면허 취소) 아래까지 남은 시간과 알코올 칼로리(1g = 7kcal)를 함께 보여 줘요. 체질·음주 속도·안주·복용 중인 약에 따라 크게 달라지는 어림값이니, 술을 마셨다면 계산 결과와 상관없이 운전하지 마세요.</p>
+        </details>
       </div>
     </section>
 
@@ -3044,8 +3146,10 @@
 <script src="assets/leftover-data.js?v=1"></script>
 <script src="assets/night-data.js?v=1"></script>
 <script src="assets/expiry-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=41"></script>
-<script src="assets/app.js?v=47"></script>
+<script src="assets/seasonal-data.js?v=1"></script>
+<script src="assets/alcohol-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=42"></script>
+<script src="assets/app.js?v=48"></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
