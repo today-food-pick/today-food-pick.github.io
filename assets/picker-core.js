@@ -6958,6 +6958,610 @@
     return lines.join("\n");
   }
 
+  /* ---------- 냉장고 소비기한 · 장보기 주기 알림기 (expiry 모드) ----------
+     EXPIRY_DATA의 자주 사는 재료 30종(냉장·냉동·실온 권장 소비기한·장보기 주기)을
+     쓰고, 구매일과 보관 방법으로 권장 소비기한(D-day)과 남은 일수(초록 여유 /
+     노랑 곧 만료 / 빨강 오늘·지남), 다음 장보기 D-day를 계산합니다. 등록해 둔 재료
+     중 소비기한이 지나지 않은(dday >= 0) 재료의 냉장고 파먹기(LEFTOVER_DATA)
+     재료 id를 모아, 지금 바로 만들 수 있는 레시피를 곧 만료 순으로 추천합니다. */
+  var EXPIRY_SOON_DAYS = 3;
+  var EXPIRY_MAX_ITEMS = 80;
+  var EXPIRY_BACKUP_VERSION = 1;
+
+  function expiryData() {
+    return global.EXPIRY_DATA || { categories: [], storages: [], items: [] };
+  }
+  function expiryItems() { return expiryData().items || []; }
+  function expiryCategories() { return expiryData().categories || []; }
+  function expiryStorages() { return expiryData().storages || []; }
+  function expiryItemById(id) {
+    var list = expiryItems();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function expiryStorageById(id) {
+    var list = expiryStorages();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function expiryStorageLabel(id) {
+    var s = expiryStorageById(id);
+    return s ? s.label : "";
+  }
+  function expiryCategoriesView() {
+    return expiryCategories().map(function (c) {
+      return { id: c.id, label: c.label, emoji: c.emoji || "", items: expiryItems().filter(function (it) { return it.cat === c.id; }) };
+    });
+  }
+
+  /* 날짜는 "YYYY-MM-DD" 현지 날짜 키로 다루고, 날짜 차이는 UTC 일수로 계산합니다. */
+  function expiryYmdValid(s) {
+    if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    var y = parseInt(s.slice(0, 4), 10), m = parseInt(s.slice(5, 7), 10), d = parseInt(s.slice(8, 10), 10);
+    var dt = new Date(Date.UTC(y, m - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+  }
+  function expiryDateKey(now) {
+    var d = toDate(now) || new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function expiryYmdNumber(s) {
+    if (!expiryYmdValid(s)) return NaN;
+    var y = parseInt(s.slice(0, 4), 10), m = parseInt(s.slice(5, 7), 10), d = parseInt(s.slice(8, 10), 10);
+    return Math.floor(Date.UTC(y, m - 1, d) / DAY);
+  }
+  function expiryDiffDays(from, to) {
+    var a = expiryYmdNumber(from), b = expiryYmdNumber(to);
+    if (isNaN(a) || isNaN(b)) return NaN;
+    return b - a;
+  }
+  function expiryAddDays(s, n) {
+    var num = expiryYmdNumber(s);
+    if (isNaN(num)) return "";
+    var d = new Date((num + (n || 0)) * DAY);
+    return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate());
+  }
+  function expiryMonthDay(s) {
+    if (!expiryYmdValid(s)) return "";
+    return parseInt(s.slice(5, 7), 10) + "월 " + parseInt(s.slice(8, 10), 10) + "일";
+  }
+
+  /* 보관 방법이 없거나 그 방법이 권장되지 않으면 기본 보관 방법 → 있는 첫 방법 순으로 고릅니다. */
+  function expiryNormalizeStorage(days, def, storage) {
+    var d = days || {};
+    if (storage && d[storage] != null) return storage;
+    if (def && d[def] != null) return def;
+    var order = ["fridge", "freeze", "room"];
+    for (var i = 0; i < order.length; i++) if (d[order[i]] != null) return order[i];
+    return "fridge";
+  }
+
+  /* 저장값·입력값을 정리합니다. 프리셋 id는 EXPIRY_DATA에서 다시 채우고, 직접 추가는 이름·일수를 지킵니다. */
+  function expiryNormalizeItem(raw, now) {
+    if (!raw) return null;
+    var today = expiryDateKey(now);
+    if (typeof raw === "string") raw = { id: raw };
+    var preset = expiryItemById(raw.id);
+    if (preset) {
+      var bought = expiryYmdValid(raw.bought) ? raw.bought : today;
+      return {
+        id: preset.id, label: preset.label, emoji: preset.emoji || "🥫", cat: preset.cat, lf: preset.lf || "",
+        cycle: preset.cycle, days: preset.days, def: preset.def, tip: preset.tip || "", custom: false,
+        bought: bought, storage: expiryNormalizeStorage(preset.days, preset.def, raw.storage)
+      };
+    }
+    if (!raw.custom && !raw.name) return null;
+    var name = String(raw.name == null ? "" : raw.name).trim().slice(0, 20);
+    if (!name) return null;
+    var st = (raw.storage === "freeze" || raw.storage === "room") ? raw.storage : "fridge";
+    var daysObj = (raw.days && typeof raw.days === "object") ? raw.days : null;
+    var n = daysObj ? parseInt(daysObj[st], 10) : parseInt(raw.days, 10);
+    if (!isFinite(n)) n = 7;
+    if (n < 1) n = 1;
+    if (n > 365) n = 365;
+    var days = { fridge: null, freeze: null, room: null };
+    days[st] = n;
+    var cyc = parseInt(raw.cycle, 10);
+    if (!isFinite(cyc) || cyc < 1) cyc = Math.min(n, 30);
+    if (cyc > 365) cyc = 365;
+    return {
+      id: String(raw.id || "").trim().slice(0, 40), custom: true, name: name, label: name,
+      emoji: raw.emoji || "🧺", cat: "custom", lf: "", cycle: cyc,
+      days: days, def: st, tip: "",
+      bought: expiryYmdValid(raw.bought) ? raw.bought : today, storage: st
+    };
+  }
+
+  function expiryNormalize(list, now) {
+    var out = [], seen = {};
+    (Array.isArray(list) ? list : []).forEach(function (raw) {
+      var it = expiryNormalizeItem(raw, now);
+      if (!it) return;
+      var key = it.id || ("custom:" + it.name + "|" + it.bought);
+      if (seen[key]) return;
+      seen[key] = 1;
+      out.push(it);
+    });
+    return out.slice(0, EXPIRY_MAX_ITEMS);
+  }
+
+  function expiryStatusKey(dday) {
+    if (dday <= 0) return "red";
+    if (dday <= EXPIRY_SOON_DAYS) return "yellow";
+    return "green";
+  }
+  function expiryStatusLabel(dday) {
+    if (dday < 0) return "지남";
+    if (dday === 0) return "오늘까지";
+    if (dday <= EXPIRY_SOON_DAYS) return "곧 만료";
+    return "여유";
+  }
+  function expiryDDayLabel(dday) {
+    if (dday > 0) return "D-" + dday;
+    if (dday === 0) return "D-DAY";
+    return "D+" + Math.abs(dday);
+  }
+
+  /* 목록 전체 계산: 재료마다 소비기한(D-day)·상태·다음 장보기 D-day를 붙이고
+     빨강(오늘·지남) → 노랑(곧 만료) → 초록(여유) → 기한 임박 순으로 줄 세웁니다. */
+  function expiryCalc(list, now) {
+    var today = expiryDateKey(now);
+    var items = expiryNormalize(list, now);
+    var rows = [];
+    items.forEach(function (it) {
+      var stDays = it.days && it.days[it.storage] != null ? it.days[it.storage] : 0;
+      var useBy = expiryAddDays(it.bought, stDays);
+      var dday = expiryDiffDays(today, useBy);
+      var elapsed = expiryDiffDays(it.bought, today);
+      if (!(elapsed >= 0)) elapsed = 0;
+      var daysLeftForShop = (it.cycle || 0) - elapsed;
+      var status = expiryStatusKey(dday);
+      rows.push({
+        id: it.id, label: it.label, name: it.label, emoji: it.emoji, cat: it.cat, lf: it.lf,
+        custom: !!it.custom, days: it.days, def: it.def, tip: it.tip, cycle: it.cycle,
+        bought: it.bought, storage: it.storage, storageLabel: expiryStorageLabel(it.storage), storageDays: stDays,
+        useBy: useBy, useByLabel: expiryMonthDay(useBy), dday: dday, status: status,
+        statusLabel: expiryStatusLabel(dday), ddayLabel: expiryDDayLabel(dday),
+        nextShopDday: daysLeftForShop, shopLabel: daysLeftForShop > 0 ? "D-" + daysLeftForShop : (daysLeftForShop === 0 ? "D-DAY" : "D+" + Math.abs(daysLeftForShop)),
+        shopDue: daysLeftForShop <= 1
+      });
+    });
+    var order = { red: 0, yellow: 1, green: 2 };
+    rows.sort(function (a, b) {
+      if (order[a.status] !== order[b.status]) return order[a.status] - order[b.status];
+      if (a.dday !== b.dday) return a.dday - b.dday;
+      return a.label < b.label ? -1 : (a.label > b.label ? 1 : 0);
+    });
+    var counts = { total: rows.length, red: 0, yellow: 0, green: 0 };
+    rows.forEach(function (r) { counts[r.status] += 1; });
+    var expiring = rows.filter(function (r) { return r.dday <= EXPIRY_SOON_DAYS; });
+    var shopping = rows.filter(function (r) { return r.shopDue; });
+    var inv = [], seenLf = {};
+    rows.forEach(function (r) {
+      if (r.lf && r.dday >= 0 && !seenLf[r.lf]) { seenLf[r.lf] = 1; inv.push(r.lf); }
+    });
+    return {
+      today: today, todayLabel: expiryMonthDay(today), rows: rows, counts: counts,
+      expiring: expiring, shopping: shopping, inventoryLeftoverIds: inv
+    };
+  }
+
+  /* 등록 재료(소비기한 지나지 않은 것)를 냉장고 파먹기 레시피와 매칭합니다.
+     바로 가능(needs 전부 있음)을 곧 만료되는 재료를 쓰는 순 → 남은 기한 짧은 순 →
+     조리시간 순으로, 1개만 더 있으면 되는 메뉴도 함께 돌려줍니다. */
+  function expiryRecs(calc) {
+    var c = calc || { inventoryLeftoverIds: [], rows: [] };
+    var selected = c.inventoryLeftoverIds || [];
+    var rowByLf = {};
+    (c.rows || []).forEach(function (r) {
+      if (!r.lf) return;
+      if (!rowByLf[r.lf] || r.dday < rowByLf[r.lf].dday) rowByLf[r.lf] = r;
+    });
+    function slim(r) {
+      return { id: r.id, label: r.label, emoji: r.emoji, dday: r.dday, status: r.status, statusLabel: r.statusLabel, ddayLabel: r.ddayLabel, lf: r.lf };
+    }
+    var ready = [], almost = [];
+    if (selected.length) {
+      leftoverRecipes().forEach(function (recipe) {
+        var m = leftoverMatch(recipe, selected);
+        if (!m.matched.length) return;
+        var used = m.matched.map(function (id) { return rowByLf[id]; }).filter(function (x) { return !!x; });
+        var urgent = used.filter(function (r) { return r.dday <= EXPIRY_SOON_DAYS; });
+        var minDday = used.length ? Math.min.apply(null, used.map(function (r) { return r.dday; })) : 9999;
+        var row = { recipe: recipe, match: m, used: used.map(slim), urgent: urgent.map(slim), minDday: minDday };
+        if (m.missing.length === 0) ready.push(row);
+        else if (m.missing.length === 1) almost.push(row);
+      });
+    }
+    ready.sort(function (a, b) {
+      if (b.urgent.length !== a.urgent.length) return b.urgent.length - a.urgent.length;
+      if (a.minDday !== b.minDday) return a.minDday - b.minDday;
+      if (b.used.length !== a.used.length) return b.used.length - a.used.length;
+      if (a.recipe.time !== b.recipe.time) return a.recipe.time - b.recipe.time;
+      return a.recipe.name < b.recipe.name ? -1 : (a.recipe.name > b.recipe.name ? 1 : 0);
+    });
+    almost.sort(function (a, b) {
+      if (b.urgent.length !== a.urgent.length) return b.urgent.length - a.urgent.length;
+      if (b.match.matched.length !== a.match.matched.length) return b.match.matched.length - a.match.matched.length;
+      if (a.recipe.time !== b.recipe.time) return a.recipe.time - b.recipe.time;
+      return a.recipe.name < b.recipe.name ? -1 : (a.recipe.name > b.recipe.name ? 1 : 0);
+    });
+    return {
+      selectedIds: selected, readyCount: ready.length, almostCount: almost.length,
+      ready: ready.slice(0, 6), almost: almost.slice(0, 3)
+    };
+  }
+
+  function expiryText(calc, recs, url) {
+    var c = calc || { rows: [], counts: { total: 0, red: 0, yellow: 0, green: 0 }, expiring: [], shopping: [] };
+    var lines = ["🧊 푸드픽 소비기한·장보기 알림 — " + (c.todayLabel || "")];
+    if (!c.rows.length) {
+      lines.push("등록한 재료가 아직 없어요. 자주 사는 재료를 눌러 구매일과 보관 방법을 골라 보세요.");
+      lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+      return lines.join("\n");
+    }
+    lines.push("재료 " + c.counts.total + "개 · 여유 " + c.counts.green + " · 곧 만료 " + c.counts.yellow + " · 오늘·지남 " + c.counts.red);
+    lines.push("");
+    c.rows.forEach(function (r) {
+      lines.push("• " + (r.emoji ? r.emoji + " " : "") + r.label + " — " + r.ddayLabel + " (" + r.useByLabel + "까지 · " + r.storageLabel + " " + r.storageDays + "일)");
+      lines.push("   다음 장보기: " + r.shopLabel + (r.shopDue ? " · 장보기 시기" : ""));
+    });
+    if (c.expiring.length) {
+      lines.push("");
+      lines.push("⚠ 먼저 먹을 재료: " + c.expiring.map(function (r) { return r.label + "(" + r.ddayLabel + ")"; }).join(", "));
+    }
+    if (c.shopping.length) {
+      lines.push("🛒 장보기 시기: " + c.shopping.map(function (r) { return r.label + "(" + r.shopLabel + ")"; }).join(", "));
+    }
+    var rc = recs || expiryRecs(c);
+    if (rc.ready.length) {
+      lines.push("");
+      lines.push("🍳 지금 바로 만들 수 있는 메뉴 " + rc.readyCount + "가지");
+      rc.ready.forEach(function (row) {
+        lines.push("— " + row.recipe.name + " (" + row.recipe.time + "분 · 약 " + comma(row.recipe.kcal) + "kcal)" +
+          (row.urgent.length ? " · 먼저 쓸 재료: " + row.urgent.map(function (x) { return x.label; }).join(", ") : ""));
+      });
+    } else if (rc.almost.length) {
+      lines.push("");
+      lines.push("🍳 1개만 더 있으면 되는 메뉴: " + rc.almost.map(function (row) { return row.recipe.name; }).join(", "));
+    }
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* 목록 변경(추가·보관 변경·구매일 변경·빼기)은 원본을 건드리지 않고 새 배열을 돌려줍니다. */
+  function expiryAddItem(list, raw, now) {
+    var cur = expiryNormalize(list, now);
+    var today = expiryDateKey(now);
+    var item = raw || {};
+    var preset = expiryItemById(item.id);
+    if (preset) {
+      var rec = expiryNormalizeItem({ id: preset.id, bought: item.bought || today, storage: item.storage || preset.def }, now);
+      cur = cur.filter(function (x) { return x.id !== preset.id; });
+      cur.unshift(rec);
+      return cur.slice(0, EXPIRY_MAX_ITEMS);
+    }
+    var name = String(item.name == null ? "" : item.name).trim().slice(0, 20);
+    if (!name) return cur;
+    var st = (item.storage === "freeze" || item.storage === "room") ? item.storage : "fridge";
+    var days = parseInt(item.days, 10);
+    if (!isFinite(days)) days = 7;
+    days = Math.max(1, Math.min(365, days));
+    var maxNo = 0;
+    cur.forEach(function (x) {
+      var m = /^custom-(\d+)$/.exec(x.id || "");
+      if (m) maxNo = Math.max(maxNo, parseInt(m[1], 10));
+    });
+    var daysObj = { fridge: null, freeze: null, room: null };
+    daysObj[st] = days;
+    var custom = expiryNormalizeItem({
+      id: "custom-" + (maxNo + 1), custom: true, name: name, emoji: "🧺", storage: st, days: daysObj,
+      cycle: Math.min(days, 30), bought: expiryYmdValid(item.bought) ? item.bought : today
+    }, now);
+    cur.push(custom);
+    return cur.slice(0, EXPIRY_MAX_ITEMS);
+  }
+
+  function expiryRemoveItem(list, id, now) {
+    return expiryNormalize(list, now).filter(function (x) { return x.id !== id; });
+  }
+
+  function expirySetStorage(list, id, storage, now) {
+    var cur = expiryNormalize(list, now);
+    if (!expiryStorageById(storage)) return cur;
+    return cur.map(function (x) {
+      if (x.id !== id) return x;
+      if (!x.days || x.days[storage] == null) return x;
+      var next = {};
+      Object.keys(x).forEach(function (k) { next[k] = x[k]; });
+      next.storage = storage;
+      return next;
+    });
+  }
+
+  function expirySetBought(list, id, ymd, now) {
+    var cur = expiryNormalize(list, now);
+    if (!expiryYmdValid(ymd)) return cur;
+    return cur.map(function (x) {
+      if (x.id !== id) return x;
+      var next = {};
+      Object.keys(x).forEach(function (k) { next[k] = x[k]; });
+      next.bought = ymd;
+      return next;
+    });
+  }
+
+  function expiryResetBought(list, id, now) {
+    return expirySetBought(list, id, expiryDateKey(now), now);
+  }
+
+  /* 백업 JSON — 내보내기·붙여넣기 불러오기용. 프리셋은 id와 구매일·보관만, 직접 추가는 이름·일수까지 담습니다. */
+  function expiryBackupJson(list, nowIso) {
+    var items = expiryNormalize(list, nowIso ? toDate(nowIso) || new Date() : new Date()).map(function (x) {
+      if (x.custom) {
+        var d = x.days && x.days[x.storage] != null ? x.days[x.storage] : 7;
+        return { custom: true, id: x.id, name: x.name, bought: x.bought, storage: x.storage, days: d };
+      }
+      return { id: x.id, bought: x.bought, storage: x.storage };
+    });
+    return JSON.stringify({ app: "foodpick", type: "expiry", version: EXPIRY_BACKUP_VERSION, exportedAt: nowIso || new Date().toISOString(), items: items });
+  }
+
+  function expiryBackupParse(raw) {
+    if (raw == null) return null;
+    var data;
+    if (typeof raw === "string") {
+      var s = raw.trim();
+      if (!s) return null;
+      try { data = JSON.parse(s); } catch (e) { return null; }
+    } else data = raw;
+    var arr = Array.isArray(data) ? data : (data && data.type === "expiry" && Array.isArray(data.items) ? data.items : (data && Array.isArray(data.items) ? data.items : null));
+    if (!arr) return null;
+    var items = expiryNormalize(arr, new Date());
+    if (!items.length) return null;
+    return items;
+  }
+
+  function expiryBackupImport(current, incoming, now) {
+    var cur = expiryNormalize(current, now);
+    var inc = expiryNormalize(incoming, now);
+    var seen = {};
+    cur.forEach(function (x) { seen[x.id || ("custom:" + x.name)] = 1; });
+    var added = 0, skipped = 0;
+    inc.forEach(function (x) {
+      var key = x.id || ("custom:" + x.name);
+      if (seen[key]) { skipped += 1; return; }
+      seen[key] = 1;
+      cur.push(x);
+      added += 1;
+    });
+    cur = cur.slice(0, EXPIRY_MAX_ITEMS);
+    return { items: cur, added: added, skipped: skipped, total: cur.length };
+  }
+
+  /* ---------- 1인 가구 월 식비 예산 캘린더 · 페이스 체크 (monthbudget 모드) ----------
+     월 식비 목표·이번 달 며칠째·오늘까지 쓴 식비(또는 meals 식사 기록의
+     이번 달 메뉴 가격 중간값 합산)를 받아, 일평균 지출 페이스·월말 예상
+     총식비(예산 대비 여유/초과)·남은 날 하루 권장 한도·남은 예산 안의 추천 메뉴
+     (MENU_DATA 273종 중 점심·저녁 메뉴)를 계산합니다. */
+  var MONTHBUDGET_BUDGETS = [
+    { id: "350000", label: "35만 원", value: 350000 },
+    { id: "450000", label: "45만 원", value: 450000 },
+    { id: "600000", label: "60만 원", value: 600000 }
+  ];
+  var MONTHBUDGET_LIMITS = {
+    budget: { min: 100000, max: 3000000 },
+    spent: { min: 0, max: 5000000 },
+    day: { min: 1, max: 31 }
+  };
+  var MONTHBUDGET_DEFAULTS = { budget: 450000, spent: 180000 };
+  var MONTHBUDGET_REC_COUNT = 4;
+  var MONTHBUDGET_PACE_TIGHT = 0.95;
+
+  function monthBudgetParseNum(raw) {
+    if (typeof raw === "number") return isFinite(raw) ? Math.round(raw) : NaN;
+    var s = String(raw == null ? "" : raw).trim();
+    if (!s) return NaN;
+    var digits = s.replace(/[^0-9]/g, "");
+    if (!digits) return NaN;
+    return parseInt(digits, 10);
+  }
+  function monthBudgetClampNum(n, lo, hi) {
+    if (n < lo) n = lo;
+    if (n > hi) n = hi;
+    return n;
+  }
+  function monthBudgetMonthLabel(year, month) {
+    return year + "년 " + month + "월";
+  }
+
+  function monthBudgetNormalize(opts, now) {
+    var o = opts || {};
+    var base = toDate(now) || new Date();
+    var year = base.getFullYear(), month = base.getMonth() + 1;
+    var daysInMonth = new Date(year, month, 0).getDate();
+    var budget = monthBudgetParseNum(o.budget);
+    if (isNaN(budget)) budget = MONTHBUDGET_DEFAULTS.budget;
+    budget = monthBudgetClampNum(budget, MONTHBUDGET_LIMITS.budget.min, MONTHBUDGET_LIMITS.budget.max);
+    var spent = monthBudgetParseNum(o.spent);
+    if (isNaN(spent)) spent = MONTHBUDGET_DEFAULTS.spent;
+    spent = monthBudgetClampNum(spent, MONTHBUDGET_LIMITS.spent.min, MONTHBUDGET_LIMITS.spent.max);
+    var day = monthBudgetParseNum(o.day);
+    if (isNaN(day)) day = base.getDate();
+    day = monthBudgetClampNum(day, 1, daysInMonth);
+    return { year: year, month: month, monthLabel: monthBudgetMonthLabel(year, month), daysInMonth: daysInMonth, budget: budget, spent: spent, day: day, dayAuto: (o.day == null || o.day === "") };
+  }
+
+  function monthBudgetClampField(field, raw, base, now) {
+    var cur = monthBudgetNormalize(base, now);
+    var n = monthBudgetParseNum(raw);
+    if (isNaN(n)) return cur;
+    if (field === "budget") cur.budget = monthBudgetClampNum(n, MONTHBUDGET_LIMITS.budget.min, MONTHBUDGET_LIMITS.budget.max);
+    else if (field === "spent") cur.spent = monthBudgetClampNum(n, MONTHBUDGET_LIMITS.spent.min, MONTHBUDGET_LIMITS.spent.max);
+    else if (field === "day") cur.day = monthBudgetClampNum(n, 1, cur.daysInMonth);
+    else return cur;
+    cur.dayAuto = false;
+    return cur;
+  }
+
+  function monthBudgetCalc(opts, now) {
+    var n = monthBudgetNormalize(opts, now);
+    var dailyAvg = n.spent / n.day;
+    var projected = Math.round(dailyAvg * n.daysInMonth);
+    var remainingBudget = n.budget - n.spent;
+    var remainingDays = n.daysInMonth - n.day + 1;
+    var dailyLimit = remainingBudget > 0 ? Math.floor(remainingBudget / remainingDays) : 0;
+    var fairShare = Math.round(n.budget * n.day / n.daysInMonth);
+    var paceDiff = n.spent - fairShare;
+    var diff = n.budget - projected;
+    var pctSpent = n.budget > 0 ? Math.round((n.spent / n.budget) * 1000) / 10 : 0;
+    var pctProjected = n.budget > 0 ? Math.round((projected / n.budget) * 1000) / 10 : 0;
+    var fairPct = Math.round((n.day / n.daysInMonth) * 1000) / 10;
+    var status, statusLabel;
+    if (n.spent > n.budget) { status = "over"; statusLabel = "예산 초과"; }
+    else if (projected > n.budget) { status = "fast"; statusLabel = "페이스 초과"; }
+    else if (projected > n.budget * MONTHBUDGET_PACE_TIGHT) { status = "tight"; statusLabel = "아슬아슬"; }
+    else { status = "ok"; statusLabel = "여유"; }
+    return {
+      year: n.year, month: n.month, monthLabel: n.monthLabel, daysInMonth: n.daysInMonth,
+      budget: n.budget, spent: n.spent, day: n.day, dayAuto: n.dayAuto,
+      dailyAvg: Math.round(dailyAvg), projected: projected, remainingBudget: remainingBudget,
+      remainingDays: remainingDays, dailyLimit: dailyLimit, fairShare: fairShare, paceDiff: paceDiff,
+      diff: diff, pctSpent: pctSpent, pctProjected: pctProjected, fairPct: fairPct,
+      status: status, statusLabel: statusLabel,
+      withinBudget: n.spent <= n.budget && projected <= n.budget
+    };
+  }
+
+  /* meals 식사 기록(이번 달)을 MENU_DATA 가격 범위 중간값으로 합산합니다. */
+  function monthBudgetFromMeals(meals, now) {
+    var base = toDate(now) || new Date();
+    var prefix = base.getFullYear() + "-" + pad2(base.getMonth() + 1);
+    var count = 0, total = 0, byDay = {}, rows = [];
+    (meals || []).forEach(function (e) {
+      if (!e || !e.id || !e.category || !e.date || e.date.slice(0, 7) !== prefix) return;
+      var item = itemById(e.category, e.id);
+      if (!item) return;
+      var mid = priceMid(item);
+      count += 1;
+      total += mid;
+      byDay[e.date] = (byDay[e.date] || 0) + mid;
+      rows.push({ date: e.date, id: e.id, category: e.category, name: item.name, mid: mid });
+    });
+    Object.keys(byDay).forEach(function (k) { byDay[k] = Math.round(byDay[k]); });
+    return { monthPrefix: prefix, count: count, total: Math.round(total), byDay: byDay, meals: rows };
+  }
+
+  /* 남은 날 하루 한도(dailyLimit) 안에서 고를 수 있는 점심·야식 메뉴를 추천합니다.
+     먼저 한 끼 기준(하루 한도의 60%) 안에 드는 메뉴를 찾고, 그런 메뉴가 적으면
+     하루 한도 전체 안에 드는 메뉴로 넓힙니다. 가격 상한이 기준 안에 확실히
+     들어오는 메뉴 → 기준에 가까운 메뉴 순으로, 그룹이 겹치지 않게 먼저 고릅니다.
+     한도에 맞는 메뉴가 하나도 없으면 가장 저렴한 메뉴를 fallback:true 로 돌려줍니다. */
+  var MONTHBUDGET_MEAL_SHARE = 0.6;
+  function monthBudgetMenuRecs(calc, opts) {
+    var o = opts || {};
+    var limit = calc && calc.dailyLimit ? calc.dailyLimit : 0;
+    var mealCap = limit > 0 ? Math.floor(limit * MONTHBUDGET_MEAL_SHARE) : 0;
+    var exMap = {};
+    (o.excludeIds || []).forEach(function (id) { exMap[id] = 1; });
+    var pool = [];
+    ["lunch", "late"].forEach(function (cid) {
+      var cat = categoryById(cid);
+      if (!cat) return;
+      (cat.items || []).forEach(function (it) {
+        var mid = priceMid(it);
+        if (mid > 0) pool.push({ item: it, category: cat, mid: mid, upper: it.price[1] });
+      });
+    });
+    var fitsDay = pool.filter(function (r) { return limit > 0 && r.mid <= limit; });
+    var fitsMeal = fitsDay.filter(function (r) { return r.mid <= mealCap; });
+    var scope = "day";
+    var rows = fitsDay;
+    if (fitsMeal.length >= MONTHBUDGET_REC_COUNT) { scope = "meal"; rows = fitsMeal; }
+    else if (!fitsDay.length) {
+      scope = "fallback";
+      rows = pool.slice().sort(function (a, b) { return a.mid - b.mid || (a.item.name < b.item.name ? -1 : (a.item.name > b.item.name ? 1 : 0)); }).slice(0, 10);
+    }
+    var band = scope === "meal" ? mealCap : limit;
+    var candidates = rows.filter(function (r) { return !exMap[r.item.id]; });
+    var use = (candidates.length ? candidates : rows).slice().sort(function (a, b) {
+      var aw = band > 0 && a.upper <= band, bw = band > 0 && b.upper <= band;
+      if (aw !== bw) return aw ? -1 : 1;
+      if (b.mid !== a.mid) return b.mid - a.mid;
+      return a.item.name < b.item.name ? -1 : (a.item.name > b.item.name ? 1 : 0);
+    });
+    var out = [], usedGroup = {};
+    use.forEach(function (r) {
+      if (out.length >= MONTHBUDGET_REC_COUNT) return;
+      if (usedGroup[r.item.group]) return;
+      usedGroup[r.item.group] = 1;
+      out.push(r);
+    });
+    if (out.length < MONTHBUDGET_REC_COUNT) {
+      use.forEach(function (r) {
+        if (out.length >= MONTHBUDGET_REC_COUNT) return;
+        if (out.indexOf(r) === -1) out.push(r);
+      });
+    }
+    out = out.map(function (r) {
+      return { item: r.item, category: r.category, mid: r.mid, upper: r.upper, within: band > 0 && r.upper <= band };
+    });
+    return {
+      limit: limit, mealCap: mealCap, band: band, scope: scope, fallback: scope === "fallback",
+      rows: out, count: out.length, poolCount: fitsDay.length, mealPoolCount: fitsMeal.length
+    };
+  }
+
+  /* 월 달력: 일요일 시작 7칸 그리드(앞뒤 빈칸 null). day 기준 지난 날·오늘·남은 날을
+     나누고, meals 기록이 있으면 날짜별 추정 식비(byDay)를 함께 담습니다. */
+  function monthBudgetCalendar(calc, byDay) {
+    if (!calc) return [];
+    var y = calc.year, m = calc.month;
+    var firstDow = new Date(y, m - 1, 1).getDay();
+    var cells = [];
+    var i;
+    for (i = 0; i < firstDow; i++) cells.push(null);
+    for (i = 1; i <= calc.daysInMonth; i++) {
+      var key = y + "-" + pad2(m) + "-" + pad2(i);
+      var type = i < calc.day ? "past" : (i === calc.day ? "today" : "future");
+      cells.push({ day: i, date: key, type: type, label: i + "일", spend: (byDay && byDay[key]) ? byDay[key] : 0 });
+    }
+    while (cells.length % 7 !== 0) cells.push(null);
+    return cells;
+  }
+
+  function monthBudgetText(calc, recs, url) {
+    if (!calc) return "";
+    var lines = ["💸 푸드픽 월 식비 페이스 — " + calc.monthLabel];
+    lines.push("• 월 식비 목표: " + comma(calc.budget) + "원");
+    lines.push("• " + calc.month + "월 " + calc.day + "일째까지 쓴 식비: " + comma(calc.spent) + "원 (일평균 " + comma(calc.dailyAvg) + "원)");
+    lines.push("• 이 페이스면 월말 예상: " + comma(calc.projected) + "원 → " +
+      (calc.diff >= 0 ? "예산보다 " + comma(calc.diff) + "원 여유" : "예산보다 " + comma(-calc.diff) + "원 초과") +
+      " (" + calc.statusLabel + ")");
+    if (calc.remainingBudget >= 0) {
+      lines.push("• 남은 예산 " + comma(calc.remainingBudget) + "원 · 남은 " + calc.remainingDays + "일(오늘 포함) 하루 권장 한도 " + comma(calc.dailyLimit) + "원");
+    } else {
+      lines.push("• 이미 예산보다 " + comma(-calc.remainingBudget) + "원 더 썼어요 · 남은 " + calc.remainingDays + "일은 지출을 줄여 보세요");
+    }
+    var rc = recs || monthBudgetMenuRecs(calc, {});
+    if (rc.rows.length) {
+      lines.push("");
+      if (rc.scope === "fallback") lines.push("🍽️ 하루 한도로는 빠듯해서 가장 저렴한 메뉴:");
+      else if (rc.scope === "meal") lines.push("🍽️ 한 끼 약 " + comma(rc.mealCap) + "원 이하 (하루 한도 " + comma(calc.dailyLimit) + "원 안)에서 고를 수 있는 메뉴:");
+      else lines.push("🍽️ 하루 한도 " + comma(calc.dailyLimit) + "원 안에서 고를 수 있는 메뉴:");
+      rc.rows.forEach(function (r, idx) {
+        lines.push((idx + 1) + ". " + r.item.name + " (" + r.category.label + " · " + priceLabel(r.item) + " · " + (kcalLabel(r.item) || "") + ")");
+      });
+    } else if (calc.dailyLimit <= 0) {
+      lines.push("");
+      lines.push("🍽️ 남은 예산이 없어 오늘은 집에 있는 재료로 간단히 해결해 보세요.");
+    }
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   /* ---------- 모드별 맞춤 쿠팡 추천 ----------
      쿠팡 파트너스 설정(파트너 ID AF5533407 · 다이나믹 배너 위젯 1068092)은
      사이트 하단 배너와 같은 검증값만 그대로 씁니다. 지어낸 파트너스 단축링크는
@@ -7138,13 +7742,19 @@
       queries: ["유리 밀폐용기", "소분 용기", "에어프라이어 종이호일"] },
     coupon: { kicker: "배달 쿠폰·배달팁", title: "배달·포장 음식과 함께 찾는 것",
       lead: "배달 음식을 받아 먹을 때 같이 챙기면 좋은 것들.",
-      queries: ["종이컵·1회용 식기", "물티슈", "탄산음료"] }
+      queries: ["종이컵·1회용 식기", "물티슈", "탄산음료"] },
+    expiry: { kicker: "소비기한 관리", title: "냉장고 보관·소분 준비",
+      lead: "재료를 오래 싱싱하게 보관할 때 같이 찾는 것들.",
+      queries: ["유리 밀폐용기", "지퍼백", "냉장고 정리 바구니"] },
+    monthbudget: { kicker: "월 식비 페이스", title: "장보기·집밥 준비",
+      lead: "한 달 식비를 아낄 때 같이 찾는 것들.",
+      queries: ["햇반", "계란", "닭가슴살"] }
   };
 
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
-    "leftover", "night", "spike", "office", "weekplan", "coupon"];
+    "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget"];
 
   function coupangRecoContextKey(mode, ctx) {
     var node = COUPANG_RECO_SETS[mode];
@@ -7784,6 +8394,48 @@
     couponLabel: couponLabel,
     couponCalc: couponCalc,
     couponText: couponText,
+    EXPIRY_SOON_DAYS: EXPIRY_SOON_DAYS,
+    EXPIRY_MAX_ITEMS: EXPIRY_MAX_ITEMS,
+    EXPIRY_BACKUP_VERSION: EXPIRY_BACKUP_VERSION,
+    expiryData: expiryData,
+    expiryItems: expiryItems,
+    expiryCategories: expiryCategories,
+    expiryStorages: expiryStorages,
+    expiryItemById: expiryItemById,
+    expiryStorageById: expiryStorageById,
+    expiryStorageLabel: expiryStorageLabel,
+    expiryCategoriesView: expiryCategoriesView,
+    expiryDateKey: expiryDateKey,
+    expiryAddDays: expiryAddDays,
+    expiryDiffDays: expiryDiffDays,
+    expiryMonthDay: expiryMonthDay,
+    expiryNormalize: expiryNormalize,
+    expiryNormalizeItem: expiryNormalizeItem,
+    expiryStatusKey: expiryStatusKey,
+    expiryStatusLabel: expiryStatusLabel,
+    expiryDDayLabel: expiryDDayLabel,
+    expiryCalc: expiryCalc,
+    expiryRecs: expiryRecs,
+    expiryText: expiryText,
+    expiryAddItem: expiryAddItem,
+    expiryRemoveItem: expiryRemoveItem,
+    expirySetStorage: expirySetStorage,
+    expirySetBought: expirySetBought,
+    expiryResetBought: expiryResetBought,
+    expiryBackupJson: expiryBackupJson,
+    expiryBackupParse: expiryBackupParse,
+    expiryBackupImport: expiryBackupImport,
+    MONTHBUDGET_BUDGETS: MONTHBUDGET_BUDGETS,
+    MONTHBUDGET_LIMITS: MONTHBUDGET_LIMITS,
+    MONTHBUDGET_DEFAULTS: MONTHBUDGET_DEFAULTS,
+    MONTHBUDGET_REC_COUNT: MONTHBUDGET_REC_COUNT,
+    monthBudgetNormalize: monthBudgetNormalize,
+    monthBudgetClampField: monthBudgetClampField,
+    monthBudgetCalc: monthBudgetCalc,
+    monthBudgetFromMeals: monthBudgetFromMeals,
+    monthBudgetMenuRecs: monthBudgetMenuRecs,
+    monthBudgetCalendar: monthBudgetCalendar,
+    monthBudgetText: monthBudgetText,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,

@@ -18,6 +18,8 @@
   var LS_SHOPPING = "menuPicker.shopping.v1";
   var LS_SAVINGS = "menuPicker.savings.v1";
   var LS_MEALS = "menuPicker.meals.v1";
+  var LS_EXPIRY = "menuPicker.expiry.v1";
+  var LS_MONTHBUDGET = "menuPicker.monthbudget.v1";
   var MAX_HISTORY = 12;
   var MAX_FAVORITES = 60;
   var photoCache = {};      /* 사진 경로 → 로드된 Image (결과 카드 PNG 저장시 재사용) */
@@ -169,6 +171,15 @@
       { type: "amount", value: 5000, max: 0, minOrder: 20000 }
     ] },
     cpText: "",
+    exItems: [],            /* 소비기한 관리: [{id, bought, storage}] */
+    exText: "",
+    exCustom: { name: "", storage: "fridge", days: "7" }, /* 직접 추가 입력 */
+    exBackupText: "",
+    exClearArmed: false,
+    mb: { budget: 450000, spent: 180000, day: "" }, /* 월 식비 페이스: day "" = 오늘 */
+    mbRecs: null,
+    mbText: "",
+    mbExclude: [],          /* 다른 메뉴 보기에서 제외할 메뉴 id */
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -6972,6 +6983,573 @@
     return true;
   }
 
+  /* ---------- 냉장고 소비기한 · 장보기 주기 알림기 (expiry 모드) ----------
+     자주 사는 재료 30종(EXPIRY_DATA)을 눌러 등록하고, 구매일·보관 방법을 바꾸면
+     Core.expiryCalc가 권장 소비기한(D-day)·남은 일수 상태(초록/노랑/빨강)·다음
+     장보기 D-day를 다시 계산합니다. 목록은 menuPicker.expiry.v1 에 저장하고,
+     곧 만료되는 재료로 냉장고 파먹기 레시피를 매칭해 바로 되는 메뉴를 보여 줍니다. */
+  function loadExpiry() {
+    var raw = lsGet(LS_EXPIRY);
+    if (raw != null) {
+      try { state.exItems = Core.expiryNormalize(JSON.parse(raw), new Date()); } catch (e) { state.exItems = []; }
+      return;
+    }
+    state.exItems = [];
+  }
+
+  function saveExpiry() {
+    lsSet(LS_EXPIRY, JSON.stringify(state.exItems));
+  }
+
+  function expiryNow() {
+    var calc = Core.expiryCalc(state.exItems, new Date());
+    var recs = Core.expiryRecs(calc);
+    return { calc: calc, recs: recs };
+  }
+
+  function expiryChipsMarkup(tracked) {
+    return Core.expiryCategoriesView().map(function (g) {
+      var chips = g.items.map(function (it) {
+        var on = !!tracked[it.id];
+        return '<button type="button" class="ex-chip' + (on ? " is-on" : "") + '" data-act="ex-add-preset" data-id="' + esc(it.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+          '<span class="ex-chip__emoji" aria-hidden="true">' + esc(it.emoji || "🥫") + "</span>" + esc(it.label) +
+          (on ? '<span class="ex-chip__on" aria-hidden="true">✓</span>' : "") + "</button>";
+      }).join("");
+      return '<div class="ex-group"><p class="ex-group__label">' + esc(g.emoji ? g.emoji + " " : "") + esc(g.label) + '</p><div class="ex-chips">' + chips + "</div></div>";
+    }).join("");
+  }
+
+  function exCustomStorageMarkup() {
+    return Core.expiryStorages().map(function (s) {
+      var on = state.exCustom.storage === s.id;
+      return '<button type="button" class="ex-chip ex-chip--sm' + (on ? " is-on" : "") + '" data-act="ex-custom-storage" data-value="' + esc(s.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        esc((s.emoji ? s.emoji + " " : "") + s.label) + "</button>";
+    }).join("");
+  }
+
+  function expiryStorageChipsMarkup(r) {
+    return Core.expiryStorages().map(function (s) {
+      var days = r.days ? r.days[s.id] : null;
+      var on = r.storage === s.id;
+      var ok = days != null;
+      return '<button type="button" class="ex-chip ex-chip--sm ex-store' + (on ? " is-on" : "") + '" data-act="ex-storage" data-id="' + esc(r.id) + '" data-value="' + esc(s.id) + '" aria-pressed="' + (on ? "true" : "false") + '"' + (ok ? "" : " disabled") + '>' +
+        esc(s.label) + (ok ? " " + days + "일" : "") + "</button>";
+    }).join("");
+  }
+
+  function expiryRowMarkup(r) {
+    var isCustom = !!r.custom;
+    var controls = isCustom
+      ? '<span class="ex-item__custom-store">' + esc(r.storageLabel + " " + r.storageDays + "일 · 직접 추가") + "</span>"
+      : '<div class="ex-chips" role="group" aria-label="' + esc(r.label) + ' 보관 방법">' + expiryStorageChipsMarkup(r) + "</div>";
+    return '<li class="ex-item ex-item--' + esc(r.status) + '" data-id="' + esc(r.id) + '">' +
+      '<div class="ex-item__head">' +
+        '<span class="ex-item__emoji" aria-hidden="true">' + esc(r.emoji || "🥫") + "</span>" +
+        '<div class="ex-item__title">' +
+          '<b>' + esc(r.label) + (isCustom ? '<span class="ex-item__badge">직접 추가</span>' : "") + "</b>" +
+          "<small>" + esc(r.useByLabel + "까지 · " + r.storageLabel + " " + r.storageDays + "일") + "</small>" +
+          '<small class="ex-item__shop">다음 장보기 ' + esc(r.shopLabel) + (r.shopDue ? " · 장보기 시기" : "") + "</small>" +
+        "</div>" +
+        '<span class="ex-day ex-day--' + esc(r.status) + '"><b>' + esc(r.ddayLabel) + "</b><small>" + esc(r.statusLabel) + "</small></span>" +
+        '<button type="button" class="ex-item__remove" data-act="ex-remove" data-id="' + esc(r.id) + '" aria-label="' + esc(r.label) + ' 빼기">×</button>' +
+      "</div>" +
+      '<div class="ex-item__controls">' +
+        '<label class="ex-item__date"><span>구매일</span>' +
+          '<input class="ex-date" type="date" value="' + esc(r.bought) + '" data-act="ex-bought" data-id="' + esc(r.id) + '" aria-label="' + esc(r.label) + ' 구매일"></label>' +
+        controls +
+      "</div>" +
+      (r.tip ? '<p class="ex-item__tip">' + esc(r.tip) + "</p>" : "") +
+    "</li>";
+  }
+
+  function expiryAlertMarkup(calc) {
+    if (!calc.rows.length) return "";
+    var parts = [];
+    if (calc.expiring.length) {
+      parts.push('<p class="ex-alert__line ex-alert__line--urgent">⚠ 먼저 먹을 재료: ' + calc.expiring.map(function (r) {
+        return esc(r.label + "(" + r.ddayLabel + ")");
+      }).join(", ") + "</p>");
+    }
+    if (calc.shopping.length) {
+      parts.push('<p class="ex-alert__line ex-alert__line--shop">🛒 장보기 시기: ' + calc.shopping.map(function (r) {
+        return esc(r.label + "(" + r.shopLabel + ")");
+      }).join(", ") + "</p>");
+    }
+    if (!parts.length) {
+      var next = null;
+      calc.rows.forEach(function (r) { if (r.nextShopDday > 1 && (!next || r.nextShopDday < next.nextShopDday)) next = r; });
+      parts.push('<p class="ex-alert__line ex-alert__line--ok">곧 만료되는 재료가 없어요.' + (next ? " 다음 장보기는 " + esc(next.label + " " + next.shopLabel) + "부터예요." : "") + "</p>");
+    }
+    return parts.join("");
+  }
+
+  function expiryRecosMarkup(recs, calc) {
+    if (!calc.rows.length) {
+      return '<p class="ex-empty ex-empty--reco">재료를 등록하면 지금 있는 재료로 바로 만들 수 있는 메뉴가 여기에 모여요.</p>';
+    }
+    if (!recs.selectedIds.length) {
+      return '<p class="ex-empty ex-empty--reco">등록한 재료 중 냉장고 파먹기 레시피와 연결되는 재료가 없어요. 우유·달걀·두부·김치·식빵·치즈처럼 레시피에 쓰이는 재료를 추가해 보세요.</p>';
+    }
+    if (!recs.ready.length && !recs.almost.length) {
+      return '<p class="ex-empty ex-empty--reco">지금 재료만으로는 바로 되는 메뉴가 없어요. 재료를 몇 가지 더 추가해 보세요.</p>';
+    }
+    var htmlOut = "";
+    recs.ready.slice(0, 4).forEach(function (row) {
+      var r = row.recipe;
+      var used = row.used.map(function (u) {
+        return '<span class="ex-tag ex-tag--' + esc(u.status) + '">' + esc((u.emoji ? u.emoji + " " : "") + u.label + " " + u.ddayLabel) + "</span>";
+      }).join("");
+      var steps = (r.steps || []).map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
+      htmlOut += '<article class="ex-reco ex-reco--ready" data-recipe="' + esc(r.id) + '">' +
+        '<div class="ex-reco__head"><h4 class="ex-reco__name">' + esc(r.name) + '<span class="ex-reco__badge">바로 가능</span></h4>' +
+          '<span class="ex-reco__meta">' + esc(Core.leftoverTimeLabel(r) + " · " + Core.leftoverKcalLabel(r)) + "</span></div>" +
+        '<p class="ex-reco__note">' + esc(r.note || "") + "</p>" +
+        '<div class="ex-reco__used"><span>쓸 재료</span>' + used + "</div>" +
+        '<ol class="ex-reco__steps">' + steps + "</ol>" +
+        (r.tip ? '<p class="ex-reco__tip">' + esc(r.tip) + "</p>" : "") +
+        '<div class="ex-reco__actions"><button type="button" class="btn btn--ghost btn--sm" data-act="ex-recipe-copy" data-id="' + esc(r.id) + '">조리법 복사</button></div>' +
+      "</article>";
+    });
+    if (recs.almost.length) {
+      htmlOut += '<p class="ex-reco__almost-title">1개만 더 있으면 되는 메뉴</p>';
+      recs.almost.slice(0, 2).forEach(function (row) {
+        var r = row.recipe;
+        htmlOut += '<article class="ex-reco ex-reco--almost" data-recipe="' + esc(r.id) + '">' +
+          '<div class="ex-reco__head"><h4 class="ex-reco__name">' + esc(r.name) + '<span class="ex-reco__badge ex-reco__badge--almost">1개만 더</span></h4>' +
+            '<span class="ex-reco__meta">' + esc(Core.leftoverTimeLabel(r) + " · " + Core.leftoverKcalLabel(r)) + "</span></div>" +
+          '<p class="ex-reco__note">' + esc(Core.leftoverMissingLine(r, recs.selectedIds)) + "</p>" +
+        "</article>";
+      });
+    }
+    return htmlOut;
+  }
+
+  function renderExpiry() {
+    if (!$("expiry-pane")) return null;
+    var now = new Date();
+    var calc = Core.expiryCalc(state.exItems, now);
+    var recs = Core.expiryRecs(calc);
+    var tracked = {};
+    calc.rows.forEach(function (r) { tracked[r.id] = 1; });
+    if ($("ex-quick")) html($("ex-quick"), expiryChipsMarkup(tracked));
+    if ($("ex-custom-storage")) html($("ex-custom-storage"), exCustomStorageMarkup());
+    var nameInput = $("ex-custom-name");
+    if (nameInput && document.activeElement !== nameInput && nameInput.value !== state.exCustom.name) nameInput.value = state.exCustom.name;
+    var daysInput = $("ex-custom-days");
+    if (daysInput && document.activeElement !== daysInput && String(daysInput.value) !== String(state.exCustom.days)) daysInput.value = state.exCustom.days;
+    txt($("ex-count"), calc.rows.length + "개");
+    if ($("ex-alert")) html($("ex-alert"), expiryAlertMarkup(calc));
+    if ($("ex-list")) html($("ex-list"), calc.rows.map(expiryRowMarkup).join(""));
+    show($("ex-empty"), calc.rows.length === 0);
+    var summary = $("ex-reco-summary");
+    if (summary) {
+      summary.textContent = !calc.rows.length
+        ? "재료를 등록하면 여기에 바로 되는 메뉴가 모여요."
+        : "등록 재료 " + calc.rows.length + "개(레시피 연동 " + recs.selectedIds.length + "개) 기준 · 바로 가능 " + recs.readyCount + " · 1개만 더 " + recs.almostCount;
+    }
+    if ($("ex-recos")) html($("ex-recos"), expiryRecosMarkup(recs, calc));
+    var clearBtn = $("ex-clear-btn");
+    if (clearBtn) {
+      clearBtn.textContent = state.exClearArmed ? "한 번 더 누르면 비워요" : "목록 비우기";
+      clearBtn.disabled = calc.rows.length === 0;
+    }
+    state.exText = Core.expiryText(calc, recs, SITE_URL);
+    var prev = $("ex-preview");
+    if (prev) { html(prev, esc(state.exText)); show(prev, calc.rows.length > 0); }
+    syncCoupangReco();
+    return calc;
+  }
+
+  function addExpiryPreset(id) {
+    var preset = Core.expiryItemById(id);
+    if (!preset) return false;
+    var cur = Core.expiryCalc(state.exItems, new Date());
+    if (cur.rows.some(function (r) { return r.id === id; })) {
+      toast(preset.label + "은(는) 이미 목록에 있어요. 아래에서 구매일·보관 방법을 바꿔 보세요");
+      return false;
+    }
+    state.exClearArmed = false;
+    state.exItems = Core.expiryAddItem(state.exItems, { id: id }, new Date());
+    saveExpiry();
+    renderExpiry();
+    var row = Core.expiryCalc(state.exItems, new Date()).rows.filter(function (r) { return r.id === id; })[0];
+    toast(preset.label + "을(를) 오늘 산 걸로 등록했어요" + (row ? " · " + row.ddayLabel + " (" + row.useByLabel + "까지)" : ""));
+    return true;
+  }
+
+  function removeExpiryItem(id) {
+    var before = state.exItems.length;
+    state.exClearArmed = false;
+    state.exItems = Core.expiryRemoveItem(state.exItems, id, new Date());
+    if (state.exItems.length === before) return false;
+    saveExpiry();
+    renderExpiry();
+    toast("재료를 뺐어요");
+    return true;
+  }
+
+  function setExpiryStorage(id, storage) {
+    if (!Core.expiryStorageById(storage)) return false;
+    state.exClearArmed = false;
+    state.exItems = Core.expirySetStorage(state.exItems, id, storage, new Date());
+    saveExpiry();
+    renderExpiry();
+    var row = Core.expiryCalc(state.exItems, new Date()).rows.filter(function (r) { return r.id === id; })[0];
+    if (row) toast(row.label + " · " + row.storageLabel + " " + row.storageDays + "일 → " + row.ddayLabel + " (" + row.useByLabel + "까지)");
+    return true;
+  }
+
+  function setExpiryBought(id, ymd) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(ymd || ""))) { renderExpiry(); return false; }
+    state.exClearArmed = false;
+    state.exItems = Core.expirySetBought(state.exItems, id, ymd, new Date());
+    saveExpiry();
+    renderExpiry();
+    return true;
+  }
+
+  function setExCustomField(field, value) {
+    if (field === "name") state.exCustom.name = String(value == null ? "" : value).slice(0, 20);
+    else if (field === "storage") { if (!Core.expiryStorageById(value)) return false; state.exCustom.storage = value; }
+    else if (field === "days") state.exCustom.days = String(value == null ? "" : value).replace(/[^0-9]/g, "").slice(0, 3);
+    else return false;
+    renderExpiry();
+    return true;
+  }
+
+  function addExpiryCustom() {
+    var name = String(state.exCustom.name || "").trim();
+    if (!name) { toast("직접 추가할 재료 이름을 적어 주세요"); return false; }
+    var days = parseInt(state.exCustom.days, 10);
+    if (!isFinite(days) || days < 1 || days > 365) { toast("권장 일수는 1~365 사이로 적어 주세요"); return false; }
+    var st = state.exCustom.storage;
+    state.exClearArmed = false;
+    state.exItems = Core.expiryAddItem(state.exItems, { name: name, storage: st, days: days }, new Date());
+    saveExpiry();
+    state.exCustom.name = "";
+    state.exCustom.days = "7";
+    renderExpiry();
+    var row = Core.expiryCalc(state.exItems, new Date()).rows.filter(function (r) { return r.custom && r.label === name; })[0];
+    toast(name + " 추가했어요" + (row ? " · " + row.storageLabel + " " + row.storageDays + "일 · " + row.ddayLabel : ""));
+    return true;
+  }
+
+  function clearExpiry() {
+    if (!state.exItems.length) return false;
+    if (!state.exClearArmed) {
+      state.exClearArmed = true;
+      renderExpiry();
+      toast("한 번 더 누르면 등록한 재료를 모두 비워요");
+      return false;
+    }
+    state.exClearArmed = false;
+    state.exItems = [];
+    saveExpiry();
+    renderExpiry();
+    toast("소비기한 목록을 비웠어요");
+    return true;
+  }
+
+  function copyExpiry() {
+    var text = state.exText || Core.expiryText(Core.expiryCalc(state.exItems, new Date()), null, SITE_URL);
+    if (!state.exItems.length) { toast("복사할 재료가 없어요. 먼저 재료를 등록해 주세요"); return false; }
+    copyToClipboard(text,
+      "복사했어요. 카톡이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 선택해 주세요");
+    return true;
+  }
+
+  function copyExpiryBackup() {
+    if (!state.exItems.length) { toast("백업할 재료가 없어요. 먼저 재료를 등록해 주세요"); return ""; }
+    var json = Core.expiryBackupJson(state.exItems, new Date().toISOString());
+    copyToClipboard(json,
+      "백업 JSON을 복사했어요. 메모장에 붙여넣어 보관하거나 ‘백업 붙여넣어 불러오기’에 붙여넣으세요",
+      "자동 복사가 안 됐어요. 다시 한 번 눌러 주세요");
+    return json;
+  }
+
+  function importExpiryBackup(rawText) {
+    var raw = rawText != null ? rawText : ($("ex-backup-text") ? $("ex-backup-text").value : "");
+    var parsed = Core.expiryBackupParse(raw);
+    if (!parsed) { toast("불러올 수 없는 내용이에요. 푸드픽에서 복사한 백업 JSON인지 확인해 주세요"); return null; }
+    var res = Core.expiryBackupImport(state.exItems, parsed, new Date());
+    state.exItems = res.items;
+    state.exClearArmed = false;
+    saveExpiry();
+    state.exBackupText = "";
+    if ($("ex-backup-text")) $("ex-backup-text").value = "";
+    renderExpiry();
+    toast(res.added ? "재료 " + res.added + "개를 불러왔어요" + (res.skipped ? " · 이미 있던 " + res.skipped + "개는 건너뜀" : "") : "이미 목록에 있는 재료예요 (" + res.skipped + "개)");
+    return res;
+  }
+
+  function copyExpiryRecipe(id) {
+    var recipe = Core.leftoverRecipeById(id);
+    if (!recipe) return false;
+    var calc = Core.expiryCalc(state.exItems, new Date());
+    var text = Core.leftoverShareText(recipe, calc.inventoryLeftoverIds, SITE_URL);
+    copyToClipboard(text,
+      "조리법을 복사했어요. 카톡이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 다시 한 번 눌러 주세요");
+    return true;
+  }
+
+  function openLeftoverFromExpiry() {
+    var calc = Core.expiryCalc(state.exItems, new Date());
+    var ids = calc.inventoryLeftoverIds || [];
+    if (!ids.length) { toast("냉장고 파먹기로 넘길 재료가 없어요. 소비기한이 지나지 않은 재료를 먼저 등록해 주세요"); return false; }
+    state.lf.selected = ids.slice();
+    state.lf.filter = "all";
+    state.lf.kind = "all";
+    state.lf.showAll = false;
+    state.lfResult = null;
+    state.lfText = "";
+    setAppMode("leftover");
+    revealAppSwitch();
+    toast("재료 " + ids.length + "개를 냉장고 파먹기에 옮겼어요");
+    return true;
+  }
+
+  /* ---------- 1인 가구 월 식비 예산 캘린더 · 페이스 체크 (monthbudget 모드) ----------
+     월 목표·며칠째·오늘까지 쓴 식비(또는 meals 기록 합산)로 Core.monthBudgetCalc가
+     일평균·월말 예상·하루 권장 한도를 계산하고, Core.monthBudgetMenuRecs가 한도 안의
+     점심·야식 메뉴를 추천합니다. 목표·쓴 식비·며칠째는 menuPicker.monthbudget.v1 에 저장합니다. */
+  function mbOptsNow() {
+    return { budget: state.mb.budget, spent: state.mb.spent, day: state.mb.day };
+  }
+
+  function mbCalcNow(now) {
+    return Core.monthBudgetCalc(mbOptsNow(), now || new Date());
+  }
+
+  function loadMonthBudget() {
+    var raw = lsGet(LS_MONTHBUDGET);
+    if (raw == null) return;
+    try {
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== "object") return;
+      var n = Core.monthBudgetNormalize(o, new Date());
+      state.mb.budget = n.budget;
+      state.mb.spent = n.spent;
+      state.mb.day = (o.day === "" || o.day == null) ? "" : n.day;
+    } catch (e) { /* 저장값이 깨졌으면 기본값 유지 */ }
+  }
+
+  function saveMonthBudget() {
+    lsSet(LS_MONTHBUDGET, JSON.stringify({ budget: state.mb.budget, spent: state.mb.spent, day: state.mb.day }));
+  }
+
+  function mbChipsMarkup() {
+    return Core.MONTHBUDGET_BUDGETS.map(function (o) {
+      var on = String(state.mb.budget) === String(o.value);
+      return '<button type="button" class="mb-chip' + (on ? " is-active" : "") + '" data-act="mb-budget" data-value="' + esc(o.value) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(o.label) + "</button>";
+    }).join("");
+  }
+
+  function mbShortMoney(n) {
+    if (!n) return "";
+    if (n >= 10000) {
+      var v = Math.round(n / 1000) / 10;
+      return (v % 1 === 0 ? String(v) : v.toFixed(1)) + "만";
+    }
+    return Core.comma(n);
+  }
+
+  function mbSummaryMarkup(calc) {
+    var headline, sub;
+    if (calc.status === "over") {
+      headline = "이미 예산보다 " + Core.comma(calc.spent - calc.budget) + "원 더 썼어요";
+      sub = "남은 예산이 없어요 · 남은 " + calc.remainingDays + "일은 지출을 줄여 보세요";
+    } else if (calc.diff >= 0) {
+      headline = "이 페이스면 월말 " + Core.comma(calc.projected) + "원 · 예산보다 " + Core.comma(calc.diff) + "원 여유";
+      sub = "일평균 " + Core.comma(calc.dailyAvg) + "원 · 남은 " + calc.remainingDays + "일 하루 권장 한도 " + Core.comma(calc.dailyLimit) + "원";
+    } else {
+      headline = "이 페이스면 월말 " + Core.comma(calc.projected) + "원 · 예산보다 " + Core.comma(-calc.diff) + "원 초과";
+      sub = "일평균 " + Core.comma(calc.dailyAvg) + "원 · 남은 " + calc.remainingDays + "일 하루 한도 " + Core.comma(calc.dailyLimit) + "원";
+    }
+    var diffHint = calc.diff >= 0 ? "예산보다 " + Core.comma(calc.diff) + "원 여유" : "예산보다 " + Core.comma(-calc.diff) + "원 초과";
+    var paceMeta = calc.paceDiff > 0
+      ? "오늘까지 적정선(" + Core.comma(calc.fairShare) + "원)보다 " + Core.comma(calc.paceDiff) + "원 더 썼어요"
+      : "오늘까지 적정선(" + Core.comma(calc.fairShare) + "원)보다 " + Core.comma(-calc.paceDiff) + "원 덜 썼어요";
+    var fillPct = Math.max(0, Math.min(100, calc.pctSpent));
+    var fairPct = Math.max(0, Math.min(100, calc.fairPct));
+    return '<div class="mb-verdict mb-verdict--' + esc(calc.status) + '">' +
+        '<div class="mb-verdict__head"><span class="mb-verdict__badge">' + esc(calc.statusLabel) + '</span>' +
+          '<span class="mb-verdict__kicker">' + esc(calc.monthLabel + " · " + calc.day + "일째") + '</span></div>' +
+        '<b class="mb-verdict__headline">' + esc(headline) + '</b>' +
+        '<p class="mb-verdict__meta">' + esc(sub) + '</p>' +
+      '</div>' +
+      '<div class="mb-metrics">' +
+        '<div class="mb-metric"><span class="mb-metric__label">월 식비 목표</span><p class="mb-metric__value">' + esc(Core.comma(calc.budget)) + '<small>원</small></p><span class="mb-metric__hint">이번 달 ' + calc.daysInMonth + '일</span></div>' +
+        '<div class="mb-metric"><span class="mb-metric__label">오늘까지 쓴 식비</span><p class="mb-metric__value">' + esc(Core.comma(calc.spent)) + '<small>원</small></p><span class="mb-metric__hint">일평균 ' + esc(Core.comma(calc.dailyAvg)) + '원</span></div>' +
+        '<div class="mb-metric ' + (calc.diff >= 0 ? 'mb-metric--ok' : 'mb-metric--over') + '"><span class="mb-metric__label">월말 예상 총식비</span><p class="mb-metric__value">' + esc(Core.comma(calc.projected)) + '<small>원</small></p><span class="mb-metric__hint">' + esc(diffHint) + '</span></div>' +
+        '<div class="mb-metric"><span class="mb-metric__label">남은 ' + calc.remainingDays + '일 하루 한도</span><p class="mb-metric__value">' + esc(Core.comma(calc.dailyLimit)) + '<small>원</small></p><span class="mb-metric__hint">남은 예산 ' + esc(Core.comma(Math.max(0, calc.remainingBudget))) + '원</span></div>' +
+      '</div>' +
+      '<div class="mb-gauge">' +
+        '<div class="mb-gauge__bar" aria-hidden="true"><span class="mb-gauge__fill mb-gauge__fill--' + esc(calc.status) + '" style="width:' + fillPct + '%"></span><span class="mb-gauge__mark" style="left:' + fairPct + '%"></span></div>' +
+        '<p class="mb-gauge__meta">' + esc(paceMeta) + ' · 목표의 ' + calc.pctSpent + '% 사용</p>' +
+      '</div>';
+  }
+
+  function mbCalendarMarkup(calc, byDay) {
+    var heads = ["일", "월", "화", "수", "목", "금", "토"].map(function (w) {
+      return '<span class="mb-cal__dow" role="columnheader">' + w + "</span>";
+    }).join("");
+    var cells = Core.monthBudgetCalendar(calc, byDay).map(function (c) {
+      if (!c) return '<span class="mb-day mb-day--blank" aria-hidden="true"></span>';
+      var label = c.day + "일" + (c.type === "today" ? " (오늘)" : "") + (c.spend ? " · 약 " + Core.comma(c.spend) + "원" : "");
+      return '<span class="mb-day mb-day--' + c.type + '" role="gridcell" aria-label="' + esc(label) + '"><b>' + c.day + "</b>" +
+        (c.spend ? '<small class="mb-day__spend">' + esc(mbShortMoney(c.spend)) + "</small>" : "") + "</span>";
+    }).join("");
+    return '<div class="mb-cal__row mb-cal__row--head" role="row">' + heads + "</div>" +
+      '<div class="mb-cal__grid" role="row">' + cells + "</div>";
+  }
+
+  function mbRecosMarkup(recs) {
+    if (!recs || !recs.rows.length) {
+      return '<p class="mb-empty">남은 예산이 없어 지금은 추천할 메뉴가 없어요. 다음 달에는 목표를 새로 잡아 보세요.</p>';
+    }
+    return recs.rows.map(function (r) {
+      var it = r.item;
+      var photo = it.photo
+        ? '<img class="mb-reco__photo" src="' + esc(it.photo) + '" alt="" width="72" height="52" loading="lazy" decoding="async">'
+        : '<span class="mb-reco__photo mb-reco__photo--none" aria-hidden="true">' + esc(it.emoji || "🍽️") + "</span>";
+      var note = r.within
+        ? "가격 상한까지 한도 안 (기준 " + Core.comma(recs.band) + "원)"
+        : "평균 " + Core.comma(Math.round(r.mid)) + "원 · 기준 " + Core.comma(recs.band) + "원 안";
+      return '<article class="mb-reco" data-item="' + esc(it.id) + '">' + photo +
+        '<div class="mb-reco__body"><div class="mb-reco__top"><h4>' + esc(it.name) + "</h4>" + favBtn(r.category.id, it, "fav-btn--row") + "</div>" +
+        '<p class="mb-reco__meta">' + esc(it.group) + " · " + esc(Core.priceLabel(it)) + " · " + esc(Core.kcalLabel(it)) + "</p>" +
+        '<p class="mb-reco__fit">' + esc(note) + "</p></div></article>";
+    }).join("");
+  }
+
+  function renderMonthBudget() {
+    if (!$("monthbudget-pane")) return null;
+    var now = new Date();
+    var calc = mbCalcNow(now);
+    var meals = Core.monthBudgetFromMeals(state.meals, now);
+    var recs = Core.monthBudgetMenuRecs(calc, { excludeIds: state.mbExclude });
+    state.mbRecs = recs;
+    if ($("mb-budget")) html($("mb-budget"), mbChipsMarkup());
+    var syncInput = function (id, val) {
+      var el = $(id);
+      if (!el) return;
+      if (document.activeElement === el) return;
+      if (String(el.value) !== String(val)) el.value = val;
+    };
+    syncInput("mb-budget-input", state.mb.budget);
+    syncInput("mb-spent-input", state.mb.spent);
+    syncInput("mb-day-input", state.mb.day === "" ? calc.day : state.mb.day);
+    if ($("mb-summary")) html($("mb-summary"), mbSummaryMarkup(calc));
+    txt($("mb-cal-title"), calc.monthLabel + " 식비 캘린더");
+    if ($("mb-cal")) html($("mb-cal"), mbCalendarMarkup(calc, meals.byDay));
+    var note = $("mb-recos-note");
+    if (note) {
+      if (!calc.dailyLimit) note.textContent = "남은 예산이 없어 지금은 추천할 한도가 없어요.";
+      else if (recs.scope === "fallback") note.textContent = "하루 한도 " + Core.comma(calc.dailyLimit) + "원으로는 빠듯해서 가장 저렴한 메뉴를 보여드려요.";
+      else if (recs.scope === "meal") note.textContent = "하루 한도 " + Core.comma(calc.dailyLimit) + "원 · 한 끼 약 " + Core.comma(recs.mealCap) + "원 이하 메뉴 " + recs.poolCount + "가지 중에서 골랐어요.";
+      else note.textContent = "하루 한도 " + Core.comma(calc.dailyLimit) + "원 안에 드는 메뉴 " + recs.poolCount + "가지 중에서 골랐어요.";
+    }
+    if ($("mb-recos")) html($("mb-recos"), calc.dailyLimit > 0 ? mbRecosMarkup(recs) : mbRecosMarkup(null));
+    var moreBtn = $("mb-more-btn");
+    if (moreBtn) moreBtn.disabled = !calc.dailyLimit || recs.poolCount <= recs.count;
+    var mealsNote = $("mb-meals-note");
+    if (mealsNote) {
+      mealsNote.textContent = meals.count
+        ? "이번 달 식사 기록 " + meals.count + "끼 · 메뉴 가격 중간값 기준 약 " + Core.comma(meals.total) + "원 (캘린더 날짜별 금액에 반영)"
+        : "이번 달 식사 기록이 없어요. 식사 달력에서 ‘오늘 먹음’을 남기면 여기서 합산할 수 있어요.";
+    }
+    state.mbText = Core.monthBudgetText(calc, recs, SITE_URL);
+    var prev = $("mb-preview");
+    if (prev) { html(prev, esc(state.mbText)); show(prev, true); }
+    syncCoupangReco();
+    return calc;
+  }
+
+  function setMbBudgetChip(value) {
+    var n = parseInt(value, 10);
+    if (!isFinite(n)) return false;
+    if (n < Core.MONTHBUDGET_LIMITS.budget.min) n = Core.MONTHBUDGET_LIMITS.budget.min;
+    if (n > Core.MONTHBUDGET_LIMITS.budget.max) n = Core.MONTHBUDGET_LIMITS.budget.max;
+    if (state.mb.budget === n) return false;
+    state.mb.budget = n;
+    state.mbExclude = [];
+    saveMonthBudget();
+    renderMonthBudget();
+    return true;
+  }
+
+  function setMbField(field, raw) {
+    var now = new Date();
+    var cur = Core.monthBudgetNormalize(mbOptsNow(), now);
+    if (field === "day" && String(raw == null ? "" : raw).trim() === "") {
+      var changed = !(state.mb.day === "" || state.mb.day == null || state.mb.day === cur.day);
+      state.mb.day = "";
+      if (changed) { state.mbExclude = []; saveMonthBudget(); renderMonthBudget(); }
+      return true;
+    }
+    if (field !== "budget" && field !== "spent" && field !== "day") return false;
+    var next = Core.monthBudgetClampField(field, raw, mbOptsNow(), now);
+    if (field === "budget") {
+      if (next.budget === cur.budget) return false;
+      state.mb.budget = next.budget;
+    } else if (field === "spent") {
+      if (next.spent === cur.spent) return false;
+      state.mb.spent = next.spent;
+    } else {
+      if (next.day === cur.day && !cur.dayAuto) return false;
+      state.mb.day = next.day;
+    }
+    state.mbExclude = [];
+    saveMonthBudget();
+    renderMonthBudget();
+    return true;
+  }
+
+  function mbFromMeals() {
+    var meals = Core.monthBudgetFromMeals(state.meals, new Date());
+    if (!meals.count) {
+      toast("이번 달 식사 기록이 없어요. 식사 달력에서 ‘오늘 먹음’을 먼저 남겨 주세요");
+      return false;
+    }
+    state.mb.spent = meals.total;
+    state.mbExclude = [];
+    saveMonthBudget();
+    renderMonthBudget();
+    toast("이번 달 식사 기록 " + meals.count + "끼를 약 " + Core.comma(meals.total) + "원으로 합산했어요");
+    return true;
+  }
+
+  function copyMonthBudget() {
+    var text = state.mbText || Core.monthBudgetText(mbCalcNow(), state.mbRecs, SITE_URL);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text,
+      "복사했어요. 카톡이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
+  function moreMonthBudget() {
+    var calc = mbCalcNow(new Date());
+    if (!calc.dailyLimit) { toast("남은 한도가 없어 다른 메뉴를 추천할 수 없어요"); return false; }
+    var cur = Core.monthBudgetMenuRecs(calc, { excludeIds: state.mbExclude });
+    var curIds = cur.rows.map(function (r) { return r.item.id; });
+    var next = state.mbExclude.concat(curIds);
+    var probe = Core.monthBudgetMenuRecs(calc, { excludeIds: next });
+    var wrapped = probe.rows.some(function (r) { return next.indexOf(r.item.id) > -1; });
+    if (!probe.rows.length || wrapped) {
+      state.mbExclude = curIds;
+      renderMonthBudget();
+      toast("더 보여드릴 메뉴가 없어 처음 추천으로 돌아왔어요");
+      return false;
+    }
+    state.mbExclude = next;
+    renderMonthBudget();
+    toast("다른 메뉴 " + probe.rows.length + "가지를 보여드려요");
+    return true;
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -7004,6 +7582,8 @@
     var isOffice = state.appMode === "office";
     var isWeekplan = state.appMode === "weekplan";
     var isCoupon = state.appMode === "coupon";
+    var isExpiry = state.appMode === "expiry";
+    var isMonthbudget = state.appMode === "monthbudget";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -7032,6 +7612,8 @@
     show($("office-pane"), isOffice);
     show($("weekplan-pane"), isWeekplan);
     show($("coupon-pane"), isCoupon);
+    show($("expiry-pane"), isExpiry);
+    show($("monthbudget-pane"), isMonthbudget);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -7063,6 +7645,8 @@
       { el: $("app-switch-office"), on: isOffice },
       { el: $("app-switch-weekplan"), on: isWeekplan },
       { el: $("app-switch-coupon"), on: isCoupon },
+      { el: $("app-switch-expiry"), on: isExpiry },
+      { el: $("app-switch-monthbudget"), on: isMonthbudget },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -7090,7 +7674,9 @@
       { el: $("quick-spike"), on: isSpike },
       { el: $("quick-office"), on: isOffice },
       { el: $("quick-weekplan"), on: isWeekplan },
-      { el: $("quick-coupon"), on: isCoupon }
+      { el: $("quick-coupon"), on: isCoupon },
+      { el: $("quick-expiry"), on: isExpiry },
+      { el: $("quick-monthbudget"), on: isMonthbudget }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -7130,7 +7716,7 @@
     cvs: "cvs-pane", party: "party-pane", homevs: "homevs-pane", safe: "safe-pane",
     mealprep: "mealprep-pane", caffeine: "caffeine-pane", workout: "workout-pane", solo: "solo-pane",
     leftover: "leftover-pane", night: "night-pane", spike: "spike-pane", office: "office-pane",
-    weekplan: "weekplan-pane", coupon: "coupon-pane"
+    weekplan: "weekplan-pane", coupon: "coupon-pane", expiry: "expiry-pane", monthbudget: "monthbudget-pane"
   };
 
   function validAppMode(mode) {
@@ -7169,7 +7755,9 @@
     spike: function () { return true; },
     office: function () { return true; },
     weekplan: function () { return !!state.wpPlan; },
-    coupon: function () { return true; }
+    coupon: function () { return true; },
+    expiry: function () { return (state.exItems || []).length > 0; },
+    monthbudget: function () { return true; }
   };
 
   function coupangRecoContext(mode) {
@@ -7327,6 +7915,10 @@
       renderWeekplan();
     } else if (state.appMode === "coupon") {
       renderCoupon();
+    } else if (state.appMode === "expiry") {
+      renderExpiry();
+    } else if (state.appMode === "monthbudget") {
+      renderMonthBudget();
     }
   }
 
@@ -8316,6 +8908,8 @@
     renderOffice();
     renderWeekplan();
     renderCoupon();
+    renderExpiry();
+    renderMonthBudget();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -8775,6 +9369,39 @@
       removeCpCoupon(el.getAttribute("data-index"));
     } else if (act === "cp-copy") {
       copyCoupon();
+    } else if (act === "ex-add-preset") {
+      addExpiryPreset(el.getAttribute("data-id"));
+    } else if (act === "ex-remove") {
+      removeExpiryItem(el.getAttribute("data-id"));
+    } else if (act === "ex-storage") {
+      setExpiryStorage(el.getAttribute("data-id"), el.getAttribute("data-value"));
+    } else if (act === "ex-custom-storage") {
+      setExCustomField("storage", el.getAttribute("data-value"));
+    } else if (act === "ex-custom-add") {
+      addExpiryCustom();
+    } else if (act === "ex-copy") {
+      copyExpiry();
+    } else if (act === "ex-backup") {
+      copyExpiryBackup();
+    } else if (act === "ex-import") {
+      importExpiryBackup();
+    } else if (act === "ex-clear") {
+      clearExpiry();
+    } else if (act === "ex-recipe-copy") {
+      copyExpiryRecipe(el.getAttribute("data-id"));
+    } else if (act === "ex-to-leftover") {
+      openLeftoverFromExpiry();
+    } else if (act === "mb-budget") {
+      setMbBudgetChip(el.getAttribute("data-value"));
+    } else if (act === "mb-from-meals") {
+      mbFromMeals();
+    } else if (act === "mb-calc") {
+      renderMonthBudget();
+      toast("이번 달 페이스와 한도 안 메뉴를 다시 계산했어요");
+    } else if (act === "mb-more") {
+      moreMonthBudget();
+    } else if (act === "mb-copy") {
+      copyMonthBudget();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -8884,6 +9511,10 @@
     else if (act === "wp-input") { if (!setWpBudget(el.value)) el.value = state.wp.budget; }
     else if (act === "cp-input") { if (!setCpField(el.getAttribute("data-field"), el.value)) el.value = state.cp[el.getAttribute("data-field")]; }
     else if (act === "cp-coupon-input") setCpCouponField(el.getAttribute("data-index"), el.getAttribute("data-field"), el.value);
+    else if (act === "ex-bought") setExpiryBought(el.getAttribute("data-id"), el.value);
+    else if (act === "ex-custom-input") setExCustomField(el.getAttribute("data-field"), el.value);
+    else if (act === "ex-backup-input") state.exBackupText = el.value;
+    else if (act === "mb-input") { if (!setMbField(el.getAttribute("data-field"), el.value)) renderMonthBudget(); }
     syncCoupangReco();
   }
 
@@ -8912,6 +9543,10 @@
     else if (act === "wp-input") setWpBudget(event.target.value);
     else if (act === "cp-input") setCpField(event.target.getAttribute("data-field"), event.target.value);
     else if (act === "cp-coupon-input") setCpCouponField(event.target.getAttribute("data-index"), event.target.getAttribute("data-field"), event.target.value);
+    else if (act === "ex-custom-input") setExCustomField(event.target.getAttribute("data-field"), event.target.value);
+    else if (act === "ex-bought") setExpiryBought(event.target.getAttribute("data-id"), event.target.value);
+    else if (act === "ex-backup-input") state.exBackupText = event.target.value;
+    else if (act === "mb-input") setMbField(event.target.getAttribute("data-field"), event.target.value);
     syncCoupangReco();
   }
 
@@ -8926,6 +9561,13 @@
       if (key === "Enter") {
         if (event.preventDefault) event.preventDefault();
         addShopCustom();
+      }
+      return;
+    }
+    if (el.getAttribute("data-act") === "ex-custom-input") {
+      if (key === "Enter") {
+        if (event.preventDefault) event.preventDefault();
+        addExpiryCustom();
       }
       return;
     }
@@ -9036,6 +9678,8 @@
     loadShopping();
     loadSavings();
     loadMeals();
+    loadExpiry();
+    loadMonthBudget();
     ["age", "height", "weight"].forEach(function (k) {
       var input = $("diet-" + k);
       if (input) input.value = state.diet[k];
@@ -9426,6 +10070,38 @@
     addCpCoupon: addCpCoupon,
     removeCpCoupon: removeCpCoupon,
     copyCoupon: copyCoupon,
+    loadExpiry: loadExpiry,
+    expiryNow: expiryNow,
+    expiryChipsMarkup: expiryChipsMarkup,
+    expiryRowMarkup: expiryRowMarkup,
+    expiryAlertMarkup: expiryAlertMarkup,
+    expiryRecosMarkup: expiryRecosMarkup,
+    renderExpiry: renderExpiry,
+    addExpiryPreset: addExpiryPreset,
+    removeExpiryItem: removeExpiryItem,
+    setExpiryStorage: setExpiryStorage,
+    setExpiryBought: setExpiryBought,
+    setExCustomField: setExCustomField,
+    addExpiryCustom: addExpiryCustom,
+    clearExpiry: clearExpiry,
+    copyExpiry: copyExpiry,
+    copyExpiryBackup: copyExpiryBackup,
+    importExpiryBackup: importExpiryBackup,
+    copyExpiryRecipe: copyExpiryRecipe,
+    openLeftoverFromExpiry: openLeftoverFromExpiry,
+    mbOptsNow: mbOptsNow,
+    mbCalcNow: mbCalcNow,
+    loadMonthBudget: loadMonthBudget,
+    mbChipsMarkup: mbChipsMarkup,
+    mbSummaryMarkup: mbSummaryMarkup,
+    mbCalendarMarkup: mbCalendarMarkup,
+    mbRecosMarkup: mbRecosMarkup,
+    renderMonthBudget: renderMonthBudget,
+    setMbBudgetChip: setMbBudgetChip,
+    setMbField: setMbField,
+    mbFromMeals: mbFromMeals,
+    copyMonthBudget: copyMonthBudget,
+    moreMonthBudget: moreMonthBudget,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,

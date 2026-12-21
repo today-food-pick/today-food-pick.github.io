@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=48">
+<link rel="stylesheet" href="assets/style.css?v=49">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -89,6 +89,8 @@
         "주종별 회식·안주 궁합 추천(소주·맥주·와인·막걸리·하이볼·위스키·논알콜 × 인원 3구간 × 분위기 3종, 대표 안주+서브 안주+해장·마무리, 다시 추천·투표 링크·N빵 정산·카톡 복사)",
         "주간 7일 식단 · 장보기 자동 플래너(주간 식비 예산·식사 형태 점심만/점심+저녁·스타일 가성비/다이어트/집밥·밀프렙/골고루, 월~일 7일 치 겹치지 않는 식단, 예상 주간 총 식비·평균 칼로리, 장보기 체크리스트 일괄 담기·카톡 요약 복사)",
         "배달앱 쿠폰 · 배달팁 실결제 역산기(음식 가격·배달팁·포장 할인·쿠폰 최대 4장 정액/정률·최대 한도·최소 주문금액, 배달 쿠폰 vs 포장 vs 최소주문 채우기 실결제 금액·할인율 순 비교)",
+        "냉장고 소비기한 · 장보기 주기 알림기(자주 사는 재료 30종+직접 추가, 구매일·보관 방법 냉장/냉동/실온별 권장 소비기한 D-day, 초록 여유·노랑 곧 만료·빨강 오늘·지남, 다음 장보기 주기, 곧 만료되는 재료로 바로 만들 수 있는 메뉴, localStorage 저장·백업/복사)",
+        "1인 가구 월 식비 예산 캘린더 · 페이스 체크(월 식비 목표 35만·45만·60만 원, 이번 달 며칠째·오늘까지 쓴 식비·식사 기록 합산, 일평균 페이스·월말 예상 총식비·남은 날 하루 권장 한도, 월 달력, 한도 안 추천 메뉴 273종 연동·복사)",
         "쿠팡에서 밀키트·재료 검색",
         "최근 결정 기록 저장"
       ],
@@ -508,6 +510,22 @@
             "@type": "Answer",
             "text": "‘배달 쿠폰 계산’ 탭에서 음식 가격, 배달팁, 포장 할인(금액 또는 %)과 배달앱 쿠폰을 최대 4장까지 넣으면 쿠폰 없이 배달, 쿠폰별 배달(정액 할인 / 정률 할인 %·최대 할인 한도 / 최소 주문금액 조건), 최소주문 채우기, 포장 주문을 모두 계산해 실결제 금액이 싼 순(같으면 할인율이 큰 순)으로 보여 줍니다. 쿠폰 최소주문금액보다 주문이 적으면 ‘최소주문까지 N원 부족’을 계산해 N원을 더 담았을 때의 쿠폰 적용 실결제 금액을 함께 비교합니다. 할인율은 배달 기본(음식 가격+배달팁, 쿠폰 없음) 대비 절약 비율이고, 정률 쿠폰은 주문 금액×%를 원 미만 버림한 뒤 최대 한도를 씌웁니다. 실제 배달 앱·가게의 중복 할인, 브랜드 쿠폰, 최소주문 예외에 따라 달라질 수 있어요."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "소비기한 관리·장보기 주기 알림은 어떻게 쓰나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘소비기한 관리’ 탭에서 자주 사는 재료 30종 중 하나를 누르면 오늘 구매한 것으로 등록되고, 목록에서 구매일과 보관 방법(냉장·냉동·실온)을 바꿀 수 있어요. 보관 방법마다 권장 소비기한(예: 우유 냉장 7일, 달걀 냉장 21일)을 더해 ‘12월 28일까지’와 D-day(우유 냉장 7일이면 구매일 기준 D-7)를 계산하고, 남은 일수가 4일 이상이면 초록(여유), 1~3일이면 노랑(곧 만료), 오늘이거나 지났으면 빨강(오늘·지남)으로 표시합니다. 보통 다시 사는 주기로 다음 장보기 D-day와 장보기 시기 알림도 보여 줘요. 목록은 이 브라우저에 저장되고, ‘목록·알림 복사’로 카톡·메모에 옮기거나 ‘백업 JSON 복사’와 ‘백업 붙여넣어 불러오기’로 다른 기기에 옮길 수 있습니다. 등록한 재료 중 소비기한이 지나지 않은 재료는 냉장고 파먹기 레시피와 매칭해 지금 바로 만들 수 있는 메뉴(김치볶음밥·프렌치토스트·두부 달걀부침 등)를 곧 만료되는 재료 순으로 추천하고, ‘냉장고 파먹기에서 조리법 보기’로 이어집니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "월 식비 페이스 체크는 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘월 식비 페이스’ 탭에서 월 식비 목표(35만·45만·60만 원 또는 직접 입력), 이번 달 며칠째(비우면 오늘 날짜), 오늘까지 쓴 식비를 넣으면 일평균 지출(쓴 식비 ÷ 며칠째)과 월말 예상 총식비(일평균 × 이번 달 전체 일수), 목표와 비교한 여유·초과액을 계산해요. 남은 날 하루 권장 한도는 (목표 − 쓴 식비) ÷ 남은 날(오늘 포함)이고, 하루 한도의 60%를 한 끼 기준으로 잡아 가격 범위 중간값이 그 안에 드는 점심·야식 메뉴를 273종에서 최대 4개 추천합니다. ‘이번 달 식사 기록 불러오기’는 식사 기록 달력의 이번 달 기록을 메뉴 가격 범위 중간값으로 합산해 ‘오늘까지 쓴 식비’에 채워요. 목표·쓴 식비·며칠째는 이 브라우저에 저장되고, ‘카톡·클립보드 복사’로 요약을 옮길 수 있습니다."
+          }
         }
       ]
     }
@@ -611,6 +629,8 @@
           <button type="button" class="quick-chip" id="quick-office" data-act="quick-mode" data-app="office" aria-pressed="false">직장인 점심</button>
           <button type="button" class="quick-chip" id="quick-weekplan" data-act="quick-mode" data-app="weekplan" aria-pressed="false">7일 식단 플래너</button>
           <button type="button" class="quick-chip" id="quick-coupon" data-act="quick-mode" data-app="coupon" aria-pressed="false">배달 쿠폰</button>
+          <button type="button" class="quick-chip" id="quick-expiry" data-act="quick-mode" data-app="expiry" aria-pressed="false">소비기한 관리</button>
+          <button type="button" class="quick-chip" id="quick-monthbudget" data-act="quick-mode" data-app="monthbudget" aria-pressed="false">월 식비 페이스</button>
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
@@ -782,6 +802,10 @@
                 aria-selected="false" data-act="app-mode" data-app="weekplan">7일 식단 플래너</button>
         <button type="button" class="app-switch__btn" id="app-switch-coupon" role="tab"
                 aria-selected="false" data-act="app-mode" data-app="coupon">배달 쿠폰 계산</button>
+        <button type="button" class="app-switch__btn" id="app-switch-expiry" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="expiry">소비기한 관리</button>
+        <button type="button" class="app-switch__btn" id="app-switch-monthbudget" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="monthbudget">월 식비 페이스</button>
       </div>
 
       <!-- 식단 제한·알레르기 필터 (메뉴 뽑기·주간 식단·상황별 추천·칼로리 사전에 공통 적용) -->
@@ -2197,6 +2221,122 @@
         <p class="cp-foot">배달 실결제 = 음식 가격(+최소주문 채우기) + 배달팁 − 쿠폰 할인, 포장 실결제 = 음식 가격 − 포장 할인(배달팁 0원). 정률 쿠폰은 주문 금액 × %를 원 단위 아래로 버린 뒤 최대 한도를 씌우고, 할인율은 ‘배달 기본(음식+배달팁, 쿠폰 없음)’ 대비로 계산했어요. 배달 앱·가게 조건(브랜드 쿠폰·중복 할인·최소주문 예외)에 따라 실제 결제액은 달라질 수 있으니 주문 전 장바구니에서 확인하세요. 입력값은 이 브라우저에 저장되지 않습니다.</p>
       </div>
 
+      <!-- 냉장고 소비기한 · 장보기 주기 알림기 (스물아홉 번째 모드) -->
+      <div class="expiry-pane" id="expiry-pane" hidden>
+        <p class="brand-pane__lead">자주 사는 재료를 누르면 오늘 산 걸로 바로 등록돼요. 구매일과 보관 방법(냉장·냉동·실온)을 고르면 권장 소비기한(D-day)과 남은 일수를 <strong>초록 여유 / 노랑 곧 만료 / 빨강 오늘·지남</strong>으로 보여 주고, 곧 먹어야 할 재료로 <strong>바로 만들 수 있는 메뉴</strong>도 찾아 드려요.</p>
+
+        <section class="ex-add" aria-labelledby="ex-add-title">
+          <h3 class="ex-setup__title" id="ex-add-title">재료 추가</h3>
+          <p class="ex-opt__hint">누르면 오늘 구매한 것으로 등록돼요. 구매일과 보관 방법은 아래 목록에서 바꿀 수 있어요.</p>
+          <div class="ex-quick" id="ex-quick" role="group" aria-label="자주 사는 재료 빠른 추가"><!-- 재료 칩은 app.js가 그립니다 --></div>
+          <details class="ex-custom">
+            <summary>목록에 없는 재료 직접 추가</summary>
+            <div class="ex-custom__grid">
+              <label class="ex-custom__field" for="ex-custom-name"><span>재료 이름</span>
+                <input class="ex-input" id="ex-custom-name" type="text" maxlength="20" placeholder="예: 고추장" data-act="ex-custom-input" data-field="name" aria-label="직접 추가할 재료 이름" enterkeyhint="done">
+              </label>
+              <div class="ex-custom__field">
+                <span id="ex-custom-storage-label">보관 방법</span>
+                <div class="ex-chips" id="ex-custom-storage" role="group" aria-labelledby="ex-custom-storage-label"><!-- 보관 칩은 app.js가 그립니다 --></div>
+              </div>
+              <label class="ex-custom__field" for="ex-custom-days"><span>권장 일수</span>
+                <span class="ex-field"><input class="ex-input" id="ex-custom-days" type="number" inputmode="numeric" min="1" max="365" step="1" value="7" data-act="ex-custom-input" data-field="days" aria-label="직접 추가할 재료의 권장 소비기한 일수"><em>일</em></span>
+              </label>
+              <button type="button" class="btn btn--primary btn--sm ex-custom__add" id="ex-custom-add" data-act="ex-custom-add">재료 추가</button>
+            </div>
+            <p class="ex-opt__hint" id="ex-custom-hint">보관 방법과 권장 일수를 정하면 그대로 D-day를 계산해요. (1~365일)</p>
+          </details>
+        </section>
+
+        <section class="ex-list-wrap" aria-labelledby="ex-list-title">
+          <div class="ex-list-head">
+            <h3 class="ex-setup__title" id="ex-list-title">내 냉장고 소비기한 <span class="ex-count" id="ex-count">0개</span></h3>
+            <div class="ex-list-actions">
+              <button type="button" class="btn btn--ghost btn--sm" id="ex-copy" data-act="ex-copy">📋 목록·알림 복사</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="ex-backup" data-act="ex-backup">🗂 백업 JSON 복사</button>
+            </div>
+          </div>
+          <div class="ex-alert" id="ex-alert" role="status" aria-live="polite"><!-- 곧 만료·장보기 알림 --></div>
+          <ul class="ex-list" id="ex-list"><!-- 등록한 재료 목록 --></ul>
+          <p class="ex-empty" id="ex-empty">아직 등록한 재료가 없어요. 위에서 자주 사는 재료를 눌러 보세요.</p>
+          <details class="ex-backup-box" id="ex-backup-box">
+            <summary>백업 붙여넣어 불러오기</summary>
+            <label class="sr-only" for="ex-backup-text">백업 JSON 붙여넣기</label>
+            <textarea class="ex-backup-text" id="ex-backup-text" rows="3" placeholder="‘백업 JSON 복사’로 복사한 내용을 여기에 붙여넣으세요" data-act="ex-backup-input"></textarea>
+            <div class="ex-backup-actions">
+              <button type="button" class="btn btn--primary btn--sm" id="ex-import-btn" data-act="ex-import">백업 불러오기</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="ex-clear-btn" data-act="ex-clear">목록 비우기</button>
+            </div>
+          </details>
+        </section>
+
+        <section class="ex-reco-wrap" aria-labelledby="ex-reco-title">
+          <div class="ex-reco-head">
+            <h3 class="ex-setup__title" id="ex-reco-title">지금 있는 재료로 바로 되는 메뉴</h3>
+            <button type="button" class="btn btn--ghost btn--sm" id="ex-leftover-btn" data-act="ex-to-leftover">냉장고 파먹기에서 조리법 보기</button>
+          </div>
+          <p class="ex-reco-summary" id="ex-reco-summary"></p>
+          <div class="ex-recos" id="ex-recos"><!-- 레시피 추천 카드 --></div>
+        </section>
+
+        <pre class="ex-preview" id="ex-preview" aria-label="복사할 문구" hidden></pre>
+        <div class="creco" id="creco-expiry" data-creco="expiry" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="ex-foot">권장 소비기한은 식약처·농식품 안내를 참고한 대략값이라 개봉 여부·보관 온도·신선도에 따라 달라질 수 있어요. 목록은 이 브라우저에만 저장되며 서버로 보내지 않아요. ‘백업 JSON 복사’로 다른 기기에 옮길 수 있습니다.</p>
+      </div>
+
+      <!-- 1인 가구 월 식비 예산 캘린더 · 페이스 체크 (서른 번째 모드) -->
+      <div class="monthbudget-pane" id="monthbudget-pane" hidden>
+        <p class="brand-pane__lead">이번 달 <strong>식비 목표</strong>와 <strong>오늘까지 쓴 식비</strong>를 넣으면 지금 페이스로 월말에 얼마나 쓸지, 남은 날 <strong>하루 한도</strong>는 얼마인지, 그리고 그 한도 안에서 고를 수 있는 <strong>메뉴</strong>까지 계산해 드려요. 식사 기록을 불러와 합산할 수도 있어요.</p>
+
+        <section class="mb-setup" aria-labelledby="mb-setup-title">
+          <h3 class="mb-setup__title" id="mb-setup-title">이번 달 식비 조건</h3>
+          <div class="mb-opt">
+            <span class="mb-opt__label" id="mb-budget-label">월 식비 목표</span>
+            <div class="mb-chips" id="mb-budget" role="group" aria-labelledby="mb-budget-label"><!-- 예산 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="mb-grid">
+            <label class="mb-opt mb-opt--field" for="mb-budget-input"><span class="mb-opt__label">목표 직접 입력 <small>(원)</small></span>
+              <input class="mb-input" id="mb-budget-input" type="number" inputmode="numeric" min="100000" max="3000000" step="50000" value="450000" data-act="mb-input" data-field="budget" aria-label="월 식비 목표 직접 입력" enterkeyhint="done">
+            </label>
+            <label class="mb-opt mb-opt--field" for="mb-day-input"><span class="mb-opt__label">이번 달 며칠째 <small>(비우면 오늘)</small></span>
+              <input class="mb-input" id="mb-day-input" type="number" inputmode="numeric" min="1" max="31" step="1" value="21" data-act="mb-input" data-field="day" aria-label="이번 달 며칠째인지" enterkeyhint="done">
+            </label>
+            <label class="mb-opt mb-opt--field mb-opt--wide" for="mb-spent-input"><span class="mb-opt__label">오늘까지 쓴 식비 <small>(원)</small></span>
+              <input class="mb-input" id="mb-spent-input" type="number" inputmode="numeric" min="0" max="5000000" step="10000" value="180000" data-act="mb-input" data-field="spent" aria-label="오늘까지 쓴 식비" enterkeyhint="done">
+            </label>
+          </div>
+          <div class="mb-actions">
+            <button type="button" class="btn btn--ghost btn--sm" id="mb-meals-btn" data-act="mb-from-meals">🍚 이번 달 식사 기록 불러오기</button>
+            <button type="button" class="btn btn--primary btn--sm" id="mb-calc-btn" data-act="mb-calc">페이스 다시 보기</button>
+          </div>
+          <p class="mb-opt__hint" id="mb-meals-note"></p>
+        </section>
+
+        <section class="mb-result" aria-labelledby="mb-result-title">
+          <h3 class="mb-setup__title" id="mb-result-title">이번 달 식비 페이스</h3>
+          <div class="mb-summary" id="mb-summary" role="status" aria-live="polite"><!-- 요약 카드 --></div>
+          <div class="mb-cal-wrap">
+            <h4 class="mb-cal__title" id="mb-cal-title">이번 달 식비 캘린더</h4>
+            <div class="mb-cal" id="mb-cal" role="grid" aria-labelledby="mb-cal-title"><!-- 달력 --></div>
+            <p class="mb-cal__legend"><span class="mb-cal__key mb-cal__key--past"></span>지난 날 <span class="mb-cal__key mb-cal__key--today"></span>오늘 <span class="mb-cal__key mb-cal__key--future"></span>남은 날 · 날짜 아래 금액은 식사 기록 기준 추정 식비</p>
+          </div>
+          <div class="mb-recos-wrap">
+            <div class="mb-recos-head">
+              <h4 class="mb-cal__title" id="mb-recos-title">한도 안에서 고를 수 있는 메뉴</h4>
+              <button type="button" class="btn btn--ghost btn--sm" id="mb-more-btn" data-act="mb-more">다른 메뉴 보기</button>
+            </div>
+            <p class="mb-recos-note" id="mb-recos-note"></p>
+            <div class="mb-recos" id="mb-recos"><!-- 추천 메뉴 카드 --></div>
+          </div>
+          <pre class="mb-preview" id="mb-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="mb-actions mb-actions--copy">
+            <button type="button" class="btn btn--primary btn--sm" id="mb-copy" data-act="mb-copy">📋 카톡·클립보드 복사</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-monthbudget" data-creco="monthbudget" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="mb-foot">월말 예상 = 오늘까지 쓴 식비 ÷ 며칠째 × 이번 달 전체 일수, 하루 권장 한도 = 남은 예산 ÷ 남은 날(오늘 포함)이에요. 식사 기록 합산은 273종 메뉴의 가격 범위 중간값으로 추정한 금액이라 실제 결제액과 다를 수 있어요. 목표·쓴 식비·며칠째는 이 브라우저에 저장됩니다.</p>
+      </div>
+
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
         <!-- AdSense Slot: 기록 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
         <span class="ad-slot__label">AD</span>
@@ -2800,6 +2940,14 @@
           <summary>배달 쿠폰·배달팁 역산기는 어떻게 계산하나요?</summary>
           <p class="faq-a">‘배달 쿠폰 계산’ 탭에서 음식 가격, 배달팁, 포장 할인(금액 또는 %)과 배달앱 쿠폰을 최대 4장까지 넣으면 쿠폰 없이 배달, 쿠폰별 배달(정액 할인 / 정률 할인 %·최대 할인 한도 / 최소 주문금액 조건), 최소주문 채우기, 포장 주문을 모두 계산해 실결제 금액이 싼 순(같으면 할인율이 큰 순)으로 보여 줍니다. 쿠폰 최소주문금액보다 주문이 적으면 ‘최소주문까지 N원 부족’을 계산해 N원을 더 담았을 때의 쿠폰 적용 실결제 금액을 함께 비교합니다. 할인율은 배달 기본(음식 가격+배달팁, 쿠폰 없음) 대비 절약 비율이고, 정률 쿠폰은 주문 금액×%를 원 미만 버림한 뒤 최대 한도를 씌웁니다. 실제 배달 앱·가게의 중복 할인, 브랜드 쿠폰, 최소주문 예외에 따라 달라질 수 있어요.</p>
         </details>
+        <details>
+          <summary>소비기한 관리·장보기 주기 알림은 어떻게 쓰나요?</summary>
+          <p class="faq-a">‘소비기한 관리’ 탭에서 자주 사는 재료 30종 중 하나를 누르면 오늘 구매한 것으로 등록되고, 목록에서 구매일과 보관 방법(냉장·냉동·실온)을 바꿀 수 있어요. 보관 방법마다 권장 소비기한(예: 우유 냉장 7일, 달걀 냉장 21일)을 더해 ‘12월 28일까지’와 D-day(우유 냉장 7일이면 구매일 기준 D-7)를 계산하고, 남은 일수가 4일 이상이면 초록(여유), 1~3일이면 노랑(곧 만료), 오늘이거나 지났으면 빨강(오늘·지남)으로 표시합니다. 보통 다시 사는 주기로 다음 장보기 D-day와 장보기 시기 알림도 보여 줘요. 목록은 이 브라우저에 저장되고, ‘목록·알림 복사’로 카톡·메모에 옮기거나 ‘백업 JSON 복사’와 ‘백업 붙여넣어 불러오기’로 다른 기기에 옮길 수 있습니다. 등록한 재료 중 소비기한이 지나지 않은 재료는 냉장고 파먹기 레시피와 매칭해 지금 바로 만들 수 있는 메뉴(김치볶음밥·프렌치토스트·두부 달걀부침 등)를 곧 만료되는 재료 순으로 추천하고, ‘냉장고 파먹기에서 조리법 보기’로 이어집니다.</p>
+        </details>
+        <details>
+          <summary>월 식비 페이스 체크는 어떻게 계산하나요?</summary>
+          <p class="faq-a">‘월 식비 페이스’ 탭에서 월 식비 목표(35만·45만·60만 원 또는 직접 입력), 이번 달 며칠째(비우면 오늘 날짜), 오늘까지 쓴 식비를 넣으면 일평균 지출(쓴 식비 ÷ 며칠째)과 월말 예상 총식비(일평균 × 이번 달 전체 일수), 목표와 비교한 여유·초과액을 계산해요. 남은 날 하루 권장 한도는 (목표 − 쓴 식비) ÷ 남은 날(오늘 포함)이고, 하루 한도의 60%를 한 끼 기준으로 잡아 가격 범위 중간값이 그 안에 드는 점심·야식 메뉴를 273종에서 최대 4개 추천합니다. ‘이번 달 식사 기록 불러오기’는 식사 기록 달력의 이번 달 기록을 메뉴 가격 범위 중간값으로 합산해 ‘오늘까지 쓴 식비’에 채워요. 목표·쓴 식비·며칠째는 이 브라우저에 저장되고, ‘카톡·클립보드 복사’로 요약을 옮길 수 있습니다.</p>
+        </details>
       </div>
     </section>
 
@@ -2883,8 +3031,9 @@
 <script src="assets/solo-data.js?v=1"></script>
 <script src="assets/leftover-data.js?v=1"></script>
 <script src="assets/night-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=40"></script>
-<script src="assets/app.js?v=45"></script>
+<script src="assets/expiry-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=41"></script>
+<script src="assets/app.js?v=46"></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
