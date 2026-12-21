@@ -6388,6 +6388,576 @@
     return lines.join("\n");
   }
 
+  /* ---------- 주간 7일 식단 · 장보기 자동 플래너 (weekplan 모드) ----------
+     기존 273종 데이터(가격·칼로리·태그·식사 형태)와 NUTRITION_DATA·SHOPPING_DATA를
+     그대로 씁니다. 식사 형태(점심만 / 점심+저녁)·선호 스타일(가성비 / 다이어트 /
+     집밥·밀프렙 / 골고루)·주간 식비 예산을 받아 월~일 7일 치 식단을 겹치지 않게
+     짭니다. 예산은 가격 범위 중간값 기준으로, 예산 안에서 고를 수 있으면 합계가
+     예산을 넘지 않게 고르고, 불가능하면 가장 저렴한 조합을 짜고 초과액을 보여 줍니다.
+     기존 '주간 식단'(weekly · 5일/7일 · 점심 또는 저녁)과는 별도의 함수입니다. */
+  var WEEKPLAN_MEALS = [
+    { id: "lunch", label: "점심만", mealsPerDay: 1 },
+    { id: "both", label: "점심+저녁", mealsPerDay: 2 }
+  ];
+  var WEEKPLAN_STYLES = [
+    { id: "value", label: "가성비", emoji: "💰", desc: "1인분 중간 가격 1만 원 이하 위주" },
+    { id: "diet", label: "다이어트", emoji: "🥗", desc: "다이어트·가벼운 태그 메뉴 위주" },
+    { id: "home", label: "집밥·밀프렙", emoji: "🍱", desc: "🏠 집밥·간편 메뉴 위주" },
+    { id: "balanced", label: "골고루", emoji: "🍽️", desc: "종류·가격 가리지 않고 골고루" }
+  ];
+  var WEEKPLAN_BUDGETS = [
+    { id: "50000", label: "5만 원", value: 50000 },
+    { id: "80000", label: "8만 원", value: 80000 },
+    { id: "120000", label: "12만 원", value: 120000 },
+    { id: "150000", label: "15만 원", value: 150000 }
+  ];
+  var WEEKPLAN_BUDGET_LIMITS = { min: 10000, max: 500000 };
+  var WEEKPLAN_DEFAULTS = { meal: "both", style: "balanced", budget: 120000 };
+  var WEEKPLAN_VALUE_CAP = 10000;
+
+  function weekplanMealById(id) {
+    for (var i = 0; i < WEEKPLAN_MEALS.length; i++) if (WEEKPLAN_MEALS[i].id === id) return WEEKPLAN_MEALS[i];
+    return null;
+  }
+
+  function weekplanStyleById(id) {
+    for (var i = 0; i < WEEKPLAN_STYLES.length; i++) if (WEEKPLAN_STYLES[i].id === id) return WEEKPLAN_STYLES[i];
+    return null;
+  }
+
+  function weekplanParseBudget(raw) {
+    if (typeof raw === "number") return isFinite(raw) ? Math.round(raw) : NaN;
+    var s = String(raw == null ? "" : raw).trim();
+    if (!s) return NaN;
+    var digits = s.replace(/[^0-9]/g, "");
+    if (!digits) return NaN;
+    return parseInt(digits, 10);
+  }
+
+  function weekplanNormalize(opts) {
+    var o = opts || {};
+    var meal = weekplanMealById(o.meal) ? o.meal : WEEKPLAN_DEFAULTS.meal;
+    var style = weekplanStyleById(o.style) ? o.style : WEEKPLAN_DEFAULTS.style;
+    var budget = weekplanParseBudget(o.budget);
+    if (isNaN(budget)) budget = WEEKPLAN_DEFAULTS.budget;
+    if (budget < WEEKPLAN_BUDGET_LIMITS.min) budget = WEEKPLAN_BUDGET_LIMITS.min;
+    if (budget > WEEKPLAN_BUDGET_LIMITS.max) budget = WEEKPLAN_BUDGET_LIMITS.max;
+    return { meal: meal, style: style, budget: budget };
+  }
+
+  /* 한 칸을 바꿀 때: 비운 칸은 이전 값을 유지하고 범위 안으로 맞춥니다. */
+  function weekplanClampField(field, raw, base) {
+    var cur = weekplanNormalize(base);
+    if (field !== "budget") return cur;
+    var n = weekplanParseBudget(raw);
+    if (isNaN(n)) return cur;
+    if (n < WEEKPLAN_BUDGET_LIMITS.min) n = WEEKPLAN_BUDGET_LIMITS.min;
+    if (n > WEEKPLAN_BUDGET_LIMITS.max) n = WEEKPLAN_BUDGET_LIMITS.max;
+    cur.budget = n;
+    return cur;
+  }
+
+  /* 스타일 조건: 가성비(1인분 중간 가격 1만 원 이하) / 다이어트(가벼운 태그) /
+     집밥·밀프렙(form=home) / 골고루(전체) */
+  function weekplanStyleMatch(item, style) {
+    if (!item) return false;
+    if (style === "value") {
+      var mid = priceMid(item);
+      return mid > 0 && mid <= WEEKPLAN_VALUE_CAP;
+    }
+    if (style === "diet") {
+      var tags = item.tags || [];
+      return tags.indexOf("다이어트/가벼운") > -1 || tags.indexOf("가벼움") > -1 || item.group === "가벼운 한 끼";
+    }
+    if (style === "home") return item.form === "home";
+    return true;
+  }
+
+  /* 점심 슬롯은 점심 92종, 점심+저녁이면 저녁 슬롯은 저녁 79종 + 점심 92종에서 고릅니다. */
+  function weekplanPools(opts) {
+    var o = weekplanNormalize(opts);
+    var ex = (opts && opts.excludeIds) || [];
+    function ok(it) { return weekplanStyleMatch(it, o.style) && ex.indexOf(it.id) === -1; }
+    var lunch = itemsOf("lunch").filter(ok);
+    var dinner = [];
+    if (o.meal === "both") {
+      var seen = {};
+      itemsOf("dinner").concat(itemsOf("lunch")).forEach(function (it) {
+        if (seen[it.id] || !ok(it)) return;
+        seen[it.id] = 1;
+        dinner.push(it);
+      });
+    }
+    return { lunch: lunch, dinner: dinner };
+  }
+
+  function weekplanSortByPrice(items) {
+    return (items || []).slice().sort(function (a, b) {
+      var d = priceMid(a) - priceMid(b);
+      if (d) return d;
+      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+  }
+
+  /* 남은 슬롯(점심 remL · 저녁 remD)을 채우는 최소 비용. 이미 쓴 메뉴(used)는 뺍니다. */
+  function weekplanMinCost(remL, remD, used, sortedL, sortedD) {
+    var total = 0, taken = {}, i, needL = remL, needD = remD;
+    for (i = 0; i < sortedL.length && needL > 0; i++) {
+      var it = sortedL[i];
+      if (used[it.id] || taken[it.id]) continue;
+      taken[it.id] = 1;
+      total += priceMid(it);
+      needL--;
+    }
+    if (needL > 0) return Infinity;
+    for (i = 0; i < sortedD.length && needD > 0; i++) {
+      var it2 = sortedD[i];
+      if (used[it2.id] || taken[it2.id]) continue;
+      taken[it2.id] = 1;
+      total += priceMid(it2);
+      needD--;
+    }
+    if (needD > 0) return Infinity;
+    return total;
+  }
+
+  /* 슬롯 순서(점심 → 저녁)대로, 남은 예산 안에서 고를 수 있을 때만 후보를 골라
+     예산을 넘지 않게 짭니다. 예산이 너무 빡빡하면 가장 저렴한 조합으로 채웁니다.
+     같은 음식 그룹(group)이 겹치지 않게 먼저 시도하고, avoidIds(다시 짜기 전 메뉴)는
+     피하는 쪽을 우선합니다. */
+  function weekplanPickSequence(pools, slotTypes, budget, rng, baseUsed, avoidIds) {
+    var sortedL = weekplanSortByPrice(pools.lunch);
+    var sortedD = weekplanSortByPrice(pools.dinner);
+    var rngFn = typeof rng === "function" ? rng : Math.random;
+    var randL = shuffle(pools.lunch, rngFn);
+    var randD = slotTypes.indexOf("dinner") > -1 ? shuffle(pools.dinner, rngFn) : [];
+    var used = {}, usedGroup = {}, avoid = {};
+    Object.keys(baseUsed || {}).forEach(function (id) { used[id] = 1; });
+    (avoidIds || []).forEach(function (id) { avoid[id] = 1; });
+    var remL = 0, remD = 0;
+    slotTypes.forEach(function (t) { if (t === "lunch") remL++; else remD++; });
+    var minTotal = weekplanMinCost(remL, remD, used, sortedL, sortedD);
+    var feasibleBudget = isFinite(minTotal) && minTotal <= budget + 1e-9;
+    var remaining = feasibleBudget ? budget : 0;
+    var picked = [];
+    for (var s = 0; s < slotTypes.length; s++) {
+      var type = slotTypes[s];
+      if (type === "lunch") remL--; else remD--;
+      var pool = type === "lunch" ? randL : randD;
+      var chosen = null;
+      if (feasibleBudget) {
+        for (var pass = 0; pass < 3 && !chosen; pass++) {
+          for (var i = 0; i < pool.length; i++) {
+            var it = pool[i];
+            if (used[it.id]) continue;
+            if (pass === 0 && (usedGroup[it.group] || avoid[it.id])) continue;
+            if (pass === 1 && avoid[it.id]) continue;
+            used[it.id] = 1;
+            var rest = weekplanMinCost(remL, remD, used, sortedL, sortedD);
+            delete used[it.id];
+            if (priceMid(it) + rest <= remaining + 1e-9) { chosen = it; break; }
+          }
+        }
+      }
+      if (!chosen) {
+        var sorted = type === "lunch" ? sortedL : sortedD;
+        var j;
+        for (j = 0; j < sorted.length && !chosen; j++) {
+          if (!used[sorted[j].id] && !avoid[sorted[j].id]) chosen = sorted[j];
+        }
+        for (j = 0; j < sorted.length && !chosen; j++) {
+          if (!used[sorted[j].id]) chosen = sorted[j];
+        }
+        for (j = 0; j < pool.length && !chosen; j++) {
+          if (!used[pool[j].id]) chosen = pool[j];
+        }
+      }
+      if (chosen) {
+        used[chosen.id] = 1;
+        usedGroup[chosen.group] = 1;
+        remaining -= priceMid(chosen);
+      }
+      picked.push(chosen || null);
+    }
+    return { picks: picked, overBudget: !feasibleBudget };
+  }
+
+  function weekplanItemLine(it) {
+    if (!it) return "(후보 부족)";
+    return (it.emoji ? it.emoji + " " : "") + it.name + " (" + it.group + " · " + priceLabel(it) + " · " + kcalLabel(it) + ")";
+  }
+
+  /* 7일 식단 요약: 채운 끼니 수, 1주 예상 식비(최소~최대·평균), 한 끼·하루 평균 칼로리,
+     평균 단백질, 예산 대비 남은 금액(음수면 초과)을 계산합니다. */
+  function weekplanSummary(plan) {
+    var days = plan.days || [];
+    var filled = 0, totalMin = 0, totalMax = 0, kcalSum = 0, protSum = 0, protN = 0;
+    var filledDays = 0, dayKcalSum = 0;
+    days.forEach(function (d) {
+      var dayHas = false, dayKcal = 0;
+      (d.items || []).forEach(function (it) {
+        if (!it) return;
+        filled++;
+        dayHas = true;
+        if (it.price && it.price.length >= 2) {
+          totalMin += it.price[0];
+          totalMax += it.price[1];
+        }
+        if (it.kcal && it.kcal.length >= 2) {
+          var km = (it.kcal[0] + it.kcal[1]) / 2;
+          kcalSum += km;
+          dayKcal += km;
+        }
+        var n = nutritionForMenu(it.id);
+        if (n) { protSum += n[0]; protN++; }
+      });
+      if (dayHas) { filledDays++; dayKcalSum += dayKcal; }
+    });
+    var perDay = plan.meal === "both" ? 2 : 1;
+    plan.count = filled;
+    plan.needed = days.length * perDay;
+    plan.shortfall = Math.max(0, plan.needed - filled);
+    plan.filledDays = filledDays;
+    plan.totalMin = Math.round(totalMin);
+    plan.totalMax = Math.round(totalMax);
+    plan.totalMid = Math.round((totalMin + totalMax) / 2);
+    plan.avgKcal = filled ? Math.round(kcalSum / filled / 10) * 10 : 0;
+    plan.dayAvgKcal = filledDays ? Math.round(dayKcalSum / filledDays / 10) * 10 : 0;
+    plan.avgProtein = protN ? Math.round(protSum / protN) : 0;
+    var budget = plan.budget || 0;
+    plan.budgetLeft = budget - plan.totalMid;
+    plan.withinBudget = filled > 0 && plan.shortfall === 0 && plan.totalMid <= budget;
+    return plan;
+  }
+
+  function weekplanPlan(opts, now, rng) {
+    var o = weekplanNormalize(opts);
+    var dates = weeklyDates(now, 7);
+    var pools = weekplanPools({ meal: o.meal, style: o.style, excludeIds: opts && opts.excludeIds });
+    var slotTypes = [];
+    for (var d = 0; d < 7; d++) {
+      slotTypes.push("lunch");
+      if (o.meal === "both") slotTypes.push("dinner");
+    }
+    var sel = weekplanPickSequence(pools, slotTypes, o.budget, rng, {}, []);
+    var days = dates.map(function (dd) {
+      return { day: dd.label, monthDay: dd.monthDay, lunch: null, dinner: null, items: [] };
+    });
+    var idx = 0;
+    days.forEach(function (day) {
+      if (slotTypes[idx] === "lunch") { day.lunch = sel.picks[idx] || null; idx++; }
+      if (o.meal === "both" && slotTypes[idx] === "dinner") { day.dinner = sel.picks[idx] || null; idx++; }
+      day.items = [day.lunch, day.dinner].filter(function (x) { return !!x; });
+    });
+    return weekplanSummary({
+      label: weekLabel(now),
+      range: dates[0].monthDay + "~" + dates[dates.length - 1].monthDay,
+      days: days,
+      meal: o.meal,
+      mealLabel: weekplanMealById(o.meal).label,
+      style: o.style,
+      styleLabel: weekplanStyleById(o.style).label,
+      budget: o.budget,
+      dayCount: 7,
+      redrawn: -1
+    });
+  }
+
+  /* 하루만 다시 짜기: 다른 날과 겹치지 않게, 남은 예산 안에서 그 날의 끼니를 다시 고릅니다. */
+  function weekplanRedrawDay(plan, index, opts, rng) {
+    if (!plan || !plan.days || index < 0 || index >= plan.days.length) return plan;
+    var o = weekplanNormalize({
+      meal: (opts && opts.meal) || plan.meal,
+      style: (opts && opts.style) || plan.style,
+      budget: (opts && opts.budget) || plan.budget
+    });
+    var pools = weekplanPools({ meal: o.meal, style: o.style, excludeIds: opts && opts.excludeIds });
+    var used = {}, otherTotal = 0, avoidIds = [];
+    plan.days.forEach(function (d, i) {
+      if (i === index) {
+        (d.items || []).forEach(function (it) { if (it) avoidIds.push(it.id); });
+        return;
+      }
+      (d.items || []).forEach(function (it) {
+        if (!it) return;
+        used[it.id] = 1;
+        otherTotal += priceMid(it);
+      });
+    });
+    var slotTypes = o.meal === "both" ? ["lunch", "dinner"] : ["lunch"];
+    var remainingBudget = Math.max(0, o.budget - otherTotal);
+    var sel = weekplanPickSequence(pools, slotTypes, remainingBudget, rng, used, avoidIds);
+    var cur = plan.days[index];
+    var nextLunch = sel.picks[0] || cur.lunch || null;
+    var nextDinner = o.meal === "both" ? (sel.picks[1] || cur.dinner || null) : null;
+    var days = plan.days.map(function (d, i) {
+      if (i !== index) return d;
+      var items = [nextLunch, nextDinner].filter(function (x) { return !!x; });
+      return { day: d.day, monthDay: d.monthDay, lunch: nextLunch, dinner: nextDinner, items: items };
+    });
+    return weekplanSummary({
+      label: plan.label, range: plan.range, days: days,
+      meal: o.meal, mealLabel: weekplanMealById(o.meal).label,
+      style: o.style, styleLabel: weekplanStyleById(o.style).label,
+      budget: o.budget, dayCount: 7, redrawn: index,
+      changed: !(nextLunch === (cur.lunch || null) && nextDinner === (cur.dinner || null))
+    });
+  }
+
+  function weekplanText(plan, url) {
+    var p = plan || { days: [] };
+    var lines = ["📅 푸드픽 7일 식단 플래너 — " + (p.label || "이번 주") + (p.range ? " (" + p.range + ")" : "")];
+    lines.push("조건: " + (p.mealLabel || "") + " · " + (p.styleLabel || "") + " · 주간 예산 " + comma(p.budget || 0) + "원");
+    lines.push("");
+    (p.days || []).forEach(function (d) {
+      if (p.meal === "both") {
+        lines.push(d.day + " 점심: " + weekplanItemLine(d.lunch));
+        lines.push(d.day + " 저녁: " + weekplanItemLine(d.dinner));
+      } else {
+        lines.push(d.day + ": " + weekplanItemLine(d.lunch));
+      }
+    });
+    if (p.shortfall) lines.push("※ 조건에 맞는 후보가 적어 " + p.count + "끼만 채웠어요.");
+    if (p.count) {
+      lines.push("");
+      lines.push("• 1주 예상 식비: 약 " + comma(p.totalMin) + "~" + comma(p.totalMax) +
+        "원 (평균 " + comma(p.totalMid) + "원)");
+      lines.push("• 주간 예산 " + comma(p.budget) + "원 → " +
+        (p.budgetLeft >= 0 ? comma(p.budgetLeft) + "원 남음" : comma(-p.budgetLeft) + "원 초과"));
+      lines.push("• 한 끼 평균 칼로리: 약 " + comma(p.avgKcal) + "kcal · 평균 단백질 " + p.avgProtein + "g" +
+        (p.meal === "both" ? " · 하루 평균 약 " + comma(p.dayAvgKcal) + "kcal" : ""));
+    }
+    lines.push("");
+    lines.push("🛒 장보기: ‘장보기 체크리스트에 담기’로 7일 재료를 한 번에 담을 수 있어요");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* ---------- 배달앱 쿠폰 · 배달팁 실결제 역산기 (coupon 모드) ----------
+     음식 가격·배달팁·포장 할인과 배달앱 쿠폰 최대 4장(정액 / 정률 %·최대 한도 /
+     최소 주문금액 조건)을 받아, 쿠폰 없이 배달 · 쿠폰별 배달 · 최소주문 채우기 ·
+     포장 주문을 모두 계산해 실결제 금액 순(같으면 할인율 큰 순)으로 줄 세웁니다.
+     할인율은 ‘배달 기본(음식 가격 + 배달팁, 쿠폰 없음)’ 대비 절약 비율입니다. */
+  var COUPON_DEFAULTS = {
+    foodPrice: 15000, tip: 3000, pickupType: "amount", pickupValue: 2000,
+    coupons: [
+      { type: "amount", value: 3000, max: 0, minOrder: 15000 },
+      { type: "percent", value: 10, max: 5000, minOrder: 18000 },
+      { type: "amount", value: 5000, max: 0, minOrder: 20000 }
+    ]
+  };
+  var COUPON_LIMITS = {
+    foodPrice: { min: 1000, max: 500000 },
+    tip: { min: 0, max: 20000 },
+    pickupAmount: { min: 0, max: 200000 },
+    pickupPercent: { min: 0, max: 100 },
+    couponValue: { min: 0, max: 100000 },
+    couponPercent: { min: 0, max: 100 },
+    couponMax: { min: 0, max: 100000 },
+    couponMinOrder: { min: 0, max: 500000 }
+  };
+  var COUPON_MAX_COUPONS = 4;
+  var COUPON_TYPES = [
+    { id: "amount", label: "정액" },
+    { id: "percent", label: "정률" }
+  ];
+
+  function couponParseNum(raw) {
+    if (typeof raw === "number") return isFinite(raw) ? Math.round(raw) : NaN;
+    var s = String(raw == null ? "" : raw).trim();
+    if (!s) return NaN;
+    var digits = s.replace(/[^0-9]/g, "");
+    if (!digits) return NaN;
+    return parseInt(digits, 10);
+  }
+
+  function couponClampNum(n, lo, hi) {
+    if (n < lo) n = lo;
+    if (n > hi) n = hi;
+    return n;
+  }
+
+  function couponNormalizeCoupon(raw) {
+    var c = raw || {};
+    var type = c.type === "percent" ? "percent" : "amount";
+    var value = couponParseNum(c.value);
+    if (isNaN(value)) value = 0;
+    var max = couponParseNum(c.max);
+    if (isNaN(max)) max = 0;
+    var minOrder = couponParseNum(c.minOrder);
+    if (isNaN(minOrder)) minOrder = 0;
+    if (type === "percent") {
+      value = couponClampNum(value, COUPON_LIMITS.couponPercent.min, COUPON_LIMITS.couponPercent.max);
+      max = couponClampNum(max, COUPON_LIMITS.couponMax.min, COUPON_LIMITS.couponMax.max);
+    } else {
+      value = couponClampNum(value, COUPON_LIMITS.couponValue.min, COUPON_LIMITS.couponValue.max);
+      max = 0;
+    }
+    minOrder = couponClampNum(minOrder, COUPON_LIMITS.couponMinOrder.min, COUPON_LIMITS.couponMinOrder.max);
+    return { type: type, value: value, max: max, minOrder: minOrder };
+  }
+
+  function couponNormalize(opts) {
+    var o = opts || {};
+    var food = couponParseNum(o.foodPrice);
+    if (isNaN(food)) food = COUPON_DEFAULTS.foodPrice;
+    food = couponClampNum(food, COUPON_LIMITS.foodPrice.min, COUPON_LIMITS.foodPrice.max);
+    var tip = couponParseNum(o.tip);
+    if (isNaN(tip)) tip = COUPON_DEFAULTS.tip;
+    tip = couponClampNum(tip, COUPON_LIMITS.tip.min, COUPON_LIMITS.tip.max);
+    var pickupType = o.pickupType === "percent" ? "percent" : "amount";
+    var pv = couponParseNum(o.pickupValue);
+    if (isNaN(pv)) pv = COUPON_DEFAULTS.pickupValue;
+    var pvLim = pickupType === "percent" ? COUPON_LIMITS.pickupPercent : COUPON_LIMITS.pickupAmount;
+    pv = couponClampNum(pv, pvLim.min, pvLim.max);
+    var rawList = Array.isArray(o.coupons) ? o.coupons : COUPON_DEFAULTS.coupons;
+    var coupons = rawList.slice(0, COUPON_MAX_COUPONS).map(couponNormalizeCoupon);
+    return { foodPrice: food, tip: tip, pickupType: pickupType, pickupValue: pv, coupons: coupons };
+  }
+
+  /* 한 칸을 바꿀 때: 비운 칸은 이전 값을 유지하고 범위 안으로 맞춥니다. */
+  function couponClampField(field, raw, base) {
+    var cur = couponNormalize(base);
+    var n = couponParseNum(raw);
+    if (isNaN(n)) return cur;
+    if (field === "foodPrice") {
+      cur.foodPrice = couponClampNum(n, COUPON_LIMITS.foodPrice.min, COUPON_LIMITS.foodPrice.max);
+    } else if (field === "tip") {
+      cur.tip = couponClampNum(n, COUPON_LIMITS.tip.min, COUPON_LIMITS.tip.max);
+    } else if (field === "pickupValue") {
+      var lim = cur.pickupType === "percent" ? COUPON_LIMITS.pickupPercent : COUPON_LIMITS.pickupAmount;
+      cur.pickupValue = couponClampNum(n, lim.min, lim.max);
+    }
+    return cur;
+  }
+
+  function couponClampCouponField(index, field, raw, base) {
+    var cur = couponNormalize(base);
+    var i = parseInt(index, 10);
+    if (!(i >= 0 && i < cur.coupons.length)) return cur;
+    if (field !== "value" && field !== "max" && field !== "minOrder") return cur;
+    var n = couponParseNum(raw);
+    if (isNaN(n)) return cur;
+    var c = cur.coupons[i];
+    if (field === "value") {
+      var lv = c.type === "percent" ? COUPON_LIMITS.couponPercent : COUPON_LIMITS.couponValue;
+      c.value = couponClampNum(n, lv.min, lv.max);
+    } else if (field === "max") {
+      c.max = c.type === "percent" ? couponClampNum(n, COUPON_LIMITS.couponMax.min, COUPON_LIMITS.couponMax.max) : 0;
+    } else {
+      c.minOrder = couponClampNum(n, COUPON_LIMITS.couponMinOrder.min, COUPON_LIMITS.couponMinOrder.max);
+    }
+    return cur;
+  }
+
+  /* 쿠폰 할인액: 정액은 그 금액, 정률은 주문 금액×%를 원 미만 버림한 뒤 최대 한도를 씌웁니다. */
+  function couponDiscountFor(coupon, subtotal) {
+    if (!coupon) return 0;
+    var sub = Math.max(0, Math.round(subtotal || 0));
+    var d;
+    if (coupon.type === "percent") {
+      d = Math.floor(sub * coupon.value / 100);
+      if (coupon.max > 0) d = Math.min(d, coupon.max);
+    } else {
+      d = coupon.value;
+    }
+    if (d < 0) d = 0;
+    if (d > sub) d = sub;
+    return d;
+  }
+
+  function couponLabel(coupon) {
+    var c = coupon || {};
+    var head = c.type === "percent"
+      ? ("정률 " + c.value + "%" + (c.max > 0 ? " · 최대 " + comma(c.max) + "원" : ""))
+      : ("정액 " + comma(c.value) + "원");
+    return head + " · " + (c.minOrder > 0 ? "최소주문 " + comma(c.minOrder) + "원" : "최소주문 없음");
+  }
+
+  function couponCalc(opts) {
+    var i = couponNormalize(opts);
+    var reference = i.foodPrice + i.tip;
+    var options = [];
+    options.push({
+      key: "none", kind: "delivery", couponIndex: -1, couponLabel: "",
+      label: "쿠폰 없이 배달", extra: 0, subtotal: i.foodPrice, tip: i.tip, discount: 0,
+      total: reference, fill: false,
+      note: "쿠폰 없이 음식 " + comma(i.foodPrice) + "원 + 배달팁 " + comma(i.tip) + "원"
+    });
+    i.coupons.forEach(function (c, idx) {
+      if (c.value <= 0) return; /* 할인 0원 쿠폰은 후보에서 뺍니다 */
+      var lab = couponLabel(c);
+      if (i.foodPrice >= c.minOrder) {
+        var d = couponDiscountFor(c, i.foodPrice);
+        options.push({
+          key: "coupon-" + idx, kind: "delivery", couponIndex: idx, couponLabel: lab,
+          label: "배달 + 쿠폰 " + (idx + 1), extra: 0, subtotal: i.foodPrice, tip: i.tip,
+          discount: d, total: i.foodPrice + i.tip - d, fill: false,
+          note: (c.minOrder > 0 ? "최소주문 " + comma(c.minOrder) + "원 충족" : "최소주문 조건 없음") +
+            " · 쿠폰 " + (idx + 1) + " " + lab
+        });
+      } else {
+        var extra = c.minOrder - i.foodPrice;
+        var d2 = couponDiscountFor(c, c.minOrder);
+        options.push({
+          key: "coupon-" + idx + "-fill", kind: "delivery", couponIndex: idx, couponLabel: lab,
+          label: "최소주문 채우기 + 쿠폰 " + (idx + 1), extra: extra, subtotal: c.minOrder, tip: i.tip,
+          discount: d2, total: c.minOrder + i.tip - d2, fill: true,
+          note: "최소주문 " + comma(c.minOrder) + "원까지 " + comma(extra) + "원 부족 → " + comma(extra) +
+            "원어치 더 담고 쿠폰 " + (idx + 1) + "(" + lab + ") 적용"
+        });
+      }
+    });
+    var pickupDiscount = i.pickupType === "percent"
+      ? Math.floor(i.foodPrice * i.pickupValue / 100) : i.pickupValue;
+    if (pickupDiscount > i.foodPrice) pickupDiscount = i.foodPrice;
+    if (pickupDiscount < 0) pickupDiscount = 0;
+    var pickupTotal = i.foodPrice - pickupDiscount;
+    options.push({
+      key: "pickup", kind: "pickup", couponIndex: -1, couponLabel: "포장 할인",
+      label: "포장 주문", extra: 0, subtotal: i.foodPrice, tip: 0, discount: pickupDiscount,
+      total: pickupTotal, fill: false,
+      note: "포장 할인 " + comma(pickupDiscount) + "원 · 배달팁 0원"
+    });
+    options.forEach(function (o) {
+      o.discountAmount = reference - o.total; /* 양수면 배달 기본(쿠폰 없음)보다 저렴 */
+      o.discountRate = reference > 0 ? Math.round((o.discountAmount / reference) * 1000) / 10 : 0;
+    });
+    options.sort(function (a, b) {
+      if (a.total !== b.total) return a.total - b.total;
+      if (b.discountAmount !== a.discountAmount) return b.discountAmount - a.discountAmount;
+      if (a.kind !== b.kind) return a.kind === "pickup" ? 1 : -1;
+      return a.couponIndex - b.couponIndex;
+    });
+    options.forEach(function (o, idx) { o.rank = idx + 1; o.isBest = idx === 0; });
+    var best = options[0];
+    return {
+      input: i, reference: reference, options: options, best: best,
+      bestSaving: reference - best.total, bestRate: best.discountRate,
+      couponCount: i.coupons.length
+    };
+  }
+
+  function couponText(calc, url) {
+    if (!calc) return "";
+    var i = calc.input;
+    var lines = ["🎟️ 푸드픽 배달 쿠폰·배달팁 실결제 비교", ""];
+    lines.push("• 음식 " + comma(i.foodPrice) + "원 + 배달팁 " + comma(i.tip) + "원 = 배달 기본 " + comma(calc.reference) + "원");
+    lines.push("• 포장 할인: " + (i.pickupType === "percent" ? "음식값의 " + i.pickupValue + "%" : comma(i.pickupValue) + "원"));
+    lines.push("");
+    calc.options.forEach(function (o, idx) {
+      var rate = o.discountRate > 0 ? " (" + o.discountRate + "% 할인)"
+        : (o.discountRate < 0 ? " (" + Math.abs(o.discountRate) + "% 더 듦)" : " (배달 기본과 같음)");
+      lines.push((idx + 1) + ". " + o.label + " — " + comma(o.total) + "원" + rate);
+      lines.push("   " + o.note);
+    });
+    lines.push("");
+    lines.push("가장 싸게 먹는 방법: " + calc.best.label + " · " + comma(calc.best.total) + "원" +
+      (calc.bestSaving > 0 ? " (배달 기본 대비 " + comma(calc.bestSaving) + "원 절약)" : ""));
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   /* ---------- 모드별 맞춤 쿠팡 추천 ----------
      쿠팡 파트너스 설정(파트너 ID AF5533407 · 다이나믹 배너 위젯 1068092)은
      사이트 하단 배너와 같은 검증값만 그대로 씁니다. 지어낸 파트너스 단축링크는
@@ -6562,13 +7132,19 @@
       queries: ["곤약밥", "저염 간장", "저당 소스"] },
     office: { kicker: "직장인 점심", title: "도시락·밀프렙 준비",
       lead: "도시락을 싸거나 구독할 때 같이 찾는 것들.",
-      queries: ["유리 밀폐용기", "소분 용기", "도시락 가방"] }
+      queries: ["유리 밀폐용기", "소분 용기", "도시락 가방"] },
+    weekplan: { kicker: "7일 식단 플래너", title: "일주일 장보기·보관 준비",
+      lead: "7일 식단 재료를 한 번에 장보고 나눠 담을 때 좋은 것들.",
+      queries: ["유리 밀폐용기", "소분 용기", "에어프라이어 종이호일"] },
+    coupon: { kicker: "배달 쿠폰·배달팁", title: "배달·포장 음식과 함께 찾는 것",
+      lead: "배달 음식을 받아 먹을 때 같이 챙기면 좋은 것들.",
+      queries: ["종이컵·1회용 식기", "물티슈", "탄산음료"] }
   };
 
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
-    "leftover", "night", "spike", "office"];
+    "leftover", "night", "spike", "office", "weekplan", "coupon"];
 
   function coupangRecoContextKey(mode, ctx) {
     var node = COUPANG_RECO_SETS[mode];
@@ -7181,6 +7757,33 @@
     officePickValue: officePickValue,
     officeAssumptionsText: officeAssumptionsText,
     officeText: officeText,
+    WEEKPLAN_MEALS: WEEKPLAN_MEALS,
+    WEEKPLAN_STYLES: WEEKPLAN_STYLES,
+    WEEKPLAN_BUDGETS: WEEKPLAN_BUDGETS,
+    WEEKPLAN_BUDGET_LIMITS: WEEKPLAN_BUDGET_LIMITS,
+    WEEKPLAN_DEFAULTS: WEEKPLAN_DEFAULTS,
+    WEEKPLAN_VALUE_CAP: WEEKPLAN_VALUE_CAP,
+    weekplanMealById: weekplanMealById,
+    weekplanStyleById: weekplanStyleById,
+    weekplanNormalize: weekplanNormalize,
+    weekplanClampField: weekplanClampField,
+    weekplanStyleMatch: weekplanStyleMatch,
+    weekplanPools: weekplanPools,
+    weekplanPlan: weekplanPlan,
+    weekplanRedrawDay: weekplanRedrawDay,
+    weekplanSummary: weekplanSummary,
+    weekplanText: weekplanText,
+    COUPON_DEFAULTS: COUPON_DEFAULTS,
+    COUPON_LIMITS: COUPON_LIMITS,
+    COUPON_MAX_COUPONS: COUPON_MAX_COUPONS,
+    COUPON_TYPES: COUPON_TYPES,
+    couponNormalize: couponNormalize,
+    couponClampField: couponClampField,
+    couponClampCouponField: couponClampCouponField,
+    couponDiscountFor: couponDiscountFor,
+    couponLabel: couponLabel,
+    couponCalc: couponCalc,
+    couponText: couponText,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,

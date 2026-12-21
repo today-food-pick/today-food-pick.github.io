@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=47">
+<link rel="stylesheet" href="assets/style.css?v=48">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -87,6 +87,8 @@
         "배달 최소주문금액(12,000·15,000·18,000원·직접 입력)에 맞춘 1인분 가성비 조합 32가지(치킨·중식·분식·한식·일식·패스트푸드) 계산·추천, 배달·포장 비교, 다음 날 남은 음식 활용 팁",
         "내 식사 달력과 단골 메뉴 통계(오늘 먹음·직접 기록 연동, 날짜별 메뉴 뱃지·추가·삭제, 최근 7일·30일 TOP 5, 한식·중식·일식·양식·분식·야식·음료·카페 비율, 평균 칼로리·예상 식비)",
         "주종별 회식·안주 궁합 추천(소주·맥주·와인·막걸리·하이볼·위스키·논알콜 × 인원 3구간 × 분위기 3종, 대표 안주+서브 안주+해장·마무리, 다시 추천·투표 링크·N빵 정산·카톡 복사)",
+        "주간 7일 식단 · 장보기 자동 플래너(주간 식비 예산·식사 형태 점심만/점심+저녁·스타일 가성비/다이어트/집밥·밀프렙/골고루, 월~일 7일 치 겹치지 않는 식단, 예상 주간 총 식비·평균 칼로리, 장보기 체크리스트 일괄 담기·카톡 요약 복사)",
+        "배달앱 쿠폰 · 배달팁 실결제 역산기(음식 가격·배달팁·포장 할인·쿠폰 최대 4장 정액/정률·최대 한도·최소 주문금액, 배달 쿠폰 vs 포장 vs 최소주문 채우기 실결제 금액·할인율 순 비교)",
         "쿠팡에서 밀키트·재료 검색",
         "최근 결정 기록 저장"
       ],
@@ -490,6 +492,22 @@
             "@type": "Answer",
             "text": "혼밥 추천 탭은 레벨(Lv.1 초보~Lv.4 고수)과 오늘 기분(빠르게·든든하게·분위기 있게) 중 마지막에 누른 쪽을 기준으로 삼고, 예산(1만 원 이하·1.5만 원 이하·전체)으로 가격을 거릅니다. 조건에 맞는 혼밥 메뉴 36종 중 하나를 뽑아 식당 유형·1인석·주문 방식·눈치 안 보는 시간대·팁을 보여 주며, ‘다시 뽑기’는 직전 메뉴를 피해 다시 뽑습니다. ‘오늘 먹음’은 추천 메뉴와 연결된 기존 메뉴를 식사 기록 달력에 남깁니다."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "7일 식단 플래너는 어떻게 짜나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘7일 식단 플래너’ 탭에서 식사 형태(점심만 / 점심+저녁), 선호 스타일(가성비 / 다이어트 / 집밥·밀프렙 / 골고루), 주간 식비 예산(5만·8만·12만·15만 원 또는 직접 입력)을 고르고 ‘7일 식단 짜기’를 누르면 월요일부터 일요일까지 7일 치 식단을 273종 메뉴에서 겹치지 않게 짜 줍니다. 가성비는 1인분 중간 가격 1만 원 이하, 다이어트는 다이어트·가벼운 태그, 집밥·밀프렙은 🏠 집밥·간편 배지 메뉴만 쓰고, 골고루는 종류를 가리지 않습니다. 예산은 가격 범위 중간값 기준으로, 예산 안에서 고를 수 있으면 합계가 예산을 넘지 않게 맞추고 불가능하면 가장 저렴한 조합을 짜 초과액을 알려 줍니다. 마음에 안 드는 날은 그 줄의 ‘다시’로 그 날만 다시 짜고, ‘카톡 요약 복사’로 요일별 식단과 1주 예상 식비·평균 칼로리를, ‘장보기 체크리스트에 담기’로 7일 재료를 장보기 목록에 한 번에 담을 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "배달 쿠폰·배달팁 역산기는 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘배달 쿠폰 계산’ 탭에서 음식 가격, 배달팁, 포장 할인(금액 또는 %)과 배달앱 쿠폰을 최대 4장까지 넣으면 쿠폰 없이 배달, 쿠폰별 배달(정액 할인 / 정률 할인 %·최대 할인 한도 / 최소 주문금액 조건), 최소주문 채우기, 포장 주문을 모두 계산해 실결제 금액이 싼 순(같으면 할인율이 큰 순)으로 보여 줍니다. 쿠폰 최소주문금액보다 주문이 적으면 ‘최소주문까지 N원 부족’을 계산해 N원을 더 담았을 때의 쿠폰 적용 실결제 금액을 함께 비교합니다. 할인율은 배달 기본(음식 가격+배달팁, 쿠폰 없음) 대비 절약 비율이고, 정률 쿠폰은 주문 금액×%를 원 미만 버림한 뒤 최대 한도를 씌웁니다. 실제 배달 앱·가게의 중복 할인, 브랜드 쿠폰, 최소주문 예외에 따라 달라질 수 있어요."
+          }
         }
       ]
     }
@@ -591,6 +609,8 @@
           <button type="button" class="quick-chip" id="quick-night" data-act="quick-mode" data-app="night" aria-pressed="false">야식·해장</button>
           <button type="button" class="quick-chip" id="quick-spike" data-act="quick-mode" data-app="spike" aria-pressed="false">혈당·나트륨 체크</button>
           <button type="button" class="quick-chip" id="quick-office" data-act="quick-mode" data-app="office" aria-pressed="false">직장인 점심</button>
+          <button type="button" class="quick-chip" id="quick-weekplan" data-act="quick-mode" data-app="weekplan" aria-pressed="false">7일 식단 플래너</button>
+          <button type="button" class="quick-chip" id="quick-coupon" data-act="quick-mode" data-app="coupon" aria-pressed="false">배달 쿠폰</button>
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
@@ -758,6 +778,10 @@
                 aria-selected="false" data-act="app-mode" data-app="spike">혈당·나트륨 체크</button>
         <button type="button" class="app-switch__btn" id="app-switch-office" role="tab"
                 aria-selected="false" data-act="app-mode" data-app="office">직장인 점심</button>
+        <button type="button" class="app-switch__btn" id="app-switch-weekplan" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="weekplan">7일 식단 플래너</button>
+        <button type="button" class="app-switch__btn" id="app-switch-coupon" role="tab"
+                aria-selected="false" data-act="app-mode" data-app="coupon">배달 쿠폰 계산</button>
       </div>
 
       <!-- 식단 제한·알레르기 필터 (메뉴 뽑기·주간 식단·상황별 추천·칼로리 사전에 공통 적용) -->
@@ -1282,6 +1306,7 @@
           <div class="shop-quickadd">
             <button type="button" class="btn btn--ghost btn--sm" id="shop-add-result" data-act="shop-add-result" hidden>지금 뽑은 메뉴 담기</button>
             <button type="button" class="btn btn--ghost btn--sm" id="shop-add-weekly" data-act="shop-add-weekly" hidden>주간 식단표 담기</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="shop-add-weekplan" data-act="shop-add-weekplan" hidden>7일 식단표 담기</button>
           </div>
         </section>
 
@@ -2079,6 +2104,99 @@
         <p class="of-foot">편의점 조합 1끼 5,500원 · 도시락 구독 1끼 7,500원 · 밀프렙 재료비 1끼 3,600원은 2026년 수도권 기준의 대략 가정치예요. 구독료·배달비·할인·식사량에 따라 달라지니 실제 결제 전에 확인하세요. 가성비 메뉴는 점심 메뉴 92종의 가격 범위 중간값과 영양 추정치로 계산한 참고 순위입니다. 입력값은 저장되지 않습니다.</p>
       </div>
 
+      <!-- 주간 7일 식단 · 장보기 자동 플래너 (스물일곱 번째 모드) -->
+      <div class="weekplan-pane" id="weekplan-pane" hidden>
+        <p class="brand-pane__lead">주간 식비 예산과 식사 형태(점심만 / 점심+저녁), 선호 스타일을 고르면 월~일 7일 치 식단을 273종 메뉴에서 겹치지 않게 자동으로 짜 드려요. 예상 주간 총 식비·평균 칼로리를 계산하고, <strong>장보기 체크리스트</strong>와 <strong>카톡 요약</strong>으로 바로 이어집니다.</p>
+
+        <section class="wp-setup" aria-labelledby="wp-setup-title">
+          <h3 class="wp-setup__title" id="wp-setup-title">7일 식단 조건</h3>
+          <div class="wp-opt">
+            <span class="wp-opt__label" id="wp-meal-label">식사 형태</span>
+            <div class="wp-chips" id="wp-meal" role="group" aria-labelledby="wp-meal-label"><!-- 식사 형태 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="wp-opt">
+            <span class="wp-opt__label" id="wp-style-label">선호 스타일</span>
+            <div class="wp-chips" id="wp-style" role="group" aria-labelledby="wp-style-label"><!-- 스타일 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="wp-opt">
+            <span class="wp-opt__label" id="wp-budget-label">주간 식비 예산</span>
+            <div class="wp-chips" id="wp-budget" role="group" aria-labelledby="wp-budget-label"><!-- 예산 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="wp-budget-row">
+            <label class="wp-budget-row__label" for="wp-budget-input">예산 직접 입력</label>
+            <div class="wp-field">
+              <input class="wp-input" id="wp-budget-input" type="number" inputmode="numeric" min="10000" max="500000" step="5000" value="120000" data-act="wp-input" data-field="budget" aria-label="주간 식비 예산 직접 입력" enterkeyhint="done">
+              <span class="wp-field__unit">원</span>
+            </div>
+          </div>
+          <p class="wp-opt__hint" id="wp-hint">예산은 가격 범위 중간값 기준이에요. 예산 안에서 스타일에 맞는 메뉴를 골라 겹치지 않게 채웁니다.</p>
+          <div class="wp-actions">
+            <button type="button" class="btn btn--primary" id="wp-draw-btn" data-act="wp-draw">7일 식단 짜기</button>
+          </div>
+        </section>
+
+        <div class="wp-slot" id="wp-slot" hidden></div>
+        <div class="creco" id="creco-weekplan" data-creco="weekplan" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+
+        <p class="wp-foot">가격·칼로리·영양값은 1인분 기준의 대략값이라 조리법·양·브랜드에 따라 달라질 수 있어요. 예산 비교는 가격 범위의 중간값 기준이고, 식단표는 이 브라우저에서만 만들어지며 서버에 저장되지 않습니다. ‘🛒 장보기 체크리스트에 담기’는 담은 메뉴의 핵심 재료를 장보기 목록에 합쳐 담습니다.</p>
+      </div>
+
+      <!-- 배달앱 쿠폰 · 배달팁 실결제 역산기 (스물여덟 번째 모드) -->
+      <div class="coupon-pane" id="coupon-pane" hidden>
+        <p class="brand-pane__lead">음식 가격·배달팁·포장 할인과 배달앱 쿠폰(정액 / 정률·최대 한도 / 최소주문) 여러 장을 넣으면 <strong>실결제 금액</strong>과 <strong>할인율(%)</strong> 순으로 가장 싸게 먹는 방법을 골라 드려요. 쿠폰 최소주문에 모자라면 <strong>얼마를 더 담아야 하는지(최소주문 채우기)</strong>까지 역산합니다.</p>
+
+        <section class="cp-setup" aria-labelledby="cp-setup-title">
+          <h3 class="cp-setup__title" id="cp-setup-title">주문 조건 입력</h3>
+          <div class="cp-grid">
+            <div class="cp-opt">
+              <label class="cp-opt__label" for="cp-food">음식 가격</label>
+              <div class="cp-field">
+                <input class="cp-input" id="cp-food" type="number" inputmode="numeric" min="1000" max="500000" step="500" value="15000" data-act="cp-input" data-field="foodPrice" aria-label="음식 가격">
+                <span class="cp-field__unit">원</span>
+              </div>
+            </div>
+            <div class="cp-opt">
+              <label class="cp-opt__label" for="cp-tip">배달팁</label>
+              <div class="cp-field">
+                <input class="cp-input" id="cp-tip" type="number" inputmode="numeric" min="0" max="20000" step="500" value="3000" data-act="cp-input" data-field="tip" aria-label="배달팁">
+                <span class="cp-field__unit">원</span>
+              </div>
+            </div>
+          </div>
+          <div class="cp-opt">
+            <span class="cp-opt__label" id="cp-pickup-label">포장 할인</span>
+            <div class="cp-pickup">
+              <div class="cp-chips" id="cp-pickup-type" role="group" aria-labelledby="cp-pickup-label"><!-- 금액·정률 칩은 app.js가 그립니다 --></div>
+              <div class="cp-field">
+                <input class="cp-input" id="cp-pickup-value" type="number" inputmode="numeric" min="0" max="200000" step="500" value="2000" data-act="cp-input" data-field="pickupValue" aria-label="포장 할인 값">
+                <span class="cp-field__unit" id="cp-pickup-unit">원</span>
+              </div>
+            </div>
+            <p class="cp-opt__hint" id="cp-pickup-hint">매장에서 포장해 갈 때 깎아 주는 금액이에요. 포장은 배달팁이 0원이에요.</p>
+          </div>
+        </section>
+
+        <section class="cp-coupons-wrap" aria-labelledby="cp-coupons-title">
+          <div class="cp-coupons-head">
+            <h3 class="cp-setup__title" id="cp-coupons-title">배달앱 쿠폰 비교 <span class="cp-coupons-count" id="cp-coupons-count">3장</span></h3>
+            <button type="button" class="btn btn--ghost btn--sm" id="cp-add-btn" data-act="cp-add">+ 쿠폰 추가</button>
+          </div>
+          <div class="cp-coupons" id="cp-coupons"><!-- 쿠폰 입력 행은 app.js가 그립니다 --></div>
+          <p class="cp-opt__hint">쿠폰은 한 번에 한 장만 적용돼요. 최대 한도 0원은 한도 없음, 최소 주문금액 0원은 조건 없음을 뜻합니다.</p>
+        </section>
+
+        <section class="cp-result" aria-labelledby="cp-result-title">
+          <h3 class="cp-setup__title" id="cp-result-title">가장 싸게 먹는 조합 (실결제 금액·할인율 순)</h3>
+          <div class="cp-summary" id="cp-summary" role="status" aria-live="polite"><!-- 계산 결과는 app.js가 그립니다 --></div>
+          <pre class="cp-preview" id="cp-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="cp-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="cp-copy" data-act="cp-copy">📋 카톡·클립보드 복사</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-coupon" data-creco="coupon" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="cp-foot">배달 실결제 = 음식 가격(+최소주문 채우기) + 배달팁 − 쿠폰 할인, 포장 실결제 = 음식 가격 − 포장 할인(배달팁 0원). 정률 쿠폰은 주문 금액 × %를 원 단위 아래로 버린 뒤 최대 한도를 씌우고, 할인율은 ‘배달 기본(음식+배달팁, 쿠폰 없음)’ 대비로 계산했어요. 배달 앱·가게 조건(브랜드 쿠폰·중복 할인·최소주문 예외)에 따라 실제 결제액은 달라질 수 있으니 주문 전 장바구니에서 확인하세요. 입력값은 이 브라우저에 저장되지 않습니다.</p>
+      </div>
+
       <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
         <!-- AdSense Slot: 기록 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
         <span class="ad-slot__label">AD</span>
@@ -2664,6 +2782,14 @@
           <summary>혼밥 레벨과 기분은 어떻게 고르나요?</summary>
           <p class="faq-a"><strong>혼밥 추천</strong> 탭은 레벨(Lv.1 초보~Lv.4 고수)과 오늘 기분(빠르게·든든하게·분위기 있게) 중 마지막에 누른 쪽을 기준으로 삼고, 예산(1만 원 이하·1.5만 원 이하·전체)으로 가격을 거릅니다. 조건에 맞는 혼밥 메뉴 36종 중 하나를 뽑아 식당 유형·1인석·주문 방식·눈치 안 보는 시간대·팁을 보여 주며, ‘다시 뽑기’는 직전 메뉴를 피해 다시 뽑습니다. ‘오늘 먹음’은 추천 메뉴와 연결된 기존 메뉴를 식사 기록 달력에 남깁니다.</p>
         </details>
+        <details>
+          <summary>7일 식단 플래너는 어떻게 짜나요?</summary>
+          <p class="faq-a">‘7일 식단 플래너’ 탭에서 식사 형태(점심만 / 점심+저녁), 선호 스타일(가성비 / 다이어트 / 집밥·밀프렙 / 골고루), 주간 식비 예산(5만·8만·12만·15만 원 또는 직접 입력)을 고르고 ‘7일 식단 짜기’를 누르면 월요일부터 일요일까지 7일 치 식단을 273종 메뉴에서 겹치지 않게 짜 줍니다. 가성비는 1인분 중간 가격 1만 원 이하, 다이어트는 다이어트·가벼운 태그, 집밥·밀프렙은 🏠 집밥·간편 배지 메뉴만 쓰고, 골고루는 종류를 가리지 않습니다. 예산은 가격 범위 중간값 기준으로, 예산 안에서 고를 수 있으면 합계가 예산을 넘지 않게 맞추고 불가능하면 가장 저렴한 조합을 짜 초과액을 알려 줍니다. 마음에 안 드는 날은 그 줄의 ‘다시’로 그 날만 다시 짜고, ‘카톡 요약 복사’로 요일별 식단과 1주 예상 식비·평균 칼로리를, ‘장보기 체크리스트에 담기’로 7일 재료를 장보기 목록에 한 번에 담을 수 있습니다.</p>
+        </details>
+        <details>
+          <summary>배달 쿠폰·배달팁 역산기는 어떻게 계산하나요?</summary>
+          <p class="faq-a">‘배달 쿠폰 계산’ 탭에서 음식 가격, 배달팁, 포장 할인(금액 또는 %)과 배달앱 쿠폰을 최대 4장까지 넣으면 쿠폰 없이 배달, 쿠폰별 배달(정액 할인 / 정률 할인 %·최대 할인 한도 / 최소 주문금액 조건), 최소주문 채우기, 포장 주문을 모두 계산해 실결제 금액이 싼 순(같으면 할인율이 큰 순)으로 보여 줍니다. 쿠폰 최소주문금액보다 주문이 적으면 ‘최소주문까지 N원 부족’을 계산해 N원을 더 담았을 때의 쿠폰 적용 실결제 금액을 함께 비교합니다. 할인율은 배달 기본(음식 가격+배달팁, 쿠폰 없음) 대비 절약 비율이고, 정률 쿠폰은 주문 금액×%를 원 미만 버림한 뒤 최대 한도를 씌웁니다. 실제 배달 앱·가게의 중복 할인, 브랜드 쿠폰, 최소주문 예외에 따라 달라질 수 있어요.</p>
+        </details>
       </div>
     </section>
 
@@ -2745,8 +2871,8 @@
 <script src="assets/solo-data.js?v=1"></script>
 <script src="assets/leftover-data.js?v=1"></script>
 <script src="assets/night-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=39"></script>
-<script src="assets/app.js?v=44"></script>
+<script src="assets/picker-core.js?v=40"></script>
+<script src="assets/app.js?v=45"></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

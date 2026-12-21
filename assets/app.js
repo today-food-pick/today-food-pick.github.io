@@ -160,6 +160,15 @@
     of: { days: 20, type: "eatout", avg: 13000, prep: 2, budget: "10000" }, /* 직장인 점심 비교: 출근일수·유형·평균값·지참 횟수·예산 */
     ofPick: null,
     ofText: "",
+    wp: { meal: "both", style: "balanced", budget: 120000 }, /* 7일 식단 플래너: 식사 형태·스타일·주간 예산 */
+    wpPlan: null,
+    wpText: "",
+    cp: { foodPrice: 15000, tip: 3000, pickupType: "amount", pickupValue: 2000, coupons: [ /* 배달 쿠폰 역산기 */
+      { type: "amount", value: 3000, max: 0, minOrder: 15000 },
+      { type: "percent", value: 10, max: 5000, minOrder: 18000 },
+      { type: "amount", value: 5000, max: 0, minOrder: 20000 }
+    ] },
+    cpText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -3470,6 +3479,7 @@
     }
     show($("shop-add-result"), !!(state.lastResult && state.lastResultCategory));
     show($("shop-add-weekly"), !!(state.weeklyPlan && state.weeklyPlan.count));
+    show($("shop-add-weekplan"), !!(state.wpPlan && state.wpPlan.count));
     var copyBtn = $("shop-copy-btn");
     if (copyBtn) copyBtn.disabled = !entries.length;
     var resetBtn = $("shop-reset-owned");
@@ -6547,6 +6557,421 @@
     return true;
   }
 
+  /* ---------- 주간 7일 식단 · 장보기 자동 플래너 (weekplan 모드) ----------
+     식사 형태(점심만 / 점심+저녁)·선호 스타일·주간 예산을 받아 Core.weekplanPlan이
+     월~일 7일 치 식단을 겹치지 않게 짭니다. 요일 하나만 다시 짜거나, 카톡 요약을
+     복사하고, 담은 메뉴의 재료를 장보기 체크리스트에 한 번에 담습니다. */
+  function wpChipsMarkup(act, list, current, fmt) {
+    return list.map(function (o) {
+      var val = o.id != null ? o.id : o.value;
+      var on = String(current) === String(val);
+      return '<button type="button" class="wp-chip' + (on ? " is-active" : "") + '" data-act="' + act + '" data-value="' + esc(val) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        esc(fmt(o)) + "</button>";
+    }).join("");
+  }
+
+  function wpMealRowMarkup(label, it) {
+    if (!it) {
+      return '<div class="wp-meal wp-meal--empty"><span class="wp-meal__tag">' + esc(label) + '</span><div class="wp-meal__body"><b>후보가 없어요</b></div></div>';
+    }
+    var n = Core.nutritionForMenu(it.id);
+    var found = Core.findItemAnywhere(it.id);
+    var itCat = found ? found.category.id : "lunch";
+    var photo = it.photo
+      ? '<img class="wp-meal__photo" src="' + esc(it.photo) + '" alt="" width="64" height="46" loading="lazy" decoding="async">'
+      : '<span class="wp-meal__photo wp-meal__photo--none" aria-hidden="true">' + esc(it.emoji || "🍽️") + "</span>";
+    return '<div class="wp-meal" data-id="' + esc(it.id) + '">' +
+      '<span class="wp-meal__tag">' + esc(label) + "</span>" + photo +
+      '<div class="wp-meal__body"><b>' + esc(it.name) + "</b>" +
+        "<small>" + esc(it.group) + " · " + esc(Core.priceLabel(it)) + " · " + esc(Core.kcalLabel(it)) + "</small>" +
+        (n ? '<small class="wp-meal__macro">단백질 ' + n[0] + "g · 탄수 " + n[1] + "g</small>" : "") +
+      "</div>" +
+      '<span class="wp-meal__side">' + favBtn(itCat, it, "fav-btn--row") + "</span>" +
+    "</div>";
+  }
+
+  function wpDayMarkup(d, i, meal) {
+    var has = d.items && d.items.length;
+    var body = meal === "both"
+      ? wpMealRowMarkup("점심", d.lunch) + wpMealRowMarkup("저녁", d.dinner)
+      : wpMealRowMarkup("점심", d.lunch);
+    return '<li class="wp-day' + (has ? "" : " wp-day--empty") + '">' +
+      '<div class="wp-day__head">' +
+        '<span class="wp-day__tag"><b>' + esc(d.day) + "</b><small>" + esc(d.monthDay) + "</small></span>" +
+        '<button type="button" class="wp-day__again" data-act="wp-redraw" data-index="' + i + '" aria-label="' + esc(d.day) + '요일 식단 다시 짜기" title="이 날만 다시 짜기">다시</button>' +
+      "</div>" +
+      '<div class="wp-day__meals">' + body + "</div>" +
+    "</li>";
+  }
+
+  function wpMetricsMarkup(plan) {
+    var budgetCls = plan.withinBudget ? " wp-metric--ok" : " wp-metric--over";
+    var leftText = plan.budgetLeft >= 0 ? Core.comma(plan.budgetLeft) + "원 남음" : Core.comma(-plan.budgetLeft) + "원 초과";
+    return '<div class="wp-metrics">' +
+      '<div class="wp-metric wp-metric--main">' +
+        '<span class="wp-metric__label">1주 예상 식비</span>' +
+        '<p class="wp-metric__value">' + esc(Core.comma(plan.totalMin)) + "~" + esc(Core.comma(plan.totalMax)) + "<small>원</small></p>" +
+        '<span class="wp-metric__hint">평균 ' + esc(Core.comma(plan.totalMid)) + "원</span>" +
+      "</div>" +
+      '<div class="wp-metric' + budgetCls + '">' +
+        '<span class="wp-metric__label">주간 예산</span>' +
+        '<p class="wp-metric__value">' + esc(Core.comma(plan.budget)) + "<small>원</small></p>" +
+        '<span class="wp-metric__hint">' + esc(leftText) + "</span>" +
+      "</div>" +
+      '<div class="wp-metric">' +
+        '<span class="wp-metric__label">한 끼 평균 칼로리</span>' +
+        '<p class="wp-metric__value">' + esc(Core.comma(plan.avgKcal)) + "<small>kcal</small></p>" +
+        '<span class="wp-metric__hint">' + (plan.meal === "both" ? "하루 약 " + esc(Core.comma(plan.dayAvgKcal)) + "kcal · " : "") + "단백질 " + plan.avgProtein + "g</span>" +
+      "</div>" +
+    "</div>";
+  }
+
+  function renderWeekplan() {
+    if (!$("weekplan-pane")) return null;
+    if ($("wp-meal")) html($("wp-meal"), wpChipsMarkup("wp-meal", Core.WEEKPLAN_MEALS, state.wp.meal, function (o) { return o.label; }));
+    if ($("wp-style")) html($("wp-style"), wpChipsMarkup("wp-style", Core.WEEKPLAN_STYLES, state.wp.style, function (o) { return o.emoji + " " + o.label; }));
+    if ($("wp-budget")) html($("wp-budget"), wpChipsMarkup("wp-budget", Core.WEEKPLAN_BUDGETS, state.wp.budget, function (o) { return o.label; }));
+    var input = $("wp-budget-input");
+    if (input) {
+      var focused = typeof document !== "undefined" && document.activeElement === input;
+      if (!focused && String(input.value) !== String(state.wp.budget)) input.value = state.wp.budget;
+    }
+    var hint = $("wp-hint");
+    if (hint) {
+      var st = Core.weekplanStyleById(state.wp.style);
+      txt(hint, (st ? st.desc + ". " : "") + "예산은 가격 범위 중간값 기준으로, 예산 안에서 스타일에 맞는 메뉴를 골라 겹치지 않게 채워요.");
+    }
+    var slot = $("wp-slot");
+    if (!slot) return null;
+    var plan = state.wpPlan;
+    if (!plan) { html(slot, ""); show(slot, false); return null; }
+    if (!state.wpText) state.wpText = Core.weekplanText(plan, SITE_URL);
+    var rows = plan.days.map(function (d, i) { return wpDayMarkup(d, i, plan.meal); }).join("");
+    var budgetNote = plan.withinBudget
+      ? '<p class="wp-card__budget wp-card__budget--ok">주간 예산 ' + esc(Core.comma(plan.budget)) + "원 안에서 짰어요 · " + esc(Core.comma(plan.budgetLeft)) + "원 남음</p>"
+      : '<p class="wp-card__budget wp-card__budget--over">예산 ' + esc(Core.comma(plan.budget)) + "원보다 평균 " + esc(Core.comma(Math.abs(plan.budgetLeft))) + "원 많아요. 예산을 올리거나 스타일을 바꿔 보세요.</p>";
+    html(slot,
+      '<section class="wp-card" aria-label="' + esc(plan.label) + " 7일 " + esc(plan.mealLabel) + ' 식단">' +
+        '<div class="wp-card__head">' +
+          '<p class="wp-card__kicker">📅 ' + esc(plan.label) + " 7일 식단 · " + esc(plan.mealLabel) + "</p>" +
+          '<span class="wp-card__range">' + esc(plan.range) + "</span>" +
+          '<button type="button" class="linkbtn" data-act="wp-close">닫기</button>' +
+        "</div>" +
+        wpMetricsMarkup(plan) +
+        '<p class="wp-card__cond">' + esc(plan.styleLabel) + " · " + esc(plan.mealLabel) + " · 겹치지 않게 7일</p>" +
+        budgetNote +
+        '<ol class="wp-days">' + rows + "</ol>" +
+        (plan.shortfall ? '<p class="wp-card__note">조건에 맞는 후보가 적어 ' + plan.count + "끼만 채웠어요. 예산이나 스타일을 조금 풀어 보세요.</p>" : "") +
+        '<pre class="wp-card__preview" id="wp-preview" aria-label="복사할 문구">' + esc(state.wpText) + "</pre>" +
+        '<div class="wp-card__actions">' +
+          '<button type="button" class="btn btn--primary btn--sm" data-act="wp-copy">📋 카톡 요약 복사</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="wp-shop">🛒 장보기 체크리스트에 담기</button>' +
+          '<button type="button" class="btn btn--ghost btn--sm" data-act="wp-draw">전체 다시 짜기</button>' +
+        "</div>" +
+      "</section>"
+    );
+    show(slot, true);
+    return plan;
+  }
+
+  function setWpOption(field, value) {
+    if (field === "meal") {
+      if (!Core.weekplanMealById(value)) return false;
+      state.wp.meal = value;
+    } else if (field === "style") {
+      if (!Core.weekplanStyleById(value)) return false;
+      state.wp.style = value;
+    } else if (field === "budget") {
+      var n = parseInt(value, 10);
+      if (!isFinite(n)) return false;
+      state.wp.budget = Math.min(Core.WEEKPLAN_BUDGET_LIMITS.max, Math.max(Core.WEEKPLAN_BUDGET_LIMITS.min, n));
+    } else return false;
+    if (state.wpPlan) drawWeekplan(); else renderWeekplan();
+    return true;
+  }
+
+  function setWpBudget(raw) {
+    var next = Core.weekplanClampField("budget", raw, state.wp);
+    if (next.budget === state.wp.budget) return false;
+    state.wp.budget = next.budget;
+    if (state.wpPlan) drawWeekplan(); else renderWeekplan();
+    return true;
+  }
+
+  function drawWeekplan() {
+    var plan = Core.weekplanPlan({
+      meal: state.wp.meal, style: state.wp.style, budget: state.wp.budget,
+      excludeIds: recentExcludeIds()
+    }, new Date(), Math.random);
+    state.wpPlan = plan;
+    state.wpText = Core.weekplanText(plan, SITE_URL);
+    renderWeekplan();
+    syncCoupangReco();
+    if (!plan.count) {
+      toast("조건에 맞는 메뉴가 없어요. 예산이나 스타일을 바꿔 보세요");
+    } else if (plan.shortfall) {
+      toast("후보가 적어 " + plan.count + "끼만 채웠어요");
+    } else if (!plan.withinBudget) {
+      toast("예산 안에 들어오는 조합이 없어 가장 저렴하게 짰어요 · 평균 " + Core.comma(plan.totalMid) + "원");
+    } else {
+      toast("7일 " + plan.mealLabel + " 식단을 짰어요 · 평균 " + Core.comma(plan.totalMid) + "원");
+    }
+    return plan;
+  }
+
+  function redrawWeekplan(index) {
+    if (!state.wpPlan || isNaN(index)) return;
+    state.wpPlan = Core.weekplanRedrawDay(state.wpPlan, index, {
+      meal: state.wp.meal, style: state.wp.style, budget: state.wp.budget,
+      excludeIds: recentExcludeIds()
+    }, Math.random);
+    state.wpText = Core.weekplanText(state.wpPlan, SITE_URL);
+    renderWeekplan();
+    syncCoupangReco();
+    var day = state.wpPlan.days[index];
+    if (!day) return;
+    var names = (day.items || []).map(function (it) { return it.name; });
+    toast(day.day + "요일은 " + (names.length ? names.join(" · ") + " " + roParticle(names[names.length - 1]) : "후보 없음") + " 바꿨어요");
+  }
+
+  function clearWeekplan() {
+    if (!state.wpPlan && !state.wpText) return;
+    state.wpPlan = null;
+    state.wpText = "";
+    renderWeekplan();
+    syncCoupangReco();
+  }
+
+  function copyWeekplan() {
+    var text = state.wpText || (state.wpPlan ? Core.weekplanText(state.wpPlan, SITE_URL) : "");
+    if (!text) { toast("먼저 7일 식단을 짜 주세요"); return false; }
+    copyToClipboard(text,
+      "복사했어요. 카톡이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 선택해 주세요");
+    return true;
+  }
+
+  function addShopWeekplan() {
+    if (!state.wpPlan || !state.wpPlan.count) { toast("먼저 7일 식단을 짜 주세요"); return 0; }
+    var n = 0;
+    state.wpPlan.days.forEach(function (d) {
+      (d.items || []).forEach(function (it) {
+        var found = Core.findItemAnywhere(it.id);
+        if (shopMenuAdd(it, found ? found.category.id : "")) n++;
+      });
+    });
+    saveShopping();
+    if (state.appMode !== "shopping") setAppMode("shopping"); else renderShopping();
+    var total = shopEntriesNow().length;
+    toast(n
+      ? "7일 식단 메뉴 " + n + "개를 장보기 목록에 담았어요 · 재료 " + total + "가지"
+      : "이미 장보기 목록에 있는 메뉴예요");
+    return n;
+  }
+
+  /* ---------- 배달앱 쿠폰 · 배달팁 실결제 역산기 (coupon 모드) ----------
+     음식 가격·배달팁·포장 할인과 쿠폰 최대 4장(정액 / 정률·최대 한도 / 최소주문)을
+     받아 Core.couponCalc가 실결제 금액·할인율 순으로 후보를 줄 세웁니다. */
+  function couponNow() {
+    return Core.couponCalc(state.cp);
+  }
+
+  function cpPickupChipsMarkup() {
+    return Core.COUPON_TYPES.map(function (t) {
+      var on = state.cp.pickupType === t.id;
+      return '<button type="button" class="cp-chip' + (on ? " is-active" : "") + '" data-act="cp-pickup-type" data-value="' + esc(t.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(t.label) + "</button>";
+    }).join("");
+  }
+
+  function cpCouponRowMarkup(c, i) {
+    var isPct = c.type === "percent";
+    var typeBtns = Core.COUPON_TYPES.map(function (t) {
+      var on = c.type === t.id;
+      return '<button type="button" class="cp-chip cp-chip--sm' + (on ? " is-active" : "") + '" data-act="cp-coupon-type" data-index="' + i + '" data-value="' + esc(t.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(t.label) + "</button>";
+    }).join("");
+    return '<div class="cp-coupon" data-index="' + i + '">' +
+      '<div class="cp-coupon__head">' +
+        '<b class="cp-coupon__no">쿠폰 ' + (i + 1) + "</b>" +
+        '<div class="cp-coupon__types" role="group" aria-label="쿠폰 ' + (i + 1) + ' 할인 방식">' + typeBtns + "</div>" +
+        '<button type="button" class="cp-coupon__remove" data-act="cp-remove" data-index="' + i + '" aria-label="쿠폰 ' + (i + 1) + ' 빼기">×</button>' +
+      "</div>" +
+      '<div class="cp-coupon__grid">' +
+        '<label class="cp-coupon__field"><span>할인 ' + (isPct ? "(%)" : "(원)") + '</span>' +
+          '<input class="cp-input cp-input--sm" id="cp-c' + i + '-value" type="number" inputmode="numeric" min="0" max="' + (isPct ? 100 : 100000) + '" step="' + (isPct ? 1 : 500) + '" value="' + esc(c.value) + '" data-act="cp-coupon-input" data-index="' + i + '" data-field="value" aria-label="쿠폰 ' + (i + 1) + ' 할인"></label>' +
+        (isPct
+          ? '<label class="cp-coupon__field"><span>최대 한도 (원)</span>' +
+            '<input class="cp-input cp-input--sm" id="cp-c' + i + '-max" type="number" inputmode="numeric" min="0" max="100000" step="500" value="' + esc(c.max) + '" data-act="cp-coupon-input" data-index="' + i + '" data-field="max" aria-label="쿠폰 ' + (i + 1) + ' 최대 할인 한도"></label>'
+          : "") +
+        '<label class="cp-coupon__field"><span>최소 주문 (원)</span>' +
+          '<input class="cp-input cp-input--sm" id="cp-c' + i + '-min" type="number" inputmode="numeric" min="0" max="500000" step="1000" value="' + esc(c.minOrder) + '" data-act="cp-coupon-input" data-index="' + i + '" data-field="minOrder" aria-label="쿠폰 ' + (i + 1) + ' 최소 주문금액"></label>' +
+      "</div>" +
+      '<p class="cp-coupon__meta" id="cp-c' + i + '-meta">' + esc(Core.couponLabel(c)) + "</p>" +
+    "</div>";
+  }
+
+  function cpSyncCouponInputs() {
+    state.cp.coupons.forEach(function (c, i) {
+      var map = { value: c.value, max: c.max, min: c.minOrder };
+      Object.keys(map).forEach(function (field) {
+        var el = $("cp-c" + i + "-" + (field === "minOrder" ? "min" : field));
+        if (!el) return;
+        var focused = typeof document !== "undefined" && document.activeElement === el;
+        if (!focused && String(el.value) !== String(map[field])) el.value = map[field];
+      });
+    });
+  }
+
+  function cpSummaryMarkup(calc) {
+    if (!calc) return "";
+    var best = calc.best;
+    var bestLine = '<div class="cp-verdict">' +
+      '<p class="cp-verdict__kicker">가장 싸게 먹는 방법</p>' +
+      '<b class="cp-verdict__headline">' + esc(best.label + " · " + Core.comma(best.total) + "원") + "</b>" +
+      '<p class="cp-verdict__meta">' + esc("배달 기본 " + Core.comma(calc.reference) + "원 대비 " + Core.comma(calc.bestSaving) + "원 절약" + (best.discountRate > 0 ? " (" + best.discountRate + "% 할인)" : "")) + "</p>" +
+    "</div>";
+    var rows = calc.options.map(function (o) {
+      var rateText = o.discountRate > 0 ? o.discountRate + "% 할인" : (o.discountRate < 0 ? Math.abs(o.discountRate) + "% 더 듦" : "배달 기본과 같음");
+      var kindLabel = o.kind === "pickup" ? "포장" : (o.fill ? "최소주문 채우기" : "배달");
+      return '<li class="cp-opt-row' + (o.isBest ? " is-best" : "") + " cp-opt-row--" + esc(o.kind) + '">' +
+        '<div class="cp-opt-row__head">' +
+          '<span class="cp-opt-row__rank" aria-hidden="true">' + o.rank + "</span>" +
+          '<div class="cp-opt-row__title"><b>' + esc(o.label) + "</b>" +
+            (o.isBest ? '<span class="cp-opt-row__best">최적</span>' : "") +
+            "<small>" + esc(kindLabel) + "</small></div>" +
+          '<div class="cp-opt-row__pay"><b>' + esc(Core.comma(o.total)) + "원</b><small>" + esc(rateText) + "</small></div>" +
+        "</div>" +
+        '<p class="cp-opt-row__note">' + esc(o.note) + "</p>" +
+      "</li>";
+    }).join("");
+    return bestLine + '<ol class="cp-opt-list">' + rows + "</ol>";
+  }
+
+  function renderCoupon() {
+    if (!$("coupon-pane")) return null;
+    var ptEl = $("cp-pickup-type");
+    if (ptEl && (!ptEl._built || ptEl._type !== state.cp.pickupType)) {
+      html(ptEl, cpPickupChipsMarkup());
+      ptEl._built = true;
+      ptEl._type = state.cp.pickupType;
+    }
+    [["cp-food", "foodPrice"], ["cp-tip", "tip"], ["cp-pickup-value", "pickupValue"]].forEach(function (p) {
+      var el = $(p[0]);
+      if (!el) return;
+      var focused = typeof document !== "undefined" && document.activeElement === el;
+      if (!focused && String(el.value) !== String(state.cp[p[1]])) el.value = state.cp[p[1]];
+    });
+    var isPct = state.cp.pickupType === "percent";
+    txt($("cp-pickup-unit"), isPct ? "%" : "원");
+    var pvEl = $("cp-pickup-value");
+    if (pvEl) pvEl.setAttribute("max", isPct ? "100" : "200000");
+    txt($("cp-pickup-hint"), isPct
+      ? "매장에서 포장해 갈 때 음식값의 몇 %를 깎아 주는지 (0~100%)"
+      : "매장에서 포장해 갈 때 깎아 주는 금액이에요. 포장은 배달팁이 0원이에요.");
+    var wrap = $("cp-coupons");
+    if (wrap) {
+      var key = state.cp.coupons.map(function (c) { return c.type; }).join(",") + "|" + state.cp.coupons.length;
+      if (wrap._key !== key || !wrap.innerHTML) {
+        html(wrap, state.cp.coupons.length
+          ? state.cp.coupons.map(cpCouponRowMarkup).join("")
+          : '<p class="cp-coupons__empty">쿠폰이 없어요. ‘+ 쿠폰 추가’ 버튼으로 배달앱 쿠폰을 넣어 보세요.</p>');
+        wrap._key = key;
+      }
+      cpSyncCouponInputs();
+    }
+    txt($("cp-coupons-count"), state.cp.coupons.length + "장");
+    state.cp.coupons.forEach(function (c, i) { txt($("cp-c" + i + "-meta"), Core.couponLabel(c)); });
+    var addBtn = $("cp-add-btn");
+    if (addBtn) addBtn.disabled = state.cp.coupons.length >= Core.COUPON_MAX_COUPONS;
+    var calc = couponNow();
+    if ($("cp-summary")) html($("cp-summary"), cpSummaryMarkup(calc));
+    state.cpText = Core.couponText(calc, SITE_URL);
+    var prev = $("cp-preview");
+    if (prev) { html(prev, state.cpText ? esc(state.cpText) : ""); show(prev, !!state.cpText); }
+    return calc;
+  }
+
+  function setCpField(field, raw) {
+    var next = Core.couponClampField(field, raw, state.cp);
+    if (next.foodPrice === state.cp.foodPrice && next.tip === state.cp.tip &&
+        next.pickupType === state.cp.pickupType && next.pickupValue === state.cp.pickupValue) {
+      return false;
+    }
+    state.cp = next;
+    renderCoupon();
+    return true;
+  }
+
+  function setCpPickupType(type) {
+    if (!Core.COUPON_TYPES.some(function (t) { return t.id === type; })) return false;
+    if (state.cp.pickupType === type) return false;
+    var next = {};
+    Object.keys(state.cp).forEach(function (k) { next[k] = state.cp[k]; });
+    next.pickupType = type;
+    next.pickupValue = type === "percent" ? 10 : 2000;
+    state.cp = Core.couponNormalize(next);
+    renderCoupon();
+    return true;
+  }
+
+  function setCpCouponField(index, field, raw) {
+    var i = parseInt(index, 10);
+    if (isNaN(i) || i < 0 || i >= state.cp.coupons.length) return false;
+    state.cp = Core.couponClampCouponField(i, field, raw, state.cp);
+    renderCoupon();
+    return true;
+  }
+
+  function setCpCouponType(index, type) {
+    var i = parseInt(index, 10);
+    if (isNaN(i) || i < 0 || i >= state.cp.coupons.length) return false;
+    if (type !== "amount" && type !== "percent") return false;
+    var c = state.cp.coupons[i];
+    if (c.type === type) return false;
+    if (type === "percent") {
+      c.type = "percent";
+      c.value = c.value > 100 ? 10 : c.value;
+      c.max = c.max || 5000;
+    } else {
+      c.type = "amount";
+      c.value = c.value <= 100 ? 3000 : c.value;
+      c.max = 0;
+    }
+    state.cp = Core.couponNormalize(state.cp);
+    renderCoupon();
+    return true;
+  }
+
+  function addCpCoupon() {
+    if (state.cp.coupons.length >= Core.COUPON_MAX_COUPONS) {
+      toast("쿠폰은 최대 " + Core.COUPON_MAX_COUPONS + "장까지 비교할 수 있어요");
+      return false;
+    }
+    state.cp.coupons.push({ type: "amount", value: 3000, max: 0, minOrder: 15000 });
+    state.cp = Core.couponNormalize(state.cp);
+    renderCoupon();
+    toast("쿠폰 " + state.cp.coupons.length + "를 추가했어요");
+    return true;
+  }
+
+  function removeCpCoupon(index) {
+    var i = parseInt(index, 10);
+    if (isNaN(i) || i < 0 || i >= state.cp.coupons.length) return false;
+    state.cp.coupons.splice(i, 1);
+    state.cp = Core.couponNormalize(state.cp);
+    renderCoupon();
+    toast("쿠폰 " + (i + 1) + "을 뺐어요");
+    return true;
+  }
+
+  function copyCoupon() {
+    var text = state.cpText || Core.couponText(couponNow(), SITE_URL);
+    if (!text) { toast("복사할 비교 결과가 없어요"); return false; }
+    copyToClipboard(text,
+      "복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -6577,6 +7002,8 @@
     var isNight = state.appMode === "night";
     var isSpike = state.appMode === "spike";
     var isOffice = state.appMode === "office";
+    var isWeekplan = state.appMode === "weekplan";
+    var isCoupon = state.appMode === "coupon";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -6603,6 +7030,8 @@
     show($("night-pane"), isNight);
     show($("spike-pane"), isSpike);
     show($("office-pane"), isOffice);
+    show($("weekplan-pane"), isWeekplan);
+    show($("coupon-pane"), isCoupon);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -6632,6 +7061,8 @@
       { el: $("app-switch-night"), on: isNight },
       { el: $("app-switch-spike"), on: isSpike },
       { el: $("app-switch-office"), on: isOffice },
+      { el: $("app-switch-weekplan"), on: isWeekplan },
+      { el: $("app-switch-coupon"), on: isCoupon },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -6657,7 +7088,9 @@
       { el: $("quick-leftover"), on: isLeftover },
       { el: $("quick-night"), on: isNight },
       { el: $("quick-spike"), on: isSpike },
-      { el: $("quick-office"), on: isOffice }
+      { el: $("quick-office"), on: isOffice },
+      { el: $("quick-weekplan"), on: isWeekplan },
+      { el: $("quick-coupon"), on: isCoupon }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -6696,7 +7129,8 @@
     meals: "meals-pane", anju: "anju-pane", cafe: "cafe-pane", delivery: "delivery-pane",
     cvs: "cvs-pane", party: "party-pane", homevs: "homevs-pane", safe: "safe-pane",
     mealprep: "mealprep-pane", caffeine: "caffeine-pane", workout: "workout-pane", solo: "solo-pane",
-    leftover: "leftover-pane", night: "night-pane", spike: "spike-pane", office: "office-pane"
+    leftover: "leftover-pane", night: "night-pane", spike: "spike-pane", office: "office-pane",
+    weekplan: "weekplan-pane", coupon: "coupon-pane"
   };
 
   function validAppMode(mode) {
@@ -6733,7 +7167,9 @@
     leftover: function () { return !!state.lfResult || (state.lf.selected || []).length > 0; },
     night: function () { return !!state.ngResult; },
     spike: function () { return true; },
-    office: function () { return true; }
+    office: function () { return true; },
+    weekplan: function () { return !!state.wpPlan; },
+    coupon: function () { return true; }
   };
 
   function coupangRecoContext(mode) {
@@ -6887,6 +7323,10 @@
       renderSpike();
     } else if (state.appMode === "office") {
       renderOffice();
+    } else if (state.appMode === "weekplan") {
+      renderWeekplan();
+    } else if (state.appMode === "coupon") {
+      renderCoupon();
     }
   }
 
@@ -7874,6 +8314,8 @@
     renderNight();
     renderSpike();
     renderOffice();
+    renderWeekplan();
+    renderCoupon();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -8311,6 +8753,28 @@
       drawOfficeValueAgain();
     } else if (act === "of-copy") {
       copyOffice();
+    } else if (act === "wp-meal" || act === "wp-style" || act === "wp-budget") {
+      setWpOption(act.slice(3), el.getAttribute("data-value"));
+    } else if (act === "wp-draw") {
+      drawWeekplan();
+    } else if (act === "wp-redraw") {
+      redrawWeekplan(parseInt(el.getAttribute("data-index"), 10));
+    } else if (act === "wp-copy") {
+      copyWeekplan();
+    } else if (act === "wp-close") {
+      clearWeekplan();
+    } else if (act === "wp-shop" || act === "shop-add-weekplan") {
+      addShopWeekplan();
+    } else if (act === "cp-pickup-type") {
+      setCpPickupType(el.getAttribute("data-value"));
+    } else if (act === "cp-coupon-type") {
+      setCpCouponType(el.getAttribute("data-index"), el.getAttribute("data-value"));
+    } else if (act === "cp-add") {
+      addCpCoupon();
+    } else if (act === "cp-remove") {
+      removeCpCoupon(el.getAttribute("data-index"));
+    } else if (act === "cp-copy") {
+      copyCoupon();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -8417,6 +8881,9 @@
     else if (act === "wo-input") setWoField(el.getAttribute("data-field"), el.value);
     else if (act === "sp-menu") setSpMenu(el.value);
     else if (act === "of-input") setOfField(el.getAttribute("data-field"), el.value);
+    else if (act === "wp-input") { if (!setWpBudget(el.value)) el.value = state.wp.budget; }
+    else if (act === "cp-input") { if (!setCpField(el.getAttribute("data-field"), el.value)) el.value = state.cp[el.getAttribute("data-field")]; }
+    else if (act === "cp-coupon-input") setCpCouponField(el.getAttribute("data-index"), el.getAttribute("data-field"), el.value);
     syncCoupangReco();
   }
 
@@ -8442,6 +8909,9 @@
     else if (act === "hm-custom") setHmCustomName(event.target.value);
     else if (act === "wo-input") setWoField(event.target.getAttribute("data-field"), event.target.value);
     else if (act === "of-input") setOfField(event.target.getAttribute("data-field"), event.target.value);
+    else if (act === "wp-input") setWpBudget(event.target.value);
+    else if (act === "cp-input") setCpField(event.target.getAttribute("data-field"), event.target.value);
+    else if (act === "cp-coupon-input") setCpCouponField(event.target.getAttribute("data-index"), event.target.getAttribute("data-field"), event.target.value);
     syncCoupangReco();
   }
 
@@ -8934,6 +9404,28 @@
     drawOfficeValue: drawOfficeValue,
     drawOfficeValueAgain: drawOfficeValueAgain,
     copyOffice: copyOffice,
+    renderWeekplan: renderWeekplan,
+    setWpOption: setWpOption,
+    setWpBudget: setWpBudget,
+    drawWeekplan: drawWeekplan,
+    redrawWeekplan: redrawWeekplan,
+    clearWeekplan: clearWeekplan,
+    copyWeekplan: copyWeekplan,
+    addShopWeekplan: addShopWeekplan,
+    wpDayMarkup: wpDayMarkup,
+    wpMetricsMarkup: wpMetricsMarkup,
+    renderCoupon: renderCoupon,
+    couponNow: couponNow,
+    cpPickupChipsMarkup: cpPickupChipsMarkup,
+    cpCouponRowMarkup: cpCouponRowMarkup,
+    cpSummaryMarkup: cpSummaryMarkup,
+    setCpField: setCpField,
+    setCpPickupType: setCpPickupType,
+    setCpCouponField: setCpCouponField,
+    setCpCouponType: setCpCouponType,
+    addCpCoupon: addCpCoupon,
+    removeCpCoupon: removeCpCoupon,
+    copyCoupon: copyCoupon,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,
