@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배달 쿠폰·배달팁 실결제 계산기 — 쿠폰 비교·최소주문 채우기 | 푸드픽</title>
+<meta name="description" content="음식 가격·배달팁·포장 할인과 배달앱 쿠폰(정액·정률 %·최대 할인 한도·최소주문금액) 최대 4장을 넣으면 실결제 금액과 할인율 순으로 가장 싸게 먹는 방법을 계산합니다. 최소주문에 모자라면 얼마를 더 담아야 이득인지도 알려 드려요.">
+<link rel="canonical" href="https://today-food-pick.github.io/coupon.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="배달 쿠폰·배달팁 실결제 계산기 — 쿠폰 비교·최소주문 채우기">
+<meta property="og:description" content="쿠폰 여러 장과 포장 할인을 한 번에 비교해 실결제 금액·할인율 순으로 알려 드립니다.">
+<meta property="og:url" content="https://today-food-pick.github.io/coupon.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-coupon.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="배달 쿠폰·배달팁 실결제 계산기 — 쿠폰 비교·최소주문 채우기">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="배달 쿠폰·배달팁 실결제 계산기 — 쿠폰 비교·최소주문 채우기">
+<meta name="twitter:description" content="쿠폰 여러 장과 포장 할인을 한 번에 비교해 실결제 금액·할인율 순으로 알려 드립니다.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-coupon.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="assets/style.css?v=48">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/coupon.html#app",
+      "name": "배달앱 쿠폰·배달팁 실결제 역산기",
+      "url": "https://today-food-pick.github.io/coupon.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "음식 가격·배달팁·포장 할인(금액·%)과 배달앱 쿠폰 최대 4장(정액 / 정률 %·최대 할인 한도 / 최소 주문금액)을 입력하면 쿠폰 없이 배달·쿠폰별 배달·최소주문 채우기·포장 주문의 실결제 금액과 할인율을 비교해 가장 싸게 먹는 방법을 알려 줍니다.",
+      "featureList": [
+        "배달앱 쿠폰 최대 4장 비교(정액 / 정률 %·최대 할인 한도 / 최소 주문금액)",
+        "쿠폰 없이 배달·쿠폰별 배달·최소주문 채우기·포장 주문을 실결제 금액·할인율 순으로 정렬",
+        "최소주문까지 부족한 금액과 더 담았을 때 실제 이득인지(% 더 듦)까지 역산",
+        "포장 할인 금액·% 전환과 배달팁 0원 자동 반영",
+        "‘배달 기본(음식+배달팁, 쿠폰 없음)’ 대비 할인율과 카톡·클립보드 복사"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/coupon.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "배달 쿠폰·배달팁 실결제 역산기",
+          "item": "https://today-food-pick.github.io/coupon.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/coupon.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "기본값(음식 15,000원·배달팁 3,000원)으로 계산하면 뭐가 가장 싼가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "쿠폰 3장(정액 3,000원·최소 15,000원 / 정률 10%·최대 5,000원·최소 18,000원 / 정액 5,000원·최소 20,000원)과 포장 할인 2,000원 기준으로 ① 포장 주문 13,000원(27.8% 할인) ② 배달 + 쿠폰 1 15,000원(16.7%) ③ 쿠폰 없이 배달 18,000원 ④ 최소주문 채우기 + 쿠폰 3 18,000원 ⑤ 최소주문 채우기 + 쿠폰 2 19,200원(6.7% 더 듦) 순입니다. 가장 싼 방법은 포장 주문으로 배달 기본 18,000원보다 5,000원 아껴요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "최소주문금액에 모자라면 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "음식 가격이 쿠폰의 최소 주문금액보다 적으면 ‘최소주문 N원까지 M원 부족 → M원어치 더 담고 쿠폰 적용’ 후보를 만듭니다. 할인은 최소주문 금액을 기준으로 계산해요. 기본값에서 쿠폰 2(10%·최대 5,000원·최소 18,000원)는 3,000원을 더 담아 1,800원을 깎아도 19,200원이 되어 쿠폰 없이 배달(18,000원)보다 1,200원(6.7%) 더 들고, 쿠폰 3(정액 5,000원·최소 20,000원)은 5,000원을 더 담으면 18,000원으로 쿠폰 없이 배달과 같아집니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "정률 쿠폰의 최대 할인 한도는 어떻게 적용되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "주문 금액 × %를 원 단위 아래로 버린 뒤 최대 할인 한도를 씌웁니다. 10%·최대 5,000원 쿠폰은 음식 30,000원이면 3,000원, 60,000원이면 6,000원이 아니라 5,000원까지만 깎여요(최대 한도 0원은 한도 없음). 할인액이 주문 금액보다 크면 주문 금액까지만 깎습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "할인율(%)은 무엇과 비교한 값인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘배달 기본’인 음식 가격 + 배달팁(쿠폰 없음) 대비 절약 비율입니다. 기본값 18,000원 기준으로 포장 13,000원은 5,000원(27.8%) 할인, 배달 + 쿠폰 1 15,000원은 3,000원(16.7%) 할인입니다. 쿠폰 없이 배달보다 비싼 조합은 마이너스로 표시해 ‘6.7% 더 듦’처럼 보여 줍니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "실결제 금액이 같으면 어떤 방법이 1위가 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "실결제 금액이 같으면 할인액이 큰 쪽, 그다음은 배달, 그다음은 쿠폰 순서입니다. 예를 들어 음식 20,000원·배달팁 3,000원·포장 할인 2,000원이면 ‘배달 + 쿠폰 3’과 ‘포장 주문’이 둘 다 18,000원인데 배달 + 쿠폰 3이 1위로 올라옵니다. 25,000원·30,000원에서도 쿠폰 3이 포장과 같은 23,000원·28,000원으로 1위예요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "배달팁이나 포장 할인이 바뀌면 1위도 바뀌나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네. 배달팁은 배달 주문에만 붙고 포장은 0원이라, 배달팁이 오를수록 포장이 유리해집니다. 기본값(음식 15,000원·포장 할인 2,000원)에서 배달팁을 3,000원에서 5,000원으로 올리면 포장 13,000원(35%)이 배달 + 쿠폰 1 17,000원을 앞서요. 반대로 배달팁을 0원으로 낮추면 배달 + 쿠폰 1이 12,000원(20%)으로 포장 13,000원보다 싸져요. 포장 할인을 0원으로 두면 배달팁 3,000원에서 배달 + 쿠폰 1과 포장이 둘 다 15,000원이 되고, 같은 금액이면 배달이 먼저라 배달 + 쿠폰 1이 1위가 됩니다. 포장 할인을 10%로 바꾸면 포장 13,500원(25%)이 가장 싸요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="coupon">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘배달앱 쿠폰·배달팁 실결제 역산기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="weekplan.html">7일 식단</a>
+      <a href="coupon.html" aria-current="page">배달 쿠폰</a>
+      <a href="delivery.html">배달 vs 포장</a>
+      <a href="cvs.html">편의점 조합</a>
+      <a href="mealprep.html">밀프렙</a>
+      <a href="homevs.html">집밥 vs 외식</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 🎄 XMAS-SEASON-START — 크리스마스·연말 시즌 리본 (2026-12-26까지 한정, 12/27 원복 시 이 블록 삭제) -->
+<div class="xmas-season xmas-bar" id="xmas-season" role="note" aria-label="크리스마스·연말 시즌 에디션 안내">
+  <span class="xmas-season__snow xmas-season__snow--a" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--b" aria-hidden="true">✦</span>
+  <span class="xmas-season__snow xmas-season__snow--c" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--d" aria-hidden="true">✦</span>
+  <div class="container xmas-season__inner">
+    <p class="xmas-season__badge">
+      <span class="xmas-season__tree" aria-hidden="true">🎄</span>
+      크리스마스·연말 시즌 에디션
+      <span class="xmas-season__sub">· 연말 모임/홈파티 메뉴부터 룰렛까지!</span>
+    </p>
+  </div>
+</div>
+<!-- XMAS-SEASON-END -->
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>배달 쿠폰·배달팁 실결제 역산기</li>
+      </ol>
+      <h1>배달앱 쿠폰·배달팁 실결제 역산기</h1>
+      <p>쿠폰 여러 장과 포장 할인을 넣으면 실제로 가장 싸게 먹는 방법을 실결제 금액·할인율 순으로 골라 드려요. 최소주문에 모자라면 얼마를 더 담아야 이득인지도 계산합니다.</p>
+    </div>
+
+    <!-- ===================== 배달앱 쿠폰·배달팁 실결제 역산기 — index.html의 coupon 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title">
+      <h2 class="sr-only" id="app-title">배달앱 쿠폰·배달팁 실결제 역산기</h2>
+<div class="coupon-pane" id="coupon-pane">
+        <p class="brand-pane__lead">음식 가격·배달팁·포장 할인과 배달앱 쿠폰(정액 / 정률·최대 한도 / 최소주문) 여러 장을 넣으면 <strong>실결제 금액</strong>과 <strong>할인율(%)</strong> 순으로 가장 싸게 먹는 방법을 골라 드려요. 쿠폰 최소주문에 모자라면 <strong>얼마를 더 담아야 하는지(최소주문 채우기)</strong>까지 역산합니다.</p>
+
+        <section class="cp-setup" aria-labelledby="cp-setup-title">
+          <h3 class="cp-setup__title" id="cp-setup-title">주문 조건 입력</h3>
+          <div class="cp-grid">
+            <div class="cp-opt">
+              <label class="cp-opt__label" for="cp-food">음식 가격</label>
+              <div class="cp-field">
+                <input class="cp-input" id="cp-food" type="number" inputmode="numeric" min="1000" max="500000" step="500" value="15000" data-act="cp-input" data-field="foodPrice" aria-label="음식 가격">
+                <span class="cp-field__unit">원</span>
+              </div>
+            </div>
+            <div class="cp-opt">
+              <label class="cp-opt__label" for="cp-tip">배달팁</label>
+              <div class="cp-field">
+                <input class="cp-input" id="cp-tip" type="number" inputmode="numeric" min="0" max="20000" step="500" value="3000" data-act="cp-input" data-field="tip" aria-label="배달팁">
+                <span class="cp-field__unit">원</span>
+              </div>
+            </div>
+          </div>
+          <div class="cp-opt">
+            <span class="cp-opt__label" id="cp-pickup-label">포장 할인</span>
+            <div class="cp-pickup">
+              <div class="cp-chips" id="cp-pickup-type" role="group" aria-labelledby="cp-pickup-label"><!-- 금액·정률 칩은 app.js가 그립니다 --></div>
+              <div class="cp-field">
+                <input class="cp-input" id="cp-pickup-value" type="number" inputmode="numeric" min="0" max="200000" step="500" value="2000" data-act="cp-input" data-field="pickupValue" aria-label="포장 할인 값">
+                <span class="cp-field__unit" id="cp-pickup-unit">원</span>
+              </div>
+            </div>
+            <p class="cp-opt__hint" id="cp-pickup-hint">매장에서 포장해 갈 때 깎아 주는 금액이에요. 포장은 배달팁이 0원이에요.</p>
+          </div>
+        </section>
+
+        <section class="cp-coupons-wrap" aria-labelledby="cp-coupons-title">
+          <div class="cp-coupons-head">
+            <h3 class="cp-setup__title" id="cp-coupons-title">배달앱 쿠폰 비교 <span class="cp-coupons-count" id="cp-coupons-count">3장</span></h3>
+            <button type="button" class="btn btn--ghost btn--sm" id="cp-add-btn" data-act="cp-add">+ 쿠폰 추가</button>
+          </div>
+          <div class="cp-coupons" id="cp-coupons"><!-- 쿠폰 입력 행은 app.js가 그립니다 --></div>
+          <p class="cp-opt__hint">쿠폰은 한 번에 한 장만 적용돼요. 최대 한도 0원은 한도 없음, 최소 주문금액 0원은 조건 없음을 뜻합니다.</p>
+        </section>
+
+        <section class="cp-result" aria-labelledby="cp-result-title">
+          <h3 class="cp-setup__title" id="cp-result-title">가장 싸게 먹는 조합 (실결제 금액·할인율 순)</h3>
+          <div class="cp-summary" id="cp-summary" role="status" aria-live="polite"><!-- 계산 결과는 app.js가 그립니다 --></div>
+          <pre class="cp-preview" id="cp-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="cp-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="cp-copy" data-act="cp-copy">📋 카톡·클립보드 복사</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-coupon" data-creco="coupon" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="cp-foot">배달 실결제 = 음식 가격(+최소주문 채우기) + 배달팁 − 쿠폰 할인, 포장 실결제 = 음식 가격 − 포장 할인(배달팁 0원). 정률 쿠폰은 주문 금액 × %를 원 단위 아래로 버린 뒤 최대 한도를 씌우고, 할인율은 ‘배달 기본(음식+배달팁, 쿠폰 없음)’ 대비로 계산했어요. 배달 앱·가게 조건(브랜드 쿠폰·중복 할인·최소주문 예외)에 따라 실제 결제액은 달라질 수 있으니 주문 전 장바구니에서 확인하세요. 입력값은 이 브라우저에 저장되지 않습니다.</p>
+      </div>
+      <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
+        <!-- AdSense Slot: 계산기 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
+        <span class="ad-slot__label">AD</span>
+        <p>광고</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 실결제 금액, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">실결제 금액, 이렇게 계산합니다</h2>
+        <p>
+          후보는 <strong>쿠폰 없이 배달 · 쿠폰별 배달 · 최소주문 채우기 · 포장 주문</strong> 네 갈래예요.
+          배달 실결제는 <strong>음식 가격(+최소주문 채우기) + 배달팁 − 쿠폰 할인</strong>,
+          포장 실결제는 <strong>음식 가격 − 포장 할인</strong>(배달팁 0원)으로 계산합니다.
+        </p>
+        <p>
+          정액 쿠폰은 그 금액을, 정률 쿠폰은 주문 금액 × %를 원 단위 아래로 버린 뒤 최대 할인 한도를 씌워요(한도 0원은 한도 없음).
+          할인액이 주문 금액보다 크면 주문 금액까지만 깎습니다. 쿠폰은 한 번에 한 장만 적용되고, 할인 0원 쿠폰은 후보에서 빠져요.
+        </p>
+        <p>
+          <strong>할인율(%)</strong>은 ‘배달 기본(음식 가격 + 배달팁, 쿠폰 없음)’ 대비 절약 비율이에요. 기본값처럼 음식 15,000원·배달팁 3,000원이면
+          배달 기본이 18,000원이고, 포장 13,000원은 5,000원(27.8%) 절약이에요. 더 비싸게 나오는 조합은 “6.7% 더 듦”처럼 마이너스로 표시됩니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 최소주문 채우기, 더 담아서 이득인지 계산합니다 ===================== -->
+    <section class="section" id="fill" aria-labelledby="fill-title">
+      <div class="card prose">
+        <h2 id="fill-title">최소주문 채우기, 더 담아서 이득인지 계산합니다</h2>
+        <p>
+          쿠폰의 최소 주문금액보다 음식 가격이 적으면, 계산기는 그 쿠폰을 ‘지금 그대로’ 쓰는 대신
+          <strong>“최소주문 N원까지 M원 부족 → M원어치 더 담고 쿠폰 적용”</strong> 후보를 만들어요. 할인은 최소주문 금액을 기준으로 계산합니다.
+        </p>
+        <p>
+          예를 들어 기본값(음식 15,000원·배달팁 3,000원)에서 쿠폰 2(정률 10%·최대 5,000원·최소주문 18,000원)는 3,000원을 더 담아
+          18,000원×10% = 1,800원을 깎아도 18,000 + 3,000 − 1,800 = 19,200원으로, 쿠폰 없이 배달(18,000원)보다 1,200원(6.7%) 더 들어요.
+          반대로 쿠폰 3(정액 5,000원·최소주문 20,000원)은 5,000원을 더 담으면 20,000 + 3,000 − 5,000 = 18,000원으로 쿠폰 없이 배달과 같아져요.
+        </p>
+        <p>
+          정률 쿠폰의 최대 한도는 꼭 확인하세요. 10%·최대 5,000원 쿠폰은 음식 30,000원이면 3,000원, 60,000원이면 6,000원이 아니라 5,000원까지만 깎여요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 기본값으로 계산하면 ===================== -->
+    <section class="section" id="default" aria-labelledby="default-title">
+      <div class="card prose">
+        <h2 id="default-title">기본값으로 계산하면</h2>
+        <p>
+          기본값은 음식 15,000원, 배달팁 3,000원, 포장 할인 2,000원, 쿠폰 3장(정액 3,000원·최소주문 15,000원 / 정률 10%·최대 5,000원·최소주문 18,000원 / 정액 5,000원·최소주문 20,000원)이에요.
+        </p>
+        <p>
+          결과는 ① 포장 주문 13,000원(27.8% 할인) ② 배달 + 쿠폰 1 15,000원(16.7%) ③ 쿠폰 없이 배달 18,000원(0%)
+          ④ 최소주문 채우기 + 쿠폰 3 18,000원(0%) ⑤ 최소주문 채우기 + 쿠폰 2 19,200원(6.7% 더 듦) 순이에요.
+          가장 싸게 먹는 방법은 포장 주문으로, 배달 기본 18,000원보다 5,000원 아껴요.
+        </p>
+        <p>
+          실결제 금액이 같으면 할인액이 큰 쪽, 그다음은 배달, 그다음은 쿠폰 순서로 앞에 둬요.
+          그래서 음식 20,000원처럼 ‘배달 + 쿠폰 3’(5,000원 할인)과 ‘포장 주문’(포장 할인 2,000원, 배달팁 0원)이 둘 다 18,000원이면 배달 + 쿠폰 3이 1위로 올라와요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 입력 범위·쿠폰 추가·복사 ===================== -->
+    <section class="section" id="use" aria-labelledby="use-title">
+      <div class="card prose">
+        <h2 id="use-title">입력 범위·쿠폰 추가·복사</h2>
+        <p>
+          음식 가격은 1,000~500,000원, 배달팁은 0~20,000원까지 넣을 수 있어요. 포장 할인은 금액(0~200,000원)과 정률(0~100%) 중에서 고르고,
+          예를 들어 금액 2,000원이면 13,000원, 음식값의 10%면 15,000원에서 1,500원을 깎아 13,500원이 돼요.
+        </p>
+        <p>
+          쿠폰은 최대 4장까지 추가할 수 있고, 쿠폰마다 정액·정률을 고르고 할인 값(정액 0~100,000원·정률 0~100%), 최대 할인 한도(0~100,000원),
+          최소 주문금액(0~500,000원)을 넣어요. 최대 한도 0원은 한도 없음, 최소 주문 0원은 조건 없음이에요.
+          값을 바꾸면 바로 순위가 다시 계산되고, ‘📋 카톡·클립보드 복사’로 비교 결과와 가장 싼 방법을 문구로 복사할 수 있어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 음식 가격별 쿠폰·포장 실결제 비교 (배달팁 3,000원·포장 할인 2,000원 기준) ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">음식 가격별 쿠폰·포장 실결제 비교 (배달팁 3,000원·포장 할인 2,000원 기준)</h2>
+        <p>
+          기본 쿠폰 3장을 그대로 두고 음식 가격만 바꿔 돌린 결과예요. 배달팁은 3,000원, 포장 할인은 2,000원으로 고정했어요.
+          음식 가격이 쿠폰 최소주문보다 낮으면 ‘채우기’가 붙고, 이때 실결제가 쿠폰 없이 배달보다 높아지면 그 조합은 고를 이유가 없어요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">음식 가격별 쿠폰 3장·포장 주문 실결제 금액 비교(배달팁 3,000원, 포장 할인 2,000원)</caption>
+            <thead>
+              <tr><th scope="col">음식 가격</th><th scope="col">쿠폰 없이 배달</th><th scope="col">쿠폰 1 (정액 3,000)</th><th scope="col">쿠폰 2 (10%·최대 5,000)</th><th scope="col">쿠폰 3 (정액 5,000)</th><th scope="col">포장 주문</th><th scope="col">가장 싼 방법</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">10,000원</th><td>13,000원</td><td>15,000원 (채우기)</td><td>19,200원 (채우기)</td><td>18,000원 (채우기)</td><td>8,000원</td><td>포장 8,000원 (38.5% 할인)</td></tr>
+              <tr><th scope="row">12,000원</th><td>15,000원</td><td>15,000원 (채우기)</td><td>19,200원 (채우기)</td><td>18,000원 (채우기)</td><td>10,000원</td><td>포장 10,000원 (33.3% 할인)</td></tr>
+              <tr><th scope="row">15,000원</th><td>18,000원</td><td>15,000원</td><td>19,200원 (채우기)</td><td>18,000원 (채우기)</td><td>13,000원</td><td>포장 13,000원 (27.8% 할인)</td></tr>
+              <tr><th scope="row">18,000원</th><td>21,000원</td><td>18,000원</td><td>19,200원</td><td>18,000원 (채우기)</td><td>16,000원</td><td>포장 16,000원 (23.8% 할인)</td></tr>
+              <tr><th scope="row">20,000원</th><td>23,000원</td><td>20,000원</td><td>21,000원</td><td>18,000원</td><td>18,000원</td><td>배달 + 쿠폰 3 18,000원 (21.7% 할인)</td></tr>
+              <tr><th scope="row">25,000원</th><td>28,000원</td><td>25,000원</td><td>25,500원</td><td>23,000원</td><td>23,000원</td><td>배달 + 쿠폰 3 23,000원 (17.9% 할인)</td></tr>
+              <tr><th scope="row">30,000원</th><td>33,000원</td><td>30,000원</td><td>30,000원</td><td>28,000원</td><td>28,000원</td><td>배달 + 쿠폰 3 28,000원 (15.2% 할인)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          쿠폰 1(정액 3,000원·최소주문 15,000원) / 쿠폰 2(정률 10%·최대 5,000원·최소주문 18,000원) / 쿠폰 3(정액 5,000원·최소주문 20,000원) 기준이에요.
+          10,000원처럼 작은 주문은 쿠폰을 억지로 맞추기보다 포장(8,000원)이 확실히 싸요. 18,000원까지는 포장이 1위이고,
+          20,000원부터는 쿠폰 3이 포장과 같은 18,000원으로 따라잡아요(같은 금액이면 배달이 먼저).
+        </p>
+        <p>
+          25,000원·30,000원에서도 쿠폰 3(정액 5,000원)이 포장과 같은 23,000원·28,000원으로 1위예요.
+          10% 정률 쿠폰은 음식 18,000~30,000원 구간에서 1,800~3,000원만 깎아 정액 5,000원 쿠폰보다 약해요.
+          배달팁이 3,000원에서 더 올라가면 포장이 더 유리해지니 배달팁 칸을 실제 금액으로 바꿔 확인해 보세요.
+        </p>
+      </div>
+    </section>
+
+    <div class="ad-slot ad-slot--banner" aria-label="광고 영역">
+      <!-- AdSense Slot: 본문 하단 배너 (승인 후 ins 태그로 교체) -->
+      <span class="ad-slot__label">AD</span>
+      <p>광고</p>
+    </div>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>기본값(음식 15,000원·배달팁 3,000원)으로 계산하면 뭐가 가장 싼가요?</summary>
+          <p class="faq-a">쿠폰 3장(정액 3,000원·최소 15,000원 / 정률 10%·최대 5,000원·최소 18,000원 / 정액 5,000원·최소 20,000원)과 포장 할인 2,000원 기준으로 ① 포장 주문 13,000원(27.8% 할인) ② 배달 + 쿠폰 1 15,000원(16.7%) ③ 쿠폰 없이 배달 18,000원 ④ 최소주문 채우기 + 쿠폰 3 18,000원 ⑤ 최소주문 채우기 + 쿠폰 2 19,200원(6.7% 더 듦) 순입니다. 가장 싼 방법은 포장 주문으로 배달 기본 18,000원보다 5,000원 아껴요.</p>
+        </details>
+        <details>
+          <summary>최소주문금액에 모자라면 어떻게 계산하나요?</summary>
+          <p class="faq-a">음식 가격이 쿠폰의 최소 주문금액보다 적으면 ‘최소주문 N원까지 M원 부족 → M원어치 더 담고 쿠폰 적용’ 후보를 만듭니다. 할인은 최소주문 금액을 기준으로 계산해요. 기본값에서 쿠폰 2(10%·최대 5,000원·최소 18,000원)는 3,000원을 더 담아 1,800원을 깎아도 19,200원이 되어 쿠폰 없이 배달(18,000원)보다 1,200원(6.7%) 더 들고, 쿠폰 3(정액 5,000원·최소 20,000원)은 5,000원을 더 담으면 18,000원으로 쿠폰 없이 배달과 같아집니다.</p>
+        </details>
+        <details>
+          <summary>정률 쿠폰의 최대 할인 한도는 어떻게 적용되나요?</summary>
+          <p class="faq-a">주문 금액 × %를 원 단위 아래로 버린 뒤 최대 할인 한도를 씌웁니다. 10%·최대 5,000원 쿠폰은 음식 30,000원이면 3,000원, 60,000원이면 6,000원이 아니라 5,000원까지만 깎여요(최대 한도 0원은 한도 없음). 할인액이 주문 금액보다 크면 주문 금액까지만 깎습니다.</p>
+        </details>
+        <details>
+          <summary>할인율(%)은 무엇과 비교한 값인가요?</summary>
+          <p class="faq-a">‘배달 기본’인 음식 가격 + 배달팁(쿠폰 없음) 대비 절약 비율입니다. 기본값 18,000원 기준으로 포장 13,000원은 5,000원(27.8%) 할인, 배달 + 쿠폰 1 15,000원은 3,000원(16.7%) 할인입니다. 쿠폰 없이 배달보다 비싼 조합은 마이너스로 표시해 ‘6.7% 더 듦’처럼 보여 줍니다.</p>
+        </details>
+        <details>
+          <summary>실결제 금액이 같으면 어떤 방법이 1위가 되나요?</summary>
+          <p class="faq-a">실결제 금액이 같으면 할인액이 큰 쪽, 그다음은 배달, 그다음은 쿠폰 순서입니다. 예를 들어 음식 20,000원·배달팁 3,000원·포장 할인 2,000원이면 ‘배달 + 쿠폰 3’과 ‘포장 주문’이 둘 다 18,000원인데 배달 + 쿠폰 3이 1위로 올라옵니다. 25,000원·30,000원에서도 쿠폰 3이 포장과 같은 23,000원·28,000원으로 1위예요.</p>
+        </details>
+        <details>
+          <summary>배달팁이나 포장 할인이 바뀌면 1위도 바뀌나요?</summary>
+          <p class="faq-a">네. 배달팁은 배달 주문에만 붙고 포장은 0원이라, 배달팁이 오를수록 포장이 유리해집니다. 기본값(음식 15,000원·포장 할인 2,000원)에서 배달팁을 3,000원에서 5,000원으로 올리면 포장 13,000원(35%)이 배달 + 쿠폰 1 17,000원을 앞서요. 반대로 배달팁을 0원으로 낮추면 배달 + 쿠폰 1이 12,000원(20%)으로 포장 13,000원보다 싸져요. 포장 할인을 0원으로 두면 배달팁 3,000원에서 배달 + 쿠폰 1과 포장이 둘 다 15,000원이 되고, 같은 금액이면 배달이 먼저라 배달 + 쿠폰 1이 1위가 됩니다. 포장 할인을 10%로 바꾸면 포장 13,500원(25%)이 가장 싸요.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 28가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="delivery.html">배달 vs 포장 실결제 비교기</a></h3>
+          <p>배달팁·쿠폰·최소주문 추가 메뉴·포장 할인·교통비까지 넣은 최종 결제액과 월·연 절약액을 비교합니다.</p>
+          <p class="pick__menu">차액 · 월 8회 절약 · 시간당 절약액</p>
+        </article>
+        <article class="pick">
+          <h3><a href="party.html">모임·홈파티 주문량 계산기</a></h3>
+          <p>치킨·피자·고기·회·족발·중식·분식 적정 주문 수량과 1인당 N빵, 예산 초과 여부를 계산합니다.</p>
+          <p class="pick__menu">치킨 2마리 + 사이드 · 4명 50,000원</p>
+        </article>
+        <article class="pick">
+          <h3><a href="cvs.html">편의점 꿀조합·1만 원 한 끼 조합기</a></h3>
+          <p>브랜드·목적·예산으로 60가지 조합 중 하나를 뽑아 구성·총액·칼로리·단백질·남는 돈까지 보여 줍니다.</p>
+          <p class="pick__menu">5천 원 이하 · 단백질 25g · 1만 원 조합</p>
+        </article>
+        <article class="pick">
+          <h3><a href="homevs.html">집밥 vs 외식 손익 비교기</a></h3>
+          <p>재료비와 조리·설거지 시간을 시급으로 환산한 체감 손익과 주 2회 집밥 전환 절약액을 계산합니다.</p>
+          <p class="pick__menu">시간 가치 · 최저시급 10,320원</p>
+        </article>
+        <article class="pick">
+          <h3><a href="weekplan.html">주간 7일 식단·장보기 플래너</a></h3>
+          <p>예산과 식사 형태, 선호 스타일만 고르면 273종 메뉴에서 월~일 7일 식단을 겹치지 않게 짜고 주간 식비·칼로리와 장보기 목록까지 정리합니다.</p>
+          <p class="pick__menu">점심만·점심+저녁 · 주간 예산 · 장보기 담기</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 28가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 28가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 ksakist4@gmail.com</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=23"></script>
+<script src="assets/brand-data.js?v=1"></script>
+<script src="assets/fridge-data.js?v=1"></script>
+<script src="assets/course-data.js?v=2"></script>
+<script src="assets/diet-data.js?v=1"></script>
+<script src="assets/nutrition-data.js?v=2"></script>
+<script src="assets/situation-data.js?v=1"></script>
+<script src="assets/value-data.js?v=1"></script>
+<script src="assets/shopping-data.js?v=1"></script>
+<script src="assets/anju-data.js?v=1"></script>
+<script src="assets/cafe-data.js?v=1"></script>
+<script src="assets/cvs-data.js?v=1"></script>
+<script src="assets/home-data.js?v=1"></script>
+<script src="assets/safe-data.js?v=1"></script>
+<script src="assets/mealprep-data.js?v=1"></script>
+<script src="assets/caffeine-data.js?v=1"></script>
+<script src="assets/workout-data.js?v=1"></script>
+<script src="assets/solo-data.js?v=1"></script>
+<script src="assets/leftover-data.js?v=1"></script>
+<script src="assets/night-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=40"></script>
+<script src="assets/app.js?v=45"></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

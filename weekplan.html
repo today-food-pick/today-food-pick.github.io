@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주간 7일 식단 플래너 — 식비·칼로리·장보기 자동 계산 | 푸드픽</title>
+<meta name="description" content="주간 식비 예산과 식사 형태(점심만·점심+저녁), 선호 스타일(가성비·다이어트·집밥·밀프렙·골고루)만 고르면 273종 메뉴에서 월~일 7일 치 식단을 겹치지 않게 짜 주고, 예상 주간 식비·평균 칼로리와 장보기 체크리스트·카톡 요약까지 정리합니다.">
+<link rel="canonical" href="https://today-food-pick.github.io/weekplan.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="주간 7일 식단 플래너 — 식비·칼로리·장보기까지">
+<meta property="og:description" content="예산·스타일만 고르면 273종 메뉴에서 7일 식단을 겹치지 않게 짜고 주간 식비·장보기를 계산합니다.">
+<meta property="og:url" content="https://today-food-pick.github.io/weekplan.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-weekplan.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="주간 7일 식단 플래너 — 식비·칼로리·장보기까지">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="주간 7일 식단 플래너 — 식비·칼로리·장보기까지">
+<meta name="twitter:description" content="예산·스타일만 고르면 273종 메뉴에서 7일 식단을 겹치지 않게 짜고 주간 식비·장보기를 계산합니다.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-weekplan.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="assets/style.css?v=48">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/weekplan.html#app",
+      "name": "주간 7일 식단 · 장보기 자동 플래너",
+      "url": "https://today-food-pick.github.io/weekplan.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "주간 식비 예산(5만·8만·12만·15만 원 또는 직접 입력 10,000~500,000원), 식사 형태(점심만 7끼·점심+저녁 14끼), 선호 스타일(가성비·다이어트·집밥·밀프렙·골고루)을 고르면 273종 메뉴에서 월~일 7일 치 식단을 겹치지 않게 짜고, 1주 예상 식비(최소~최대·평균), 주간 예산 대비 남음·초과, 한 끼 평균 칼로리·단백질, 요일별 메뉴와 장보기 체크리스트 일괄 담기·카톡 요약 복사를 제공합니다.",
+      "featureList": [
+        "식사 형태 2종(점심만 7끼·점심+저녁 14끼)과 선호 스타일 4종(가성비·다이어트·집밥·밀프렙·골고루)",
+        "주간 식비 예산 프리셋 4종(5만·8만·12만·15만 원) 또는 직접 입력(10,000~500,000원)",
+        "273종 메뉴(점심 92·저녁 79)에서 겹치지 않게 7일 식단을 자동 편성, 예산 안에서 고르고 불가능하면 최저가 조합",
+        "요일별 메뉴의 사진·분류·가격·칼로리·단백질·탄수와 1주 예상 식비·예산 대비 남음·한 끼 평균 칼로리",
+        "요일 하나만 다시 짜기·카톡 요약 복사·장보기 체크리스트에 7일 재료 한 번에 담기"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/weekplan.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "주간 7일 식단·장보기 플래너",
+          "item": "https://today-food-pick.github.io/weekplan.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/weekplan.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "기본값(점심+저녁·골고루·12만 원)으로 짜면 얼마 나오나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "예산 12만 원 안에서 골라 평균 11만 7천~12만 원 사이로 맞춰집니다. 200번 돌려 보면 평균 119,523원(117,350~120,000원)이었고, 한 끼 평균 450~660kcal·하루 910~1,310kcal, 평균 단백질 17~26g이었어요. 예산이 모자라면 초과액을 알려 주고, 5만 원처럼 빠듯하면 가장 싼 조합으로 채웁니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "5만 원으로 일주일 식단을 짤 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "점심만(7끼)이면 대부분 가능해요. 가성비·점심만·5만 원은 100번 돌려 모두 예산 안(46,250~50,000원, 평균 49,538원)에 들어왔어요. 반대로 점심+저녁(14끼)은 가성비·집밥·밀프렙·골고루도 최소 61,350원, 다이어트는 최소 110,000원이라 5만 원으로는 11,350~60,000원을 넘겨요. 예산을 8만~12만 원으로 올리거나 ‘점심만’으로 바꿔 보세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "선호 스타일 4종은 어떻게 다른가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "가성비는 1인분 가격 중간값 1만 원 이하 메뉴(점심 41종·저녁 풀 66종), 다이어트는 ‘다이어트/가벼운’ 태그 메뉴(23종·31종), 집밥·밀프렙은 집밥·간편 메뉴(11종·35종), 골고루는 전체(92종·171종)입니다. 최소 주간 식비는 가성비·집밥·밀프렙·골고루가 점심만 33,750원·점심+저녁 61,350원으로 같고, 다이어트는 점심만 49,000원·점심+저녁 110,000원이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "같은 메뉴가 일주일에 두 번 나오나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "아니요. 일주일 식단은 같은 메뉴를 두 번 쓰지 않고, 같은 음식 분류가 이어서 겹치지 않게 먼저 시도합니다. 요일 줄의 ‘다시’로 하루만 다시 짤 때도 다른 날 메뉴와 겹치지 않게 고르고, 남은 예산 안에서 이전 메뉴를 피해요. 조건을 바꾸면 식단이 새로 짜집니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "칼로리·단백질은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "한 끼 평균 칼로리는 메뉴의 칼로리 범위 중간값을 더해 채운 끼니 수로 나눈 값이고, 10kcal 단위로 반올림합니다. 단백질·탄수는 영양 데이터가 있는 메뉴만 평균에 넣어요. 점심+저녁이면 하루 평균 칼로리도 같이 표시됩니다. 가성비·점심만 최소 조합은 한 끼 약 490kcal·단백질 14g, 기본값(점심+저녁·골고루·12만 원)은 한 끼 450~660kcal·단백질 17~26g 범위였어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "예산이 빠듯할 때 가장 싼 조합으로는 어떤 메뉴가 나오나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "5만 원처럼 예산이 모자라면 스타일별 최저가 조합으로 채웁니다. 가성비·점심만의 최저가 조합은 어묵국·길거리 토스트·김밥·컵밥·순대·튀김 모둠·만두 7개로 가격 중간값 합계 33,750원(범위 26,500~41,000원), 한 끼 평균 약 490kcal·단백질 14g이에요. 점심+저녁 최저가 조합은 61,350원(범위 47,200~75,500원, 14끼 평균 약 470kcal·하루 930kcal·단백질 12g)이고요. 다이어트는 점심만 49,000원·점심+저녁 110,000원이 바닥이라 5만 원으로는 점심+저녁을 맞추지 못해요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="weekplan">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘주간 7일 식단 플래너’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="weekplan.html" aria-current="page">7일 식단</a>
+      <a href="coupon.html">배달 쿠폰</a>
+      <a href="delivery.html">배달 vs 포장</a>
+      <a href="cvs.html">편의점 조합</a>
+      <a href="mealprep.html">밀프렙</a>
+      <a href="homevs.html">집밥 vs 외식</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 🎄 XMAS-SEASON-START — 크리스마스·연말 시즌 리본 (2026-12-26까지 한정, 12/27 원복 시 이 블록 삭제) -->
+<div class="xmas-season xmas-bar" id="xmas-season" role="note" aria-label="크리스마스·연말 시즌 에디션 안내">
+  <span class="xmas-season__snow xmas-season__snow--a" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--b" aria-hidden="true">✦</span>
+  <span class="xmas-season__snow xmas-season__snow--c" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--d" aria-hidden="true">✦</span>
+  <div class="container xmas-season__inner">
+    <p class="xmas-season__badge">
+      <span class="xmas-season__tree" aria-hidden="true">🎄</span>
+      크리스마스·연말 시즌 에디션
+      <span class="xmas-season__sub">· 연말 모임/홈파티 메뉴부터 룰렛까지!</span>
+    </p>
+  </div>
+</div>
+<!-- XMAS-SEASON-END -->
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>주간 7일 식단·장보기 플래너</li>
+      </ol>
+      <h1>주간 7일 식단 플래너</h1>
+      <p>예산과 식사 형태, 스타일만 고르면 월~일 7일 식단을 겹치지 않게 짜 드려요. 주간 식비와 칼로리를 계산하고 장보기 목록·카톡 요약으로 바로 이어집니다.</p>
+    </div>
+
+    <!-- ===================== 주간 7일 식단 플래너 — index.html의 weekplan 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title">
+      <h2 class="sr-only" id="app-title">주간 7일 식단 플래너</h2>
+<div class="weekplan-pane" id="weekplan-pane">
+        <p class="brand-pane__lead">주간 식비 예산과 식사 형태(점심만 / 점심+저녁), 선호 스타일을 고르면 월~일 7일 치 식단을 273종 메뉴에서 겹치지 않게 자동으로 짜 드려요. 예상 주간 총 식비·평균 칼로리를 계산하고, <strong>장보기 체크리스트</strong>와 <strong>카톡 요약</strong>으로 바로 이어집니다.</p>
+
+        <section class="wp-setup" aria-labelledby="wp-setup-title">
+          <h3 class="wp-setup__title" id="wp-setup-title">7일 식단 조건</h3>
+          <div class="wp-opt">
+            <span class="wp-opt__label" id="wp-meal-label">식사 형태</span>
+            <div class="wp-chips" id="wp-meal" role="group" aria-labelledby="wp-meal-label"><!-- 식사 형태 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="wp-opt">
+            <span class="wp-opt__label" id="wp-style-label">선호 스타일</span>
+            <div class="wp-chips" id="wp-style" role="group" aria-labelledby="wp-style-label"><!-- 스타일 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="wp-opt">
+            <span class="wp-opt__label" id="wp-budget-label">주간 식비 예산</span>
+            <div class="wp-chips" id="wp-budget" role="group" aria-labelledby="wp-budget-label"><!-- 예산 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="wp-budget-row">
+            <label class="wp-budget-row__label" for="wp-budget-input">예산 직접 입력</label>
+            <div class="wp-field">
+              <input class="wp-input" id="wp-budget-input" type="number" inputmode="numeric" min="10000" max="500000" step="5000" value="120000" data-act="wp-input" data-field="budget" aria-label="주간 식비 예산 직접 입력" enterkeyhint="done">
+              <span class="wp-field__unit">원</span>
+            </div>
+          </div>
+          <p class="wp-opt__hint" id="wp-hint">예산은 가격 범위 중간값 기준이에요. 예산 안에서 스타일에 맞는 메뉴를 골라 겹치지 않게 채웁니다.</p>
+          <div class="wp-actions">
+            <button type="button" class="btn btn--primary" id="wp-draw-btn" data-act="wp-draw">7일 식단 짜기</button>
+          </div>
+        </section>
+
+        <div class="wp-slot" id="wp-slot" hidden></div>
+        <div class="creco" id="creco-weekplan" data-creco="weekplan" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+
+        <p class="wp-foot">가격·칼로리·영양값은 1인분 기준의 대략값이라 조리법·양·브랜드에 따라 달라질 수 있어요. 예산 비교는 가격 범위의 중간값 기준이고, 식단표는 이 브라우저에서만 만들어지며 서버에 저장되지 않습니다. ‘🛒 장보기 체크리스트에 담기’는 담은 메뉴의 핵심 재료를 장보기 목록에 합쳐 담습니다.</p>
+      </div>
+      <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
+        <!-- AdSense Slot: 계산기 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
+        <span class="ad-slot__label">AD</span>
+        <p>광고</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 7일 식단, 이렇게 짭니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">7일 식단, 이렇게 짭니다</h2>
+        <p>
+          점심 칸은 점심 메뉴 92종에서, 점심+저녁을 고르면 저녁 칸은 저녁 79종과 점심 92종을 합친 171종에서 고릅니다.
+          한 주에 같은 메뉴를 두 번 쓰지 않고, 같은 음식 분류(한식·분식·일식 같은 group)가 이어서 겹치지 않게 먼저 시도해요.
+        </p>
+        <p>
+          <strong>선호 스타일</strong>은 네 가지예요. 가성비는 1인분 가격 범위의 중간값이 1만 원 이하인 메뉴(점심 41종·저녁 풀 66종),
+          다이어트는 ‘다이어트/가벼운’ 태그가 붙은 메뉴(23종·31종), 집밥·밀프렙은 🏠 집밥·간편 메뉴(11종·35종),
+          골고루는 가격·종류를 가리지 않은 전체(92종·171종)예요.
+        </p>
+        <p>
+          예산은 가격 범위의 <strong>중간값 합계</strong>로 봐요. 남은 끼니를 가장 싼 메뉴로 채워도 예산을 넘지 않을 때만 후보를 고르고,
+          그래도 예산 안에 들어오는 조합이 없으면 가장 저렴한 조합으로 채운 뒤 “예산보다 N원 많아요”라고 알려 줍니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 예산 5만·8만·12만·15만 원, 어디까지 되나 ===================== -->
+    <section class="section" id="budget" aria-labelledby="budget-title">
+      <div class="card prose">
+        <h2 id="budget-title">예산 5만·8만·12만·15만 원, 어디까지 되나</h2>
+        <p>
+          예산 칩은 5만·8만·12만·15만 원이고, 직접 입력은 10,000~500,000원까지 받아요. 기본값은 점심+저녁·골고루·120,000원이에요.
+          이 기본값으로 200번 돌려 보면 평균 119,523원(117,350~120,000원)으로 모두 예산 안에 들어왔고,
+          한 끼 평균 450~660kcal, 하루 910~1,310kcal, 평균 단백질 17~26g 범위였어요.
+        </p>
+        <p>
+          반대로 예산이 빠듯하면 가장 싼 조합으로 채워요. 5만 원으로 골고루 점심+저녁(14끼)을 짜면 최소 61,350원(11,350원 초과),
+          다이어트 점심+저녁은 최소 110,000원(60,000원 초과)이라 예산을 올리거나 식사 형태를 ‘점심만’으로 바꾸는 게 좋아요.
+          가성비·점심만·5만 원은 100번 돌려도 모두 예산 안(46,250~50,000원)에 들어왔어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 결과 카드에 나오는 것 ===================== -->
+    <section class="section" id="result" aria-labelledby="result-title">
+      <div class="card prose">
+        <h2 id="result-title">결과 카드에 나오는 것</h2>
+        <p>
+          결과 카드 맨 위에는 <strong>1주 예상 식비</strong>(메뉴 가격 범위의 최소~최대와 평균),
+          <strong>주간 예산</strong> 대비 남는 돈(초과하면 넘는 금액), <strong>한 끼 평균 칼로리</strong>와 평균 단백질이 나와요.
+          점심+저녁이면 하루 평균 칼로리도 함께 보여 줍니다.
+        </p>
+        <p>
+          요일별 줄에는 그날의 점심·저녁 메뉴 사진과 이름, 분류, 가격 범위, 칼로리 범위, 단백질·탄수(영양 데이터가 있는 메뉴)가 붙어요.
+          예를 들어 가성비·점심만·5만 원 기준 가장 싼 조합은 어묵국·길거리 토스트·김밥·컵밥·순대·튀김 모둠·만두 7개로
+          평균 33,750원, 한 끼 평균 약 490kcal·단백질 14g이에요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 요일 다시 짜기·카톡 요약·장보기 담기 ===================== -->
+    <section class="section" id="use" aria-labelledby="use-title">
+      <div class="card prose">
+        <h2 id="use-title">요일 다시 짜기·카톡 요약·장보기 담기</h2>
+        <p>
+          요일 줄의 <strong>‘다시’</strong>를 누르면 그 날만 다시 짜요. 다른 날 메뉴와 겹치지 않고 남은 예산 안에서 이전 메뉴를 피해 고릅니다.
+          <strong>‘전체 다시 짜기’</strong>는 일주일을 통째로 새로 짭니다.
+        </p>
+        <p>
+          <strong>‘📋 카톡 요약 복사’</strong>는 요일별 메뉴와 1주 예상 식비·예산·칼로리·단백질을 카톡에 붙여넣을 수 있는 문구로 복사해요.
+          <strong>‘🛒 장보기 체크리스트에 담기’</strong>는 담은 메뉴들의 핵심 재료를 장보기 목록에 한 번에 합쳐 담고 장보기 화면으로 넘어갑니다(전용 페이지에서는 메인 앱의 장보기 탭으로 이어져요).
+          식단표와 입력값은 서버에 저장되지 않고 이 브라우저에서만 만들어져요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 스타일별 후보 메뉴 수와 최소 주간 식비 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">스타일별 후보 메뉴 수와 최소 주간 식비</h2>
+        <p>
+          선호 스타일을 바꾸면 고를 수 있는 메뉴 수와 예산 바닥이 달라져요. 아래 표는 스타일별 후보 수와,
+          예산이 아무리 빠듯해도 이 금액 아래로는 못 내려가는 <strong>최소 주간 식비</strong>(가격 범위 중간값 합계)예요.
+          점심 후보는 7일 내내 쓰는 풀, 저녁 후보는 점심+저녁을 골랐을 때 저녁 칸에 들어가는 풀이에요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">선호 스타일별 후보 메뉴 수와 최소 주간 식비(가격 중간값 합계)</caption>
+            <thead>
+              <tr><th scope="col">스타일</th><th scope="col">후보 기준</th><th scope="col">점심 후보</th><th scope="col">저녁 후보</th><th scope="col">7일 점심만 최소</th><th scope="col">7일 점심+저녁 최소</th><th scope="col">최저 조합 한 끼</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">가성비</th><td>1인분 중간값 1만 원 이하</td><td>41종</td><td>66종</td><td>33,750원</td><td>61,350원</td><td>490 / 470kcal</td></tr>
+              <tr><th scope="row">다이어트</th><td>다이어트·가벼운 태그</td><td>23종</td><td>31종</td><td>49,000원</td><td>110,000원</td><td>510 / 500kcal</td></tr>
+              <tr><th scope="row">집밥·밀프렙</th><td>🏠 집밥·간편</td><td>11종</td><td>35종</td><td>33,750원</td><td>61,350원</td><td>490 / 470kcal</td></tr>
+              <tr><th scope="row">골고루</th><td>전체</td><td>92종</td><td>171종</td><td>33,750원</td><td>61,350원</td><td>490 / 470kcal</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          표에서 보듯 가성비·집밥·밀프렙·골고루의 최소 주간 식비는 같아요. 가장 싼 메뉴들이 세 스타일 모두에 들어 있기 때문이에요.
+          다만 고를 수 있는 폭이 달라서, 집밥·밀프렙은 점심 후보가 11종뿐이라 메뉴 선택지가 적어요. 이럴 땐 ‘골고루’나 ‘점심+저녁’으로 넓혀 보세요.
+        </p>
+        <p>
+          최소 금액은 어디까지나 바닥이에요. 예산이 최소 금액보다 넉넉하면 그 안에서 더 비싼 메뉴도 섞어 짜고, 실제 결과는 뽑을 때마다 달라져요.
+          5만 원으로 점심+저녁(14끼)을 짜려면 가성비·집밥·밀프렙·골고루도 61,350원이 바닥이라 어느 스타일이든 예산을 올려야 해요.
+        </p>
+      </div>
+    </section>
+
+    <div class="ad-slot ad-slot--banner" aria-label="광고 영역">
+      <!-- AdSense Slot: 본문 하단 배너 (승인 후 ins 태그로 교체) -->
+      <span class="ad-slot__label">AD</span>
+      <p>광고</p>
+    </div>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>기본값(점심+저녁·골고루·12만 원)으로 짜면 얼마 나오나요?</summary>
+          <p class="faq-a">예산 12만 원 안에서 골라 평균 11만 7천~12만 원 사이로 맞춰집니다. 200번 돌려 보면 평균 119,523원(117,350~120,000원)이었고, 한 끼 평균 450~660kcal·하루 910~1,310kcal, 평균 단백질 17~26g이었어요. 예산이 모자라면 초과액을 알려 주고, 5만 원처럼 빠듯하면 가장 싼 조합으로 채웁니다.</p>
+        </details>
+        <details>
+          <summary>5만 원으로 일주일 식단을 짤 수 있나요?</summary>
+          <p class="faq-a">점심만(7끼)이면 대부분 가능해요. 가성비·점심만·5만 원은 100번 돌려 모두 예산 안(46,250~50,000원, 평균 49,538원)에 들어왔어요. 반대로 점심+저녁(14끼)은 가성비·집밥·밀프렙·골고루도 최소 61,350원, 다이어트는 최소 110,000원이라 5만 원으로는 11,350~60,000원을 넘겨요. 예산을 8만~12만 원으로 올리거나 ‘점심만’으로 바꿔 보세요.</p>
+        </details>
+        <details>
+          <summary>선호 스타일 4종은 어떻게 다른가요?</summary>
+          <p class="faq-a">가성비는 1인분 가격 중간값 1만 원 이하 메뉴(점심 41종·저녁 풀 66종), 다이어트는 ‘다이어트/가벼운’ 태그 메뉴(23종·31종), 집밥·밀프렙은 집밥·간편 메뉴(11종·35종), 골고루는 전체(92종·171종)입니다. 최소 주간 식비는 가성비·집밥·밀프렙·골고루가 점심만 33,750원·점심+저녁 61,350원으로 같고, 다이어트는 점심만 49,000원·점심+저녁 110,000원이에요.</p>
+        </details>
+        <details>
+          <summary>같은 메뉴가 일주일에 두 번 나오나요?</summary>
+          <p class="faq-a">아니요. 일주일 식단은 같은 메뉴를 두 번 쓰지 않고, 같은 음식 분류가 이어서 겹치지 않게 먼저 시도합니다. 요일 줄의 ‘다시’로 하루만 다시 짤 때도 다른 날 메뉴와 겹치지 않게 고르고, 남은 예산 안에서 이전 메뉴를 피해요. 조건을 바꾸면 식단이 새로 짜집니다.</p>
+        </details>
+        <details>
+          <summary>칼로리·단백질은 어떻게 계산하나요?</summary>
+          <p class="faq-a">한 끼 평균 칼로리는 메뉴의 칼로리 범위 중간값을 더해 채운 끼니 수로 나눈 값이고, 10kcal 단위로 반올림합니다. 단백질·탄수는 영양 데이터가 있는 메뉴만 평균에 넣어요. 점심+저녁이면 하루 평균 칼로리도 같이 표시됩니다. 가성비·점심만 최소 조합은 한 끼 약 490kcal·단백질 14g, 기본값(점심+저녁·골고루·12만 원)은 한 끼 450~660kcal·단백질 17~26g 범위였어요.</p>
+        </details>
+        <details>
+          <summary>예산이 빠듯할 때 가장 싼 조합으로는 어떤 메뉴가 나오나요?</summary>
+          <p class="faq-a">5만 원처럼 예산이 모자라면 스타일별 최저가 조합으로 채웁니다. 가성비·점심만의 최저가 조합은 어묵국·길거리 토스트·김밥·컵밥·순대·튀김 모둠·만두 7개로 가격 중간값 합계 33,750원(범위 26,500~41,000원), 한 끼 평균 약 490kcal·단백질 14g이에요. 점심+저녁 최저가 조합은 61,350원(범위 47,200~75,500원, 14끼 평균 약 470kcal·하루 930kcal·단백질 12g)이고요. 다이어트는 점심만 49,000원·점심+저녁 110,000원이 바닥이라 5만 원으로는 점심+저녁을 맞추지 못해요.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 28가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="mealprep.html">3·5일 치 밀프렙 단가·장보기 계산기</a></h3>
+          <p>5가지 테마 25개 식단의 1끼당 단가와 장보기 재료비, 외식 대비 절약액, 보관·냉동 팁을 계산합니다.</p>
+          <p class="pick__menu">1끼 2,400~4,300원 · 5일 식단</p>
+        </article>
+        <article class="pick">
+          <h3><a href="homevs.html">집밥 vs 외식 손익 비교기</a></h3>
+          <p>재료비와 조리·설거지 시간을 시급으로 환산한 체감 손익과 주 2회 집밥 전환 절약액을 계산합니다.</p>
+          <p class="pick__menu">시간 가치 · 최저시급 10,320원</p>
+        </article>
+        <article class="pick">
+          <h3><a href="office.html">직장인 점심·도시락 비교기</a></h3>
+          <p>월 출근일수와 평균 점심값으로 외식·편의점·도시락 구독·밀프렙 지참의 월·연 식비를 비교합니다.</p>
+          <p class="pick__menu">3가지 방식 · 월·연 절약액 · 가성비 메뉴</p>
+        </article>
+        <article class="pick">
+          <h3><a href="delivery.html">배달 vs 포장 실결제 비교기</a></h3>
+          <p>배달팁·쿠폰·최소주문 추가 메뉴·포장 할인·교통비까지 넣은 최종 결제액과 월·연 절약액을 비교합니다.</p>
+          <p class="pick__menu">차액 · 월 8회 절약 · 시간당 절약액</p>
+        </article>
+        <article class="pick">
+          <h3><a href="coupon.html">배달 쿠폰·배달팁 실결제 역산기</a></h3>
+          <p>배달앱 쿠폰 최대 4장과 포장 할인을 실결제 금액·할인율 순으로 비교하고 최소주문 채우기까지 계산합니다.</p>
+          <p class="pick__menu">정액·정률·최대 한도 · 최소주문 채우기 · 포장 비교</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 28가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 28가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 ksakist4@gmail.com</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=23"></script>
+<script src="assets/brand-data.js?v=1"></script>
+<script src="assets/fridge-data.js?v=1"></script>
+<script src="assets/course-data.js?v=2"></script>
+<script src="assets/diet-data.js?v=1"></script>
+<script src="assets/nutrition-data.js?v=2"></script>
+<script src="assets/situation-data.js?v=1"></script>
+<script src="assets/value-data.js?v=1"></script>
+<script src="assets/shopping-data.js?v=1"></script>
+<script src="assets/anju-data.js?v=1"></script>
+<script src="assets/cafe-data.js?v=1"></script>
+<script src="assets/cvs-data.js?v=1"></script>
+<script src="assets/home-data.js?v=1"></script>
+<script src="assets/safe-data.js?v=1"></script>
+<script src="assets/mealprep-data.js?v=1"></script>
+<script src="assets/caffeine-data.js?v=1"></script>
+<script src="assets/workout-data.js?v=1"></script>
+<script src="assets/solo-data.js?v=1"></script>
+<script src="assets/leftover-data.js?v=1"></script>
+<script src="assets/night-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=40"></script>
+<script src="assets/app.js?v=45"></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>
