@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>집밥 vs 외식·배달 손익 비교기 — 시간 가치까지 계산 | 푸드픽</title>
-<meta name="description" content="대표 메뉴와 인원, 외식·배달 예상 총액, 집밥 장보기 재료비, 조리·설거지 시간, 내 시급을 넣으면 순수 금액 차이와 시간 가치까지 반영한 체감 손익을 계산합니다. 주 2회(월 8회) 집밥 전환 시 월·연 절약액과 장보기 목록까지.">
+<title>집밥 vs 외식·배달 손익 비교기 — 시간 가치까지 | 푸드픽</title>
+<meta name="description" content="집밥 재료비와 조리 시간, 외식·배달 비용을 비교해 실질 손익을 계산합니다. 내 시급까지 반영해 오늘 뭐가 더 남는지 확인하세요.">
 <link rel="canonical" href="https://today-food-pick.github.io/homevs.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -12,7 +12,7 @@
 <meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오늘 뭐 먹지">
-<meta property="og:title" content="집밥 vs 외식·배달 손익 비교기 — 시간 가치까지 계산">
+<meta property="og:title" content="집밥 vs 외식·배달 손익 비교기 — 시간 가치까지">
 <meta property="og:description" content="재료비와 조리·설거지 시간을 시급으로 환산해 오늘 집밥이 이득인지 외식이 이득인지 계산합니다.">
 <meta property="og:url" content="https://today-food-pick.github.io/homevs.html">
 <meta property="og:image" content="https://today-food-pick.github.io/assets/og-homevs.png">
@@ -21,15 +21,16 @@
 <meta property="og:image:alt" content="집밥 vs 외식·배달 손익 비교기 — 시간 가치까지 계산">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="집밥 vs 외식·배달 손익 비교기 — 시간 가치까지 계산">
+<meta name="twitter:title" content="집밥 vs 외식·배달 손익 비교기 — 시간 가치까지">
 <meta name="twitter:description" content="재료비와 조리·설거지 시간을 시급으로 환산해 오늘 집밥이 이득인지 외식이 이득인지 계산합니다.">
 <meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-homevs.png">
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=52">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=53">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -253,11 +254,6 @@
         <div class="creco" id="creco-homevs" data-creco="homevs" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="hm-foot">기본값은 2026년 서울·수도권 기준의 대략적인 1인 외식비·재료비와 조리·설거지 시간이고, 인원에 맞춰 채운 뒤 직접 고칠 수 있어요. 체감 손익 = (외식·배달 예상 총액 − 집밥 재료비) − (조리·설거지 시간 × 시급). 월·연 절약액은 주 2회(월 8회·연 96회) 집밥으로 바꿨을 때의 금액 기준이며 실제 가격·시간은 달라질 수 있어요. 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
       </div>
-      <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
-        <!-- AdSense Slot: 계산기 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
-        <span class="ad-slot__label">AD</span>
-        <p>광고</p>
-      </div>
     </section>
 
     <!-- ===================== 1. 금액만 보지 말고 시간 가치까지 ===================== -->
@@ -373,12 +369,6 @@
         </p>
       </div>
     </section>
-
-    <div class="ad-slot ad-slot--banner" aria-label="광고 영역">
-      <!-- AdSense Slot: 본문 하단 배너 (승인 후 ins 태그로 교체) -->
-      <span class="ad-slot__label">AD</span>
-      <p>광고</p>
-    </div>
 
     <!-- ===================== 자주 묻는 질문 ===================== -->
     <section class="section" id="faq" aria-labelledby="faq-title">
@@ -513,39 +503,39 @@
       계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       입력값과 기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 ksakist4@gmail.com</p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/menu-data.js?v=23"></script>
-<script src="assets/brand-data.js?v=1"></script>
-<script src="assets/fridge-data.js?v=1"></script>
-<script src="assets/course-data.js?v=2"></script>
-<script src="assets/diet-data.js?v=1"></script>
-<script src="assets/nutrition-data.js?v=2"></script>
-<script src="assets/situation-data.js?v=1"></script>
-<script src="assets/value-data.js?v=1"></script>
-<script src="assets/shopping-data.js?v=1"></script>
-<script src="assets/anju-data.js?v=1"></script>
-<script src="assets/cafe-data.js?v=1"></script>
-<script src="assets/cvs-data.js?v=1"></script>
-<script src="assets/home-data.js?v=1"></script>
-<script src="assets/safe-data.js?v=1"></script>
-<script src="assets/mealprep-data.js?v=1"></script>
-<script src="assets/caffeine-data.js?v=1"></script>
-<script src="assets/workout-data.js?v=1"></script>
-<script src="assets/solo-data.js?v=1"></script>
-<script src="assets/leftover-data.js?v=1"></script>
-<script src="assets/night-data.js?v=1"></script>
-<script src="assets/expiry-data.js?v=1"></script>
-<script src="assets/seasonal-data.js?v=1"></script>
-<script src="assets/alcohol-data.js?v=1"></script>
-<script src="assets/split-data.js?v=1"></script>
-<script src="assets/foodguide-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=43"></script>
-<script src="assets/app.js?v=51"></script>
+<script src="assets/menu-data.js?v=23" defer></script>
+<script src="assets/brand-data.js?v=1" defer></script>
+<script src="assets/fridge-data.js?v=1" defer></script>
+<script src="assets/course-data.js?v=2" defer></script>
+<script src="assets/diet-data.js?v=1" defer></script>
+<script src="assets/nutrition-data.js?v=2" defer></script>
+<script src="assets/situation-data.js?v=1" defer></script>
+<script src="assets/value-data.js?v=1" defer></script>
+<script src="assets/shopping-data.js?v=1" defer></script>
+<script src="assets/anju-data.js?v=1" defer></script>
+<script src="assets/cafe-data.js?v=1" defer></script>
+<script src="assets/cvs-data.js?v=1" defer></script>
+<script src="assets/home-data.js?v=1" defer></script>
+<script src="assets/safe-data.js?v=1" defer></script>
+<script src="assets/mealprep-data.js?v=1" defer></script>
+<script src="assets/caffeine-data.js?v=1" defer></script>
+<script src="assets/workout-data.js?v=1" defer></script>
+<script src="assets/solo-data.js?v=1" defer></script>
+<script src="assets/leftover-data.js?v=1" defer></script>
+<script src="assets/night-data.js?v=1" defer></script>
+<script src="assets/expiry-data.js?v=1" defer></script>
+<script src="assets/seasonal-data.js?v=1" defer></script>
+<script src="assets/alcohol-data.js?v=1" defer></script>
+<script src="assets/split-data.js?v=1" defer></script>
+<script src="assets/foodguide-data.js?v=1" defer></script>
+<script src="assets/picker-core.js?v=43" defer></script>
+<script src="assets/app.js?v=51" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

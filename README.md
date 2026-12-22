@@ -154,7 +154,7 @@ python3 tests/verify_site.py
 검증 항목:
 
 1. 모든 페이지·자산 HTTP 200, 없는 경로 404
-2. HTML 구조, 중복 id, 메타·canonical·OG, 내부 링크, JSON-LD, 광고 슬롯
+2. HTML 구조, 중복 id, 메타·canonical·OG, 내부 링크, JSON-LD, AdSense 스크립트·빈 광고 자리표시 없음, title·description 표시 폭(60/150)
 3. CSS 중괄호·변수·다크 모드 분기 없음(항상 라이트 파스텔)·모션 최소화, 루트 절대 경로 금지
 4. 데이터 무결성(카테고리 수량, 고유 id, 가격·태그, 273종 제외 재료·칼로리·식사 형태 완결성)
 5. 로직 단위 테스트 297건 — 필터 OR/AND, 상황·기분 태그, 온도, 예산 구간, **제외 필터(AND·칩 개수·메타 정합성)**,
@@ -439,10 +439,17 @@ Safari 캐시를 갱신하세요.
 
 ## AdSense
 
-`index.html`·`about.html`·`privacy.html`의 주석 처리된 스크립트를 열고
-`ca-pub-XXXXXXXXXXXXXXXX`를 실제 게시자 ID로 바꾼 뒤, 광고 슬롯(`<!-- AdSense Slot -->`)을
-`<ins class="adsbygoogle">` 태그로 교체하면 됩니다.
-광고는 결과 카드 아래와 본문 하단 두 곳에만 배치해 화면 흐름을 방해하지 않습니다.
+- 모든 HTML `<head>`에 AdSense 스크립트(`adsbygoogle.js?client=ca-pub-2802554156227715`)를 `async`로 두고, 루트 `ads.txt`에 게시자 라인을 유지합니다.
+- 심사 전 '미완성' 인상을 주지 않도록 빈 광고 자리표시(`.ad-slot`, `AD/광고` 점선 상자)는 두지 않습니다.
+  승인 후에는 AdSense 자동 광고(Auto ads) 또는 화면 흐름을 방해하지 않는 위치(결과 카드 아래·본문 하단)에
+  `<ins class="adsbygoogle">` 단위를 직접 넣고, 광고와 콘텐츠를 구분해 표시합니다.
+- `privacy.html`의 쿠키·제3자 광고(맞춤형 광고)·쿠팡 파트너스 고지와 `about.html`의 광고·제휴 고지를 함께 유지합니다.
+
+## SEO·속도 규칙
+
+- 색인 대상 24개 URL은 title·description·h1·canonical을 고유하게 두고, 표시 폭은 title·og:title·h1 60 이하, description 150 이하로 유지합니다(한글 2, 영문·공백 1).
+- 웹폰트(Pretendard CDN)는 `preload` + `onload` 비차단 로드, 로컬 데이터·앱 스크립트 27개는 `defer`로 불러옵니다.
+- CSS·JS를 고치면 모든 HTML의 `?v=` 캐시 버전을 같은 숫자로 올립니다.
 
 ## 주의
 

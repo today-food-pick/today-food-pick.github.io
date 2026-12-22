@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>술 깨는 시간 계산기 — 혈중알코올농도·0.00%까지 남은 시간 | 푸드픽</title>
-<meta name="description" content="성별·체중·마신 술의 잔 수·경과 시간으로 Widmark 공식 어림값인 예상 혈중알코올농도와 0.00%까지·면허 정지 기준 0.03% 아래까지 남은 시간, 알코올 칼로리를 계산합니다. 소주·맥주·막걸리·와인·하이볼·위스키 등 12종을 누르면 바로 계산되고, 체중 40~150kg·경과 시간 0~24시간으로 맞춰요.">
+<title>술 깨는 시간 계산기 — 혈중알코올농도·0.00%까지 | 푸드픽</title>
+<meta name="description" content="체중과 음주량으로 혈중알코올농도 변화와 0.00%까지 남은 시간을 계산합니다. 주종별 알코올량과 안전한 귀가 시간을 확인하세요.">
 <link rel="canonical" href="https://today-food-pick.github.io/alcohol.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -12,7 +12,7 @@
 <meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오늘 뭐 먹지">
-<meta property="og:title" content="술 깨는 시간 계산기 — 혈중알코올농도와 깨는 시간">
+<meta property="og:title" content="술 깨는 시간 계산기 — 혈중알코올농도·0.00%까지">
 <meta property="og:description" content="성별·체중·술·경과 시간으로 예상 BAC와 0.00%까지 남은 시간을 어림 계산합니다.">
 <meta property="og:url" content="https://today-food-pick.github.io/alcohol.html">
 <meta property="og:image" content="https://today-food-pick.github.io/assets/og-alcohol.png">
@@ -21,15 +21,16 @@
 <meta property="og:image:alt" content="술 깨는 시간 계산기 — 혈중알코올농도와 깨는 시간">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="술 깨는 시간 계산기 — 혈중알코올농도와 깨는 시간">
+<meta name="twitter:title" content="술 깨는 시간 계산기 — 혈중알코올농도·0.00%까지">
 <meta name="twitter:description" content="성별·체중·술·경과 시간으로 예상 BAC와 0.00%까지 남은 시간을 어림 계산합니다.">
 <meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-alcohol.png">
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=52">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=53">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -245,11 +246,6 @@
         <div class="creco" id="creco-alcohol" data-creco="alcohol" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="al-foot">계산은 Widmark 공식(남성 0.68·여성 0.55, 시간당 0.015%p 분해)을 쓴 어림값이에요. 체질·음주 속도·안주·복용 중인 약에 따라 실제 혈중알코올농도는 크게 달라지고 의학적·법적 판단의 근거가 될 수 없어요. 술을 마셨다면 계산과 상관없이 운전하지 마세요. 입력값은 이 브라우저에 저장되지 않습니다.</p>
       </div>
-      <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
-        <!-- AdSense Slot: 계산기 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
-        <span class="ad-slot__label">AD</span>
-        <p>광고</p>
-      </div>
     </section>
 
     <!-- ===================== 1. 혈중알코올농도, 이렇게 계산합니다 ===================== -->
@@ -383,12 +379,6 @@
         </p>
       </div>
     </section>
-
-    <div class="ad-slot ad-slot--banner" aria-label="광고 영역">
-      <!-- AdSense Slot: 본문 하단 배너 (승인 후 ins 태그로 교체) -->
-      <span class="ad-slot__label">AD</span>
-      <p>광고</p>
-    </div>
 
     <!-- ===================== 자주 묻는 질문 ===================== -->
     <section class="section" id="faq" aria-labelledby="faq-title">
@@ -527,39 +517,39 @@
       계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       입력값과 기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 ksakist4@gmail.com</p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/menu-data.js?v=23"></script>
-<script src="assets/brand-data.js?v=1"></script>
-<script src="assets/fridge-data.js?v=1"></script>
-<script src="assets/course-data.js?v=2"></script>
-<script src="assets/diet-data.js?v=1"></script>
-<script src="assets/nutrition-data.js?v=2"></script>
-<script src="assets/situation-data.js?v=1"></script>
-<script src="assets/value-data.js?v=1"></script>
-<script src="assets/shopping-data.js?v=1"></script>
-<script src="assets/anju-data.js?v=1"></script>
-<script src="assets/cafe-data.js?v=1"></script>
-<script src="assets/cvs-data.js?v=1"></script>
-<script src="assets/home-data.js?v=1"></script>
-<script src="assets/safe-data.js?v=1"></script>
-<script src="assets/mealprep-data.js?v=1"></script>
-<script src="assets/caffeine-data.js?v=1"></script>
-<script src="assets/workout-data.js?v=1"></script>
-<script src="assets/solo-data.js?v=1"></script>
-<script src="assets/leftover-data.js?v=1"></script>
-<script src="assets/night-data.js?v=1"></script>
-<script src="assets/expiry-data.js?v=1"></script>
-<script src="assets/seasonal-data.js?v=1"></script>
-<script src="assets/alcohol-data.js?v=1"></script>
-<script src="assets/split-data.js?v=1"></script>
-<script src="assets/foodguide-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=43"></script>
-<script src="assets/app.js?v=51"></script>
+<script src="assets/menu-data.js?v=23" defer></script>
+<script src="assets/brand-data.js?v=1" defer></script>
+<script src="assets/fridge-data.js?v=1" defer></script>
+<script src="assets/course-data.js?v=2" defer></script>
+<script src="assets/diet-data.js?v=1" defer></script>
+<script src="assets/nutrition-data.js?v=2" defer></script>
+<script src="assets/situation-data.js?v=1" defer></script>
+<script src="assets/value-data.js?v=1" defer></script>
+<script src="assets/shopping-data.js?v=1" defer></script>
+<script src="assets/anju-data.js?v=1" defer></script>
+<script src="assets/cafe-data.js?v=1" defer></script>
+<script src="assets/cvs-data.js?v=1" defer></script>
+<script src="assets/home-data.js?v=1" defer></script>
+<script src="assets/safe-data.js?v=1" defer></script>
+<script src="assets/mealprep-data.js?v=1" defer></script>
+<script src="assets/caffeine-data.js?v=1" defer></script>
+<script src="assets/workout-data.js?v=1" defer></script>
+<script src="assets/solo-data.js?v=1" defer></script>
+<script src="assets/leftover-data.js?v=1" defer></script>
+<script src="assets/night-data.js?v=1" defer></script>
+<script src="assets/expiry-data.js?v=1" defer></script>
+<script src="assets/seasonal-data.js?v=1" defer></script>
+<script src="assets/alcohol-data.js?v=1" defer></script>
+<script src="assets/split-data.js?v=1" defer></script>
+<script src="assets/foodguide-data.js?v=1" defer></script>
+<script src="assets/picker-core.js?v=43" defer></script>
+<script src="assets/app.js?v=51" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

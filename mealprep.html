@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>밀프렙 도시락 3·5일 계산기 — 1끼 단가·장보기 재료비 | 푸드픽</title>
-<meta name="description" content="고단백 닭가슴살·덮밥, 저탄수 샐러드, 원팬 파스타·카레, 가성비 한식 반찬, 균형 직장인 도시락 5가지 테마의 3일·5일 치 도시락 식단과 1끼당 단가, 총 장보기 재료비, 외식(1만 원) 대비 절약액을 계산합니다. 장보기 목록과 보관·냉동 팁까지 한 번에.">
+<title>밀프렙 도시락 3·5일 단가 계산기 — 1끼 비용·재료비 | 푸드픽</title>
+<meta name="description" content="3일·5일 치 도시락의 1끼 단가와 장보기 재료비를 계산합니다. 테마별 재료 목록과 장보기 담기까지 한 번에 해결하세요.">
 <link rel="canonical" href="https://today-food-pick.github.io/mealprep.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -12,7 +12,7 @@
 <meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오늘 뭐 먹지">
-<meta property="og:title" content="밀프렙 도시락 3·5일 계산기 — 1끼 단가·장보기 재료비">
+<meta property="og:title" content="밀프렙 도시락 3·5일 단가 계산기 — 1끼 비용·재료비">
 <meta property="og:description" content="기간·인원·테마만 고르면 3일·5일 치 밀프렙 식단과 1끼 단가, 장보기 재료비, 절약액을 계산합니다.">
 <meta property="og:url" content="https://today-food-pick.github.io/mealprep.html">
 <meta property="og:image" content="https://today-food-pick.github.io/assets/og-mealprep.png">
@@ -21,15 +21,16 @@
 <meta property="og:image:alt" content="밀프렙 도시락 3·5일 계산기 — 1끼 단가·장보기 재료비">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="밀프렙 도시락 3·5일 계산기 — 1끼 단가·장보기 재료비">
+<meta name="twitter:title" content="밀프렙 도시락 3·5일 단가 계산기 — 1끼 비용·재료비">
 <meta name="twitter:description" content="기간·인원·테마만 고르면 3일·5일 치 밀프렙 식단과 1끼 단가, 장보기 재료비, 절약액을 계산합니다.">
 <meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-mealprep.png">
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=52">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=53">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -220,11 +221,6 @@
         <div class="creco" id="creco-mealprep" data-creco="mealprep" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="mp-foot">테마별 1끼 단가·장보기 재료비는 2026년 서울·수도권 기준의 대략값이라 마트·행사·장보기 단위에 따라 달라질 수 있어요. 3일 치는 5일 치 중 앞의 3일 식단만 쓰고, 장보기 목록 수량은 5일 치 1인 기준이에요(3일 치는 남는 재료를 냉동 보관, 2인은 2배). 외식 절약액은 1끼 1만 원 기준이고, 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
       </div>
-      <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
-        <!-- AdSense Slot: 계산기 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
-        <span class="ad-slot__label">AD</span>
-        <p>광고</p>
-      </div>
     </section>
 
     <!-- ===================== 1. 다섯 가지 테마, 스물다섯 끼 식단 ===================== -->
@@ -331,12 +327,6 @@
         </p>
       </div>
     </section>
-
-    <div class="ad-slot ad-slot--banner" aria-label="광고 영역">
-      <!-- AdSense Slot: 본문 하단 배너 (승인 후 ins 태그로 교체) -->
-      <span class="ad-slot__label">AD</span>
-      <p>광고</p>
-    </div>
 
     <!-- ===================== 자주 묻는 질문 ===================== -->
     <section class="section" id="faq" aria-labelledby="faq-title">
@@ -471,39 +461,39 @@
       계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       입력값과 기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 ksakist4@gmail.com</p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/menu-data.js?v=23"></script>
-<script src="assets/brand-data.js?v=1"></script>
-<script src="assets/fridge-data.js?v=1"></script>
-<script src="assets/course-data.js?v=2"></script>
-<script src="assets/diet-data.js?v=1"></script>
-<script src="assets/nutrition-data.js?v=2"></script>
-<script src="assets/situation-data.js?v=1"></script>
-<script src="assets/value-data.js?v=1"></script>
-<script src="assets/shopping-data.js?v=1"></script>
-<script src="assets/anju-data.js?v=1"></script>
-<script src="assets/cafe-data.js?v=1"></script>
-<script src="assets/cvs-data.js?v=1"></script>
-<script src="assets/home-data.js?v=1"></script>
-<script src="assets/safe-data.js?v=1"></script>
-<script src="assets/mealprep-data.js?v=1"></script>
-<script src="assets/caffeine-data.js?v=1"></script>
-<script src="assets/workout-data.js?v=1"></script>
-<script src="assets/solo-data.js?v=1"></script>
-<script src="assets/leftover-data.js?v=1"></script>
-<script src="assets/night-data.js?v=1"></script>
-<script src="assets/expiry-data.js?v=1"></script>
-<script src="assets/seasonal-data.js?v=1"></script>
-<script src="assets/alcohol-data.js?v=1"></script>
-<script src="assets/split-data.js?v=1"></script>
-<script src="assets/foodguide-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=43"></script>
-<script src="assets/app.js?v=51"></script>
+<script src="assets/menu-data.js?v=23" defer></script>
+<script src="assets/brand-data.js?v=1" defer></script>
+<script src="assets/fridge-data.js?v=1" defer></script>
+<script src="assets/course-data.js?v=2" defer></script>
+<script src="assets/diet-data.js?v=1" defer></script>
+<script src="assets/nutrition-data.js?v=2" defer></script>
+<script src="assets/situation-data.js?v=1" defer></script>
+<script src="assets/value-data.js?v=1" defer></script>
+<script src="assets/shopping-data.js?v=1" defer></script>
+<script src="assets/anju-data.js?v=1" defer></script>
+<script src="assets/cafe-data.js?v=1" defer></script>
+<script src="assets/cvs-data.js?v=1" defer></script>
+<script src="assets/home-data.js?v=1" defer></script>
+<script src="assets/safe-data.js?v=1" defer></script>
+<script src="assets/mealprep-data.js?v=1" defer></script>
+<script src="assets/caffeine-data.js?v=1" defer></script>
+<script src="assets/workout-data.js?v=1" defer></script>
+<script src="assets/solo-data.js?v=1" defer></script>
+<script src="assets/leftover-data.js?v=1" defer></script>
+<script src="assets/night-data.js?v=1" defer></script>
+<script src="assets/expiry-data.js?v=1" defer></script>
+<script src="assets/seasonal-data.js?v=1" defer></script>
+<script src="assets/alcohol-data.js?v=1" defer></script>
+<script src="assets/split-data.js?v=1" defer></script>
+<script src="assets/foodguide-data.js?v=1" defer></script>
+<script src="assets/picker-core.js?v=43" defer></script>
+<script src="assets/app.js?v=51" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

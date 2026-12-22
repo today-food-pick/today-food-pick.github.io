@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>모임·홈파티 주문량 계산기 — 치킨·피자 적정 수량과 N빵 | 푸드픽</title>
-<meta name="description" content="모임 인원과 식사 방식을 넣으면 치킨·피자·삼겹살·회·족발·중식·분식의 적정 주문 수량, 총 예상 금액, 1인당 더치페이(N빵)를 바로 계산합니다. 잘 먹는 성인·소식가·어린이 비중과 술·안주 위주 모임까지 반영하고, 여유 있게 시킬 때 추가 금액도 알려 드려요.">
+<title>모임·홈파티 주문량 계산기 — 치킨·피자 수량·N빵 | 푸드픽</title>
+<meta name="description" content="모임 인원과 메뉴만 고르면 치킨·피자·떡볶이 적정 주문량과 1인 금액, N빵을 한 번에 계산합니다. 남는 음식 없이 딱 맞게 주문하세요.">
 <link rel="canonical" href="https://today-food-pick.github.io/party.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -12,7 +12,7 @@
 <meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="오늘 뭐 먹지">
-<meta property="og:title" content="모임·홈파티 주문량 계산기 — 치킨·피자 적정 수량과 N빵">
+<meta property="og:title" content="모임·홈파티 주문량 계산기 — 치킨·피자 수량·N빵">
 <meta property="og:description" content="인원과 식사 방식만 넣으면 딱 남지 않는 주문 수량·총액·1인당 N빵을 계산합니다.">
 <meta property="og:url" content="https://today-food-pick.github.io/party.html">
 <meta property="og:image" content="https://today-food-pick.github.io/assets/og-party.png">
@@ -21,15 +21,16 @@
 <meta property="og:image:alt" content="모임·홈파티 주문량 계산기 — 치킨·피자 적정 수량과 N빵">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="모임·홈파티 주문량 계산기 — 치킨·피자 적정 수량과 N빵">
+<meta name="twitter:title" content="모임·홈파티 주문량 계산기 — 치킨·피자 수량·N빵">
 <meta name="twitter:description" content="인원과 식사 방식만 넣으면 딱 남지 않는 주문 수량·총액·1인당 N빵을 계산합니다.">
 <meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-party.png">
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=52">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=53">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -247,11 +248,6 @@
         <div class="creco" id="creco-party" data-creco="party" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="party-foot">권장 수량은 성인 보통 1명을 1.0명분으로 보고, 음식 종류별 1주문 단위가 몇 명분인지로 계산한 참고값이에요. 실제 식사량·메뉴·배달 앱 가격에 따라 달라질 수 있고, 술·음료 값과 배달비는 빠져 있어요. 입력값은 이 브라우저에 저장되지 않으며 계산만 합니다.</p>
       </div>
-      <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
-        <!-- AdSense Slot: 계산기 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
-        <span class="ad-slot__label">AD</span>
-        <p>광고</p>
-      </div>
     </section>
 
     <!-- ===================== 1. 주문 수량, 이렇게 계산합니다 ===================== -->
@@ -364,12 +360,6 @@
         </p>
       </div>
     </section>
-
-    <div class="ad-slot ad-slot--banner" aria-label="광고 영역">
-      <!-- AdSense Slot: 본문 하단 배너 (승인 후 ins 태그로 교체) -->
-      <span class="ad-slot__label">AD</span>
-      <p>광고</p>
-    </div>
 
     <!-- ===================== 자주 묻는 질문 ===================== -->
     <section class="section" id="faq" aria-labelledby="faq-title">
@@ -504,39 +494,39 @@
       계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       입력값과 기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 ksakist4@gmail.com</p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/menu-data.js?v=23"></script>
-<script src="assets/brand-data.js?v=1"></script>
-<script src="assets/fridge-data.js?v=1"></script>
-<script src="assets/course-data.js?v=2"></script>
-<script src="assets/diet-data.js?v=1"></script>
-<script src="assets/nutrition-data.js?v=2"></script>
-<script src="assets/situation-data.js?v=1"></script>
-<script src="assets/value-data.js?v=1"></script>
-<script src="assets/shopping-data.js?v=1"></script>
-<script src="assets/anju-data.js?v=1"></script>
-<script src="assets/cafe-data.js?v=1"></script>
-<script src="assets/cvs-data.js?v=1"></script>
-<script src="assets/home-data.js?v=1"></script>
-<script src="assets/safe-data.js?v=1"></script>
-<script src="assets/mealprep-data.js?v=1"></script>
-<script src="assets/caffeine-data.js?v=1"></script>
-<script src="assets/workout-data.js?v=1"></script>
-<script src="assets/solo-data.js?v=1"></script>
-<script src="assets/leftover-data.js?v=1"></script>
-<script src="assets/night-data.js?v=1"></script>
-<script src="assets/expiry-data.js?v=1"></script>
-<script src="assets/seasonal-data.js?v=1"></script>
-<script src="assets/alcohol-data.js?v=1"></script>
-<script src="assets/split-data.js?v=1"></script>
-<script src="assets/foodguide-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=43"></script>
-<script src="assets/app.js?v=51"></script>
+<script src="assets/menu-data.js?v=23" defer></script>
+<script src="assets/brand-data.js?v=1" defer></script>
+<script src="assets/fridge-data.js?v=1" defer></script>
+<script src="assets/course-data.js?v=2" defer></script>
+<script src="assets/diet-data.js?v=1" defer></script>
+<script src="assets/nutrition-data.js?v=2" defer></script>
+<script src="assets/situation-data.js?v=1" defer></script>
+<script src="assets/value-data.js?v=1" defer></script>
+<script src="assets/shopping-data.js?v=1" defer></script>
+<script src="assets/anju-data.js?v=1" defer></script>
+<script src="assets/cafe-data.js?v=1" defer></script>
+<script src="assets/cvs-data.js?v=1" defer></script>
+<script src="assets/home-data.js?v=1" defer></script>
+<script src="assets/safe-data.js?v=1" defer></script>
+<script src="assets/mealprep-data.js?v=1" defer></script>
+<script src="assets/caffeine-data.js?v=1" defer></script>
+<script src="assets/workout-data.js?v=1" defer></script>
+<script src="assets/solo-data.js?v=1" defer></script>
+<script src="assets/leftover-data.js?v=1" defer></script>
+<script src="assets/night-data.js?v=1" defer></script>
+<script src="assets/expiry-data.js?v=1" defer></script>
+<script src="assets/seasonal-data.js?v=1" defer></script>
+<script src="assets/alcohol-data.js?v=1" defer></script>
+<script src="assets/split-data.js?v=1" defer></script>
+<script src="assets/foodguide-data.js?v=1" defer></script>
+<script src="assets/picker-core.js?v=43" defer></script>
+<script src="assets/app.js?v=51" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

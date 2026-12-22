@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>칼로리 운동시간 환산기 — 야식·간식 20종 운동 시간 | 푸드픽</title>
-<meta name="description" content="먹은 야식·간식 20종 또는 직접 입력한 kcal와 체중을 넣으면 표준 MET 공식으로 빠르게 걷기·조깅·자전거·줄넘기·계단 오르기·수영 시간을 계산합니다. 칼로리 500kcal면 65kg 기준 걷기 1시간 42분이에요.">
+<meta name="description" content="야식·간식 20종의 칼로리를 걷기·달리기·자전거·줄넘기로 얼마나 운동해야 하는지 시간으로 환산합니다. 내 몸무게 기준으로 계산하세요.">
 <link rel="canonical" href="https://today-food-pick.github.io/workout.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -28,8 +28,9 @@
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=52">
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=53">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -228,11 +229,6 @@
         <div class="creco" id="creco-workout" data-creco="workout" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="wo-foot">칼로리는 1인분(반마리·1조각·1잔) 기준 대략값(식약처·브랜드 공개값·일반 조리법 참고)이고, MET은 Compendium of Physical Activities 기준값이에요. 개인 체력·속도·경사에 따라 실제 소모량은 달라지며 의학적 조언이 아니에요. 입력값은 이 브라우저에 저장되지 않고 계산만 합니다.</p>
       </div>
-      <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
-        <!-- AdSense Slot: 계산기 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
-        <span class="ad-slot__label">AD</span>
-        <p>광고</p>
-      </div>
     </section>
 
     <!-- ===================== 1. 표준 MET 공식으로 계산합니다 ===================== -->
@@ -356,12 +352,6 @@
         </p>
       </div>
     </section>
-
-    <div class="ad-slot ad-slot--banner" aria-label="광고 영역">
-      <!-- AdSense Slot: 본문 하단 배너 (승인 후 ins 태그로 교체) -->
-      <span class="ad-slot__label">AD</span>
-      <p>광고</p>
-    </div>
 
     <!-- ===================== 자주 묻는 질문 ===================== -->
     <section class="section" id="faq" aria-labelledby="faq-title">
@@ -500,39 +490,39 @@
       계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       입력값과 기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 ksakist4@gmail.com</p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/menu-data.js?v=23"></script>
-<script src="assets/brand-data.js?v=1"></script>
-<script src="assets/fridge-data.js?v=1"></script>
-<script src="assets/course-data.js?v=2"></script>
-<script src="assets/diet-data.js?v=1"></script>
-<script src="assets/nutrition-data.js?v=2"></script>
-<script src="assets/situation-data.js?v=1"></script>
-<script src="assets/value-data.js?v=1"></script>
-<script src="assets/shopping-data.js?v=1"></script>
-<script src="assets/anju-data.js?v=1"></script>
-<script src="assets/cafe-data.js?v=1"></script>
-<script src="assets/cvs-data.js?v=1"></script>
-<script src="assets/home-data.js?v=1"></script>
-<script src="assets/safe-data.js?v=1"></script>
-<script src="assets/mealprep-data.js?v=1"></script>
-<script src="assets/caffeine-data.js?v=1"></script>
-<script src="assets/workout-data.js?v=1"></script>
-<script src="assets/solo-data.js?v=1"></script>
-<script src="assets/leftover-data.js?v=1"></script>
-<script src="assets/night-data.js?v=1"></script>
-<script src="assets/expiry-data.js?v=1"></script>
-<script src="assets/seasonal-data.js?v=1"></script>
-<script src="assets/alcohol-data.js?v=1"></script>
-<script src="assets/split-data.js?v=1"></script>
-<script src="assets/foodguide-data.js?v=1"></script>
-<script src="assets/picker-core.js?v=43"></script>
-<script src="assets/app.js?v=51"></script>
+<script src="assets/menu-data.js?v=23" defer></script>
+<script src="assets/brand-data.js?v=1" defer></script>
+<script src="assets/fridge-data.js?v=1" defer></script>
+<script src="assets/course-data.js?v=2" defer></script>
+<script src="assets/diet-data.js?v=1" defer></script>
+<script src="assets/nutrition-data.js?v=2" defer></script>
+<script src="assets/situation-data.js?v=1" defer></script>
+<script src="assets/value-data.js?v=1" defer></script>
+<script src="assets/shopping-data.js?v=1" defer></script>
+<script src="assets/anju-data.js?v=1" defer></script>
+<script src="assets/cafe-data.js?v=1" defer></script>
+<script src="assets/cvs-data.js?v=1" defer></script>
+<script src="assets/home-data.js?v=1" defer></script>
+<script src="assets/safe-data.js?v=1" defer></script>
+<script src="assets/mealprep-data.js?v=1" defer></script>
+<script src="assets/caffeine-data.js?v=1" defer></script>
+<script src="assets/workout-data.js?v=1" defer></script>
+<script src="assets/solo-data.js?v=1" defer></script>
+<script src="assets/leftover-data.js?v=1" defer></script>
+<script src="assets/night-data.js?v=1" defer></script>
+<script src="assets/expiry-data.js?v=1" defer></script>
+<script src="assets/seasonal-data.js?v=1" defer></script>
+<script src="assets/alcohol-data.js?v=1" defer></script>
+<script src="assets/split-data.js?v=1" defer></script>
+<script src="assets/foodguide-data.js?v=1" defer></script>
+<script src="assets/picker-core.js?v=43" defer></script>
+<script src="assets/app.js?v=51" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

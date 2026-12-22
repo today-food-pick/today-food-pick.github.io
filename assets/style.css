@@ -2827,40 +2827,6 @@ button { font: inherit; color: inherit; }
   color: var(--muted);
 }
 
-/* ---------- 광고 자리 ---------- */
-.ad-slot {
-  position: relative;
-  display: grid;
-  place-items: center;
-  gap: 1px;
-  min-height: 64px;
-  margin-top: 18px;
-  padding: 16px 14px;
-  border: 2px dashed var(--line-strong);
-  border-radius: var(--radius-sm);
-  background:
-    repeating-linear-gradient(45deg, transparent 0 9px,
-      color-mix(in srgb, var(--bg-soft) 60%, transparent) 9px 18px);
-  text-align: center;
-  color: var(--muted);
-  font-size: .76rem;
-  line-height: 1.4;
-}
-
-.ad-slot--banner { min-height: 72px; margin-top: 30px; }
-
-.ad-slot__label {
-  position: absolute;
-  top: 5px; left: 8px;
-  font-size: .62rem;
-  font-weight: 850;
-  letter-spacing: .08em;
-  color: var(--line-strong);
-}
-
-.ad-slot p { margin: 0; font-size: .76rem; }
-.ad-slot small { font-size: .7rem; opacity: .85; }
-
 /* ---------- 본문 섹션 ---------- */
 .section { margin-top: 40px; }
 
@@ -3442,6 +3408,9 @@ button { font: inherit; color: inherit; }
   font-size: .74rem;
 }
 
+.footer__copy a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.footer__copy a:hover { color: var(--accent); }
+
 @media (max-width: 700px) {
   .footer-inner { grid-template-columns: minmax(0, 1fr); }
 }
@@ -3499,7 +3468,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- 인쇄 ---------- */
 @media print {
-  .site-header, .site-footer, .ad-slot, .mode-switch, .cat-tabs, .filters,
+  .site-header, .site-footer, .mode-switch, .cat-tabs, .filters,
   .filter-foot, .history__note, .toast, .hero__deco,
   .vote-bar, .vote-slot, .week-bar, .week-slot,
   .game-bar, .ladder-slot, .roulette-slot { display: none !important; }
