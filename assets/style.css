@@ -208,7 +208,7 @@ button { font: inherit; color: inherit; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 60px;
+  min-height: 54px;
 }
 
 .brand {
@@ -344,13 +344,13 @@ button { font: inherit; color: inherit; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin: 0 0 5px;
-  padding: .17rem .62rem;
+  margin: 0 0 3px;
+  padding: .12rem .56rem;
   border: 1.5px solid var(--butter-line);
   border-radius: var(--radius-pill);
   background: linear-gradient(100deg, var(--butter), var(--accent-soft));
   color: var(--accent-dark);
-  font-size: .68rem;
+  font-size: .66rem;
   font-weight: 800;
   box-shadow: 0 2px 0 rgba(255, 224, 130, .55);
 }
@@ -3104,8 +3104,8 @@ button { font: inherit; color: inherit; }
 .page-head {
   position: relative;
   max-width: 700px;
-  margin-bottom: 24px;
-  padding: 22px 22px 20px;
+  margin-bottom: 14px;
+  padding: 15px 18px 14px;
   border: 1.5px solid var(--accent-line);
   border-radius: 26px;
   background:
@@ -3117,17 +3117,18 @@ button { font: inherit; color: inherit; }
 }
 
 .page-head h1 {
-  margin-bottom: 8px;
+  margin-bottom: 5px;
+  font-size: clamp(1.38rem, 3.9vw, 1.9rem);
   background: linear-gradient(115deg, var(--ink) 45%, var(--accent) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-.page-head p { color: var(--muted); margin-bottom: 0; font-size: .92rem; }
+.page-head p { color: var(--muted); margin-bottom: 0; font-size: .9rem; line-height: 1.5; }
 
 .breadcrumb {
-  margin: 0 0 10px;
+  margin: 0 0 5px;
   padding: 0;
   list-style: none;
   display: flex;
@@ -3557,16 +3558,17 @@ button { font: inherit; color: inherit; }
 
 /* ---------- 여백·위계 정돈 ---------- */
 /* ROUND 10 — 첫 화면 슬림화: 히어로는 제목·한 줄 설명만 남기고 아래 여백을 줄입니다. */
-.page { padding: 10px 0 40px; }
+/* ROUND 35 — 상단 한눈에 보기: 여백을 한 번 더 줄였습니다. */
+.page { padding: 6px 0 40px; }
 
 .hero {
   max-width: 640px;
-  margin: 0 auto 10px;
-  padding: 8px 16px 10px;
+  margin: 0 auto 8px;
+  padding: 6px 14px 7px;
 }
 
 .hero h1 {
-  margin: 0 0 3px;
+  margin: 0 0 2px;
   font-size: clamp(1.42rem, 4.8vw, 1.86rem);
   letter-spacing: -0.035em;
 }
@@ -4782,7 +4784,7 @@ button { font: inherit; color: inherit; }
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 3px;
+  padding: 3px 12px 3px 3px;
   border: 1.5px solid var(--accent-line);
   border-radius: var(--radius-pill);
   background: #fffdfe;
@@ -4792,6 +4794,9 @@ button { font: inherit; color: inherit; }
   scroll-snap-type: x proximity;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  /* 오른쪽 끝에 다음 칩이 더 있다는 것을 은은하게 보여 줍니다. */
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%);
 }
 
 .quick-bar__row::-webkit-scrollbar { display: none; }
@@ -5311,8 +5316,8 @@ button { font: inherit; color: inherit; }
    ============================================================ */
 .dfilter {
   min-width: 0;
-  margin: 10px 0 14px;
-  padding: 12px 14px;
+  margin: 6px 0 8px;
+  padding: 9px 12px;
   border: 1.5px solid var(--mint-line);
   border-radius: 16px;
   background: linear-gradient(150deg, #fffdf8 0%, var(--surface) 100%);
@@ -5359,7 +5364,8 @@ button { font: inherit; color: inherit; }
   box-shadow: 0 2px 0 0 color-mix(in srgb, var(--mint) 55%, transparent);
 }
 .dfilter-chip__emoji { font-size: .86rem; }
-.dfilter__note { margin: 7px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.4; word-break: keep-all; }
+.dfilter__note { margin: 6px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.4; word-break: keep-all; }
+.dfilter__note:empty { display: none; }
 
 .filter-switches { display: flex; flex-direction: column; gap: 8px; flex: 1 1 260px; min-width: 0; }
 .filter-switches .switch { flex: 0 0 auto; }
@@ -5431,7 +5437,7 @@ button { font: inherit; color: inherit; }
 }
 
 @media (max-width: 420px) {
-  .dfilter { padding: 10px 10px; }
+  .dfilter { padding: 8px 9px; }
   .dfilter-chip { min-height: 32px; padding: .24rem .56rem; font-size: .74rem; }
   .pool-info { width: 100%; justify-content: space-between; gap: 6px 8px; }
   .recent-window { font-size: .7rem; }
@@ -5797,7 +5803,7 @@ button { font: inherit; color: inherit; }
 .xmas-bar {
   position: relative;
   overflow: hidden;
-  padding: 6px 0;
+  padding: 4px 0;
   border-top: 1px solid var(--accent-line);
   border-bottom: 1px solid var(--accent-line);
   background:
@@ -5821,12 +5827,12 @@ button { font: inherit; color: inherit; }
   justify-content: center;
   gap: 5px;
   margin: 0;
-  padding: .36rem .9rem;
+  padding: .26rem .85rem;
   border: 1.5px solid #f6c8d7;
   border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, .88);
   color: #b23e5b;
-  font-size: .8rem;
+  font-size: .78rem;
   font-weight: 850;
   letter-spacing: -0.015em;
   line-height: 1.35;
@@ -5886,8 +5892,8 @@ button { font: inherit; color: inherit; }
 .xmas-lights { position: relative; height: 52px; }
 
 /* 슬림 히어로용 얇은 가렌드 (12/27 원복 대상) */
-.hero .xmas-lights { height: 15px; margin: 0 0 4px; }.hero .xmas-lights__wire { height: 8px; }
-.hero .xmas-lights__bulb { top: 3px; width: 8px; height: 11px; }
+.hero .xmas-lights { height: 13px; margin: 0 0 2px; }.hero .xmas-lights__wire { height: 7px; }
+.hero .xmas-lights__bulb { top: 2px; width: 8px; height: 10px; }
 .hero .xmas-lights__bulb::before { top: -3px; width: 5px; height: 4px; margin-left: -2.5px; }
 .hero .xmas-lights__bulb::after { height: 4px; }
 .xmas-lights__wire { position: absolute; top: 0; left: 0; width: 100%; height: 24px; }
@@ -5963,9 +5969,9 @@ button { font: inherit; color: inherit; }
 .hero__xmas-gifts svg:last-child { width: 14px; margin-bottom: -1px; }
 
 @media (max-width: 560px) {
-  .xmas-bar { padding: 8px 0; }
-  .xmas-season__badge { font-size: .74rem; padding: .32rem .7rem; }
-  .xmas-season__sub { display: inline; }
+  .xmas-bar { padding: 4px 0; }
+  .xmas-season__badge { font-size: .72rem; padding: .22rem .65rem; }
+  .xmas-season__sub { display: none; }
   .xmas-season__snow--a, .xmas-season__snow--d { display: none; }
   .hero__sticker--xmas-a { right: 16%; }
   .game-bar__season { font-size: .7rem; }
@@ -5982,11 +5988,12 @@ button { font: inherit; color: inherit; }
 }
 
 @media (max-width: 560px) {
-  .hero__xmas-scene { margin: 2px 0 0; gap: 0; }
-  .hero__xmas-rudolph { width: 28px; }
-  .hero__xmas-chef { width: 38px; }
-  .hero__xmas-gifts svg:first-child { width: 16px; }
-  .hero__xmas-gifts svg:last-child { width: 12px; }
+  /* 모바일에서도 시즌 장면은 제목 옆 모서리에 작게 띄워 히어로 높이를 차지하지 않습니다. */
+  .hero__xmas-scene { position: absolute; top: 16px; right: 3px; margin: 0; gap: 0; transform: scale(.86); transform-origin: top right; }
+  .hero__xmas-rudolph { width: 26px; }
+  .hero__xmas-chef { width: 36px; }
+  .hero__xmas-gifts svg:first-child { width: 15px; }
+  .hero__xmas-gifts svg:last-child { width: 11px; }
 }
 
 /* ============================================================
@@ -10600,3 +10607,87 @@ button { font: inherit; color: inherit; }
   .al-verdict__bac { font-size: 1.75rem; }
   .al-metric__value { font-size: .88rem; }
 }
+
+/* ============================================================
+   ROUND 35 — 상단 한눈에 보기 (모드 탭 3종 + 전체 모드 · 필터 한 줄)
+   ------------------------------------------------------------
+   · 홈 첫 화면: 핵심 모드 3탭만 보이고, 나머지 29개는 "전체 모드" 버튼으로 펼칩니다.
+   · 데스크톱은 탭 오른쪽에 버튼이 붙고(한 줄), 모바일은 탭 아래 얇은 한 줄입니다.
+   · 식단·알레르기 필터는 모바일에서 설명을 접고 칩을 한 줄 가로 스크롤로 보여 줍니다.
+   ============================================================ */
+.app-switch-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  margin: 0 0 8px;
+}
+
+.app-switch-bar .app-switch {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+/* 전체 모드로 펼치기 전에는 핵심 3탭만 보입니다. */
+.app-switch__btn--extra { display: none; }
+.app-switch.is-open .app-switch__btn--extra { display: block; }
+
+.app-switch-more {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 42px;
+  padding: .35rem .72rem;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: #fffdfe;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+.app-switch-more:hover { border-color: var(--accent); color: var(--accent-deep); }
+.app-switch-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.app-switch-more.is-active-mode {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+.app-switch-more__caret { display: inline-block; font-size: .68rem; line-height: 1; transition: transform .16s ease; }
+.app-switch-more.is-open .app-switch-more__caret { transform: rotate(180deg); }
+
+/* 모바일: 모드 탭은 한 줄(3탭), 펼치기 버튼은 그 아래 얇은 한 줄 / 필터 칩은 한 줄 스크롤 */
+@media (max-width: 560px) {
+  .app-switch-bar { flex-wrap: wrap; }
+  .app-switch-more {
+    flex: 1 0 100%;
+    min-height: 26px;
+    padding: .12rem .6rem;
+    font-size: .74rem;
+  }
+  .page { padding-top: 4px; }
+  .page-head { padding: 12px 13px 11px; margin-bottom: 12px; }
+  .page-head h1 { font-size: 1.32rem; }
+  .dfilter__lead { display: none; }
+  .dfilter__chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .dfilter__chips::-webkit-scrollbar { display: none; }
+  .dfilter-chip { flex: 0 0 auto; min-height: 30px; }
+}
+
+/* 검색 전용 페이지: 같은 안내가 page-head에 있어 패널 첫 문단(.brand-pane__lead)이 겹치므로 접어 두고 도구를 바로 보여 줍니다. */
+.page-head + .app .brand-pane__lead { display: none; }

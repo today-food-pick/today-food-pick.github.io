@@ -29,7 +29,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="assets/style.css?v=50">
+<link rel="stylesheet" href="assets/style.css?v=51">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -629,9 +629,15 @@
       <h1>오늘 뭐 먹지?</h1>
       <p class="lede">점심·야식 메뉴, 조건만 고르면 3초에 정해 드려요.</p>
 
-      <!-- 첫 화면 빠른 바로가기: 뽑기 모드 전환 + 모임 도구 이동 (한 줄, 넘치면 가로 스와이프) -->
-      <nav class="quick-bar" id="quick-bar" aria-label="빠른 바로가기">
-        <div class="quick-bar__row" role="group" aria-label="뽑기 모드와 모임 도구 바로가기">
+      <!-- 첫 화면 빠른 바로가기: 모임 도구 5종을 먼저 보여 주고, 이어서 뽑기 모드 칩(한 줄, 넘치면 가로 스와이프) -->
+      <nav class="quick-bar" id="quick-bar" aria-label="모임 도구·모드 빠른 바로가기">
+        <div class="quick-bar__row" role="group" aria-label="모임 도구와 뽑기 모드 바로가기">
+          <button type="button" class="quick-chip" id="quick-roulette" data-act="quick-jump" data-target="roulette-bar">룰렛</button>
+          <button type="button" class="quick-chip" id="quick-ladder" data-act="quick-jump" data-target="ladder-bar">사다리</button>
+          <button type="button" class="quick-chip" id="quick-vote" data-act="quick-jump" data-target="vote-link-bar">단톡방 투표</button>
+          <button type="button" class="quick-chip" id="quick-course" data-act="quick-jump" data-target="course-bar">회식 풀코스</button>
+          <button type="button" class="quick-chip" id="quick-settle" data-act="quick-jump" data-target="settle-bar">정산</button>
+          <span class="quick-bar__sep" aria-hidden="true"></span>
           <button type="button" class="quick-chip is-active" id="quick-menu" data-act="quick-mode" data-app="menu" aria-pressed="true">메뉴 뽑기</button>
           <button type="button" class="quick-chip" id="quick-brand" data-act="quick-mode" data-app="brand" aria-pressed="false">브랜드·꿀조합</button>
           <button type="button" class="quick-chip" id="quick-fridge" data-act="quick-mode" data-app="fridge" aria-pressed="false">냉장고 재료</button>
@@ -664,12 +670,6 @@
           <button type="button" class="quick-chip" id="quick-caffeine" data-act="quick-mode" data-app="caffeine" aria-pressed="false">카페인·당류</button>
           <button type="button" class="quick-chip" id="quick-workout" data-act="quick-mode" data-app="workout" aria-pressed="false">운동 환산</button>
           <button type="button" class="quick-chip" id="quick-solo" data-act="quick-mode" data-app="solo" aria-pressed="false">혼밥 추천</button>
-          <span class="quick-bar__sep" aria-hidden="true"></span>
-          <button type="button" class="quick-chip" id="quick-course" data-act="quick-jump" data-target="course-bar">회식 풀코스</button>
-          <button type="button" class="quick-chip" id="quick-vote" data-act="quick-jump" data-target="vote-link-bar">단톡방 투표</button>
-          <button type="button" class="quick-chip" id="quick-ladder" data-act="quick-jump" data-target="ladder-bar">사다리</button>
-          <button type="button" class="quick-chip" id="quick-roulette" data-act="quick-jump" data-target="roulette-bar">룰렛</button>
-          <button type="button" class="quick-chip" id="quick-settle" data-act="quick-jump" data-target="settle-bar">정산</button>
         </div>
       </nav>
 
@@ -763,71 +763,76 @@
     <section class="app" id="app" aria-labelledby="app-title">
       <h2 class="sr-only" id="app-title">메뉴 뽑기</h2>
 
-      <div class="app-switch" id="app-switch" role="tablist" aria-label="뽑기 모드">
-        <button type="button" class="app-switch__btn is-active" id="app-switch-menu" role="tab"
-                aria-selected="true" data-act="app-mode" data-app="menu">메뉴 뽑기</button>
-        <button type="button" class="app-switch__btn" id="app-switch-brand" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="brand">브랜드 · 꿀조합</button>
-        <button type="button" class="app-switch__btn" id="app-switch-fridge" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="fridge">냉장고 재료</button>
-        <button type="button" class="app-switch__btn" id="app-switch-diet" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="diet">다이어트·칼로리</button>
-        <button type="button" class="app-switch__btn" id="app-switch-weekly" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="weekly">주간 식단</button>
-        <button type="button" class="app-switch__btn" id="app-switch-nutrition" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="nutrition">칼로리 사전</button>
-        <button type="button" class="app-switch__btn" id="app-switch-situation" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="situation">상황별 추천</button>
-        <button type="button" class="app-switch__btn" id="app-switch-value" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="value">1인분 가성비</button>
-        <button type="button" class="app-switch__btn" id="app-switch-shop" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="shopping">장보기 체크</button>
-        <button type="button" class="app-switch__btn" id="app-switch-save" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="saving">식비 절약</button>
-        <button type="button" class="app-switch__btn" id="app-switch-meals" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="meals">식사 기록</button>
-        <button type="button" class="app-switch__btn" id="app-switch-anju" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="anju">회식·안주</button>
-        <button type="button" class="app-switch__btn" id="app-switch-cafe" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="cafe">카페·간식</button>
-        <button type="button" class="app-switch__btn" id="app-switch-delivery" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="delivery">배달 vs 포장</button>
-        <button type="button" class="app-switch__btn" id="app-switch-cvs" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="cvs">편의점 조합</button>
-        <button type="button" class="app-switch__btn" id="app-switch-party" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="party">모임 주문</button>
-        <button type="button" class="app-switch__btn" id="app-switch-homevs" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="homevs">집밥 vs 외식</button>
-        <button type="button" class="app-switch__btn" id="app-switch-safe" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="safe">안심 외식</button>
-        <button type="button" class="app-switch__btn" id="app-switch-mealprep" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="mealprep">밀프렙</button>
-        <button type="button" class="app-switch__btn" id="app-switch-caffeine" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="caffeine">카페인·당류</button>
-        <button type="button" class="app-switch__btn" id="app-switch-workout" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="workout">운동 환산</button>
-        <button type="button" class="app-switch__btn" id="app-switch-solo" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="solo">혼밥 추천</button>
-        <button type="button" class="app-switch__btn" id="app-switch-leftover" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="leftover">냉장고 파먹기</button>
-        <button type="button" class="app-switch__btn" id="app-switch-night" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="night">야식·해장</button>
-        <button type="button" class="app-switch__btn" id="app-switch-spike" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="spike">혈당·나트륨 체크</button>
-        <button type="button" class="app-switch__btn" id="app-switch-office" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="office">직장인 점심</button>
-        <button type="button" class="app-switch__btn" id="app-switch-weekplan" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="weekplan">7일 식단 플래너</button>
-        <button type="button" class="app-switch__btn" id="app-switch-coupon" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="coupon">배달 쿠폰 계산</button>
-        <button type="button" class="app-switch__btn" id="app-switch-expiry" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="expiry">소비기한 관리</button>
-        <button type="button" class="app-switch__btn" id="app-switch-monthbudget" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="monthbudget">월 식비 페이스</button>
-        <button type="button" class="app-switch__btn" id="app-switch-seasonal" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="seasonal">제철 식재료</button>
-        <button type="button" class="app-switch__btn" id="app-switch-alcohol" role="tab"
-                aria-selected="false" data-act="app-mode" data-app="alcohol">술 깨는 시간</button>
+      <div class="app-switch-bar">
+        <div class="app-switch" id="app-switch" role="tablist" aria-label="뽑기 모드">
+          <button type="button" class="app-switch__btn is-active" id="app-switch-menu" role="tab"
+                  aria-selected="true" data-act="app-mode" data-app="menu">메뉴 뽑기</button>
+          <button type="button" class="app-switch__btn" id="app-switch-brand" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="brand">브랜드 · 꿀조합</button>
+          <button type="button" class="app-switch__btn" id="app-switch-fridge" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="fridge">냉장고 재료</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-diet" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="diet">다이어트·칼로리</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-weekly" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="weekly">주간 식단</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-nutrition" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="nutrition">칼로리 사전</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-situation" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="situation">상황별 추천</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-value" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="value">1인분 가성비</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-shop" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="shopping">장보기 체크</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-save" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="saving">식비 절약</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-meals" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="meals">식사 기록</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-anju" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="anju">회식·안주</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-cafe" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="cafe">카페·간식</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-delivery" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="delivery">배달 vs 포장</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-cvs" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="cvs">편의점 조합</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-party" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="party">모임 주문</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-homevs" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="homevs">집밥 vs 외식</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-safe" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="safe">안심 외식</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-mealprep" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="mealprep">밀프렙</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-caffeine" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="caffeine">카페인·당류</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-workout" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="workout">운동 환산</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-solo" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="solo">혼밥 추천</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-leftover" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="leftover">냉장고 파먹기</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-night" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="night">야식·해장</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-spike" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="spike">혈당·나트륨 체크</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-office" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="office">직장인 점심</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-weekplan" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="weekplan">7일 식단 플래너</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-coupon" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="coupon">배달 쿠폰 계산</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-expiry" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="expiry">소비기한 관리</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-monthbudget" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="monthbudget">월 식비 페이스</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-seasonal" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="seasonal">제철 식재료</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-alcohol" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="alcohol">술 깨는 시간</button>
+        </div>
+        <button type="button" class="app-switch-more" id="app-switch-more" data-act="app-more" aria-expanded="false" aria-controls="app-switch">
+          <span id="app-switch-more-label">전체 모드 32개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
+        </button>
       </div>
 
       <!-- 식단 제한·알레르기 필터 (메뉴 뽑기·주간 식단·상황별 추천·칼로리 사전에 공통 적용) -->
@@ -3161,7 +3166,7 @@
 <script src="assets/seasonal-data.js?v=1"></script>
 <script src="assets/alcohol-data.js?v=1"></script>
 <script src="assets/picker-core.js?v=42"></script>
-<script src="assets/app.js?v=49"></script>
+<script src="assets/app.js?v=50"></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

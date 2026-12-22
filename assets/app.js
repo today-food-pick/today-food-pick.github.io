@@ -490,7 +490,8 @@
     var n = Core.activeDietCount(state.dietFilters);
     var msg;
     if (!n) {
-      msg = "켜고 싶은 식단 제한·알레르기를 고르세요. 아무것도 고르지 않으면 전체 메뉴가 후보입니다.";
+      /* 필터를 켜기 전에는 안내를 비워 둡니다(빈 문단은 CSS로 숨김). */
+      msg = "";
     } else if (state.appMode === "nutrition") {
       msg = "식단 필터 " + n + "개 적용 중 — 칼로리 사전 결과에 바로 반영돼요.";
     } else if (state.appMode === "situation") {
@@ -7982,8 +7983,38 @@
       }
       toggleClass(b.el, "is-active", b.on);
     });
+    syncAppSwitchMore();
     renderDietFilterBar();
     syncCoupangReco();
+  }
+
+  /* ---------- 모드 탭: 핵심 3탭 + '전체 모드' 펼치기 ----------
+     처음에는 핵심 3탭만 보이고, 나머지 29개는 '전체 모드 32개' 버튼으로 펼칩니다.
+     다른 경로(빠른 칩·딥링크·결과 카드 버튼)로 숨은 모드를 켜면 버튼에 그 모드 이름을 보여 줍니다. */
+  function syncAppSwitchMore() {
+    var box = $("app-switch");
+    var more = $("app-switch-more");
+    if (!box || !more) return;
+    var open = !!(box.classList && box.classList.contains("is-open"));
+    var active = $("app-switch-" + state.appMode);
+    var activeExtra = !!(active && active.classList && active.classList.contains("app-switch__btn--extra"));
+    toggleClass(more, "is-open", open);
+    toggleClass(more, "is-active-mode", activeExtra && !open);
+    more.setAttribute("aria-expanded", open ? "true" : "false");
+    var label = $("app-switch-more-label");
+    if (label) {
+      if (open) label.textContent = "모드 접기";
+      else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
+      else label.textContent = "전체 모드 32개";
+    }
+  }
+
+  /* '전체 모드'로 모드 탭을 펼치거나 접습니다. */
+  function toggleAppSwitchMore() {
+    var box = $("app-switch");
+    if (!box || !box.classList) return;
+    toggleClass(box, "is-open", !box.classList.contains("is-open"));
+    renderAppMode();
   }
 
   /* 첫 화면 빠른 바로가기에서 섹션으로 부드럽게 이동 */
@@ -9293,6 +9324,16 @@
       setCategory(el.getAttribute("data-cat"));
     } else if (act === "app-mode") {
       setAppMode(el.getAttribute("data-app"));
+      /* 펼쳐 둔 '전체 모드'에서 숨은 모드를 골랐으면 탭을 다시 접어 도구를 바로 보여 줍니다. */
+      if (el.classList && el.classList.contains("app-switch__btn--extra")) {
+        var switchBox = $("app-switch");
+        if (switchBox && switchBox.classList && switchBox.classList.contains("is-open")) {
+          toggleClass(switchBox, "is-open", false);
+          renderAppMode();
+        }
+      }
+    } else if (act === "app-more") {
+      toggleAppSwitchMore();
     } else if (act === "quick-mode") {
       setAppMode(el.getAttribute("data-app"));
       revealAppSwitch();
