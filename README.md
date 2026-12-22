@@ -78,7 +78,7 @@ menu-picker-site/
 ├── 404.html                   # 오류 페이지(noindex)
 ├── ads.txt                    # Google AdSense 게시자 확인 파일(pub-2802554156227715)
 ├── robots.txt                 # 사이트맵 안내
-├── sitemap.xml                # 배포 URL 기준 24개 페이지(홈·전용 20종·가이드·소개·방침)
+├── sitemap.xml                # 배포 URL 기준 26개 페이지(홈·전용 22종·가이드·소개·방침)
 ├── site.webmanifest           # 홈 화면 추가용 매니페스트
 ├── assets/
 │   ├── style.css              # 전체 스타일(파스텔 테마 고정, 다크 모드 미지원, 모바일 우선)
@@ -109,10 +109,10 @@ menu-picker-site/
 │   ├── alcohol-data.js        # 술 깨는 시간 데이터(대표 음료 12종 ml·도수, Widmark r 남 0.68·여 0.55, 분해 0.015%p/h, 기준 0.03·0.08%, 안전·해장 수칙 6가지) — 사진 없음
 │   ├── split-data.js          # 회식·술자리 정산 데이터(차수 3개·빠른 금액 프리셋 39종: 1차 12·2차 18·3차 9, 기본 4명 예시, 인원 2~8명·금액 상한) — 사진 없음
 │   ├── foodguide-data.js      # 재료 대체·보관 사전 데이터(대체재 35종: 조미료·소스 16·유제품·달걀·두부 9·가루·빵 5·채소·향신료 5, 보관·손질 38종: 채소 16·과일 6·고기·생선 5·두부·달걀·유제품 6·곡물·빵 3·김치·조리 2, 인기 검색어 8개) — 사진 없음
-│   ├── picker-core.js         # 필터(포함·제외·식단/알레르기)·랜덤·토너먼트·기록·최근 3일/7일/5회 제외·찜·페어링·투표 문구·5일 식단·주간 식단·사다리·룰렛·브랜드·냉장고 재료·코스 뽑기·정산 도우미·투표 링크(?vote=)·다이어트 칼로리 계산·칼로리 사전 검색·당류/카페인/나트륨 뱃지·상황별 추천·1인분 가성비 계산·장보기 재료 합산·식비 절약 시뮬레이터·식사 달력/통계·안주 궁합·카페 간식 궁합 뽑기·배달 vs 포장 실결제 비교·편의점 꿀조합 뽑기·모임 주문량 계산·집밥 vs 외식 손익 계산·안심 외식 추천·밀프렙 3·5일 단가 계산·카페인·당류 권장량 계산·운동 환산(MET) 계산·혼밥 추천 뽑기·냉장고 파먹기 재료 조합 매칭·야식·해장 추천·7일 식단 플래너(주간 예산·스타일·점심+저녁)·배달 쿠폰 실결제 역산기(정액/정률·최대 한도·최소주문 채우기·포장 비교)·소비기한 D-day·장보기 주기·바로 되는 레시피 추천·월 식비 페이스/예산 소진율·하루 한도 메뉴 추천·제철 식재료·술 깨는 시간(Widmark)·회식·술자리 차등 정산(차수별 음식·술 나누기·1원 배분)·재료 대체·보관 사전 검색·기록 백업/공유 링크(meals·shopping) 순수 로직
+│   ├── picker-core.js         # 필터(포함·제외·식단/알레르기)·랜덤·토너먼트·기록·최근 3일/7일/5회 제외·찜·페어링·투표 문구·5일 식단·주간 식단·사다리·룰렛·브랜드·냉장고 재료·코스 뽑기·정산 도우미·투표 링크(?vote=)·다이어트 칼로리 계산·칼로리 사전 검색·당류/카페인/나트륨 뱃지·상황별 추천·1인분 가성비 계산·장보기 재료 합산·식비 절약 시뮬레이터·식사 달력/통계·안주 궁합·카페 간식 궁합 뽑기·배달 vs 포장 실결제 비교·편의점 꿀조합 뽑기·모임 주문량 계산·집밥 vs 외식 손익 계산·안심 외식 추천·밀프렙 3·5일 단가 계산·카페인·당류 권장량 계산·운동 환산(MET) 계산·혼밥 추천 뽑기·냉장고 파먹기 재료 조합 매칭·야식·해장 추천·7일 식단 플래너(주간 예산·스타일·점심+저녁)·배달 쿠폰 실결제 역산기(정액/정률·최대 한도·최소주문 채우기·포장 비교)·소비기한 D-day·장보기 주기·바로 되는 레시피 추천·월 식비 페이스/예산 소진율·하루 한도 메뉴 추천·제철 식재료·술 깨는 시간(Widmark)·회식·술자리 차등 정산(차수별 음식·술 나누기·1원 배분)·재료 대체·보관 사전 검색·요리 계량 단위 변환(재료 14종 밀도·인분 배수)·라면·파스타·계란 조리 타이머(프리셋·익힘·열원)·기록 백업/공유 링크(meals·shopping) 순수 로직
 │   ├── app.js                 # (경량화 산출물) 화면 렌더링·이벤트·localStorage·기록 백업/공유 링크 연결 + 모드 데이터 지연 로더
 │   ├── og.png                 # 공유 이미지 1200×630(홈·소개·방침·404)
-│   ├── og-party.png 외 20장   # 전용 페이지 20종·가이드 공유 이미지 1200×630(make_images.py가 생성)
+│   ├── og-party.png 외 22장   # 전용 페이지 22종·가이드 공유 이미지 1200×630(make_images.py가 생성)
 │   ├── icon-180.png           # iOS 홈 화면 아이콘
 │   └── icon-512.png           # 매니페스트 아이콘
 ├── tests/
@@ -123,7 +123,7 @@ menu-picker-site/
 │   └── dom-stub.js            # quickjs용 최소 DOM 스텁
 └── tools/
     ├── minify.py              # assets/src/*.js → assets/*.js 경량화 빌드(rjsmin 공백·주석 제거, 원본 배너 부착)
-    ├── build_seo_pages.py     # 검색용 전용 페이지 20종 생성기(index.html 패널 + data-manifest.js의 모드별 데이터 스크립트만 동기화)
+    ├── build_seo_pages.py     # 검색용 전용 페이지 22종 생성기(index.html 패널 + data-manifest.js의 모드별 데이터 스크립트만 동기화)
     ├── sync_faq_jsonld.py     # index·guide·about의 화면 FAQ와 FAQPage JSON-LD(질문·답변) 동기화
     ├── make_images.py         # og.png·전용 페이지 OG 이미지·아이콘 재생성
     ├── fill_menu_meta.py      # menu_meta.tsv → 메뉴별 제외 재료·칼로리·식사 형태 채우기
@@ -141,10 +141,10 @@ python3 -m http.server 8000
 
 `index.html`을 파일로 직접 열어도 동작하지만, 지도 링크·클립보드 등은 HTTP 환경에서 더 자연스럽습니다.
 
-검색 유입용 전용 페이지 20종(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`,
-`leftover.html`·`night.html`·`spike.html`·`office.html`·`solo.html`·`workout.html`, `weekplan.html`·`coupon.html`, `expiry.html`·`monthbudget.html`, `seasonal.html`·`alcohol.html`, `splitbill.html`·`foodguide.html`)은
+검색 유입용 전용 페이지 22종(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`,
+`leftover.html`·`night.html`·`spike.html`·`office.html`·`solo.html`·`workout.html`, `weekplan.html`·`coupon.html`, `expiry.html`·`monthbudget.html`, `seasonal.html`·`alcohol.html`, `splitbill.html`·`foodguide.html`, `unitconv.html`·`timer.html`)은
 `index.html`의 해당 모드 패널과 같은 스크립트·스타일을 그대로 쓰며, `<body data-initial-app="모드">`로 그 모드만 첫 화면에 바로 띄웁니다.
-상단 한 줄 바로가기 바는 1차 6종·2차 6종·3차 2종·4차 2종·5차 2종·6차 2종이 각각 9개 링크 줄을 쓰고, 모든 전용 페이지의 바닥글·본문 카드는 20종 전체와 연결됩니다.
+상단 한 줄 바로가기 바는 1차 6종·2차 6종·3차 2종·4차 2종·5차 2종·6차 2종·7차 2종이 각각 9개 링크 줄을 쓰고, 모든 전용 페이지의 바닥글·본문 카드는 22종 전체와 연결됩니다.
 `index.html`의 패널을 고쳤다면 `python3 tools/build_seo_pages.py`를 다시 실행해 전용 페이지를 동기화하세요(`verify_site.py`가 패널 불일치를 잡아냅니다).
 JS를 고칠 때는 **`assets/src/*.js` 원본을 고치고 `python3 tools/minify.py`로 경량화 빌드**한 뒤, `assets/data-manifest.js`의 해당 파일 `versions` 숫자를 올리고 `python3 tools/build_seo_pages.py`로 전용 페이지 스크립트 목록을 갱신하세요(`verify_site.py`가 빌드 불일치·버전 불일치를 잡아냅니다). 사이트가 실제로 싣는 `assets/*.js`는 산출물이니 직접 고치지 마세요.
 `index.html`·`guide.html`·`about.html`의 화면 FAQ를 고쳤다면 `python3 tools/sync_faq_jsonld.py`로 FAQPage JSON-LD(질문·답변)를 함께 맞춰 주세요.
@@ -222,6 +222,7 @@ pip install quickjs
 
 ## 최근 추가 기능
 
+- **🔍 검색 전용 페이지 22종으로 확장 — 요리 계량 단위 변환·조리 타이머 분리 (37차 SEO)** + **생성기 최신화**: 14차 신규 모드 2종을 각각 독립 검색 페이지로 분리했습니다 — `unitconv.html`(요리 계량 단위 변환기: 고유 title·desc·OG `og-unitconv.png` 1200×630, 재료 14종 1큰술·1작은술·1종이컵 무게 표 + 단위 10종 기준 표 + 예시 5행, FAQ 6문항=FAQPage JSON-LD, 모드 쿠팡 추천 `subId=foodpick_unitconv` + 하단 배너 `subId=foodpick_unitconv`, 카톡 복사·`menuPicker.unitconv.v1` 저장) · `timer.html`(라면·파스타·계란 조리 타이머: `og-timer.png`, 프리셋 14종 조리 시간·완성 예상 표 + 익힘 보정 6행 + 열원 2행, FAQ 6문항, `subId=foodpick_timer`, 카운트다운·알림음 미리 듣기·복사). 기존 전용 20종 바닥글·관련 카드(`foodguide`·`mealprep`·`weekplan`→unitconv, `cvs`·`night`·`leftover`→timer)·index `#tools-pages` 카드·빠른 바로가기·sitemap.xml(lastmod 2026-12-23, 26 URL)까지 상호 링크를 갱신했습니다. 함께 `tools/build_seo_pages.py`를 라이브 상태에 맞춰 동기화했습니다 — 38차에 정리한 title·description·og:title·og:image:alt, 40차 `tool-bar`(☆ 즐겨찾기 버튼), 42차 도구 수 문구(36가지), 푸터 mailto 링크를 반영해 재실행 시 기존 20종에 회귀 diff가 없습니다(동기화 전엔 통째 재실행 시 메타·즐겨찾기 블록이 되돌아갈 위험이 있었습니다). CSS/JS 변경 없음 → `style.css?v=55`·`picker-core.js?v=46`·`app.js?v=54`·`data-manifest.js?v=3` 유지.
 - **🥄 요리 계량 단위 변환 · 라면·파스타·계란 조리 타이머 (42차 · 총 36개 모드)**: 14차 신규 기능 2종을 더했습니다. **① 계량 변환(`unitconv`)** — 양과 단위(큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz, 10종)를 고르고 재료 14종(물·육수, 우유, 식용유, 간장, 설탕, 소금, 밀가루, 쌀, 된장, 고추장, 꿀, 버터, 마요네즈, 케첩)의 밀도(어림값)로 부피↔무게를 바꿉니다. 예: 설탕 1큰술 = 15ml = 12.75g, 소금 1큰술 = 18g, 설탕 1컵(200ml) = 170g. 기준 인분 → 만들 인분으로 자동 배수하고(기본 2인분 → 4인분 = ×2배), 큰술·작은술·종이컵·ml·g·oz 변환표를 보여 줍니다. 입력은 `menuPicker.unitconv.v1`에 저장, `Core.unitconvCalc`·`Core.unitconvText` 복사 문구, 쿠팡 추천 `creco-unitconv`(`subId=foodpick_unitconv`). **② 조리 타이머(`timer`)** — 라면(컵라면·봉지라면 4분/4분 30초/5분·짜장·비빔면), 파스타(스파게티니 1.6mm·스파게티 1.8mm·링귀네 2.0mm·펜네·푸실리), 계란(노른자 흐르는 반숙·반숙·중간 익힘·완숙·단단한 완숙) 프리셋과 익힘 정도(쫄깃 -30초·기본·푹 +60초 / 알덴테·보통 +60초·부드럽게 +120초), 열원(가스 물 끓이기 약 5분·인덕션 약 3분)으로 조리 시간과 완성 예상 시간을 계산합니다. 시작·일시정지·초기화 카운트다운, 진행 바, 0초에 **Web Audio 알림음**(880/660Hz 비프 3번)·진동·토스트, ‘알림음 미리 듣기’, 복사 문구, 쿠팡 추천 `creco-timer`(라면·파스타·계란 그룹별 `subId`). 두 모드 모두 최근 쓴 도구·도구 즐겨찾기(☆)와 홈 모드 탭(핵심 3 + 펼치기 33 = 36개, `전체 모드 36개`)·빠른 칩에 연결했고, 홈 FAQ 2문항(=FAQPage 58문항)을 추가했습니다. `?v=` 갱신: picker-core 46 · app 54 · style.css 55 · data-manifest 3(전용 페이지 20종은 도구 수 문구 36가지로 정리, 전용 신규 페이지는 만들지 않아 build_seo_pages.py는 재실행하지 않음). (`Core.unitconvNormalize/Calc/Text`·`Core.timerNormalize/Duration/Format/Text`·`renderUnitconv`·`setUcField`·`setUcUnit`·`setUcIngredient`·`copyUnitconv`·`renderTimer`·`tmSetGroup`·`tmSetPreset`·`tmSetDoneness`·`tmSetHeat`·`tmStart`·`tmPause`·`tmReset`·`tmTick`·`tmBeep`·`testTmBeep`·`copyTimer`)
 - **📝 실전 가이드 심화 — 가이드 25~31절 (41차)**: `guide.html`에 최근 도구 7종(주간 7일 식단 플래너·배달 쿠폰·최소주문 역산·냉장고 소비기한·보관 기준·월 식비 페이스·회식·술자리 차등 정산·술 깨는 시간·제철 식재료)의 **실전 비교표 8개**(스타일별 후보 수·최소 주간 식비 / 음식 가격별 쿠폰·포장 실결제 / 대표 재료 12종 보관별 소비기한·장보기 주기 / 없는 재료 8종 대체 비율 / 쓴 식비 8구간별 월 식비 페이스 / 회식 정산 조건 8가지 / 주종 8가지 어림시간·대표 술 12종 알코올·칼로리 / 12개월 제철 표)와 **계산 예시**·**자주 하는 실수 체크리스트**를 추가하고, `weekplan.html`·`coupon.html`·`expiry.html`·`foodguide.html`·`monthbudget.html`·`splitbill.html`·`alcohol.html`·`seasonal.html` 전용 페이지로 내부 링크했습니다. 목차 7항목을 더하고(기존 1~24절 번호·앵커 유지), 가이드 FAQ 7문항(총 29문항)을 `tools/sync_faq_jsonld.py`로 FAQPage JSON-LD와 동기화했으며, meta description(표시 폭 145)·og/twitter 설명을 새 내용에 맞게 다듬었습니다(title 57 유지). 표의 모든 수치는 데이터 파일·`picker-core.js` 계산 로직과 전수 대조했고 `tests/verify_site.py` 853건·단위 테스트 297건이 통과했습니다.
 - **🔁 다시 찾아오는 도구 — 최근 쓴 도구 · 즐겨찾기 (40차)**: 로그인 없이 브라우저 `localStorage`에만 저장하는 재방문 기능을 더했습니다. 홈(`index.html`)에서 모드를 바꾸거나·메뉴 뽑기 결과가 나오거나 월드컵을 시작할 때, 전용 페이지 20종을 열거나 `?app=` 딥링크로 들어올 때 그 모드를 **최근 쓴 도구**로 자동 기록하고(`menuPicker.recentTools.v1`·가장 최근이 앞·같은 도구는 한 번만·최대 6개), 모드 탭 줄 오른쪽의 **☆ 즐겨찾기** 버튼(전용 페이지는 `#app` 맨 위 오른쪽)으로 지금 도구를 **자주 쓰는 도구**에 담거나 뺍니다(`menuPicker.favTools.v1`·최대 8개·누르면 ☆→★·aria-pressed). 홈 히어로의 빠른 바로가기 아래에는 기록이 있을 때만 보이는 **컴팩트 1줄 스트립**(`#recent-bar` — ★ `즐겨찾기` 칩을 앞에 · 이어서 `최근` 칩, 즐겨찾기한 도구는 최근에 중복으로 넣지 않음)이 생기고, 기록이 없는 첫 방문자는 `hidden`이라 높이 0px 그대로입니다. 스트립 칩을 누르면 홈에서 그 모드로 바로 전환되고, 390px에서는 스트립 안에서만 가로로 스크롤됩니다. 함께, 모드별 맞춤 쿠팡 추천(`AF5533407`·`creco-*`)에 맥락을 보강했습니다 — 술 깨는 시간은 마신 술 종류(맥주·소주·와인·양주)에 따라, 재료 대체·보관 사전은 ‘보관·손질법’ 탭일 때 보관 용기·지퍼백 쿠팡 추천으로 바뀌고(대가성 고지·배너 위젯 1068092 유지), 제철 식재료(계절 4종)·정산(`splitbill`)·소비기한(`expiry`)·월 식비(`monthbudget`)도 결과 뒤 3개 검색어·배너가 붙어 있는지 확인했습니다. `?v=` 갱신: picker-core 45 · app 53 · style.css 54 · data-manifest 2. (`Core.recentToolPush`·`Core.toggleFavTool`·`Core.toolListClean`·`RECENT_TOOLS_MAX`·`FAV_TOOLS_MAX`·`recordToolUse`·`toggleToolFav`·`renderRecentBar`·`syncToolStar`·`loadRecentTools`·`loadFavTools`)
@@ -456,9 +457,9 @@ Safari 캐시를 갱신하세요.
 
 ## SEO·속도 규칙
 
-- 색인 대상 24개 URL은 title·description·h1·canonical을 고유하게 두고, 표시 폭은 title·og:title·h1 60 이하, description 150 이하로 유지합니다(한글 2, 영문·공백 1).
+- 색인 대상 26개 URL은 title·description·h1·canonical을 고유하게 두고, 표시 폭은 title·og:title·h1 60 이하, description 150 이하로 유지합니다(한글 2, 영문·공백 1).
 - 웹폰트(Pretendard CDN)는 `preload` + `onload` 비차단 로드, 로컬 스크립트는 모두 `defer`입니다.
-- **데이터 지연 로딩**: 홈은 `modes.menu`(메뉴·영양·장보기·코스) 4개 데이터만 정적으로 싣고, 나머지 모드 데이터는 모드를 처음 열 때 `app.js`가 `<script>`로 부릅니다. 전용 페이지 20종은 `menu-data.js` + 그 모드에 필요한 데이터만 정적으로 싣습니다. 모드별 데이터 목록·파일 버전은 `assets/data-manifest.js`가 단일 기준입니다.
+- **데이터 지연 로딩**: 홈은 `modes.menu`(메뉴·영양·장보기·코스) 4개 데이터만 정적으로 싣고, 나머지 모드 데이터는 모드를 처음 열 때 `app.js`가 `<script>`로 부릅니다. 전용 페이지 22종은 `menu-data.js` + 그 모드에 필요한 데이터만 정적으로 싣습니다. 모드별 데이터 목록·파일 버전은 `assets/data-manifest.js`가 단일 기준입니다.
 - JS는 `assets/src/*.js` 원본을 `python3 tools/minify.py`로 경량화한 `assets/*.js`를 싣습니다(둘이 다르면 `verify_site.py` 실패).
 - CSS·JS를 고치면 `assets/data-manifest.js`의 `versions`를 올리고, 그 숫자가 모든 HTML의 `?v=`와 같아야 합니다(`verify_site.py`가 불일치를 잡습니다).
 

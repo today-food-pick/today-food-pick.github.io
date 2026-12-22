@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>요리 계량 단위 변환기 — 큰술·종이컵·ml·g·oz 변환 | 푸드픽</title>
+<meta name="description" content="큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz를 재료 14종 밀도로 바꾸고 기준 인분→만들 인분만큼 배수합니다. 설탕 1큰술 몇 g인지 바로 계산해요.">
+<link rel="canonical" href="https://today-food-pick.github.io/unitconv.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="요리 계량 단위 변환기 — 큰술·종이컵·ml·g·oz 변환">
+<meta property="og:description" content="재료 14종 밀도로 큰술·종이컵·ml·g·oz를 바꾸고 인분도 자동으로 맞춰요.">
+<meta property="og:url" content="https://today-food-pick.github.io/unitconv.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-unitconv.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="요리 계량 단위 변환기 — 큰술·종이컵·ml·g·oz 변환">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="요리 계량 단위 변환기 — 큰술·종이컵·ml·g·oz 변환">
+<meta name="twitter:description" content="재료 14종 밀도로 큰술·종이컵·ml·g·oz를 바꾸고 인분도 자동으로 맞춰요.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-unitconv.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=55">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/unitconv.html#app",
+      "name": "요리 계량 단위 변환기",
+      "url": "https://today-food-pick.github.io/unitconv.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "요리할 때 쓰는 계량 단위(큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz 10종)를 재료 14종(물·육수, 우유, 식용유, 간장, 설탕, 소금, 밀가루, 쌀, 된장, 고추장, 꿀, 버터, 마요네즈, 케첩)의 밀도(어림값)로 서로 바꾸고, 기준 인분에서 만들 인분만큼 자동으로 배수하는 도구입니다. 부피 단위는 1큰술=15ml·1작은술=5ml·1종이컵=1컵=200ml, 무게는 1kg=1000g·1oz=28.3495g 기준이며, 부피→무게는 ml×밀도, 무게→부피는 g÷밀도로 계산해 큰술·작은술·종이컵·ml·g·oz 변환표 6종을 보여 줍니다. 양 0.1~9999, 인분 0.5~100 범위이고, 카톡·클립보드 복사와 브라우저 저장(localStorage, menuPicker.unitconv.v1)을 지원합니다.",
+      "featureList": [
+        "단위 10종(큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz) — 1큰술=15ml·1작은술=5ml·1종이컵=1컵=200ml·1oz=28.35g 기준",
+        "재료 14종 밀도(물 1.00·우유 1.03·식용유 0.92·간장 1.15·설탕 0.85·소금 1.20·밀가루 0.55·쌀 0.85·된장 1.20·고추장 1.25·꿀 1.40·버터 0.95·마요네즈 0.95·케첩 1.10 g/ml)로 부피↔무게 변환",
+        "기준 인분 → 만들 인분 자동 배수(기본 2인분 → 4인분 ×2배) · 인분 0.5~100·양 0.1~9999 범위 보정",
+        "결과 변환표 6종(큰술·작은술·종이컵·ml·g·oz)과 ml·g 환산 문구",
+        "‘📋 카톡·클립보드 복사’ · 입력값은 이 브라우저(localStorage, menuPicker.unitconv.v1)에만 저장",
+        "결과 아래 쿠팡 추천(계량스푼·전자저울·요리 계량컵, subId=foodpick_unitconv)"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/unitconv.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "요리 계량 단위 변환기",
+          "item": "https://today-food-pick.github.io/unitconv.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/unitconv.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "설탕 1큰술은 몇 g인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "설탕 밀도 0.85g/ml로 1큰술(15ml) = 12.75g, 표시로는 12.8g입니다. 큰술은 15ml, 작은술 5ml, 종이컵·컵 200ml 기준이에요. 같은 1큰술이라도 물은 15g, 소금은 18g, 밀가루는 8.25g, 꿀은 21g으로 재료마다 다릅니다. 화면에서 재료 칩을 누르면 그 재료의 밀도로 바로 다시 계산되고, 1컵(200ml)은 밀가루 110g·설탕 170g·꿀 280g입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "밥숟가락과 큰술은 같은가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "이 계산기에서는 밥숟가락도 큰술과 같은 15ml로 봅니다. 밥숟가락에 깎아서 평평하게 담은 한 숟갈 기준이에요. 집에 있는 숟가락은 모양·크기가 달라 10~18ml까지 차이가 나니 계량스푼이 없을 때 어림값으로만 쓰고, 정확한 계량이 필요한 베이킹은 계량스푼·저울을 쓰는 게 좋아요. 종이컵은 180~200ml로 제품마다 다르지만 200ml를 기준으로 계산합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "인분을 바꾸면 양은 어떻게 변하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "배수 = 만들 인분 ÷ 기준 인분입니다. 기본값처럼 2인분을 4인분으로 만들면 ×2배가 되어 설탕 1큰술이 2큰술 = 30ml·25.5g이 됩니다. 간장 2큰술(2인분)을 3인분으로 만들면 ×1.5배 → 3큰술 = 45ml·51.8g, 밀가루 1컵(1인분)을 2인분으로 만들면 ×2배 → 2컵 = 400ml·220g입니다. 인분은 0.5~100, 양은 0.1~9999까지 넣을 수 있고 범위 밖 값은 가까운 값으로 보정됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "무게(g·kg·oz)로 넣어도 변환되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네. 단위로 g·kg·oz를 고르면 무게를 ml로 되돌려 계산합니다(ml = g ÷ 밀도). 예를 들어 꿀 100g(밀도 1.40)은 71.4ml = 큰술 4.76 = 작은술 14.3 = 종이컵 0.36이고, 1oz는 28.3495g 기준입니다. 결과 표에는 큰술·작은술·종이컵·ml·g·oz 6가지가 늘 함께 표시돼요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "입력한 값은 저장되나요? 복사하면 어떤 문구가 나오나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "양·단위·재료·기준 인분·만들 인분은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.unitconv.v1)에만 저장돼 새로고침해도 유지됩니다. ‘📋 카톡·클립보드 복사’ 문구는 ‘🥄 푸드픽 요리 계량 변환’으로 시작해 ‘• 기준: 설탕 1큰술 (2인분)’, ‘• 만들 양: 4인분 → ×2배 = 2큰술’, ‘• 2큰술 = 30ml · 25.5g(설탕)’, ‘• 변환표: 큰술 2 · 작은술 6 · 종이컵 0.15 · ml 30 · g 25.5 · oz 0.9’와 단위 기준, 푸드픽 주소가 담깁니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "재료 밀도는 얼마나 정확한가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "가정 요리 기준의 어림값입니다. 물·육수 1.00, 우유 1.03, 식용유 0.92, 간장 1.15, 설탕 0.85, 소금 1.20, 밀가루 0.55, 쌀 0.85, 된장 1.20, 고추장 1.25, 꿀 1.40, 버터 0.95, 마요네즈 0.95, 케첩 1.10g/ml로 계산합니다. 브랜드·입자 크기·눌러 담는 정도에 따라 실제 무게가 달라질 수 있으니 짠맛·단맛이 중요한 요리는 조금씩 넣으며 간을 맞추고, 베이킹처럼 정확도가 필요한 레시피는 저울로 재세요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="unitconv">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘요리 계량 단위 변환기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="unitconv.html" aria-current="page">계량 변환</a>
+      <a href="timer.html">조리 타이머</a>
+      <a href="foodguide.html">대체·보관</a>
+      <a href="expiry.html">소비기한</a>
+      <a href="weekplan.html">7일 식단</a>
+      <a href="mealprep.html">밀프렙</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 🎄 XMAS-SEASON-START — 크리스마스·연말 시즌 리본 (2026-12-26까지 한정, 12/27 원복 시 이 블록 삭제) -->
+<div class="xmas-season xmas-bar" id="xmas-season" role="note" aria-label="크리스마스·연말 시즌 에디션 안내">
+  <span class="xmas-season__snow xmas-season__snow--a" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--b" aria-hidden="true">✦</span>
+  <span class="xmas-season__snow xmas-season__snow--c" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--d" aria-hidden="true">✦</span>
+  <div class="container xmas-season__inner">
+    <p class="xmas-season__badge">
+      <span class="xmas-season__tree" aria-hidden="true">🎄</span>
+      크리스마스·연말 시즌 에디션
+      <span class="xmas-season__sub">· 연말 모임/홈파티 메뉴부터 룰렛까지!</span>
+    </p>
+  </div>
+</div>
+<!-- XMAS-SEASON-END -->
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>요리 계량 단위 변환기</li>
+      </ol>
+      <h1>요리 계량 단위 변환기</h1>
+      <p>큰술·종이컵·ml·g·oz를 재료별로 바꾸고 인분도 자동으로 맞춰요.</p>
+    </div>
+
+    <!-- ===================== 요리 계량 단위 변환기 — index.html의 unitconv 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title">
+      <h2 class="sr-only" id="app-title">요리 계량 단위 변환기</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
+<div class="unitconv-pane" id="unitconv-pane">
+        <p class="brand-pane__lead">밥숟가락·큰술·작은술·종이컵·컵·ml·g·oz를 재료별로 서로 바꾸고, <strong>기준 인분 → 만들 인분</strong>만큼 양을 자동으로 늘리거나 줄여 드려요.</p>
+
+        <section class="uc-setup" aria-labelledby="uc-setup-title">
+          <h3 class="uc-setup__title" id="uc-setup-title">얼마를 어떤 단위로 넣을까요?</h3>
+          <div class="uc-grid">
+            <label class="uc-field" for="uc-amount"><span class="uc-field__label">양</span>
+              <input class="uc-input" id="uc-amount" type="number" inputmode="decimal" min="0.1" max="9999" step="0.1" value="1" data-act="uc-amount" aria-label="변환할 양" enterkeyhint="done">
+            </label>
+            <div class="uc-opt">
+              <span class="uc-opt__label" id="uc-unit-label">단위</span>
+              <div class="uc-chips" id="uc-units" role="group" aria-labelledby="uc-unit-label"><!-- 단위 칩은 app.js가 그립니다 --></div>
+            </div>
+          </div>
+          <div class="uc-opt">
+            <span class="uc-opt__label" id="uc-ing-label">재료 (g 변환 기준)</span>
+            <div class="uc-chips" id="uc-ings" role="group" aria-labelledby="uc-ing-label"><!-- 재료 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="uc-serv">
+            <label class="uc-field" for="uc-from"><span class="uc-field__label">기준 인분</span>
+              <input class="uc-input" id="uc-from" type="number" inputmode="decimal" min="0.5" max="100" step="0.5" value="2" data-act="uc-from" aria-label="레시피 기준 인분">
+            </label>
+            <span class="uc-arrow" aria-hidden="true">→</span>
+            <label class="uc-field" for="uc-to"><span class="uc-field__label">만들 인분</span>
+              <input class="uc-input" id="uc-to" type="number" inputmode="decimal" min="0.5" max="100" step="0.5" value="4" data-act="uc-to" aria-label="만들 인분">
+            </label>
+            <span class="uc-factor" id="uc-factor">×2배</span>
+          </div>
+          <p class="uc-hint" id="uc-hint"></p>
+        </section>
+
+        <section class="uc-result" aria-labelledby="uc-result-title">
+          <h3 class="uc-setup__title" id="uc-result-title">바꾼 양과 단위별 변환</h3>
+          <div class="uc-summary" id="uc-summary" role="status" aria-live="polite"><!-- 변환 결과는 app.js가 그립니다 --></div>
+          <pre class="uc-preview" id="uc-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="uc-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="uc-copy" data-act="uc-copy">📋 카톡·클립보드 복사</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-unitconv" data-creco="unitconv" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="uc-foot">부피 기준은 1큰술 = 15ml · 1작은술 = 5ml · 1종이컵 = 1컵 = 200ml · 1oz = 28.35g이에요. 밥숟가락·종이컵은 집에 있는 도구마다 조금씩 달라서 깎아서 평평하게 담은 기준의 어림값이에요. g 변환은 재료별 밀도 어림값이라 실제 무게와 조금 다를 수 있어요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 요리 계량 변환, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">요리 계량 변환, 이렇게 계산합니다</h2>
+        <p>
+          화면에서 먼저 <strong>양</strong>을 넣고, 단위 칩 10종(큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz) 중 하나를 골라요.
+          이어서 <strong>재료 칩 14종</strong>에서 바꿀 재료를 고르고, ‘기준 인분 → 만들 인분’을 맞추면 결과가 바로 바뀌어요.
+          기본값은 설탕 1큰술 · 2인분 → 4인분(×2배)이라서 2큰술 = 30ml · 25.5g으로 계산돼요.
+        </p>
+        <p>
+          부피 단위는 ml를 기준으로 1큰술 = 15ml(밥숟가락도 15ml), 1작은술 = 5ml, 1종이컵 = 1컵 = 200ml, 1L = 1000ml예요.
+          무게 단위는 1kg = 1000g, 1oz = 28.3495g(표시 28.35g)이고요.
+          부피를 무게로 바꿀 때는 <strong>ml × 재료 밀도(g/ml)</strong>, 무게를 부피로 바꿀 때는 <strong>g ÷ 밀도</strong>로 계산해요.
+        </p>
+        <p>
+          인분 배수는 <strong>만들 인분 ÷ 기준 인분</strong>이에요. 결과 상자에는 바꾼 양과 함께 큰술·작은술·종이컵·ml·g·oz 변환표 6종이 나오고,
+          그 아래에는 지금 고른 단위 한 단위의 기준값(예: 1큰술 = 15ml · 설탕 12.8g)을 보여 줘요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 재료마다 1큰술 무게가 다릅니다 ===================== -->
+    <section class="section" id="density" aria-labelledby="density-title">
+      <div class="card prose">
+        <h2 id="density-title">재료마다 1큰술 무게가 다릅니다</h2>
+        <p>
+          같은 1큰술(15ml)이라도 물은 15g인데 밀가루는 8.25g, 꿀은 21g이에요. 밀도(g/ml)가 다르기 때문이에요.
+          그래서 ‘1큰술 몇 g?’은 재료를 고른 뒤에야 정확해져요. 화면에서 재료 칩을 누르면 그 재료의 밀도로 바로 다시 계산돼요.
+        </p>
+        <p>
+          자주 쓰는 값만 보면 설탕 1큰술 = 12.8g, 소금 1큰술 = 18g, 간장 1큰술 = 17.3g, 식용유 1큰술 = 13.8g, 꿀 1큰술 = 21g이에요.
+          1컵(200ml)으로 보면 밀가루 110g, 설탕 170g, 꿀 280g으로 차이가 더 커져요.
+        </p>
+        <p>
+          밀도는 가정용 기준의 어림값이에요(물·육수 1.00, 우유 1.03, 식용유 0.92, 간장 1.15, 설탕 0.85, 소금 1.20, 밀가루 0.55, 쌀 0.85, 된장 1.20, 고추장 1.25, 꿀 1.40, 버터 0.95, 마요네즈 0.95, 케첩 1.10 g/ml).
+          브랜드·입자 크기·눌러 담는 정도에 따라 실제 무게가 달라질 수 있고, 밥숟가락·종이컵도 집에 있는 도구마다 조금씩 달라요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 기준 인분 → 만들 인분 자동 배수 ===================== -->
+    <section class="section" id="servings" aria-labelledby="servings-title">
+      <div class="card prose">
+        <h2 id="servings-title">기준 인분 → 만들 인분 자동 배수</h2>
+        <p>
+          레시피가 2인분인데 4명이 먹는다면 만들 인분만 4로 바꾸면 돼요. 배수는 ×2배가 되고 양도 2배로 늘어나요.
+          간장 2큰술(2인분)을 3인분으로 만들면 ×1.5배 → 3큰술 = 45ml · 51.8g이고, 밀가루 1컵(1인분)을 2인분으로 만들면 ×2배 → 2컵 = 400ml · 220g이에요.
+        </p>
+        <p>
+          양은 0.1~9999, 인분은 0.5~100 범위로 맞춰져요. 범위를 벗어나게 넣으면 가까운 값으로 보정되고, 기준 인분과 만들 인분이 같으면 ×1배예요.
+          무게로 바로 넣을 수도 있어요. 꿀 100g은 밀도 1.40이라 71.4ml = 4.76큰술로 바뀌어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 복사·저장·쿠팡 추천 ===================== -->
+    <section class="section" id="save" aria-labelledby="save-title">
+      <div class="card prose">
+        <h2 id="save-title">복사·저장·쿠팡 추천</h2>
+        <p>
+          ‘📋 카톡·클립보드 복사’를 누르면 ‘🥄 푸드픽 요리 계량 변환’으로 시작해 기준(설탕 1큰술 · 2인분), 만들 양(4인분 → ×2배 = 2큰술),
+          ‘2큰술 = 30ml · 25.5g(설탕)’, 변환표(큰술 2 · 작은술 6 · 종이컵 0.15 · ml 30 · g 25.5 · oz 0.9), 단위 기준과 푸드픽 주소가 담긴 문구가 복사돼요.
+        </p>
+        <p>
+          양·단위·재료·기준 인분·만들 인분은 이 브라우저(localStorage, menuPicker.unitconv.v1)에만 저장돼요. 서버로 보내지 않고 새로고침해도 그대로 남아요.
+        </p>
+        <p>
+          결과 아래 쿠팡 추천 상자는 계량스푼·전자저울·요리 계량컵을 찾아 주고, 아래 쿠팡 배너는 <strong>foodpick_unitconv</strong>로 구분돼요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 재료 14종 1큰술·1작은술·1종이컵 무게와 단위 기준 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">재료 14종 1큰술·1작은술·1종이컵 무게와 단위 기준</h2>
+        <p>
+          화면에 쓰는 <strong>UNITCONV_INGREDIENTS</strong>와 단위 10종 기준값을 그대로 옮긴 표예요. 밀도(g/ml)가 클수록 같은 부피에서 무게가 더 나가요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">재료 14종의 밀도와 1큰술(15ml)·1작은술(5ml)·1종이컵(200ml) 무게</caption>
+            <thead>
+              <tr><th scope="col">재료</th><th scope="col">밀도 (g/ml)</th><th scope="col">1큰술 (15ml)</th><th scope="col">1작은술 (5ml)</th><th scope="col">1종이컵 (200ml)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">💧 물·육수</th><td>1.00</td><td>15g</td><td>5g</td><td>200g</td></tr>
+              <tr><th scope="row">🥛 우유</th><td>1.03</td><td>15.5g</td><td>5.15g</td><td>206g</td></tr>
+              <tr><th scope="row">🧴 식용유</th><td>0.92</td><td>13.8g</td><td>4.6g</td><td>184g</td></tr>
+              <tr><th scope="row">🍶 간장</th><td>1.15</td><td>17.3g</td><td>5.75g</td><td>230g</td></tr>
+              <tr><th scope="row">🍬 설탕</th><td>0.85</td><td>12.8g</td><td>4.25g</td><td>170g</td></tr>
+              <tr><th scope="row">🧂 소금</th><td>1.20</td><td>18g</td><td>6g</td><td>240g</td></tr>
+              <tr><th scope="row">🌾 밀가루</th><td>0.55</td><td>8.25g</td><td>2.75g</td><td>110g</td></tr>
+              <tr><th scope="row">🍚 쌀</th><td>0.85</td><td>12.8g</td><td>4.25g</td><td>170g</td></tr>
+              <tr><th scope="row">🫘 된장</th><td>1.20</td><td>18g</td><td>6g</td><td>240g</td></tr>
+              <tr><th scope="row">🌶️ 고추장</th><td>1.25</td><td>18.8g</td><td>6.25g</td><td>250g</td></tr>
+              <tr><th scope="row">🍯 꿀</th><td>1.40</td><td>21g</td><td>7g</td><td>280g</td></tr>
+              <tr><th scope="row">🧈 버터</th><td>0.95</td><td>14.3g</td><td>4.75g</td><td>190g</td></tr>
+              <tr><th scope="row">🥚 마요네즈</th><td>0.95</td><td>14.3g</td><td>4.75g</td><td>190g</td></tr>
+              <tr><th scope="row">🍅 케첩</th><td>1.10</td><td>16.5g</td><td>5.5g</td><td>220g</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          같은 1큰술(15ml)이라도 밀가루 8.25g·설탕 12.8g·소금 18g·꿀 21g으로 두 배 넘게 차이 나요. 1종이컵(200ml)은 밀가루 110g부터 꿀 280g까지 벌어져요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">요리 계량 단위 10종의 기준값과 설명</caption>
+            <thead>
+              <tr><th scope="col">단위</th><th scope="col">기준</th><th scope="col">설명</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">큰술</th><td>15ml</td><td>밥숟가락에 깎아서 한 숟갈</td></tr>
+              <tr><th scope="row">밥숟가락</th><td>15ml</td><td>큰술과 같은 15ml</td></tr>
+              <tr><th scope="row">작은술</th><td>5ml</td><td>티스푼 1개</td></tr>
+              <tr><th scope="row">종이컵</th><td>200ml</td><td>180~200ml 종이컵, 200ml 기준</td></tr>
+              <tr><th scope="row">컵</th><td>200ml</td><td>계량컵 1컵</td></tr>
+              <tr><th scope="row">ml</th><td>1ml</td><td>밀리리터</td></tr>
+              <tr><th scope="row">L</th><td>1000ml</td><td>리터</td></tr>
+              <tr><th scope="row">g</th><td>1g</td><td>그램</td></tr>
+              <tr><th scope="row">kg</th><td>1000g</td><td>킬로그램</td></tr>
+              <tr><th scope="row">oz</th><td>28.3495g</td><td>무게 온스(1oz = 28.35g)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">양·재료·인분을 바꾼 변환 예시 5가지의 ml·g·큰술·작은술·종이컵·oz 결과</caption>
+            <thead>
+              <tr><th scope="col">기준</th><th scope="col">배수</th><th scope="col">ml</th><th scope="col">g</th><th scope="col">큰술</th><th scope="col">작은술</th><th scope="col">종이컵</th><th scope="col">oz</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">설탕 1큰술 (2→4인분)</th><td>×2배</td><td>30ml</td><td>25.5g</td><td>2</td><td>6</td><td>0.15</td><td>0.9</td></tr>
+              <tr><th scope="row">간장 2큰술 (2→3인분)</th><td>×1.5배</td><td>45ml</td><td>51.8g</td><td>3</td><td>9</td><td>0.23</td><td>1.83</td></tr>
+              <tr><th scope="row">밀가루 1컵 (1→2인분)</th><td>×2배</td><td>400ml</td><td>220g</td><td>26.7</td><td>80</td><td>2</td><td>7.76</td></tr>
+              <tr><th scope="row">꿀 100g (1→1인분)</th><td>×1배</td><td>71.4ml</td><td>100g</td><td>4.76</td><td>14.3</td><td>0.36</td><td>3.53</td></tr>
+              <tr><th scope="row">물 1종이컵 (2→4인분)</th><td>×2배</td><td>400ml</td><td>400g</td><td>26.7</td><td>80</td><td>2</td><td>14.1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          기본 화면(설탕 1큰술 · 2인분 → 4인분)은 2큰술 = 30ml · 25.5g이고 변환표는 큰술 2 · 작은술 6 · 종이컵 0.15 · ml 30 · g 25.5 · oz 0.9예요.
+          무게로 넣은 꿀 100g처럼 부피가 딱 떨어지지 않으면 소수 둘째 자리까지 반올림해 보여 줘요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>설탕 1큰술은 몇 g인가요?</summary>
+          <p class="faq-a">설탕 밀도 0.85g/ml로 1큰술(15ml) = 12.75g, 표시로는 12.8g입니다. 큰술은 15ml, 작은술 5ml, 종이컵·컵 200ml 기준이에요. 같은 1큰술이라도 물은 15g, 소금은 18g, 밀가루는 8.25g, 꿀은 21g으로 재료마다 다릅니다. 화면에서 재료 칩을 누르면 그 재료의 밀도로 바로 다시 계산되고, 1컵(200ml)은 밀가루 110g·설탕 170g·꿀 280g입니다.</p>
+        </details>
+        <details>
+          <summary>밥숟가락과 큰술은 같은가요?</summary>
+          <p class="faq-a">이 계산기에서는 밥숟가락도 큰술과 같은 15ml로 봅니다. 밥숟가락에 깎아서 평평하게 담은 한 숟갈 기준이에요. 집에 있는 숟가락은 모양·크기가 달라 10~18ml까지 차이가 나니 계량스푼이 없을 때 어림값으로만 쓰고, 정확한 계량이 필요한 베이킹은 계량스푼·저울을 쓰는 게 좋아요. 종이컵은 180~200ml로 제품마다 다르지만 200ml를 기준으로 계산합니다.</p>
+        </details>
+        <details>
+          <summary>인분을 바꾸면 양은 어떻게 변하나요?</summary>
+          <p class="faq-a">배수 = 만들 인분 ÷ 기준 인분입니다. 기본값처럼 2인분을 4인분으로 만들면 ×2배가 되어 설탕 1큰술이 2큰술 = 30ml·25.5g이 됩니다. 간장 2큰술(2인분)을 3인분으로 만들면 ×1.5배 → 3큰술 = 45ml·51.8g, 밀가루 1컵(1인분)을 2인분으로 만들면 ×2배 → 2컵 = 400ml·220g입니다. 인분은 0.5~100, 양은 0.1~9999까지 넣을 수 있고 범위 밖 값은 가까운 값으로 보정됩니다.</p>
+        </details>
+        <details>
+          <summary>무게(g·kg·oz)로 넣어도 변환되나요?</summary>
+          <p class="faq-a">네. 단위로 g·kg·oz를 고르면 무게를 ml로 되돌려 계산합니다(ml = g ÷ 밀도). 예를 들어 꿀 100g(밀도 1.40)은 71.4ml = 큰술 4.76 = 작은술 14.3 = 종이컵 0.36이고, 1oz는 28.3495g 기준입니다. 결과 표에는 큰술·작은술·종이컵·ml·g·oz 6가지가 늘 함께 표시돼요.</p>
+        </details>
+        <details>
+          <summary>입력한 값은 저장되나요? 복사하면 어떤 문구가 나오나요?</summary>
+          <p class="faq-a">양·단위·재료·기준 인분·만들 인분은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.unitconv.v1)에만 저장돼 새로고침해도 유지됩니다. ‘📋 카톡·클립보드 복사’ 문구는 ‘🥄 푸드픽 요리 계량 변환’으로 시작해 ‘• 기준: 설탕 1큰술 (2인분)’, ‘• 만들 양: 4인분 → ×2배 = 2큰술’, ‘• 2큰술 = 30ml · 25.5g(설탕)’, ‘• 변환표: 큰술 2 · 작은술 6 · 종이컵 0.15 · ml 30 · g 25.5 · oz 0.9’와 단위 기준, 푸드픽 주소가 담깁니다.</p>
+        </details>
+        <details>
+          <summary>재료 밀도는 얼마나 정확한가요?</summary>
+          <p class="faq-a">가정 요리 기준의 어림값입니다. 물·육수 1.00, 우유 1.03, 식용유 0.92, 간장 1.15, 설탕 0.85, 소금 1.20, 밀가루 0.55, 쌀 0.85, 된장 1.20, 고추장 1.25, 꿀 1.40, 버터 0.95, 마요네즈 0.95, 케첩 1.10g/ml로 계산합니다. 브랜드·입자 크기·눌러 담는 정도에 따라 실제 무게가 달라질 수 있으니 짠맛·단맛이 중요한 요리는 조금씩 넣으며 간을 맞추고, 베이킹처럼 정확도가 필요한 레시피는 저울로 재세요.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 36가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="timer.html">라면·파스타·계란 조리 타이머</a></h3>
+          <p>라면 5종·파스타 면 굵기 4종·계란 5종 프리셋에 익힘 정도와 가스·인덕션 열원을 반영해 조리 시간과 완성 예상 시간을 알려 주고 알림음으로 끝나는 순간을 알려 줍니다.</p>
+          <p class="pick__menu">프리셋 14종 · 익힘 3단계 · 가스·인덕션</p>
+        </article>
+        <article class="pick">
+          <h3><a href="leftover.html">냉장고 파먹기 — 남은 재료 레시피</a></h3>
+          <p>냉장고 재료 27종을 체크하면 71가지 레시피를 매칭률 순으로 보여 주고, 부족한 재료와 3줄 조리법을 알려 줍니다.</p>
+          <p class="pick__menu">재료 27종 · 레시피 71종 · 8~25분</p>
+        </article>
+        <article class="pick">
+          <h3><a href="mealprep.html">3·5일 치 밀프렙 단가·장보기 계산기</a></h3>
+          <p>5가지 테마 25개 식단의 1끼당 단가와 장보기 재료비, 외식 대비 절약액, 보관·냉동 팁을 계산합니다.</p>
+          <p class="pick__menu">1끼 2,400~4,300원 · 5일 식단</p>
+        </article>
+        <article class="pick">
+          <h3><a href="cvs.html">편의점 꿀조합·1만 원 한 끼 조합기</a></h3>
+          <p>브랜드·목적·예산으로 60가지 조합 중 하나를 뽑아 구성·총액·칼로리·단백질·남는 돈까지 보여 줍니다.</p>
+          <p class="pick__menu">5천 원 이하 · 단백질 25g · 1만 원 조합</p>
+        </article>
+        <article class="pick">
+          <h3><a href="foodguide.html">재료 대체·보관·손질 사전</a></h3>
+          <p>없는 재료 35종의 대체 비율과 채소·과일·고기·생선·유제품·곡물 38종의 냉장·냉동·실온 보관법을 검색합니다.</p>
+          <p class="pick__menu">대체재 35종 · 보관·손질 38종 · 인기 검색어 8</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 36가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 36가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_unitconv&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="unitconv.html">요리 계량 단위 변환기</a>
+      <a href="timer.html">라면·파스타·계란 타이머</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=24" defer></script>
+<script src="assets/data-manifest.js?v=3" defer></script>
+<script src="assets/picker-core.js?v=46" defer></script>
+<script src="assets/app.js?v=54" defer></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

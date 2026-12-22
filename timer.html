@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>라면·파스타·계란 조리 타이머 — 면 굵기·반숙 시간 | 푸드픽</title>
+<meta name="description" content="라면 5종·파스타 면 굵기 4종·계란 5종 프리셋에 익힘 정도와 가스·인덕션 열원을 반영해 조리 시간과 완성 예상 시간을 계산하고 알림음으로 알려 드려요.">
+<link rel="canonical" href="https://today-food-pick.github.io/timer.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="라면·파스타·계란 조리 타이머 — 면 굵기·반숙 시간">
+<meta property="og:description" content="프리셋·익힘 정도·열원만 고르면 조리 시간·완성 예상과 카운트다운 알림음.">
+<meta property="og:url" content="https://today-food-pick.github.io/timer.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-timer.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="라면·파스타·계란 조리 타이머 — 면 굵기·반숙 시간과 알림음">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="라면·파스타·계란 조리 타이머 — 면 굵기·반숙 시간">
+<meta name="twitter:description" content="프리셋·익힘 정도·열원만 고르면 조리 시간·완성 예상과 카운트다운 알림음.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-timer.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=55">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/timer.html#app",
+      "name": "라면·파스타·계란 조리 타이머",
+      "url": "https://today-food-pick.github.io/timer.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "라면 5종(컵라면 3분, 봉지라면 4분·4분 30초·5분, 짜장·비빔면 5분 30초), 파스타 면 굵기 4종(스파게티니 1.6mm 7분·스파게티 1.8mm 9분·링귀네 2.0mm 10분·펜네·푸실리 11분), 계란 5종(노른자 흐르는 반숙 6분·반숙 6분 30초·중간 익힘 8분·완숙 9분 30초·단단한 완숙 12분) 프리셋에 익힘 정도(라면 쫄깃 -30초·기본 0초·푹 +60초, 파스타 알덴테 0초·보통 +60초·부드럽게 +120초)와 열원(가스 물 끓이기 약 5분·인덕션 약 3분)을 반영해 조리 시간과 완성 예상 시간을 계산하고, 시작·일시정지·초기화 카운트다운과 진행 바, 0초에 Web Audio 알림음 3번·진동·토스트로 알려 주는 요리 타이머입니다. ‘🔔 알림음 미리 듣기’와 카톡·클립보드 복사를 지원합니다.",
+      "featureList": [
+        "라면 5종(컵라면 3:00·봉지라면 4:00·4:30·5:00·짜장·비빔면 5:30) · 파스타 면 굵기 4종(1.6mm 7:00·1.8mm 9:00·2.0mm 10:00·펜네·푸실리 11:00) · 계란 5종(반숙 6:00·6:30·8:00·완숙 9:30·12:00)",
+        "익힘 정도 보정(라면 쫄깃 -30초·기본 0초·푹 +60초 / 파스타 알덴테 0초·보통 +60초·부드럽게 +120초)",
+        "열원별 물 끓이기 기준(가스 물 1L 약 5:00·인덕션 약 3:00)을 더한 완성 예상 시간",
+        "▶ 시작 · ⏸ 일시정지 · ↺ 초기화 카운트다운과 진행 바, 0초에 Web Audio 알림음 3번(880Hz·660Hz)·진동·토스트",
+        "‘🔔 알림음 미리 듣기’ · ‘📋 카톡·클립보드 복사’ 문구",
+        "그룹별 쿠팡 추천(라면·파스타·계란, subId=foodpick_timer_ramen·foodpick_timer_pasta·foodpick_timer_egg)"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/timer.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "라면·파스타·계란 조리 타이머",
+          "item": "https://today-food-pick.github.io/timer.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/timer.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "라면·파스타·계란 조리 시간은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "프리셋(라면 5종·파스타 면 굵기 4종·계란 5종)으로 기본 조리 시간을 정하고, 라면·파스타는 익힘 정도 보정을 더합니다(라면 쫄깃 -30초·기본 0초·푹 +60초, 파스타 알덴테 0초·보통 +60초·부드럽게 +120초). 여기에 열원별 물 끓이기 시간(가스 약 5:00·인덕션 약 3:00, 물 1L 기준)을 더해 완성 예상 시간을 보여 줍니다. 기본값인 봉지라면 4분 30초·기본·가스는 조리 4:30, 완성까지 약 9:30이고 인덕션은 약 7:30입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "컵라면 3분은 왜 가스 완성이 8:00으로 나오나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "타이머의 조리 시간은 면을 넣은 뒤 끓는 물 기준 3:00이고, 완성 예상은 물 1L를 끓이는 시간(가스 5:00)을 더한 8:00(인덕션 6:00)입니다. 컵라면은 끓는 물을 부어 뚜껑을 덮는 방식이라 실제로는 물이 끓어 붓는 순간 조리 3:00만 재면 됩니다. ‘▶ 시작’은 물이 끓어 면·계란을 넣는 순간 누르세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "익힘 정도와 열원을 바꾸면 시간이 얼마나 달라지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "라면은 쫄깃 -30초·기본 0초·푹 +60초, 파스타는 알덴테 0초·보통 +60초·부드럽게 +120초를 더합니다. 봉지라면 4분 30초 기준으로 쫄깃 4:00·기본 4:30·푹 5:30이 되고, 스파게티 1.8mm 기준으로 알덴테 9:00·보통 10:00·부드럽게 11:00입니다. 열원은 물 끓이기 시간이 가스 약 5:00·인덕션 약 3:00이라 완성 예상 시간이 2분 차이 나요. 계란은 프리셋(반숙 6:30·완숙 9:30 등) 자체가 익힘이라 익힘 칩이 없습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "타이머가 끝나면 어떻게 알려 주나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "0초가 되면 Web Audio 알림음(880Hz·660Hz 교대)이 3번 울리고, 진동(200·120·200ms)과 ‘🔔 시간이 다 됐어요! ○○ 완료’ 토스트, 화면 문구 ‘🔔 시간이 다 됐어요! 건지고 찬물에 헹구거나 그릇에 담으세요.’가 함께 나옵니다. 시작·일시정지·계속·초기화 버튼과 진행 바가 있고, ‘🔔 알림음 미리 듣기’로 소리를 먼저 확인할 수 있어요. 브라우저가 소리를 막으면 화면과 진동으로만 알려 드립니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "복사하면 어떤 문구가 나오고 설정은 저장되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘📋 카톡·클립보드 복사’ 문구는 ‘⏱️ 푸드픽 조리 타이머’로 시작해 ‘• 라면 · 봉지라면 4분 30초 · 기본’, ‘• 조리 시간 4:30’, ‘• 완성 예상: 물 끓이기 가스 약 5:00 + 조리 4:30 = 약 9:30’, ‘• 물이 끓어 면·계란을 넣는 순간 ‘시작’을 누르세요.’와 푸드픽 주소가 담깁니다. 타이머 설정은 서버로 보내지 않고 저장하지도 않아 새로고침하면 기본값(라면 · 봉지라면 4분 30초 · 기본 · 가스)으로 돌아갑니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "조리 시간은 얼마나 정확한가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "면·계란을 넣은 뒤 끓는 물 기준의 대략값입니다. 면 굵기·양·냄비 크기·화력, 계란 크기·냉장 여부에 따라 달라지므로 30초~1분 앞당겨 한 번 건져 확인해 보세요. 물 끓이기 시간(가스 약 5분·인덕션 약 3분)은 물 1L 기준 어림값이라 물의 양에 비례해 달라집니다. 표의 조리 시간은 라면 5종·파스타 4종·계란 5종 프리셋 기본값이고, 조리 시간은 최소 5초로 맞춰집니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="timer">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘라면·파스타·계란 조리 타이머’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="unitconv.html">계량 변환</a>
+      <a href="timer.html" aria-current="page">조리 타이머</a>
+      <a href="foodguide.html">대체·보관</a>
+      <a href="expiry.html">소비기한</a>
+      <a href="weekplan.html">7일 식단</a>
+      <a href="mealprep.html">밀프렙</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 🎄 XMAS-SEASON-START — 크리스마스·연말 시즌 리본 (2026-12-26까지 한정, 12/27 원복 시 이 블록 삭제) -->
+<div class="xmas-season xmas-bar" id="xmas-season" role="note" aria-label="크리스마스·연말 시즌 에디션 안내">
+  <span class="xmas-season__snow xmas-season__snow--a" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--b" aria-hidden="true">✦</span>
+  <span class="xmas-season__snow xmas-season__snow--c" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--d" aria-hidden="true">✦</span>
+  <div class="container xmas-season__inner">
+    <p class="xmas-season__badge">
+      <span class="xmas-season__tree" aria-hidden="true">🎄</span>
+      크리스마스·연말 시즌 에디션
+      <span class="xmas-season__sub">· 연말 모임/홈파티 메뉴부터 룰렛까지!</span>
+    </p>
+  </div>
+</div>
+<!-- XMAS-SEASON-END -->
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>라면·파스타·계란 조리 타이머</li>
+      </ol>
+      <h1>라면·파스타·계란 조리 타이머</h1>
+      <p>면 굵기·익힘 정도·열원만 고르면 조리 시간을 재고 알림음으로 알려 드려요.</p>
+    </div>
+
+    <!-- ===================== 라면·파스타·계란 조리 타이머 — index.html의 timer 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title">
+      <h2 class="sr-only" id="app-title">라면·파스타·계란 조리 타이머</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
+<div class="timer-pane" id="timer-pane">
+        <p class="brand-pane__lead">라면·파스타(면 굵기)·계란(반숙/완숙)과 <strong>가스·인덕션</strong>을 고르면 조리 시간을 알려 주고, <strong>알림음</strong>으로 끝나는 순간을 알려 드려요.</p>
+
+        <section class="tm-setup" aria-labelledby="tm-setup-title">
+          <h3 class="tm-setup__title" id="tm-setup-title">무엇을 끓이나요?</h3>
+          <div class="tm-groups" id="tm-groups" role="group" aria-label="라면·파스타·계란"><!-- 그룹 칩은 app.js가 그립니다 --></div>
+          <div class="tm-opt">
+            <span class="tm-opt__label" id="tm-preset-label">시간 고르기</span>
+            <div class="tm-chips" id="tm-presets" role="group" aria-labelledby="tm-preset-label"><!-- 프리셋 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="tm-opt" id="tm-doneness-wrap">
+            <span class="tm-opt__label" id="tm-doneness-label">익힘 정도</span>
+            <div class="tm-chips" id="tm-doneness" role="group" aria-labelledby="tm-doneness-label"><!-- 익힘 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="tm-opt">
+            <span class="tm-opt__label" id="tm-heat-label">열원</span>
+            <div class="tm-chips" id="tm-heat" role="group" aria-labelledby="tm-heat-label"><!-- 열원 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="tm-hint" id="tm-hint"></p>
+        </section>
+
+        <section class="tm-clock-wrap" aria-labelledby="tm-clock-title">
+          <h3 class="tm-setup__title" id="tm-clock-title">타이머</h3>
+          <div class="tm-clock" id="tm-clock" role="status" aria-live="polite">
+            <p class="tm-clock__name" id="tm-clock-name"></p>
+            <p class="tm-clock__time" id="tm-clock-time">4:30</p>
+            <div class="tm-bar" id="tm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="타이머 진행률"><span class="tm-bar__fill" id="tm-bar-fill"></span></div>
+            <p class="tm-clock__meta" id="tm-clock-meta"></p>
+          </div>
+          <div class="tm-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="tm-start" data-act="tm-start">▶ 시작</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="tm-pause" data-act="tm-pause">⏸ 일시정지</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="tm-reset" data-act="tm-reset">↺ 초기화</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="tm-beep" data-act="tm-beep">🔔 알림음 미리 듣기</button>
+          </div>
+        </section>
+        <pre class="tm-preview" id="tm-preview" aria-label="복사할 문구" hidden></pre>
+        <div class="tm-actions tm-actions--copy">
+          <button type="button" class="btn btn--primary btn--sm" id="tm-copy" data-act="tm-copy">📋 카톡·클립보드 복사</button>
+        </div>
+        <div class="creco" id="creco-timer" data-creco="timer" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="tm-foot">조리 시간은 면·계란을 넣은 뒤 끓는 물 기준의 대략값이에요. 면 굵기·양·냄비·화력, 계란 크기·냉장 여부에 따라 달라지니 한 번씩 확인해 보세요. 물 끓이기 시간은 물 1L 기준으로 가스 약 5분·인덕션 약 3분을 참고값으로만 보여 줘요. 타이머가 끝나면 브라우저가 소리를 허용한 경우에만 알림음이 울리고, 소리가 막히면 화면과 진동으로 알려 드려요.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 라면·파스타·계란 타이머, 이렇게 씁니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">라면·파스타·계란 타이머, 이렇게 씁니다</h2>
+        <p>
+          맨 위에서 <strong>라면·파스타·계란</strong> 중 무엇을 끓이는지 고르고, 시간 고르기 칩에서 프리셋을 눌러요.
+          라면·파스타는 <strong>익힘 정도</strong>를, 모든 그룹은 <strong>열원</strong>(가스·인덕션)을 고를 수 있어요.
+          고르는 즉시 조리 시간과 완성 예상 시간이 바뀌어요.
+        </p>
+        <p>
+          기본값은 라면 · 봉지라면 4분 30초 · 기본 · 가스예요. 조리 시간 4:30에 물 끓이기 가스 약 5:00(물 1L가 끓기까지 약 5분)을 더해
+          완성까지 약 9:30으로 보여 줘요. 인덕션으로 바꾸면 물 끓이기 약 3:00이라 완성까지 약 7:30이에요.
+        </p>
+        <p>
+          물이 끓어 면·계란을 넣는 순간 <strong>▶ 시작</strong>을 누르면 4:30부터 카운트다운이 시작돼요. 진행 바가 차오르고,
+          0초가 되면 알림음·진동·토스트로 알려 드려요. 잠깐 멈추려면 ⏸ 일시정지, 처음부터 다시 재려면 ↺ 초기화를 누르세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 라면·파스타·계란 프리셋 14종 ===================== -->
+    <section class="section" id="presets" aria-labelledby="presets-title">
+      <div class="card prose">
+        <h2 id="presets-title">라면·파스타·계란 프리셋 14종</h2>
+        <p>
+          <strong>🍜 라면 5종</strong>: 컵라면 3:00(끓는 물 붓고 3분), 봉지라면 4분 4:00(쫄깃하게), 봉지라면 4분 30초 4:30(기본), 봉지라면 5분 5:00(푹 익게),
+          짜장·비빔면 5:30이에요.
+        </p>
+        <p>
+          <strong>🍝 파스타 4종</strong>은 면 굵기별 알덴테 기준이에요. 스파게티니 1.6mm 7:00, 스파게티 1.8mm 9:00, 링귀네 2.0mm 10:00, 펜네·푸실리 11:00이에요.
+          같은 알덴테라도 면이 굵을수록 시간이 길어져요.
+        </p>
+        <p>
+          <strong>🥚 계란 5종</strong>은 노른자 흐르는 반숙 6:00, 반숙 6:30, 중간 익힘 8:00, 완숙 9:30, 단단한 완숙 12:00이에요.
+          계란은 프리셋 자체가 익힘이라 익힘 정도 칩이 따로 나오지 않아요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 익힘 정도와 가스·인덕션 열원 ===================== -->
+    <section class="section" id="doneness" aria-labelledby="doneness-title">
+      <div class="card prose">
+        <h2 id="doneness-title">익힘 정도와 가스·인덕션 열원</h2>
+        <p>
+          <strong>라면</strong> 익힘 정도는 쫄깃 -30초, 기본 0초, 푹 +60초예요. 봉지라면 4분 30초 기준으로 쫄깃 4:00, 기본 4:30, 푹 5:30이 돼요.
+          <strong>파스타</strong>는 알덴테 0초, 보통 +60초, 부드럽게 +120초이고, 스파게티 1.8mm 기준으로 알덴테 9:00, 보통 10:00, 부드럽게 11:00이에요.
+        </p>
+        <p>
+          <strong>열원</strong>은 물 1L를 끓이는 시간으로 가스 약 5:00, 인덕션 약 3:00이에요. 조리 시간은 면·계란을 넣은 뒤 끓는 물 기준이라
+          완성 예상 시간 = 물 끓이기 + 조리 시간이에요. 스파게티 1.8mm 알덴테는 가스 약 14:00, 인덕션 약 12:00이고,
+          반숙은 가스 약 11:30, 인덕션 약 9:30이에요.
+        </p>
+        <p>
+          물의 양이 1L보다 많으면 끓이기 시간이 더 걸려요. 끓기 시작한 뒤에 ‘▶ 시작’을 누르면 끓이기 시간과 상관없이 조리 시간만 정확히 잴 수 있어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 카운트다운·알림음·복사·쿠팡 추천 ===================== -->
+    <section class="section" id="alarm" aria-labelledby="alarm-title">
+      <div class="card prose">
+        <h2 id="alarm-title">카운트다운·알림음·복사·쿠팡 추천</h2>
+        <p>
+          0초가 되면 Web Audio 알림음(880Hz·660Hz 교대)이 3번 울리고, 진동(200·120·200ms)과 함께
+          ‘🔔 시간이 다 됐어요! 봉지라면 4분 30초 완료’ 토스트와 ‘🔔 시간이 다 됐어요! 건지고 찬물에 헹구거나 그릇에 담으세요.’ 문구가 나와요.
+          ‘🔔 알림음 미리 듣기’로 소리를 먼저 확인할 수 있어요. 브라우저가 소리를 막으면 화면과 진동으로만 알려 드려요.
+        </p>
+        <p>
+          ‘📋 카톡·클립보드 복사’를 누르면 ‘⏱️ 푸드픽 조리 타이머’로 시작해 ‘• 라면 · 봉지라면 4분 30초 · 기본’, ‘• 조리 시간 4:30’,
+          ‘• 완성 예상: 물 끓이기 가스 약 5:00 + 조리 4:30 = 약 9:30’, ‘• 물이 끓어 면·계란을 넣는 순간 ‘시작’을 누르세요.’와 푸드픽 주소가 담긴 문구가 복사돼요.
+        </p>
+        <p>
+          타이머 설정은 서버로 보내지 않고 저장하지도 않아요. 새로고침하면 기본값(라면 · 봉지라면 4분 30초 · 기본 · 가스)으로 돌아가요.
+          결과 아래 쿠팡 추천 상자는 라면·파스타·계란 그룹에 맞춰 바뀌고(라면: 라면·계란·주방 타이머, 파스타: 파스타 면·올리브유·파스타 소스, 계란: 계란·반숙 계란·주방 타이머),
+          아래 쿠팡 배너는 <strong>foodpick_timer</strong>로 구분돼요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 라면·파스타·계란 프리셋 14종 조리 시간과 완성 예상 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">라면·파스타·계란 프리셋 14종 조리 시간과 완성 예상</h2>
+        <p>
+          화면의 프리셋 14종을 기본 익힘(라면 기본·파스타 알덴테·계란은 프리셋 자체가 익힘)으로 계산한 조리 시간과,
+          열원별 물 끓이기 시간(가스 5:00·인덕션 3:00, 물 1L 기준)을 더한 완성 예상 시간이에요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">라면·파스타·계란 프리셋 14종의 조리 시간과 가스·인덕션 완성 예상 시간</caption>
+            <thead>
+              <tr><th scope="col">분류</th><th scope="col">프리셋</th><th scope="col">설명</th><th scope="col">조리 시간</th><th scope="col">가스 완성</th><th scope="col">인덕션 완성</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🍜 라면</th><td>컵라면</td><td>끓는 물 붓고 3분</td><td>3:00</td><td>8:00</td><td>6:00</td></tr>
+              <tr><th scope="row">🍜 라면</th><td>봉지라면 4분</td><td>쫄깃하게</td><td>4:00</td><td>9:00</td><td>7:00</td></tr>
+              <tr><th scope="row">🍜 라면</th><td>봉지라면 4분 30초</td><td>기본</td><td>4:30</td><td>9:30</td><td>7:30</td></tr>
+              <tr><th scope="row">🍜 라면</th><td>봉지라면 5분</td><td>푹 익게</td><td>5:00</td><td>10:00</td><td>8:00</td></tr>
+              <tr><th scope="row">🍜 라면</th><td>짜장·비빔면</td><td>5분 30초</td><td>5:30</td><td>10:30</td><td>8:30</td></tr>
+              <tr><th scope="row">🍝 파스타</th><td>스파게티니 1.6mm</td><td>알덴테 7분</td><td>7:00</td><td>12:00</td><td>10:00</td></tr>
+              <tr><th scope="row">🍝 파스타</th><td>스파게티 1.8mm</td><td>알덴테 9분</td><td>9:00</td><td>14:00</td><td>12:00</td></tr>
+              <tr><th scope="row">🍝 파스타</th><td>링귀네 2.0mm</td><td>알덴테 10분</td><td>10:00</td><td>15:00</td><td>13:00</td></tr>
+              <tr><th scope="row">🍝 파스타</th><td>펜네·푸실리</td><td>알덴테 11분</td><td>11:00</td><td>16:00</td><td>14:00</td></tr>
+              <tr><th scope="row">🥚 계란</th><td>노른자 흐르는 반숙</td><td>6분</td><td>6:00</td><td>11:00</td><td>9:00</td></tr>
+              <tr><th scope="row">🥚 계란</th><td>반숙</td><td>6분 30초</td><td>6:30</td><td>11:30</td><td>9:30</td></tr>
+              <tr><th scope="row">🥚 계란</th><td>중간 익힘</td><td>8분</td><td>8:00</td><td>13:00</td><td>11:00</td></tr>
+              <tr><th scope="row">🥚 계란</th><td>완숙</td><td>9분 30초</td><td>9:30</td><td>14:30</td><td>12:30</td></tr>
+              <tr><th scope="row">🥚 계란</th><td>단단한 완숙</td><td>12분</td><td>12:00</td><td>17:00</td><td>15:00</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">익힘 정도별 조리 시간 보정 — 라면 봉지라면 4분 30초·파스타 스파게티 1.8mm 기준</caption>
+            <thead>
+              <tr><th scope="col">분류</th><th scope="col">익힘 정도</th><th scope="col">보정</th><th scope="col">적용 후 조리 시간</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🍜 라면</th><td>쫄깃</td><td>−30초</td><td>4:00</td></tr>
+              <tr><th scope="row">🍜 라면</th><td>기본</td><td>0초</td><td>4:30</td></tr>
+              <tr><th scope="row">🍜 라면</th><td>푹</td><td>+60초</td><td>5:30</td></tr>
+              <tr><th scope="row">🍝 파스타</th><td>알덴테</td><td>0초</td><td>9:00</td></tr>
+              <tr><th scope="row">🍝 파스타</th><td>보통</td><td>+60초</td><td>10:00</td></tr>
+              <tr><th scope="row">🍝 파스타</th><td>부드럽게</td><td>+120초</td><td>11:00</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">열원별 물 끓이기(물 1L)와 봉지라면 4분 30초·스파게티 1.8mm 알덴테·반숙의 완성 예상 시간</caption>
+            <thead>
+              <tr><th scope="col">열원</th><th scope="col">물 끓이기</th><th scope="col">설명</th><th scope="col">봉지라면 4분 30초</th><th scope="col">스파게티 1.8mm 알덴테</th><th scope="col">반숙</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🔥 가스</th><td>5:00</td><td>물 1L가 끓기까지 약 5분</td><td>9:30</td><td>14:00</td><td>11:30</td></tr>
+              <tr><th scope="row">⚡ 인덕션</th><td>3:00</td><td>같은 양이 끓기까지 약 3분</td><td>7:30</td><td>12:00</td><td>9:30</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          기본 화면(라면 · 봉지라면 4분 30초 · 기본 · 가스)은 조리 4:30, 물 끓이기 가스 약 5:00, 완성까지 약 9:30이에요.
+          같은 프리셋을 인덕션으로 바꾸면 완성까지 약 7:30으로 2분 빨라져요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>라면·파스타·계란 조리 시간은 어떻게 계산하나요?</summary>
+          <p class="faq-a">프리셋(라면 5종·파스타 면 굵기 4종·계란 5종)으로 기본 조리 시간을 정하고, 라면·파스타는 익힘 정도 보정을 더합니다(라면 쫄깃 -30초·기본 0초·푹 +60초, 파스타 알덴테 0초·보통 +60초·부드럽게 +120초). 여기에 열원별 물 끓이기 시간(가스 약 5:00·인덕션 약 3:00, 물 1L 기준)을 더해 완성 예상 시간을 보여 줍니다. 기본값인 봉지라면 4분 30초·기본·가스는 조리 4:30, 완성까지 약 9:30이고 인덕션은 약 7:30입니다.</p>
+        </details>
+        <details>
+          <summary>컵라면 3분은 왜 가스 완성이 8:00으로 나오나요?</summary>
+          <p class="faq-a">타이머의 조리 시간은 면을 넣은 뒤 끓는 물 기준 3:00이고, 완성 예상은 물 1L를 끓이는 시간(가스 5:00)을 더한 8:00(인덕션 6:00)입니다. 컵라면은 끓는 물을 부어 뚜껑을 덮는 방식이라 실제로는 물이 끓어 붓는 순간 조리 3:00만 재면 됩니다. ‘▶ 시작’은 물이 끓어 면·계란을 넣는 순간 누르세요.</p>
+        </details>
+        <details>
+          <summary>익힘 정도와 열원을 바꾸면 시간이 얼마나 달라지나요?</summary>
+          <p class="faq-a">라면은 쫄깃 -30초·기본 0초·푹 +60초, 파스타는 알덴테 0초·보통 +60초·부드럽게 +120초를 더합니다. 봉지라면 4분 30초 기준으로 쫄깃 4:00·기본 4:30·푹 5:30이 되고, 스파게티 1.8mm 기준으로 알덴테 9:00·보통 10:00·부드럽게 11:00입니다. 열원은 물 끓이기 시간이 가스 약 5:00·인덕션 약 3:00이라 완성 예상 시간이 2분 차이 나요. 계란은 프리셋(반숙 6:30·완숙 9:30 등) 자체가 익힘이라 익힘 칩이 없습니다.</p>
+        </details>
+        <details>
+          <summary>타이머가 끝나면 어떻게 알려 주나요?</summary>
+          <p class="faq-a">0초가 되면 Web Audio 알림음(880Hz·660Hz 교대)이 3번 울리고, 진동(200·120·200ms)과 ‘🔔 시간이 다 됐어요! ○○ 완료’ 토스트, 화면 문구 ‘🔔 시간이 다 됐어요! 건지고 찬물에 헹구거나 그릇에 담으세요.’가 함께 나옵니다. 시작·일시정지·계속·초기화 버튼과 진행 바가 있고, ‘🔔 알림음 미리 듣기’로 소리를 먼저 확인할 수 있어요. 브라우저가 소리를 막으면 화면과 진동으로만 알려 드립니다.</p>
+        </details>
+        <details>
+          <summary>복사하면 어떤 문구가 나오고 설정은 저장되나요?</summary>
+          <p class="faq-a">‘📋 카톡·클립보드 복사’ 문구는 ‘⏱️ 푸드픽 조리 타이머’로 시작해 ‘• 라면 · 봉지라면 4분 30초 · 기본’, ‘• 조리 시간 4:30’, ‘• 완성 예상: 물 끓이기 가스 약 5:00 + 조리 4:30 = 약 9:30’, ‘• 물이 끓어 면·계란을 넣는 순간 ‘시작’을 누르세요.’와 푸드픽 주소가 담깁니다. 타이머 설정은 서버로 보내지 않고 저장하지도 않아 새로고침하면 기본값(라면 · 봉지라면 4분 30초 · 기본 · 가스)으로 돌아갑니다.</p>
+        </details>
+        <details>
+          <summary>조리 시간은 얼마나 정확한가요?</summary>
+          <p class="faq-a">면·계란을 넣은 뒤 끓는 물 기준의 대략값입니다. 면 굵기·양·냄비 크기·화력, 계란 크기·냉장 여부에 따라 달라지므로 30초~1분 앞당겨 한 번 건져 확인해 보세요. 물 끓이기 시간(가스 약 5분·인덕션 약 3분)은 물 1L 기준 어림값이라 물의 양에 비례해 달라집니다. 표의 조리 시간은 라면 5종·파스타 4종·계란 5종 프리셋 기본값이고, 조리 시간은 최소 5초로 맞춰집니다.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 36가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="unitconv.html">요리 계량 단위 변환기</a></h3>
+          <p>큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz를 재료 14종 밀도로 서로 바꾸고 기준 인분→만들 인분만큼 자동으로 배수합니다.</p>
+          <p class="pick__menu">단위 10종 · 재료 14종 · 인분 배수</p>
+        </article>
+        <article class="pick">
+          <h3><a href="leftover.html">냉장고 파먹기 — 남은 재료 레시피</a></h3>
+          <p>냉장고 재료 27종을 체크하면 71가지 레시피를 매칭률 순으로 보여 주고, 부족한 재료와 3줄 조리법을 알려 줍니다.</p>
+          <p class="pick__menu">재료 27종 · 레시피 71종 · 8~25분</p>
+        </article>
+        <article class="pick">
+          <h3><a href="night.html">야식·해장 메뉴 추천</a></h3>
+          <p>야식(부담 없는·든든한)과 해장(얼큰·담백·죽) 상황, 배달·편의점·집밥, 예산으로 61종 중 하나를 뽑습니다.</p>
+          <p class="pick__menu">상황 5종 · 장소 3종 · 메뉴 61종</p>
+        </article>
+        <article class="pick">
+          <h3><a href="cvs.html">편의점 꿀조합·1만 원 한 끼 조합기</a></h3>
+          <p>브랜드·목적·예산으로 60가지 조합 중 하나를 뽑아 구성·총액·칼로리·단백질·남는 돈까지 보여 줍니다.</p>
+          <p class="pick__menu">5천 원 이하 · 단백질 25g · 1만 원 조합</p>
+        </article>
+        <article class="pick">
+          <h3><a href="mealprep.html">3·5일 치 밀프렙 단가·장보기 계산기</a></h3>
+          <p>5가지 테마 25개 식단의 1끼당 단가와 장보기 재료비, 외식 대비 절약액, 보관·냉동 팁을 계산합니다.</p>
+          <p class="pick__menu">1끼 2,400~4,300원 · 5일 식단</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 36가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 36가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_timer&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="unitconv.html">요리 계량 단위 변환기</a>
+      <a href="timer.html">라면·파스타·계란 타이머</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=24" defer></script>
+<script src="assets/data-manifest.js?v=3" defer></script>
+<script src="assets/picker-core.js?v=46" defer></script>
+<script src="assets/app.js?v=54" defer></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>
