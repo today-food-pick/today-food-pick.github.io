@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=53">
+<link rel="stylesheet" href="assets/style.css?v=54">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -198,6 +198,9 @@
     <!-- ===================== 혈당·나트륨 스파이크 체크 — index.html의 spike 모드 패널과 같은 UI ===================== -->
     <section class="app" id="app" aria-labelledby="app-title">
       <h2 class="sr-only" id="app-title">혈당·나트륨 스파이크 체크</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
 <div class="spike-pane" id="spike-pane">
         <p class="brand-pane__lead">먹었거나 먹을 예정인 메뉴 하나를 고르면 <strong>탄수화물·당류·나트륨</strong> 기준 스파이크 위험도를 초록·노랑·빨강으로 보여 주고, 같은 분위기의 <strong>저당·저염 대체 메뉴</strong>와 식사 순서·팁을 알려 드려요.</p>
 
@@ -511,9 +514,9 @@
 
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/nutrition-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=1" defer></script>
-<script src="assets/picker-core.js?v=44" defer></script>
-<script src="assets/app.js?v=52" defer></script>
+<script src="assets/data-manifest.js?v=2" defer></script>
+<script src="assets/picker-core.js?v=45" defer></script>
+<script src="assets/app.js?v=53" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

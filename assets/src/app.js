@@ -101,6 +101,10 @@
   var LS_SEASONAL = "menuPicker.seasonal.v1";
   var LS_SPLIT = "menuPicker.splitbill.v1";
   var LS_FOODGUIDE = "menuPicker.foodguide.v1";
+  var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 6 */
+  var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 8 */
+  var RECENT_TOOLS_MAX = 6;
+  var FAV_TOOLS_MAX = 8;
   var SS_LF_HANDOFF = "menuPicker.lfHandoff.v1";
   var MAX_HISTORY = 12;
   var MAX_FAVORITES = 60;
@@ -174,6 +178,8 @@
     settleResult: null,
     settleText: "",
     appMode: "menu",       /* menu | brand | fridge | diet | weekly | nutrition */
+    recentTools: [],       /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 6 */
+    favTools: [],          /* 즐겨찾기한 도구(모드) id — 최대 8 */
     modeLoadPending: "",    /* 지연 데이터를 불러오는 중인 모드 */
     weekly: { days: 5, meal: "lunch", budget: "normal", style: "balanced" },
     weeklyPlan: null,
@@ -407,6 +413,116 @@
 
   function saveFavorites() {
     lsSet(LS_FAVORITES, JSON.stringify(state.favorites));
+  }
+
+  /* ---------- 최근 쓴 도구 · 즐겨찾기(도구) ----------
+     로그인 없이 이 브라우저(localStorage)에만 저장합니다. 도구 = 화면 모드 id.
+     · 최근: 홈에서 모드를 바꿀 때, 메뉴 뽑기 결과가 나올 때, 전용 페이지를 열 때 기록(최대 6).
+     · 즐겨찾기: 모드 탭 줄(홈)·전용 페이지 맨 위의 ☆ 버튼으로 켜고 끔(최대 8).
+     · 홈 히어로의 1줄 스트립은 기록이 있을 때만 그려서 첫 방문자는 높이 0입니다. */
+  function loadToolList(key, max) {
+    var raw = lsGet(key);
+    if (!raw) return [];
+    try {
+      var arr = JSON.parse(raw);
+      return Core.toolListClean(arr, max).filter(function (m) {
+        return Object.prototype.hasOwnProperty.call(APP_PANE_IDS, m);
+      });
+    } catch (e) { return []; }
+  }
+
+  function loadRecentTools() { return loadToolList(LS_RECENT_TOOLS, RECENT_TOOLS_MAX); }
+  function loadFavTools() { return loadToolList(LS_FAV_TOOLS, FAV_TOOLS_MAX); }
+
+  function saveRecentTools() { lsSet(LS_RECENT_TOOLS, JSON.stringify(state.recentTools)); }
+  function saveFavTools() { lsSet(LS_FAV_TOOLS, JSON.stringify(state.favTools)); }
+
+  function isFavTool(mode) {
+    return (state.favTools || []).indexOf(mode) > -1;
+  }
+
+  /* 도구 이름 — 홈 모드 탭 버튼(또는 빠른 칩)의 글자를 그대로 씁니다. */
+  function modeLabel(mode) {
+    var btn = $("app-switch-" + mode);
+    var t = btn && btn.textContent ? String(btn.textContent).replace(/\s+/g, " ").trim() : "";
+    if (!t) {
+      var qid = mode === "shopping" ? "quick-shop" : (mode === "saving" ? "quick-save" : "quick-" + mode);
+      var q = $(qid);
+      t = q && q.textContent ? String(q.textContent).replace(/\s+/g, " ").trim() : "";
+    }
+    return t || mode;
+  }
+
+  function recordToolUse(mode) {
+    if (!mode || !Object.prototype.hasOwnProperty.call(APP_PANE_IDS, mode)) return false;
+    var prev = state.recentTools || [];
+    var next = Core.recentToolPush(prev, mode, RECENT_TOOLS_MAX);
+    if (next.join("|") === prev.join("|")) return false;
+    state.recentTools = next;
+    saveRecentTools();
+    renderRecentBar();
+    return true;
+  }
+
+  function toggleToolFav(mode) {
+    var m = validAppMode(mode || state.appMode);
+    var res = Core.toggleFavTool(state.favTools || [], m, FAV_TOOLS_MAX);
+    state.favTools = res.list;
+    saveFavTools();
+    syncToolStar();
+    renderRecentBar();
+    toast(res.on ? "★ 즐겨찾기에 담았어요. 홈 맨 위에서 바로 열 수 있어요" : "즐겨찾기에서 뺐어요");
+    return res.on;
+  }
+
+  /* 현재 모드의 ☆(즐겨찾기) 버튼 상태 — 홈 모드 탭 줄·전용 페이지 맨 위 공통 */
+  function syncToolStar() {
+    var btn = $("tool-star");
+    if (!btn) return;
+    var on = isFavTool(state.appMode);
+    var icon = $("tool-star-icon");
+    if (icon) icon.textContent = on ? "★" : "☆";
+    toggleClass(btn, "is-on", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", on ? "이 도구를 즐겨찾기에서 빼기" : "이 도구를 즐겨찾기에 추가");
+    btn.setAttribute("title", on ? "즐겨찾기에서 빼기" : "자주 쓰는 도구로 즐겨찾기에 추가");
+  }
+
+  function recentToolChipMarkup(mode) {
+    return '<button type="button" class="recent-chip" data-act="quick-mode" data-app="' + esc(mode) + '">' +
+      esc(modeLabel(mode)) + "</button>";
+  }
+
+  /* 홈 히어로의 1줄 스트립 — 기록이 하나도 없으면 통째로 숨겨 높이 0을 유지합니다.
+     ★ 즐겨찾기 묶음을 앞에 두고(모바일에서 스크롤 없이 바로 보이게) 이어서 최근 묶음.
+     즐겨찾기한 도구는 '즐겨찾기' 묶음에만 한 번 보입니다(중복 없음). */
+  function renderRecentBar() {
+    var bar = $("recent-bar");
+    var row = $("recent-bar-row");
+    var favs = (state.favTools || []).slice();
+    var recents = (state.recentTools || []).filter(function (m) { return favs.indexOf(m) === -1; });
+    var has = !!(favs.length || recents.length);
+    /* 스트립이 보일 때만 body에 표시 — 모바일에서 히어로 여백을 그만큼 줄여 뽑기 버튼을 첫 화면에 유지합니다. */
+    if (typeof document !== "undefined" && document.body && document.body.classList) {
+      toggleClass(document.body, "has-recent-bar", has);
+    }
+    if (!bar || !row) return;
+    if (!has) {
+      html(row, "");
+      show(bar, false);
+      return;
+    }
+    var parts = [];
+    if (favs.length) {
+      parts.push('<span class="recent-bar__label recent-bar__label--fav"><span aria-hidden="true">★</span> 즐겨찾기</span>' +
+        favs.map(recentToolChipMarkup).join(""));
+    }
+    if (recents.length) {
+      if (parts.length) parts.push('<span class="recent-bar__sep" aria-hidden="true"></span>');
+      parts.push('<span class="recent-bar__label">최근</span>' + recents.map(recentToolChipMarkup).join(""));
+    }
+    html(row, parts.join(""));
+    show(bar, true);
   }
 
   function loadPrefs() {
@@ -853,6 +969,7 @@
     }
     toggleClass($("result-slot"), "is-shown", true);
     syncCoupangReco();
+    recordToolUse("menu");
     if (opts.scroll && $("result-slot") && $("result-slot").scrollIntoView) {
       try { $("result-slot").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { /* 무시 */ }
     }
@@ -951,6 +1068,7 @@
   function startCup() {
     var pool = currentPool();
     if (!pool.length) { toast("조건에 맞는 메뉴가 없어요. 필터를 풀어 주세요"); return; }
+    recordToolUse("menu");
     state.tournament = Core.createTournament(pool, Math.random);
     state.cupActive = true;
     clearResult();
@@ -8521,6 +8639,7 @@
     syncAppSwitchMore();
     renderDietFilterBar();
     syncCoupangReco();
+    syncToolStar();
   }
 
   /* ---------- 모드 탭: 핵심 3탭 + '전체 모드' 펼치기 ----------
@@ -8628,6 +8747,16 @@
     foodguide: function () { return true; }
   };
 
+  /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
+  function alcoholRecoVariant() {
+    var d = (state.al && state.al.drinks) || {};
+    var has = function (ids) { return ids.some(function (id) { return (d[id] || 0) > 0; }); };
+    if (has(["beer-glass", "beer-can", "beer-bottle"])) return "beer";
+    if (has(["soju-shot", "soju-bottle", "makgeolli-bowl", "makgeolli-bottle", "cheongha-glass"])) return "soju";
+    if (has(["wine-glass", "champagne-glass", "highball", "whisky-shot"])) return "wine";
+    return "";
+  }
+
   function coupangRecoContext(mode) {
     if (mode === "menu") return { category: state.lastResultCategory || state.categoryId };
     if (mode === "brand") {
@@ -8639,6 +8768,8 @@
     if (mode === "situation") return { situation: state.sit && state.sit.id };
     if (mode === "night") return { situation: state.ng && state.ng.situation };
     if (mode === "seasonal") return { situation: Core.seasonalSeasonOf(state.se.month) };
+    if (mode === "alcohol") return { situation: alcoholRecoVariant() };
+    if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
     return {};
   }
 
@@ -8747,6 +8878,7 @@
   function applyAppMode(next) {
     state.modeLoadPending = "";
     state.appMode = next;
+    recordToolUse(next);
     renderAppMode();
     if (state.appMode === "brand") {
       renderBrand();
@@ -9813,6 +9945,7 @@
     renderAlcohol();
     renderSplitbill();
     renderFoodguide();
+    renderRecentBar();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -9903,6 +10036,8 @@
     } else if (act === "quick-mode") {
       setAppMode(el.getAttribute("data-app"));
       revealAppSwitch();
+    } else if (act === "tool-fav-toggle") {
+      toggleToolFav(state.appMode);
     } else if (act === "quick-jump") {
       if (state.appMode !== "menu") setAppMode("menu");
       jumpToSection(el.getAttribute("data-target"));
@@ -10649,6 +10784,8 @@
     }
     state.history = loadHistory();
     state.favorites = loadFavorites();
+    state.recentTools = loadRecentTools();
+    state.favTools = loadFavTools();
     loadDiet();
     loadShopping();
     loadSavings();
@@ -10732,6 +10869,9 @@
     var deepItem = (voteActive || initialApp) ? null : applyQuery();
 
     renderAll();
+
+    /* 전용 페이지·?app= 딥링크로 들어오면 그 도구를 '최근 쓴 도구'로 기록합니다. */
+    if (initialApp && state.appMode === initialApp) recordToolUse(initialApp);
 
     if (backupActive) {
       toast("공유받은 " + (backupActive === "meals" ? "식사 기록" : "장보기 목록") + "이 있어요. ‘불러오기’를 누르면 지금 기록에 합쳐져요");
@@ -10843,6 +10983,14 @@
     openSavedItem: openSavedItem,
     loadFavorites: loadFavorites,
     MAX_FAVORITES: MAX_FAVORITES,
+    loadRecentTools: loadRecentTools,
+    loadFavTools: loadFavTools,
+    recordToolUse: recordToolUse,
+    toggleToolFav: toggleToolFav,
+    syncToolStar: syncToolStar,
+    renderRecentBar: renderRecentBar,
+    RECENT_TOOLS_MAX: RECENT_TOOLS_MAX,
+    FAV_TOOLS_MAX: FAV_TOOLS_MAX,
     drawWeek: drawWeek,
     redrawWeek: redrawWeek,
     copyWeek: copyWeek,

@@ -2017,6 +2017,51 @@
     });
   }
 
+  /* ---------- 최근 쓴 도구 · 즐겨찾기(도구) ----------
+     로그인 없이 브라우저 localStorage에만 저장하는 모드(도구) 목록의 순수 함수입니다.
+     도구는 화면 모드 id 문자열(menu·splitbill 등)이고, 최근 목록은 가장 최근 것이 앞이며
+     같은 도구를 다시 쓰면 맨 앞으로 옮겨 한 번만 남깁니다(최대 6개). */
+  var RECENT_TOOLS_MAX = 6;
+  var FAV_TOOLS_MAX = 8;
+
+  function toolListClean(list, max) {
+    var out = [], seen = {};
+    var arr = Array.isArray(list) ? list : [];
+    for (var i = 0; i < arr.length; i++) {
+      var m = (arr[i] && typeof arr[i] === "object") ? arr[i].id : arr[i];
+      m = m == null ? "" : String(m).replace(/^\s+|\s+$/g, "");
+      if (!m || seen[m]) continue;
+      seen[m] = 1;
+      out.push(m);
+      if (max && out.length >= max) break;
+    }
+    return out;
+  }
+
+  function recentToolPush(list, mode, max) {
+    var limit = max || RECENT_TOOLS_MAX;
+    var m = mode == null ? "" : String(mode);
+    var cleaned = toolListClean(list, 0).filter(function (x) { return x !== m; });
+    if (!m) return cleaned.slice(0, limit);
+    return [m].concat(cleaned).slice(0, limit);
+  }
+
+  function isFavTool(list, mode) {
+    if (!mode) return false;
+    return toolListClean(list, 0).indexOf(String(mode)) > -1;
+  }
+
+  function toggleFavTool(list, mode, max) {
+    var limit = max || FAV_TOOLS_MAX;
+    var m = mode == null ? "" : String(mode);
+    var cleaned = toolListClean(list, 0);
+    if (!m) return { list: cleaned.slice(0, limit), on: false };
+    if (cleaned.indexOf(m) > -1) {
+      return { list: cleaned.filter(function (x) { return x !== m; }), on: false };
+    }
+    return { list: [m].concat(cleaned).slice(0, limit), on: true };
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 ----------
      MENU_DATA(273종 실사 사진)와 분리된 BRAND_DATA를 읽습니다.
      groupId 를 "all" 로 주면 치킨·피자·편의점을 한 풀에서 뽑습니다. */
@@ -8320,13 +8365,29 @@
     },
     alcohol: { kicker: "술 깨는 시간", title: "음주 후 수분·해장 준비",
       lead: "다음 날을 위해 미리 챙겨 두기 좋은 것들.",
-      queries: ["숙취해소제", "이온음료", "즉석 해장국"] },
+      queries: ["숙취해소제", "이온음료", "즉석 해장국"],
+      variants: {
+        beer: { kicker: "맥주 마신 날", title: "맥주 안주·다음 날 해장",
+          lead: "맥주 한 잔 뒤 안주와 다음 날 해장까지 같이 챙겨 보세요.",
+          queries: ["맥주 안주", "마른안주", "숙취해소제"] },
+        soju: { kicker: "소주 마신 날", title: "소주 안주·다음 날 해장",
+          lead: "소주 자리 뒤 안주와 다음 날 해장까지 같이 챙겨 보세요.",
+          queries: ["소주 안주", "마른안주", "숙취해소제"] },
+        wine: { kicker: "와인·양주 마신 날", title: "와인·양주 안주·해장 준비",
+          lead: "와인·양주 뒤에 곱들일 안주와 다음 날 해장 준비.",
+          queries: ["치즈", "마른안주", "숙취해소제"] }
+      } },
     splitbill: { kicker: "회식·술자리 정산", title: "다음 술자리 안주·해장 준비",
       lead: "집에서 2차 할 때 같이 찾기 좋은 안주와 해장 준비.",
       queries: ["마른안주", "육포", "숙취해소제"] },
     foodguide: { kicker: "재료 대체·보관", title: "보관 용기·대체 조미료",
       lead: "남은 재료 보관과 집에 없는 재료 대신할 것들.",
-      queries: ["유리 밀폐용기", "지퍼백", "굴소스"] }
+      queries: ["유리 밀폐용기", "지퍼백", "굴소스"],
+      variants: {
+        storage: { kicker: "재료 보관·손질", title: "냉장·냉동 보관 준비",
+          lead: "재료를 오래 싱싱하게 보관할 때 같이 찾기 좋은 것들.",
+          queries: ["유리 밀폐용기", "지퍼백", "냉장고 정리 바구니"] }
+      } }
   };
 
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
@@ -8352,7 +8413,7 @@
     var node = COUPANG_RECO_SETS[m];
     var hasVariants = !!(node.variants && typeof node.variants === "object");
     var vkey = hasVariants ? coupangRecoContextKey(m, ctx) : "";
-    var set = (hasVariants && vkey) ? node.variants[vkey] : (hasVariants ? node.base : node);
+    var set = (hasVariants && vkey) ? node.variants[vkey] : (hasVariants ? (node.base || node) : node);
     var subId = ("foodpick_" + m + (vkey ? "_" + vkey : "")).replace(/[^a-zA-Z0-9_]/g, "_");
     var items = (set.queries || []).map(function (q) {
       return { label: q, query: q, url: coupangKeywordUrl(q) };
@@ -9141,6 +9202,12 @@
     toggleFavorite: toggleFavorite,
     removeFavorite: removeFavorite,
     favoriteItems: favoriteItems,
+    RECENT_TOOLS_MAX: RECENT_TOOLS_MAX,
+    FAV_TOOLS_MAX: FAV_TOOLS_MAX,
+    toolListClean: toolListClean,
+    recentToolPush: recentToolPush,
+    isFavTool: isFavTool,
+    toggleFavTool: toggleFavTool,
     optionValues: optionValues,
     filterOptionList: filterOptionList,
     optionCounts: optionCounts,

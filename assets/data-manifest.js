@@ -38,9 +38,9 @@ window.FOODPICK_DATA_MANIFEST = {
     "alcohol-data.js": 2,
     "split-data.js": 2,
     "foodguide-data.js": 2,
-    "picker-core.js": 44,
-    "app.js": 52,
-    "data-manifest.js": 1
+    "picker-core.js": 45,
+    "app.js": 53,
+    "data-manifest.js": 2
   },
   "globals": {
     "menu-data.js": "MENU_DATA",

@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=53">
+<link rel="stylesheet" href="assets/style.css?v=54">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -694,6 +694,11 @@
         </div>
       </nav>
 
+      <!-- 최근 쓴 도구 · 즐겨찾기 1줄 스트립 — 기록이 있을 때만 app.js가 채워 보여 줍니다(첫 방문 높이 0px) -->
+      <nav class="recent-bar" id="recent-bar" aria-label="최근 쓴 도구와 즐겨찾기" hidden>
+        <div class="recent-bar__row" id="recent-bar-row"></div>
+      </nav>
+
       <!-- 🎄 XMAS-SEASON-START: 산타 셰프·루돌프·선물상자 (12/27 삭제) -->
       <div class="hero__xmas-scene xmas-season" aria-hidden="true">
         <svg class="hero__xmas-rudolph" viewBox="0 0 120 112" focusable="false">
@@ -858,6 +863,7 @@
         <button type="button" class="app-switch-more" id="app-switch-more" data-act="app-more" aria-expanded="false" aria-controls="app-switch">
           <span id="app-switch-more-label">전체 모드 34개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
         </button>
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
       </div>
 
       <!-- 식단 제한·알레르기 필터 (메뉴 뽑기·주간 식단·상황별 추천·칼로리 사전에 공통 적용) -->
@@ -3241,9 +3247,9 @@
 <script src="assets/nutrition-data.js?v=3" defer></script>
 <script src="assets/shopping-data.js?v=2" defer></script>
 <script src="assets/course-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=1" defer></script>
-<script src="assets/picker-core.js?v=44" defer></script>
-<script src="assets/app.js?v=52" defer></script>
+<script src="assets/data-manifest.js?v=2" defer></script>
+<script src="assets/picker-core.js?v=45" defer></script>
+<script src="assets/app.js?v=53" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

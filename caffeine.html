@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=53">
+<link rel="stylesheet" href="assets/style.css?v=54">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -190,6 +190,9 @@
     <!-- ===================== 오늘 카페인·당류 권장량 체크 &amp; 대체 음료 추천 — index.html의 caffeine 모드 패널과 같은 UI ===================== -->
     <section class="app" id="app" aria-labelledby="app-title">
       <h2 class="sr-only" id="app-title">오늘 카페인·당류 권장량 체크 &amp; 대체 음료 추천</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
 <div class="caffeine-pane" id="caffeine-pane">
         <p class="brand-pane__lead">오늘 마신 커피·음료와 먹은 간식을 눌러 담으면 <strong>총 카페인(mg)·당류(g)</strong>와 하루 상한 대비 <strong>퍼센트 게이지</strong>, 주의 경고, 남은 하루에 마셔도 괜찮은 <strong>저카페인·저당 대체 음료</strong>를 알려 드려요.</p>
 
@@ -483,9 +486,9 @@
 
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/caffeine-data.js?v=2" defer></script>
-<script src="assets/data-manifest.js?v=1" defer></script>
-<script src="assets/picker-core.js?v=44" defer></script>
-<script src="assets/app.js?v=52" defer></script>
+<script src="assets/data-manifest.js?v=2" defer></script>
+<script src="assets/picker-core.js?v=45" defer></script>
+<script src="assets/app.js?v=53" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

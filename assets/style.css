@@ -11020,3 +11020,118 @@ button { font: inherit; color: inherit; }
   .dp-compare__cell--diff { grid-column: 1 / -1; }
   .fg-way { grid-template-columns: 54px minmax(0, 1fr); }
 }
+
+/* ============================================================
+   ROUND 40 — 다시 찾아오는 도구: 최근 쓴 도구 · 즐겨찾기
+   ------------------------------------------------------------
+   · 홈 히어로의 1줄 스트립(#recent-bar): localStorage 기록이 있을 때만 보입니다.
+     첫 방문자는 hidden이라 높이 0px 그대로예요. 넘치면 스트립 안에서만 가로 스크롤.
+   · 도구 즐겨찾기 토글(.tool-star): 홈은 모드 탭 줄 오른쪽, 전용 페이지는 #app 맨 위 오른쪽.
+   · 390px에서도 넘치지 않게 고정 px 폭은 쓰지 않습니다.
+   ============================================================ */
+.recent-bar { min-width: 0; margin: 4px 0 0; }
+.recent-bar[hidden] { display: none; }
+.recent-bar__row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+}
+.recent-bar__row::-webkit-scrollbar { display: none; }
+.recent-bar__label {
+  flex: 0 0 auto;
+  padding-left: 4px;
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 850;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.recent-bar__label--fav { color: var(--butter-ink); }
+.recent-bar__sep {
+  flex: 0 0 auto;
+  width: 1px;
+  height: 14px;
+  margin: 0 2px;
+  background: var(--line-strong);
+}
+.recent-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: .1rem .55rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .16s ease, color .16s ease, background .16s ease;
+}
+.recent-chip:hover { border-color: var(--accent); color: var(--accent-deep); }
+.recent-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tool-star {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 42px;
+  padding: .35rem .72rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: #fffdfe;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+.tool-star:hover { border-color: var(--accent); color: var(--accent-deep); }
+.tool-star:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tool-star__icon { font-size: .92rem; line-height: 1; }
+.tool-star.is-on { border-color: var(--butter-line); background: var(--butter); color: var(--butter-ink); }
+/* 전용 페이지: #app 맨 위 오른쪽 한 줄 */
+.tool-bar { display: flex; justify-content: flex-end; min-width: 0; margin: -2px 0 6px; }
+
+@media (max-width: 640px) {
+  .app-switch-bar { flex-wrap: wrap; }
+  .app-switch-bar .app-switch { flex: 1 1 100%; }
+  .app-switch-bar .app-switch-more { flex: 1 1 auto; }
+  .app-switch-bar .tool-star { flex: 0 0 auto; min-height: 34px; padding: .2rem .6rem; font-size: .76rem; }
+}
+@media (max-width: 560px) {
+  .app-switch-bar .tool-star { min-height: 26px; padding: .12rem .55rem; font-size: .74rem; }
+  .tool-bar { margin: -4px 0 4px; }
+  .tool-bar .tool-star { min-height: 30px; padding: .18rem .6rem; font-size: .74rem; }
+}
+
+/* 모바일에서 스트립이 보일 때(returning visitor): 스트립·칩을 한 단 더 얇게 하고
+   히어로·앱 위 여백을 그만큼 덜어 첫 화면의 ‘뽑기 시작’ 버튼 노출을 그대로 지킵니다. */
+@media (max-width: 560px) {
+  .recent-bar { margin: 2px 0 0; }
+  .recent-bar__row { padding: 2px 4px; }
+  .recent-chip { min-height: 24px; padding: .06rem .5rem; font-size: .69rem; }
+  body.has-recent-bar .hero { padding-bottom: 0; }
+  body.has-recent-bar .quick-bar { margin-bottom: 0; }
+  body.has-recent-bar .app { padding-top: 6px; }
+}
