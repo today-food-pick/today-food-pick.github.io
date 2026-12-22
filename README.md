@@ -81,6 +81,8 @@ menu-picker-site/
 ├── site.webmanifest           # 홈 화면 추가용 매니페스트
 ├── assets/
 │   ├── style.css              # 전체 스타일(파스텔 테마 고정, 다크 모드 미지원, 모바일 우선)
+│   ├── data-manifest.js       # 데이터 지연 로드 매니페스트 — 파일별 ?v= 버전·전역 이름(FOODPICK_DATA_MANIFEST)·모드별 필요 데이터 목록
+│   ├── src/                   # JS 원본 소스(주석·들여쓰기 그대로, 사람이 고치는 곳) — tools/minify.py 가 assets/*.js 로 경량화 빌드
 │   ├── menu-data.js           # 메뉴 273개 데이터(점심 92·음료 64·저녁 79·야식·술안주 38) + 제외 재료·칼로리·식사 형태
 │   ├── brand-data.js          # 치킨 브랜드 9·피자 브랜드 7·편의점 꿀조합 22 (273종 사진과 분리된 파일)
 │   ├── fridge-data.js         # 냉장고 재료 28종·집밥·자취요리 45가지(필요 재료·조리법·시간·난이도·칼로리) — 사진·브랜드 데이터와 분리
@@ -107,7 +109,7 @@ menu-picker-site/
 │   ├── split-data.js          # 회식·술자리 정산 데이터(차수 3개·빠른 금액 프리셋 39종: 1차 12·2차 18·3차 9, 기본 4명 예시, 인원 2~8명·금액 상한) — 사진 없음
 │   ├── foodguide-data.js      # 재료 대체·보관 사전 데이터(대체재 35종: 조미료·소스 16·유제품·달걀·두부 9·가루·빵 5·채소·향신료 5, 보관·손질 38종: 채소 16·과일 6·고기·생선 5·두부·달걀·유제품 6·곡물·빵 3·김치·조리 2, 인기 검색어 8개) — 사진 없음
 │   ├── picker-core.js         # 필터(포함·제외·식단/알레르기)·랜덤·토너먼트·기록·최근 3일/7일/5회 제외·찜·페어링·투표 문구·5일 식단·주간 식단·사다리·룰렛·브랜드·냉장고 재료·코스 뽑기·정산 도우미·투표 링크(?vote=)·다이어트 칼로리 계산·칼로리 사전 검색·당류/카페인/나트륨 뱃지·상황별 추천·1인분 가성비 계산·장보기 재료 합산·식비 절약 시뮬레이터·식사 달력/통계·안주 궁합·카페 간식 궁합 뽑기·배달 vs 포장 실결제 비교·편의점 꿀조합 뽑기·모임 주문량 계산·집밥 vs 외식 손익 계산·안심 외식 추천·밀프렙 3·5일 단가 계산·카페인·당류 권장량 계산·운동 환산(MET) 계산·혼밥 추천 뽑기·냉장고 파먹기 재료 조합 매칭·야식·해장 추천·7일 식단 플래너(주간 예산·스타일·점심+저녁)·배달 쿠폰 실결제 역산기(정액/정률·최대 한도·최소주문 채우기·포장 비교)·소비기한 D-day·장보기 주기·바로 되는 레시피 추천·월 식비 페이스/예산 소진율·하루 한도 메뉴 추천·제철 식재료·술 깨는 시간(Widmark)·회식·술자리 차등 정산(차수별 음식·술 나누기·1원 배분)·재료 대체·보관 사전 검색·기록 백업/공유 링크(meals·shopping) 순수 로직
-│   ├── app.js                 # 화면 렌더링·이벤트·localStorage·기록 백업/공유 링크 연결
+│   ├── app.js                 # (경량화 산출물) 화면 렌더링·이벤트·localStorage·기록 백업/공유 링크 연결 + 모드 데이터 지연 로더
 │   ├── og.png                 # 공유 이미지 1200×630(홈·소개·방침·404)
 │   ├── og-party.png 외 20장   # 전용 페이지 20종·가이드 공유 이미지 1200×630(make_images.py가 생성)
 │   ├── icon-180.png           # iOS 홈 화면 아이콘
@@ -119,7 +121,8 @@ menu-picker-site/
 │   ├── smoke_backup.js        # 기록 백업·공유 링크(?app=…&backup=…) DOM 스모크 시나리오
 │   └── dom-stub.js            # quickjs용 최소 DOM 스텁
 └── tools/
-    ├── build_seo_pages.py     # 검색용 전용 페이지 20종 생성기(index.html의 패널·스크립트를 그대로 추출해 동기화)
+    ├── minify.py              # assets/src/*.js → assets/*.js 경량화 빌드(rjsmin 공백·주석 제거, 원본 배너 부착)
+    ├── build_seo_pages.py     # 검색용 전용 페이지 20종 생성기(index.html 패널 + data-manifest.js의 모드별 데이터 스크립트만 동기화)
     ├── sync_faq_jsonld.py     # index·guide·about의 화면 FAQ와 FAQPage JSON-LD(질문·답변) 동기화
     ├── make_images.py         # og.png·전용 페이지 OG 이미지·아이콘 재생성
     ├── fill_menu_meta.py      # menu_meta.tsv → 메뉴별 제외 재료·칼로리·식사 형태 채우기
@@ -142,6 +145,7 @@ python3 -m http.server 8000
 `index.html`의 해당 모드 패널과 같은 스크립트·스타일을 그대로 쓰며, `<body data-initial-app="모드">`로 그 모드만 첫 화면에 바로 띄웁니다.
 상단 한 줄 바로가기 바는 1차 6종·2차 6종·3차 2종·4차 2종·5차 2종·6차 2종이 각각 9개 링크 줄을 쓰고, 모든 전용 페이지의 바닥글·본문 카드는 20종 전체와 연결됩니다.
 `index.html`의 패널을 고쳤다면 `python3 tools/build_seo_pages.py`를 다시 실행해 전용 페이지를 동기화하세요(`verify_site.py`가 패널 불일치를 잡아냅니다).
+JS를 고칠 때는 **`assets/src/*.js` 원본을 고치고 `python3 tools/minify.py`로 경량화 빌드**한 뒤, `assets/data-manifest.js`의 해당 파일 `versions` 숫자를 올리고 `python3 tools/build_seo_pages.py`로 전용 페이지 스크립트 목록을 갱신하세요(`verify_site.py`가 빌드 불일치·버전 불일치를 잡아냅니다). 사이트가 실제로 싣는 `assets/*.js`는 산출물이니 직접 고치지 마세요.
 `index.html`·`guide.html`·`about.html`의 화면 FAQ를 고쳤다면 `python3 tools/sync_faq_jsonld.py`로 FAQPage JSON-LD(질문·답변)를 함께 맞춰 주세요.
 
 ## 테스트
@@ -217,6 +221,7 @@ pip install quickjs
 
 ## 최근 추가 기능
 
+- **⚡ JS 지연 로딩·경량화 (39차)**: 첫 화면(홈 `index.html`)은 공통 데이터 4개(`menu-data`·`nutrition-data`·`shopping-data`·`course-data`) + `data-manifest.js` + `picker-core.js` + `app.js` 7개 스크립트만 정적으로 싣고, **나머지 21개 모드 데이터는 그 모드를 처음 열 때 `assets/data-manifest.js`(`FOODPICK_DATA_MANIFEST.modes`)를 보고 `app.js`의 `ensureData`가 `<script>`로 불러옵니다**(깊은 링크 `?app=…` 로 들어오면 init 이 먼저 그 모드 데이터를 불러온 뒤 렌더). 전용 페이지 20종은 `menu-data.js` + 그 모드 데이터만 정적으로 싣습니다(예: `splitbill.html`은 `split-data.js`만, `expiry.html`은 `expiry-data.js`+`leftover-data.js`). JS는 `assets/src/*.js` 원본을 `tools/minify.py`(rjsmin)로 경량화한 `assets/*.js`를 싣고, 모든 HTML의 `?v=` 버전을 매니페스트와 함께 올렸습니다(picker-core 44·app 52).
 - **🍻 회식·술자리 차등 정산 (`회식·술자리 정산` 탭)**: `SPLIT_DATA`의 차수 3개(1차 저녁 식사·2차 안주와 술·3차 마무리 한 잔)와 빠른 금액 프리셋 39종(1차 12·2차 18·3차 9)으로, 사람마다 이름(비워 두면 1번·2번)·`🍺 술 마심`·참석한 차수(1차·2차·3차)를 체크하고 차수별 **음식·안주 금액**과 **술·주류 금액**을 넣으면 `Core.splitbillCalc`가 차등 정산합니다. 음식·안주 금액은 그 차수 참석자끼리 똑같이, 술·주류 금액은 그 차수에 참석한 술 마신 사람끼리만 나누고(마신 사람이 없으면 참석자끼리), 1원 단위는 앞사람부터 1원씩 더해 총액과 딱 맞춰요. 늦게 온 사람·먼저 간 사람은 참석 차수 버튼으로 조절하면 그 차수 몫만 부담하고, 결과에는 사람별 금액·차수별 내역·술 마신 사람/안 마신 사람 평균·차이·1인 평균·음식/술 합계와 미배분 경고가 나옵니다. 기본 예시(4명·1차 120,000원·2차 안주 23,000원+술 30,000원·3차 안주 15,000원+술 18,000원, 4번은 술 안 마심·3차 불참)는 총 206,000원에 1·2·3번 56,750원·4번 35,750원으로 나뉘고 차이는 21,000원이에요. 1인 프리셋은 그 차수 참석 인원을 곱해 더하고, 이름·금액은 `menuPicker.splitbill.v1`에 저장되며, ‘📋 카톡·클립보드 복사’(`Core.splitbillText`)와 모드별 쿠팡 추천(`creco-splitbill`, `subId=foodpick_splitbill`)으로 이어집니다. (`renderSplitbill`·`renderDpResult`·`setDpPeople`·`setDpDrink`·`setDpAttend`·`setDpRoundOn`·`setDpName`·`setDpAmount`·`addDpPreset`·`resetSplitbill`·`copySplitbill`·`Core.splitNormalize`·`Core.splitEvenShares`·`Core.splitbillCalc`·`Core.splitbillText`)
 - **🔄 재료 대체·보관 사전 (`재료 대체·보관` 탭)**: `FOODGUIDE_DATA`의 **대체재 35종**(미림·굴소스·생크림·버터·베이킹파우더·두부·대파 등, 조미료·소스 16·유제품·달걀·두부 9·가루·빵 5·채소·향신료 5)과 **보관·손질 38종**(채소 16·과일 6·고기·생선 5·두부·달걀·유제품 6·곡물·빵 3·김치·조리 2)을 검색·분류 칩으로 찾습니다. 검색어는 이름·별칭(예: 맛술→미림)·설명·팁까지 훑고 띄어쓰기로 여러 단어를 함께 넣을 수 있으며(예: 대파 냉동), 활성 탭에 결과가 없으면 다른 탭으로 자동 전환돼요. 대체재 카드는 비율이 적힌 대체 옵션 2~3개와 주의 팁, 보관 카드는 냉장·냉동·실온 방법과 손질·보관 팁을 보여 주고, 탭·분류는 `menuPicker.foodguide.v1`에 저장됩니다. ‘📋 카톡·클립보드 복사’(`Core.foodguideText`)와 모드별 쿠팡 추천(`creco-foodguide`, `subId=foodpick_foodguide`)으로 이어집니다. (`renderFoodguide`·`setFgTab`·`setFgCat`·`setFgQuery`·`setFgKey`·`clearFgQuery`·`copyFoodguide`·`Core.foodguideFilter`·`Core.foodguideText`)
 - **🍽️ 제철 식재료 · 오늘의 제철 메뉴 (`제철 식재료` 탭)**: `SEASONAL_DATA`의 12개월(계절 4종: 봄·여름·가을·겨울)마다 그 달의 **수산물 5·채소 5·과일 2~5·대표 제철 메뉴 5**와 장보기 포인트·보관 팁을 담았습니다. 월 칩(1~12월)을 누르면 `Core.seasonalMonth`가 그 달 제철을 돌려주고(월을 비우거나 1~12 밖이면 오늘 날짜의 달로 보정), 계절 배지·4묶음 목록·장보기/보관 팁을 보여 줍니다. 고른 달은 `menuPicker.seasonal.v1`에 저장되고, ‘📋 카톡·클립보드 복사’(`Core.seasonalText`)와 ‘🛒 이달 제철 재료 장보기 담기’(이달 수산물·채소·과일을 장보기 체크리스트의 직접 재료로 추가), 계절별 쿠팡 추천(`creco-seasonal`, `subId=foodpick_seasonal_winter/spring/summer/autumn`)으로 이어집니다. (`renderSeasonal`·`setSeMonth`·`copySeasonal`·`seToShop`·`Core.seasonalMonth`·`Core.seasonalNormalizeMonth`·`Core.seasonalSeasonOf`·`Core.seasonalText`)
@@ -448,8 +453,10 @@ Safari 캐시를 갱신하세요.
 ## SEO·속도 규칙
 
 - 색인 대상 24개 URL은 title·description·h1·canonical을 고유하게 두고, 표시 폭은 title·og:title·h1 60 이하, description 150 이하로 유지합니다(한글 2, 영문·공백 1).
-- 웹폰트(Pretendard CDN)는 `preload` + `onload` 비차단 로드, 로컬 데이터·앱 스크립트 27개는 `defer`로 불러옵니다.
-- CSS·JS를 고치면 모든 HTML의 `?v=` 캐시 버전을 같은 숫자로 올립니다.
+- 웹폰트(Pretendard CDN)는 `preload` + `onload` 비차단 로드, 로컬 스크립트는 모두 `defer`입니다.
+- **데이터 지연 로딩**: 홈은 `modes.menu`(메뉴·영양·장보기·코스) 4개 데이터만 정적으로 싣고, 나머지 모드 데이터는 모드를 처음 열 때 `app.js`가 `<script>`로 부릅니다. 전용 페이지 20종은 `menu-data.js` + 그 모드에 필요한 데이터만 정적으로 싣습니다. 모드별 데이터 목록·파일 버전은 `assets/data-manifest.js`가 단일 기준입니다.
+- JS는 `assets/src/*.js` 원본을 `python3 tools/minify.py`로 경량화한 `assets/*.js`를 싣습니다(둘이 다르면 `verify_site.py` 실패).
+- CSS·JS를 고치면 `assets/data-manifest.js`의 `versions`를 올리고, 그 숫자가 모든 HTML의 `?v=`와 같아야 합니다(`verify_site.py`가 불일치를 잡습니다).
 
 ## 주의
 
