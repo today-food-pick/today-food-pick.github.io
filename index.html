@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=54">
+<link rel="stylesheet" href="assets/style.css?v=55">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -561,6 +561,22 @@
             "@type": "Answer",
             "text": "‘재료 대체·보관’ 탭에서 검색어(예: 미림, 굴소스, 생크림, 대파, 두부)를 넣거나 인기 검색어·분류 칩을 누르면, 집에 없는 재료 35종의 대체 재료와 비율(예: 미림 1큰술 = 맛술 1큰술), 대체할 때의 팁을 보여 줘요. ‘보관·손질법’ 탭에서는 채소·과일·고기·생선·두부·달걀·유제품·곡물·김치 38종의 냉장·냉동·실온 보관 기간과 손질·보관 팁을 찾을 수 있어요. 검색어는 띄어쓰기로 여러 단어를 함께 넣을 수 있고(예: 대파 냉동), 활성 탭에 결과가 없으면 다른 탭 결과를 보여 줘요. ‘📋 카톡·클립보드 복사’로 현재 목록을 복사할 수 있어요. 대체 비율과 보관 기간은 가정 요리 기준의 대략값이에요."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "요리 계량 단위(밥숟가락·종이컵·g)는 어떻게 바꾸나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘계량 변환’ 탭에서 양과 단위(큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz)를 고르고 재료(물·우유·식용유·간장·설탕·소금·밀가루·쌀·된장·고추장·꿀·버터·마요네즈·케첩)를 누르면 부피와 무게를 함께 바꿔 줘요. 예를 들어 설탕 1큰술은 15ml·약 12.8g이고, 2인분 레시피를 4인분으로 만들면 기준 인분 2 → 만들 인분 4로 넣어 ×2배로 늘린 양과 단위별 변환표를 한 번에 볼 수 있어요. 부피 기준은 1큰술 = 15ml, 1작은술 = 5ml, 1종이컵 = 1컵 = 200ml, 1oz = 28.35g이에요. 숟가락·종이컵은 도구마다 크기가 달라 깎아서 담은 어림값이고, g 변환은 재료 밀도 어림값이에요. 입력값은 이 브라우저에 저장되고 ‘📋 카톡·클립보드 복사’로 옮길 수 있어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "라면·파스타·계란 타이머는 어떻게 쓰나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘조리 타이머’ 탭에서 라면(컵라면·봉지라면 4분/4분 30초/5분·짜장·비빔면), 파스타(스파게티니 1.6mm·스파게티 1.8mm·링귀네 2.0mm·펜네·푸실리), 계란(노른자 흐르는 반숙·반숙·중간 익힘·완숙·단단한 완숙) 중 하나를 고르면 조리 시간이 정해져요. 라면은 쫄깃·기본·푹, 파스타는 알덴테·보통·부드럽게로 익힘 정도를 더하고, 열원(가스·인덕션)에 따라 물 끓이기 예상 시간(가스 약 5분·인덕션 약 3분)을 더한 완성 예상 시간을 보여 줘요. ‘시작’을 누르면 카운트다운이 돌고, ‘일시정지’·‘초기화’로 멈추거나 되돌릴 수 있어요. 시간이 다 되면 Web Audio 알림음이 3번 울리고 진동·화면 안내로 알려 주며, ‘알림음 미리 듣기’로 소리를 먼저 확인할 수 있어요. 조리 시간과 물 끓이기 시간은 모두 어림값이에요."
+          }
         }
       ]
     }
@@ -676,6 +692,8 @@
           <button type="button" class="quick-chip" id="quick-alcohol" data-act="quick-mode" data-app="alcohol" aria-pressed="false">술 깨는 시간</button>
           <button type="button" class="quick-chip" id="quick-splitbill" data-act="quick-mode" data-app="splitbill" aria-pressed="false">술자리 정산</button>
           <button type="button" class="quick-chip" id="quick-foodguide" data-act="quick-mode" data-app="foodguide" aria-pressed="false">재료 대체·보관</button>
+          <button type="button" class="quick-chip" id="quick-unitconv" data-act="quick-mode" data-app="unitconv" aria-pressed="false">계량 변환</button>
+          <button type="button" class="quick-chip" id="quick-timer" data-act="quick-mode" data-app="timer" aria-pressed="false">조리 타이머</button>
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
@@ -859,9 +877,13 @@
                   aria-selected="false" data-act="app-mode" data-app="splitbill">회식·술자리 정산</button>
           <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-foodguide" role="tab"
                   aria-selected="false" data-act="app-mode" data-app="foodguide">재료 대체·보관</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-unitconv" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="unitconv">계량 변환</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-timer" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="timer">조리 타이머</button>
         </div>
         <button type="button" class="app-switch-more" id="app-switch-more" data-act="app-more" aria-expanded="false" aria-controls="app-switch">
-          <span id="app-switch-more-label">전체 모드 34개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
+          <span id="app-switch-more-label">전체 모드 36개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
         </button>
         <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
       </div>
@@ -2528,6 +2550,95 @@
         <div class="creco" id="creco-foodguide" data-creco="foodguide" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="fg-foot">대체 비율은 가정 요리 기준의 대략값이라 브랜드·요리에 따라 맛이 달라질 수 있어요. 보관 기간은 냉장고 온도와 상태에 따라 달라지니 냄새·색을 확인하고 보수적으로 판단해 주세요.</p>
       </div>
+
+      <!-- 요리 계량 단위 변환 (서른다섯 번째 모드) -->
+      <div class="unitconv-pane" id="unitconv-pane" hidden>
+        <p class="brand-pane__lead">밥숟가락·큰술·작은술·종이컵·컵·ml·g·oz를 재료별로 서로 바꾸고, <strong>기준 인분 → 만들 인분</strong>만큼 양을 자동으로 늘리거나 줄여 드려요.</p>
+
+        <section class="uc-setup" aria-labelledby="uc-setup-title">
+          <h3 class="uc-setup__title" id="uc-setup-title">얼마를 어떤 단위로 넣을까요?</h3>
+          <div class="uc-grid">
+            <label class="uc-field" for="uc-amount"><span class="uc-field__label">양</span>
+              <input class="uc-input" id="uc-amount" type="number" inputmode="decimal" min="0.1" max="9999" step="0.1" value="1" data-act="uc-amount" aria-label="변환할 양" enterkeyhint="done">
+            </label>
+            <div class="uc-opt">
+              <span class="uc-opt__label" id="uc-unit-label">단위</span>
+              <div class="uc-chips" id="uc-units" role="group" aria-labelledby="uc-unit-label"><!-- 단위 칩은 app.js가 그립니다 --></div>
+            </div>
+          </div>
+          <div class="uc-opt">
+            <span class="uc-opt__label" id="uc-ing-label">재료 (g 변환 기준)</span>
+            <div class="uc-chips" id="uc-ings" role="group" aria-labelledby="uc-ing-label"><!-- 재료 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="uc-serv">
+            <label class="uc-field" for="uc-from"><span class="uc-field__label">기준 인분</span>
+              <input class="uc-input" id="uc-from" type="number" inputmode="decimal" min="0.5" max="100" step="0.5" value="2" data-act="uc-from" aria-label="레시피 기준 인분">
+            </label>
+            <span class="uc-arrow" aria-hidden="true">→</span>
+            <label class="uc-field" for="uc-to"><span class="uc-field__label">만들 인분</span>
+              <input class="uc-input" id="uc-to" type="number" inputmode="decimal" min="0.5" max="100" step="0.5" value="4" data-act="uc-to" aria-label="만들 인분">
+            </label>
+            <span class="uc-factor" id="uc-factor">×2배</span>
+          </div>
+          <p class="uc-hint" id="uc-hint"></p>
+        </section>
+
+        <section class="uc-result" aria-labelledby="uc-result-title">
+          <h3 class="uc-setup__title" id="uc-result-title">바꾼 양과 단위별 변환</h3>
+          <div class="uc-summary" id="uc-summary" role="status" aria-live="polite"><!-- 변환 결과는 app.js가 그립니다 --></div>
+          <pre class="uc-preview" id="uc-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="uc-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="uc-copy" data-act="uc-copy">📋 카톡·클립보드 복사</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-unitconv" data-creco="unitconv" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="uc-foot">부피 기준은 1큰술 = 15ml · 1작은술 = 5ml · 1종이컵 = 1컵 = 200ml · 1oz = 28.35g이에요. 밥숟가락·종이컵은 집에 있는 도구마다 조금씩 달라서 깎아서 평평하게 담은 기준의 어림값이에요. g 변환은 재료별 밀도 어림값이라 실제 무게와 조금 다를 수 있어요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+
+      <!-- 라면·파스타·계란 조리 타이머 (서른여섯 번째 모드) -->
+      <div class="timer-pane" id="timer-pane" hidden>
+        <p class="brand-pane__lead">라면·파스타(면 굵기)·계란(반숙/완숙)과 <strong>가스·인덕션</strong>을 고르면 조리 시간을 알려 주고, <strong>알림음</strong>으로 끝나는 순간을 알려 드려요.</p>
+
+        <section class="tm-setup" aria-labelledby="tm-setup-title">
+          <h3 class="tm-setup__title" id="tm-setup-title">무엇을 끓이나요?</h3>
+          <div class="tm-groups" id="tm-groups" role="group" aria-label="라면·파스타·계란"><!-- 그룹 칩은 app.js가 그립니다 --></div>
+          <div class="tm-opt">
+            <span class="tm-opt__label" id="tm-preset-label">시간 고르기</span>
+            <div class="tm-chips" id="tm-presets" role="group" aria-labelledby="tm-preset-label"><!-- 프리셋 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="tm-opt" id="tm-doneness-wrap">
+            <span class="tm-opt__label" id="tm-doneness-label">익힘 정도</span>
+            <div class="tm-chips" id="tm-doneness" role="group" aria-labelledby="tm-doneness-label"><!-- 익힘 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="tm-opt">
+            <span class="tm-opt__label" id="tm-heat-label">열원</span>
+            <div class="tm-chips" id="tm-heat" role="group" aria-labelledby="tm-heat-label"><!-- 열원 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="tm-hint" id="tm-hint"></p>
+        </section>
+
+        <section class="tm-clock-wrap" aria-labelledby="tm-clock-title">
+          <h3 class="tm-setup__title" id="tm-clock-title">타이머</h3>
+          <div class="tm-clock" id="tm-clock" role="status" aria-live="polite">
+            <p class="tm-clock__name" id="tm-clock-name"></p>
+            <p class="tm-clock__time" id="tm-clock-time">4:30</p>
+            <div class="tm-bar" id="tm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="타이머 진행률"><span class="tm-bar__fill" id="tm-bar-fill"></span></div>
+            <p class="tm-clock__meta" id="tm-clock-meta"></p>
+          </div>
+          <div class="tm-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="tm-start" data-act="tm-start">▶ 시작</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="tm-pause" data-act="tm-pause">⏸ 일시정지</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="tm-reset" data-act="tm-reset">↺ 초기화</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="tm-beep" data-act="tm-beep">🔔 알림음 미리 듣기</button>
+          </div>
+        </section>
+        <pre class="tm-preview" id="tm-preview" aria-label="복사할 문구" hidden></pre>
+        <div class="tm-actions tm-actions--copy">
+          <button type="button" class="btn btn--primary btn--sm" id="tm-copy" data-act="tm-copy">📋 카톡·클립보드 복사</button>
+        </div>
+        <div class="creco" id="creco-timer" data-creco="timer" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="tm-foot">조리 시간은 면·계란을 넣은 뒤 끓는 물 기준의 대략값이에요. 면 굵기·양·냄비·화력, 계란 크기·냉장 여부에 따라 달라지니 한 번씩 확인해 보세요. 물 끓이기 시간은 물 1L 기준으로 가스 약 5분·인덕션 약 3분을 참고값으로만 보여 줘요. 타이머가 끝나면 브라우저가 소리를 허용한 경우에만 알림음이 울리고, 소리가 막히면 화면과 진동으로 알려 드려요.</p>
+      </div>
     </section>
 
     <!-- ===================== 사용법 ===================== -->
@@ -3174,6 +3285,14 @@
           <summary>식재료 대체재와 보관법은 어떻게 찾나요?</summary>
           <p class="faq-a">‘재료 대체·보관’ 탭에서 검색어(예: 미림, 굴소스, 생크림, 대파, 두부)를 넣거나 인기 검색어·분류 칩을 누르면, 집에 없는 재료 35종의 대체 재료와 비율(예: 미림 1큰술 = 맛술 1큰술), 대체할 때의 팁을 보여 줘요. ‘보관·손질법’ 탭에서는 채소·과일·고기·생선·두부·달걀·유제품·곡물·김치 38종의 냉장·냉동·실온 보관 기간과 손질·보관 팁을 찾을 수 있어요. 검색어는 띄어쓰기로 여러 단어를 함께 넣을 수 있고(예: 대파 냉동), 활성 탭에 결과가 없으면 다른 탭 결과를 보여 줘요. ‘📋 카톡·클립보드 복사’로 현재 목록을 복사할 수 있어요. 대체 비율과 보관 기간은 가정 요리 기준의 대략값이에요.</p>
         </details>
+        <details>
+          <summary>요리 계량 단위(밥숟가락·종이컵·g)는 어떻게 바꾸나요?</summary>
+          <p class="faq-a">‘계량 변환’ 탭에서 양과 단위(큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz)를 고르고 재료(물·우유·식용유·간장·설탕·소금·밀가루·쌀·된장·고추장·꿀·버터·마요네즈·케첩)를 누르면 부피와 무게를 함께 바꿔 줘요. 예를 들어 설탕 1큰술은 15ml·약 12.8g이고, 2인분 레시피를 4인분으로 만들면 기준 인분 2 → 만들 인분 4로 넣어 ×2배로 늘린 양과 단위별 변환표를 한 번에 볼 수 있어요. 부피 기준은 1큰술 = 15ml, 1작은술 = 5ml, 1종이컵 = 1컵 = 200ml, 1oz = 28.35g이에요. 숟가락·종이컵은 도구마다 크기가 달라 깎아서 담은 어림값이고, g 변환은 재료 밀도 어림값이에요. 입력값은 이 브라우저에 저장되고 ‘📋 카톡·클립보드 복사’로 옮길 수 있어요.</p>
+        </details>
+        <details>
+          <summary>라면·파스타·계란 타이머는 어떻게 쓰나요?</summary>
+          <p class="faq-a">‘조리 타이머’ 탭에서 라면(컵라면·봉지라면 4분/4분 30초/5분·짜장·비빔면), 파스타(스파게티니 1.6mm·스파게티 1.8mm·링귀네 2.0mm·펜네·푸실리), 계란(노른자 흐르는 반숙·반숙·중간 익힘·완숙·단단한 완숙) 중 하나를 고르면 조리 시간이 정해져요. 라면은 쫄깃·기본·푹, 파스타는 알덴테·보통·부드럽게로 익힘 정도를 더하고, 열원(가스·인덕션)에 따라 물 끓이기 예상 시간(가스 약 5분·인덕션 약 3분)을 더한 완성 예상 시간을 보여 줘요. ‘시작’을 누르면 카운트다운이 돌고, ‘일시정지’·‘초기화’로 멈추거나 되돌릴 수 있어요. 시간이 다 되면 Web Audio 알림음이 3번 울리고 진동·화면 안내로 알려 주며, ‘알림음 미리 듣기’로 소리를 먼저 확인할 수 있어요. 조리 시간과 물 끓이기 시간은 모두 어림값이에요.</p>
+        </details>
       </div>
     </section>
 
@@ -3247,9 +3366,9 @@
 <script src="assets/nutrition-data.js?v=3" defer></script>
 <script src="assets/shopping-data.js?v=2" defer></script>
 <script src="assets/course-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=2" defer></script>
-<script src="assets/picker-core.js?v=45" defer></script>
-<script src="assets/app.js?v=53" defer></script>
+<script src="assets/data-manifest.js?v=3" defer></script>
+<script src="assets/picker-core.js?v=46" defer></script>
+<script src="assets/app.js?v=54" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

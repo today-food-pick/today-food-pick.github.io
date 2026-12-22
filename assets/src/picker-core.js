@@ -8387,6 +8387,24 @@
         storage: { kicker: "재료 보관·손질", title: "냉장·냉동 보관 준비",
           lead: "재료를 오래 싱싱하게 보관할 때 같이 찾기 좋은 것들.",
           queries: ["유리 밀폐용기", "지퍼백", "냉장고 정리 바구니"] }
+      } },
+    unitconv: { kicker: "요리 계량 변환", title: "계량 도구·주방 용품",
+      lead: "계량스푼·저울·계량컵으로 레시피 양을 정확하게 맞춰 보세요.",
+      queries: ["계량스푼", "전자저울", "요리 계량컵"] },
+    timer: {
+      base: { kicker: "조리 타이머", title: "주방 타이머·면 요리 준비",
+        lead: "라면·파스타·계란을 알맞게 익히는 데 같이 있으면 좋은 것들.",
+        queries: ["주방 타이머", "라면", "파스타 면"] },
+      variants: {
+        ramen: { kicker: "라면 타이머", title: "라면·토핑 준비",
+          lead: "라면을 더 맛있게 먹을 때 같이 찾기 좋은 것들.",
+          queries: ["라면", "계란", "주방 타이머"] },
+        pasta: { kicker: "파스타 타이머", title: "파스타 면·소스 준비",
+          lead: "파스타 면을 알덴테로 익힐 때 같이 챙기면 좋은 것들.",
+          queries: ["파스타 면", "올리브유", "파스타 소스"] },
+        egg: { kicker: "계란 타이머", title: "반숙·완숙 계란 준비",
+          lead: "반숙·완숙을 시간 맞춰 익힐 때 같이 찾기 좋은 것들.",
+          queries: ["계란", "반숙 계란", "주방 타이머"] }
       } }
   };
 
@@ -8394,7 +8412,7 @@
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
-    "seasonal", "alcohol", "splitbill", "foodguide"];
+    "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer"];
 
   function coupangRecoContextKey(mode, ctx) {
     var node = COUPANG_RECO_SETS[mode];
@@ -8864,6 +8882,233 @@
     return lines.join("\n");
   }
 
+  /* ---------- ROUND 42: 요리 계량 단위 변환(unitconv) · 라면·파스타·계란 타이머(timer) ----------
+     · unitconv: 밥숟가락·큰술·작은술·종이컵·컵·ml·L·g·kg·oz 를 재료별 밀도(어림값)로 서로 바꾸고
+       레시피 인분(기준 → 만들 인분)만큼 자동으로 배수합니다.
+     · timer: 라면·파스타(면 굵기)·계란(반숙/완숙) 프리셋과 익힘 정도·열원(가스/인덕션)을 골라
+       조리 시간과 물 끓이기 포함 완성 예상 시간을 계산합니다. 카운트다운·알림음은 app.js 담당. */
+  var UNITCONV_DEFAULTS = { amount: "1", unit: "tbsp", ingredient: "sugar", fromServings: "2", toServings: "4" };
+  var UNITCONV_LIMITS = { amount: { min: 0.1, max: 9999 }, servings: { min: 0.5, max: 100 } };
+  var UNITCONV_UNITS = [
+    { id: "tbsp", label: "큰술", kind: "vol", ml: 15, note: "밥숟가락에 깎아서 한 숟갈" },
+    { id: "spoon", label: "밥숟가락", kind: "vol", ml: 15, note: "큰술과 같은 15ml" },
+    { id: "tsp", label: "작은술", kind: "vol", ml: 5, note: "티스푼 1개" },
+    { id: "papercup", label: "종이컵", kind: "vol", ml: 200, note: "180~200ml 종이컵, 200ml 기준" },
+    { id: "cup", label: "컵", kind: "vol", ml: 200, note: "계량컵 1컵" },
+    { id: "ml", label: "ml", kind: "vol", ml: 1, note: "밀리리터" },
+    { id: "l", label: "L", kind: "vol", ml: 1000, note: "리터" },
+    { id: "g", label: "g", kind: "wt", g: 1, note: "그램" },
+    { id: "kg", label: "kg", kind: "wt", g: 1000, note: "킬로그램" },
+    { id: "oz", label: "oz", kind: "wt", g: 28.3495, note: "무게 온스(1oz = 28.35g)" }
+  ];
+  var UNITCONV_INGREDIENTS = [
+    { id: "water", name: "물·육수", emoji: "💧", gPerMl: 1.00 },
+    { id: "milk", name: "우유", emoji: "🥛", gPerMl: 1.03 },
+    { id: "oil", name: "식용유", emoji: "🧴", gPerMl: 0.92 },
+    { id: "soy", name: "간장", emoji: "🍶", gPerMl: 1.15 },
+    { id: "sugar", name: "설탕", emoji: "🍬", gPerMl: 0.85 },
+    { id: "salt", name: "소금", emoji: "🧂", gPerMl: 1.20 },
+    { id: "flour", name: "밀가루", emoji: "🌾", gPerMl: 0.55 },
+    { id: "rice", name: "쌀", emoji: "🍚", gPerMl: 0.85 },
+    { id: "doenjang", name: "된장", emoji: "🫘", gPerMl: 1.20 },
+    { id: "gochujang", name: "고추장", emoji: "🌶️", gPerMl: 1.25 },
+    { id: "honey", name: "꿀", emoji: "🍯", gPerMl: 1.40 },
+    { id: "butter", name: "버터", emoji: "🧈", gPerMl: 0.95 },
+    { id: "mayo", name: "마요네즈", emoji: "🥚", gPerMl: 0.95 },
+    { id: "ketchup", name: "케첩", emoji: "🍅", gPerMl: 1.10 }
+  ];
+
+  function unitconvUnits() { return UNITCONV_UNITS; }
+  function unitconvIngredients() { return UNITCONV_INGREDIENTS; }
+  function unitconvUnitById(id) {
+    for (var i = 0; i < UNITCONV_UNITS.length; i++) if (UNITCONV_UNITS[i].id === id) return UNITCONV_UNITS[i];
+    return null;
+  }
+  function unitconvIngredientById(id) {
+    for (var i = 0; i < UNITCONV_INGREDIENTS.length; i++) if (UNITCONV_INGREDIENTS[i].id === id) return UNITCONV_INGREDIENTS[i];
+    return null;
+  }
+  function unitconvNum(v, min, max, def) {
+    var n = parseFloat(String(v == null ? "" : v).replace(",", "."));
+    if (!isFinite(n)) n = def;
+    if (n < min) n = min;
+    if (n > max) n = max;
+    return Math.round(n * 100) / 100;
+  }
+  function unitconvNormalize(raw) {
+    var s = raw || {};
+    var amt = (s.amount === "" || s.amount == null) ? UNITCONV_DEFAULTS.amount : s.amount;
+    var from = (s.fromServings === "" || s.fromServings == null) ? UNITCONV_DEFAULTS.fromServings : s.fromServings;
+    var to = (s.toServings === "" || s.toServings == null) ? UNITCONV_DEFAULTS.toServings : s.toServings;
+    return {
+      amount: String(unitconvNum(amt, UNITCONV_LIMITS.amount.min, UNITCONV_LIMITS.amount.max, 1)),
+      unit: unitconvUnitById(s.unit) ? s.unit : UNITCONV_DEFAULTS.unit,
+      ingredient: unitconvIngredientById(s.ingredient) ? s.ingredient : UNITCONV_DEFAULTS.ingredient,
+      fromServings: String(unitconvNum(from, UNITCONV_LIMITS.servings.min, UNITCONV_LIMITS.servings.max, 2)),
+      toServings: String(unitconvNum(to, UNITCONV_LIMITS.servings.min, UNITCONV_LIMITS.servings.max, 4))
+    };
+  }
+  function unitconvFmt(n) {
+    if (!isFinite(n)) return "0";
+    var a = Math.abs(n);
+    if (a >= 1000) return comma(Math.round(n));
+    if (a >= 100) return String(Math.round(n));
+    if (a >= 10) return String(Math.round(n * 10) / 10);
+    return String(Math.round(n * 100) / 100);
+  }
+  function unitconvCalc(raw) {
+    var st = unitconvNormalize(raw);
+    var unit = unitconvUnitById(st.unit), ing = unitconvIngredientById(st.ingredient);
+    var amount = parseFloat(st.amount), from = parseFloat(st.fromServings), to = parseFloat(st.toServings);
+    var factor = to / from;
+    var baseMl, baseG;
+    if (unit.kind === "vol") { baseMl = amount * unit.ml; baseG = baseMl * ing.gPerMl; }
+    else { baseG = amount * unit.g; baseMl = baseG / ing.gPerMl; }
+    var ml = baseMl * factor, g = baseG * factor;
+    var scaled = amount * factor;
+    var rows = [
+      { id: "tbsp", label: "큰술", value: ml / 15, text: unitconvFmt(ml / 15) },
+      { id: "tsp", label: "작은술", value: ml / 5, text: unitconvFmt(ml / 5) },
+      { id: "papercup", label: "종이컵", value: ml / 200, text: unitconvFmt(ml / 200) },
+      { id: "ml", label: "ml", value: ml, text: unitconvFmt(ml) },
+      { id: "g", label: "g", value: g, text: unitconvFmt(g) },
+      { id: "oz", label: "oz", value: g / 28.3495, text: unitconvFmt(g / 28.3495) }
+    ];
+    return {
+      state: st, unit: unit, ingredient: ing, amount: amount,
+      from: from, to: to, factor: factor, scaled: scaled,
+      baseMl: baseMl, baseG: baseG, ml: ml, g: g,
+      factorText: "×" + unitconvFmt(factor) + "배", rows: rows
+    };
+  }
+  function unitconvText(calc, url) {
+    if (!calc || !calc.state) return "";
+    var ing = calc.ingredient;
+    var by = {};
+    calc.rows.forEach(function (r) { by[r.id] = r.text; });
+    var lines = ["🥄 푸드픽 요리 계량 변환", ""];
+    lines.push("• 기준: " + ing.name + " " + unitconvFmt(calc.amount) + calc.unit.label + " (" + unitconvFmt(calc.from) + "인분)");
+    lines.push("• 만들 양: " + unitconvFmt(calc.to) + "인분 → " + calc.factorText + " = " + unitconvFmt(calc.scaled) + calc.unit.label);
+    lines.push("• " + unitconvFmt(calc.scaled) + calc.unit.label + " = " + unitconvFmt(calc.ml) + "ml · " + unitconvFmt(calc.g) + "g(" + ing.name + ")");
+    lines.push("• 변환표: 큰술 " + by.tbsp + " · 작은술 " + by.tsp + " · 종이컵 " + by.papercup + " · ml " + by.ml + " · g " + by.g + " · oz " + by.oz);
+    lines.push("");
+    lines.push("• 1큰술 = 15ml · 1작은술 = 5ml · 1종이컵 = 1컵 = 200ml · 1oz = 28.35g 기준이에요.");
+    lines.push("• g 변환은 재료 밀도 어림값이라 실제 무게와 조금 다를 수 있어요.");
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  var TIMER_DEFAULTS = { group: "ramen", presetId: "ramen-bag-45", doneness: "std", heat: "gas" };
+  var TIMER_GROUPS = [
+    { id: "ramen", label: "라면", emoji: "🍜" },
+    { id: "pasta", label: "파스타", emoji: "🍝" },
+    { id: "egg", label: "계란", emoji: "🥚" }
+  ];
+  var TIMER_PRESETS = {
+    ramen: [
+      { id: "ramen-cup", name: "컵라면", sec: 180, note: "끓는 물 붓고 3분" },
+      { id: "ramen-bag-4", name: "봉지라면 4분", sec: 240, note: "쫄깃하게" },
+      { id: "ramen-bag-45", name: "봉지라면 4분 30초", sec: 270, note: "기본" },
+      { id: "ramen-bag-5", name: "봉지라면 5분", sec: 300, note: "푹 익게" },
+      { id: "ramen-bibim", name: "짜장·비빔면", sec: 330, note: "5분 30초" }
+    ],
+    pasta: [
+      { id: "pasta-spaghettini", name: "스파게티니 1.6mm", sec: 420, note: "알덴테 7분" },
+      { id: "pasta-spaghetti", name: "스파게티 1.8mm", sec: 540, note: "알덴테 9분" },
+      { id: "pasta-linguine", name: "링귀네 2.0mm", sec: 600, note: "알덴테 10분" },
+      { id: "pasta-penne", name: "펜네·푸실리", sec: 660, note: "알덴테 11분" }
+    ],
+    egg: [
+      { id: "egg-runny", name: "노른자 흐르는 반숙", sec: 360, note: "6분" },
+      { id: "egg-soft", name: "반숙", sec: 390, note: "6분 30초" },
+      { id: "egg-medium", name: "중간 익힘", sec: 480, note: "8분" },
+      { id: "egg-hard", name: "완숙", sec: 570, note: "9분 30초" },
+      { id: "egg-firm", name: "단단한 완숙", sec: 720, note: "12분" }
+    ]
+  };
+  var TIMER_DONENESS = {
+    ramen: [{ id: "firm", label: "쫄깃", add: -30 }, { id: "std", label: "기본", add: 0 }, { id: "soft", label: "푹", add: 60 }],
+    pasta: [{ id: "al", label: "알덴테", add: 0 }, { id: "normal", label: "보통", add: 60 }, { id: "soft", label: "부드럽게", add: 120 }],
+    egg: []
+  };
+  var TIMER_HEATS = [
+    { id: "gas", label: "가스", emoji: "🔥", boilSec: 300, note: "물 1L가 끓기까지 약 5분" },
+    { id: "induction", label: "인덕션", emoji: "⚡", boilSec: 180, note: "같은 양이 끓기까지 약 3분" }
+  ];
+  var TIMER_DEFAULT_PRESET = { ramen: "ramen-bag-45", pasta: "pasta-spaghetti", egg: "egg-soft" };
+  var TIMER_DEFAULT_DONENESS = { ramen: "std", pasta: "al", egg: "" };
+
+  function timerGroups() { return TIMER_GROUPS; }
+  function timerGroupById(id) {
+    for (var i = 0; i < TIMER_GROUPS.length; i++) if (TIMER_GROUPS[i].id === id) return TIMER_GROUPS[i];
+    return null;
+  }
+  function timerPresets(group) { return TIMER_PRESETS[group] || []; }
+  function timerPresetById(group, id) {
+    var list = timerPresets(group);
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function timerDoneness(group) { return TIMER_DONENESS[group] || []; }
+  function timerDonenessById(group, id) {
+    var list = timerDoneness(group);
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function timerHeats() { return TIMER_HEATS; }
+  function timerHeatById(id) {
+    for (var i = 0; i < TIMER_HEATS.length; i++) if (TIMER_HEATS[i].id === id) return TIMER_HEATS[i];
+    return null;
+  }
+  function timerDefaults() {
+    return { group: TIMER_DEFAULTS.group, presetId: TIMER_DEFAULTS.presetId, doneness: TIMER_DEFAULTS.doneness, heat: TIMER_DEFAULTS.heat };
+  }
+  function timerNormalize(raw) {
+    var s = raw || {};
+    var group = timerGroupById(s.group) ? s.group : "ramen";
+    var preset = timerPresetById(group, s.presetId) || timerPresetById(group, TIMER_DEFAULT_PRESET[group]);
+    var dnList = timerDoneness(group), dn = "";
+    if (dnList.length) {
+      dn = TIMER_DEFAULT_DONENESS[group];
+      for (var i = 0; i < dnList.length; i++) if (dnList[i].id === s.doneness) dn = s.doneness;
+    }
+    var heat = timerHeatById(s.heat) ? s.heat : "gas";
+    return { group: group, presetId: preset.id, doneness: dn, heat: heat };
+  }
+  function timerFormat(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+  function timerDuration(raw) {
+    var st = timerNormalize(raw);
+    var preset = timerPresetById(st.group, st.presetId);
+    var dn = timerDonenessById(st.group, st.doneness);
+    var heat = timerHeatById(st.heat) || TIMER_HEATS[0];
+    var adjustSec = dn ? dn.add : 0;
+    var cookSec = Math.max(5, preset.sec + adjustSec);
+    var boilSec = heat.boilSec;
+    return {
+      state: st, preset: preset, group: timerGroupById(st.group), doneness: dn, heat: heat,
+      adjustSec: adjustSec, cookSec: cookSec, boilSec: boilSec, totalSec: boilSec + cookSec,
+      title: preset.name + (dn && dn.add !== 0 ? " · " + dn.label : "")
+    };
+  }
+  function timerText(calc, url) {
+    if (!calc || !calc.preset) return "";
+    var lines = ["⏱️ 푸드픽 조리 타이머", ""];
+    lines.push("• " + calc.group.label + " · " + calc.preset.name + (calc.doneness ? " · " + calc.doneness.label : ""));
+    lines.push("• 조리 시간 " + timerFormat(calc.cookSec) + (calc.adjustSec ? " (" + (calc.adjustSec > 0 ? "+" : "") + calc.adjustSec + "초 " + calc.doneness.label + ")" : ""));
+    lines.push("• 완성 예상: 물 끓이기 " + calc.heat.label + " 약 " + timerFormat(calc.boilSec) + " + 조리 " + timerFormat(calc.cookSec) + " = 약 " + timerFormat(calc.totalSec));
+    lines.push("• 물이 끓어 면·계란을 넣는 순간 ‘시작’을 누르세요.");
+    lines.push("");
+    lines.push("• 물 끓이기 시간은 물 1L 기준 어림값이라 양·냄비·화력에 따라 달라져요.");
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   global.MenuPickerCore = {
     cvsBrands: cvsBrands,
     cvsPurposes: cvsPurposes,
@@ -9125,6 +9370,34 @@
     foodguideTokens: foodguideTokens,
     foodguideFilter: foodguideFilter,
     foodguideText: foodguideText,
+    UNITCONV_DEFAULTS: UNITCONV_DEFAULTS,
+    UNITCONV_LIMITS: UNITCONV_LIMITS,
+    UNITCONV_UNITS: UNITCONV_UNITS,
+    UNITCONV_INGREDIENTS: UNITCONV_INGREDIENTS,
+    unitconvUnits: unitconvUnits,
+    unitconvIngredients: unitconvIngredients,
+    unitconvUnitById: unitconvUnitById,
+    unitconvIngredientById: unitconvIngredientById,
+    unitconvNormalize: unitconvNormalize,
+    unitconvFmt: unitconvFmt,
+    unitconvCalc: unitconvCalc,
+    unitconvText: unitconvText,
+    TIMER_DEFAULTS: TIMER_DEFAULTS,
+    TIMER_GROUPS: TIMER_GROUPS,
+    TIMER_HEATS: TIMER_HEATS,
+    timerGroups: timerGroups,
+    timerGroupById: timerGroupById,
+    timerPresets: timerPresets,
+    timerPresetById: timerPresetById,
+    timerDoneness: timerDoneness,
+    timerDonenessById: timerDonenessById,
+    timerHeats: timerHeats,
+    timerHeatById: timerHeatById,
+    timerDefaults: timerDefaults,
+    timerNormalize: timerNormalize,
+    timerFormat: timerFormat,
+    timerDuration: timerDuration,
+    timerText: timerText,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,

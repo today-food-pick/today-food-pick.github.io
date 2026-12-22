@@ -38,9 +38,9 @@ window.FOODPICK_DATA_MANIFEST = {
     "alcohol-data.js": 2,
     "split-data.js": 2,
     "foodguide-data.js": 2,
-    "picker-core.js": 45,
-    "app.js": 53,
-    "data-manifest.js": 2
+    "picker-core.js": 46,
+    "app.js": 54,
+    "data-manifest.js": 3
   },
   "globals": {
     "menu-data.js": "MENU_DATA",
@@ -103,6 +103,8 @@ window.FOODPICK_DATA_MANIFEST = {
     "seasonal": ["seasonal-data.js"],
     "alcohol": ["alcohol-data.js"],
     "splitbill": ["split-data.js"],
-    "foodguide": ["foodguide-data.js"]
+    "foodguide": ["foodguide-data.js"],
+    "unitconv": [],
+    "timer": []
   }
 };

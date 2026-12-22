@@ -101,6 +101,7 @@
   var LS_SEASONAL = "menuPicker.seasonal.v1";
   var LS_SPLIT = "menuPicker.splitbill.v1";
   var LS_FOODGUIDE = "menuPicker.foodguide.v1";
+  var LS_UNITCONV = "menuPicker.unitconv.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 6 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 8 */
   var RECENT_TOOLS_MAX = 6;
@@ -277,6 +278,11 @@
     dpText: "",
     fg: { tab: "subs", cat: "all", query: "" }, /* 재료 대체·보관 사전: 탭·분류·검색어 */
     fgText: "",
+    uc: Core.unitconvNormalize(null), /* 요리 계량 변환: 양·단위·재료·기준/만들 인분 */
+    ucText: "",
+    tm: Core.timerDefaults(),         /* 조리 타이머: 그룹·프리셋·익힘 정도·열원 */
+    tmText: "",
+    tmRun: { status: "idle", endAt: 0, remaining: 0, total: 0, timerId: null }, /* 타이머 실행 상태 */
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -8484,6 +8490,331 @@
     return true;
   }
 
+  /* ---------- 요리 계량 단위 변환 (unitconv 모드) ----------
+     밥숟가락·큰술·작은술·종이컵·컵·ml·L·g·kg·oz 를 재료 밀도로 서로 바꾸고
+     기준 인분 → 만들 인분만큼 자동으로 배수합니다. 입력은 menuPicker.unitconv.v1 에 저장. */
+  function ucLoad() {
+    var raw = lsGet(LS_UNITCONV);
+    if (raw != null) {
+      try { state.uc = Core.unitconvNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.uc = Core.unitconvNormalize(null);
+  }
+
+  function ucSave() { lsSet(LS_UNITCONV, JSON.stringify(state.uc)); }
+
+  function ucNow() { return Core.unitconvCalc(state.uc); }
+
+  function ucUnitsMarkup() {
+    return Core.unitconvUnits().map(function (u) {
+      var on = state.uc.unit === u.id;
+      return '<button type="button" class="uc-chip' + (on ? " is-active" : "") + '" data-act="uc-unit" data-value="' + esc(u.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(u.note) + '">' + esc(u.label) + "</button>";
+    }).join("");
+  }
+
+  function ucIngsMarkup() {
+    return Core.unitconvIngredients().map(function (g) {
+      var on = state.uc.ingredient === g.id;
+      return '<button type="button" class="uc-chip uc-chip--ing' + (on ? " is-active" : "") + '" data-act="uc-ing" data-value="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(g.emoji) + "</span>" + esc(g.name) + "</button>";
+    }).join("");
+  }
+
+  function ucSummaryMarkup(calc) {
+    if (!calc) return "";
+    var ing = calc.ingredient;
+    var rows = calc.rows.map(function (r) {
+      return '<li class="uc-row"><span class="uc-row__label">' + esc(r.label) + '</span><b class="uc-row__val">' + esc(r.text) + "</b></li>";
+    }).join("");
+    return '<div class="uc-verdict">' +
+      '<p class="uc-verdict__kicker">' + esc(ing.emoji + " " + ing.name + " · " + Core.unitconvFmt(calc.from) + "인분 → " + Core.unitconvFmt(calc.to) + "인분 · " + calc.factorText) + "</p>" +
+      '<b class="uc-verdict__main">' + esc(Core.unitconvFmt(calc.amount) + calc.unit.label + " → " + Core.unitconvFmt(calc.scaled) + calc.unit.label) + "</b>" +
+      '<p class="uc-verdict__sub">' + esc(Core.unitconvFmt(calc.scaled) + calc.unit.label + " = " + Core.unitconvFmt(calc.ml) + "ml · " + Core.unitconvFmt(calc.g) + "g(" + ing.name + ")") + "</p>" +
+      "</div>" +
+      '<ul class="uc-rows" aria-label="단위별 변환">' + rows + "</ul>";
+  }
+
+  function renderUnitconv() {
+    if (!$("unitconv-pane")) return null;
+    var uWrap = $("uc-units");
+    if (uWrap && (!uWrap._built || uWrap._unit !== state.uc.unit)) { html(uWrap, ucUnitsMarkup()); uWrap._built = true; uWrap._unit = state.uc.unit; }
+    var gWrap = $("uc-ings");
+    if (gWrap && (!gWrap._built || gWrap._ing !== state.uc.ingredient)) { html(gWrap, ucIngsMarkup()); gWrap._built = true; gWrap._ing = state.uc.ingredient; }
+    [["uc-amount", "amount"], ["uc-from", "fromServings"], ["uc-to", "toServings"]].forEach(function (p) {
+      var el = $(p[0]);
+      if (!el) return;
+      var focused = typeof document !== "undefined" && document.activeElement === el;
+      if (!focused && String(el.value) !== String(state.uc[p[1]])) el.value = state.uc[p[1]];
+    });
+    var calc = ucNow();
+    txt($("uc-factor"), calc.factorText);
+    txt($("uc-hint"), "1" + calc.unit.label + " = " + Core.unitconvFmt(calc.baseMl) + "ml · " + calc.ingredient.name + " " + Core.unitconvFmt(calc.baseG) + "g 기준이에요. 기준 인분과 만들 인분이 같으면 1배예요.");
+    if ($("uc-summary")) html($("uc-summary"), ucSummaryMarkup(calc));
+    state.ucText = Core.unitconvText(calc, SITE_URL);
+    var prev = $("uc-preview");
+    if (prev) { html(prev, state.ucText ? esc(state.ucText) : ""); show(prev, !!state.ucText); }
+    return calc;
+  }
+
+  function setUcField(field, raw) {
+    if (field !== "amount" && field !== "fromServings" && field !== "toServings") return false;
+    var s = String(raw == null ? "" : raw).replace(",", ".").trim();
+    if (s === "" || !isFinite(parseFloat(s))) return false; /* 지우는 동안에는 이전 값 유지 */
+    var next = {};
+    Object.keys(state.uc).forEach(function (k) { next[k] = state.uc[k]; });
+    next[field] = s;
+    next = Core.unitconvNormalize(next);
+    if (next[field] === state.uc[field]) { renderUnitconv(); return false; }
+    state.uc = next;
+    ucSave();
+    renderUnitconv();
+    return true;
+  }
+
+  function setUcUnit(id) {
+    if (!Core.unitconvUnitById(id) || state.uc.unit === id) return false;
+    state.uc = Core.unitconvNormalize({ amount: state.uc.amount, unit: id, ingredient: state.uc.ingredient, fromServings: state.uc.fromServings, toServings: state.uc.toServings });
+    ucSave(); renderUnitconv(); return true;
+  }
+
+  function setUcIngredient(id) {
+    if (!Core.unitconvIngredientById(id) || state.uc.ingredient === id) return false;
+    state.uc = Core.unitconvNormalize({ amount: state.uc.amount, unit: state.uc.unit, ingredient: id, fromServings: state.uc.fromServings, toServings: state.uc.toServings });
+    ucSave(); renderUnitconv(); return true;
+  }
+
+  function copyUnitconv() {
+    var text = state.ucText || Core.unitconvText(ucNow(), SITE_URL);
+    if (!text) { toast("복사할 변환 결과가 없어요"); return false; }
+    copyToClipboard(text, "계량 변환을 복사했어요. 메모·단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
+  /* ---------- 라면·파스타·계란 조리 타이머 (timer 모드) ----------
+     프리셋·익힘 정도·열원(가스/인덕션)으로 조리 시간을 정하고 카운트다운합니다.
+     끝나면 Web Audio 알림음(3번)·진동·토스트로 알려 줍니다. */
+  function tmCalc() { return Core.timerDuration(state.tm); }
+
+  function tmNowLeft() {
+    var run = state.tmRun;
+    if (run.status === "running") return Math.max(0, Math.ceil((run.endAt - Date.now()) / 1000));
+    if (run.status === "paused") return Math.max(0, Math.ceil(run.remaining));
+    if (run.status === "done") return 0;
+    return tmCalc().cookSec;
+  }
+
+  function tmGroupsMarkup() {
+    return Core.timerGroups().map(function (g) {
+      var on = state.tm.group === g.id;
+      return '<button type="button" class="tm-chip tm-group' + (on ? " is-active" : "") + '" data-act="tm-group" data-value="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(g.emoji) + "</span>" + esc(g.label) + "</button>";
+    }).join("");
+  }
+
+  function tmPresetsMarkup() {
+    return Core.timerPresets(state.tm.group).map(function (p) {
+      var on = state.tm.presetId === p.id;
+      return '<button type="button" class="tm-chip tm-preset' + (on ? " is-active" : "") + '" data-act="tm-preset" data-value="' + esc(p.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><b>' + esc(p.name) + '</b><small>' + esc(p.note) + "</small></button>";
+    }).join("");
+  }
+
+  function tmDonenessMarkup() {
+    return Core.timerDoneness(state.tm.group).map(function (d) {
+      var on = state.tm.doneness === d.id;
+      var add = d.add > 0 ? " +" + d.add + "초" : (d.add < 0 ? " " + d.add + "초" : "");
+      return '<button type="button" class="tm-chip' + (on ? " is-active" : "") + '" data-act="tm-doneness" data-value="' + esc(d.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(d.label) + esc(add) + "</button>";
+    }).join("");
+  }
+
+  function tmHeatMarkup() {
+    return Core.timerHeats().map(function (h) {
+      var on = state.tm.heat === h.id;
+      return '<button type="button" class="tm-chip' + (on ? " is-active" : "") + '" data-act="tm-heat" data-value="' + esc(h.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(h.emoji) + "</span>" + esc(h.label) + "</button>";
+    }).join("");
+  }
+
+  function renderTimer() {
+    if (!$("timer-pane")) return null;
+    var calc = tmCalc();
+    var run = state.tmRun;
+    if ($("tm-groups")) html($("tm-groups"), tmGroupsMarkup());
+    if ($("tm-presets")) html($("tm-presets"), tmPresetsMarkup());
+    var dnWrap = $("tm-doneness-wrap");
+    if (dnWrap) {
+      var hasDn = Core.timerDoneness(state.tm.group).length > 0;
+      show(dnWrap, hasDn);
+      if (hasDn && $("tm-doneness")) html($("tm-doneness"), tmDonenessMarkup());
+    }
+    if ($("tm-heat")) html($("tm-heat"), tmHeatMarkup());
+    txt($("tm-hint"), calc.preset.name + (calc.doneness ? " · " + calc.doneness.label : "") + " · 조리 " + Core.timerFormat(calc.cookSec) + " · 물 끓이기 " + calc.heat.label + " 약 " + Core.timerFormat(calc.boilSec) + "(" + calc.heat.note + ") → 완성까지 약 " + Core.timerFormat(calc.totalSec));
+    txt($("tm-clock-name"), calc.group.emoji + " " + calc.group.label + " · " + calc.title);
+    var total = calc.cookSec;
+    var left = (run.status === "idle") ? total : tmNowLeft();
+    txt($("tm-clock-time"), Core.timerFormat(left));
+    var pct = total ? Math.max(0, Math.min(100, Math.round((1 - left / total) * 100))) : 0;
+    if (run.status === "idle") pct = 0;
+    if (run.status === "done") pct = 100;
+    var fill = $("tm-bar-fill");
+    if (fill && fill.style) fill.style.width = pct + "%";
+    var bar = $("tm-bar");
+    if (bar && bar.setAttribute) bar.setAttribute("aria-valuenow", String(pct));
+    var statusText = run.status === "running" ? "⏳ 남은 시간 " + Core.timerFormat(left)
+      : run.status === "paused" ? "⏸ 일시정지 · 남은 시간 " + Core.timerFormat(left)
+      : run.status === "done" ? "🔔 시간이 다 됐어요! 건지고 찬물에 헹구거나 그릇에 담으세요."
+      : "▶ 시작을 누르면 " + Core.timerFormat(total) + " 카운트다운이 시작돼요";
+    txt($("tm-clock-meta"), statusText);
+    var startBtn = $("tm-start");
+    if (startBtn) {
+      startBtn.textContent = run.status === "running" ? "▶ 진행 중" : (run.status === "paused" ? "▶ 계속" : "▶ 시작");
+      startBtn.disabled = run.status === "running";
+    }
+    var pauseBtn = $("tm-pause");
+    if (pauseBtn) pauseBtn.disabled = run.status !== "running";
+    state.tmText = Core.timerText(calc, SITE_URL);
+    var prev = $("tm-preview");
+    if (prev) { html(prev, state.tmText ? esc(state.tmText) : ""); show(prev, !!state.tmText); }
+    return calc;
+  }
+
+  function tmStop() {
+    if (state.tmRun.timerId != null && typeof window !== "undefined" && typeof window.clearInterval === "function") {
+      try { window.clearInterval(state.tmRun.timerId); } catch (e) { /* 무시 */ }
+    }
+    state.tmRun.timerId = null;
+  }
+
+  function tmReset() {
+    tmStop();
+    state.tmRun = { status: "idle", endAt: 0, remaining: 0, total: 0, timerId: null };
+    renderTimer();
+    return true;
+  }
+
+  function tmSetGroup(group) {
+    if (!Core.timerGroupById(group) || state.tm.group === group) return false;
+    state.tm = Core.timerNormalize({ group: group, presetId: "", doneness: "", heat: state.tm.heat });
+    tmStop();
+    state.tmRun = { status: "idle", endAt: 0, remaining: 0, total: 0, timerId: null };
+    renderTimer();
+    syncCoupangReco();
+    return true;
+  }
+
+  function tmSetPreset(id) {
+    var next = Core.timerNormalize({ group: state.tm.group, presetId: id, doneness: state.tm.doneness, heat: state.tm.heat });
+    if (next.presetId === state.tm.presetId) return false;
+    state.tm = next;
+    tmStop();
+    state.tmRun = { status: "idle", endAt: 0, remaining: 0, total: 0, timerId: null };
+    renderTimer();
+    return true;
+  }
+
+  function tmSetDoneness(id) {
+    var next = Core.timerNormalize({ group: state.tm.group, presetId: state.tm.presetId, doneness: id, heat: state.tm.heat });
+    if (next.doneness === state.tm.doneness) return false;
+    state.tm = next;
+    tmStop();
+    state.tmRun = { status: "idle", endAt: 0, remaining: 0, total: 0, timerId: null };
+    renderTimer();
+    return true;
+  }
+
+  function tmSetHeat(id) {
+    if (!Core.timerHeatById(id) || state.tm.heat === id) return false;
+    state.tm = Core.timerNormalize({ group: state.tm.group, presetId: state.tm.presetId, doneness: state.tm.doneness, heat: id });
+    renderTimer();
+    return true;
+  }
+
+  function tmStart() {
+    var run = state.tmRun, calc = tmCalc();
+    if (run.status === "running") return false;
+    if (run.status === "idle" || run.status === "done") {
+      run.total = calc.cookSec;
+      run.remaining = calc.cookSec;
+    }
+    run.endAt = Date.now() + Math.max(0, run.remaining) * 1000;
+    run.status = "running";
+    tmStop();
+    if (typeof window !== "undefined" && typeof window.setInterval === "function") {
+      state.tmRun.timerId = window.setInterval(tmTick, 250);
+    }
+    renderTimer();
+    return true;
+  }
+
+  function tmPause() {
+    var run = state.tmRun;
+    if (run.status !== "running") return false;
+    run.remaining = Math.max(0, Math.ceil((run.endAt - Date.now()) / 1000));
+    run.status = "paused";
+    tmStop();
+    renderTimer();
+    return true;
+  }
+
+  function tmTick() {
+    var run = state.tmRun;
+    if (run.status !== "running") return;
+    var left = Math.max(0, Math.ceil((run.endAt - Date.now()) / 1000));
+    if (left <= 0) {
+      run.remaining = 0;
+      run.status = "done";
+      tmStop();
+      tmBeep(3);
+      toast("🔔 시간이 다 됐어요! " + tmCalc().preset.name + " 완료");
+      renderTimer();
+      return;
+    }
+    renderTimer();
+  }
+
+  /* Web Audio 알림음 — 짧은 비프(880Hz/660Hz 교대) n번. 브라우저가 막으면 false. */
+  function tmBeep(times) {
+    var n = times || 3;
+    if (typeof window !== "undefined" && window.navigator && typeof window.navigator.vibrate === "function") {
+      try { window.navigator.vibrate([200, 120, 200]); } catch (e) { /* 무시 */ }
+    }
+    var AC = (typeof window !== "undefined") ? (window.AudioContext || window.webkitAudioContext) : null;
+    if (!AC) return false;
+    try {
+      var ctx = new AC();
+      var start = ctx.currentTime || 0;
+      for (var i = 0; i < n; i++) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        var t0 = start + i * 0.38;
+        osc.type = "sine";
+        osc.frequency.value = i % 2 === 0 ? 880 : 660;
+        if (osc.frequency.setValueAtTime) osc.frequency.setValueAtTime(osc.frequency.value, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.3);
+      }
+      var closeLater = function () { try { if (ctx.close) ctx.close(); } catch (e) { /* 무시 */ } };
+      if (typeof window.setTimeout === "function") window.setTimeout(closeLater, Math.max(800, n * 380 + 500));
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function testTmBeep() {
+    var okBeep = tmBeep(2);
+    toast(okBeep ? "🔔 알림음 준비 완료! 타이머가 끝나면 3번 울려요" : "이 환경에서는 알림음을 낼 수 없어요. 화면·진동으로 알려 드릴게요");
+    return okBeep;
+  }
+
+  function copyTimer() {
+    var text = state.tmText || Core.timerText(tmCalc(), SITE_URL);
+    if (!text) { toast("복사할 타이머 정보가 없어요"); return false; }
+    copyToClipboard(text, "타이머 정보를 복사했어요. 메모·단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -8522,6 +8853,8 @@
     var isAlcohol = state.appMode === "alcohol";
     var isSplitbill = state.appMode === "splitbill";
     var isFoodguide = state.appMode === "foodguide";
+    var isUnitconv = state.appMode === "unitconv";
+    var isTimer = state.appMode === "timer";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -8556,6 +8889,8 @@
     show($("alcohol-pane"), isAlcohol);
     show($("splitbill-pane"), isSplitbill);
     show($("foodguide-pane"), isFoodguide);
+    show($("unitconv-pane"), isUnitconv);
+    show($("timer-pane"), isTimer);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -8593,6 +8928,8 @@
       { el: $("app-switch-alcohol"), on: isAlcohol },
       { el: $("app-switch-splitbill"), on: isSplitbill },
       { el: $("app-switch-foodguide"), on: isFoodguide },
+      { el: $("app-switch-unitconv"), on: isUnitconv },
+      { el: $("app-switch-timer"), on: isTimer },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -8626,7 +8963,9 @@
       { el: $("quick-seasonal"), on: isSeasonal },
       { el: $("quick-alcohol"), on: isAlcohol },
       { el: $("quick-splitbill"), on: isSplitbill },
-      { el: $("quick-foodguide"), on: isFoodguide }
+      { el: $("quick-foodguide"), on: isFoodguide },
+      { el: $("quick-unitconv"), on: isUnitconv },
+      { el: $("quick-timer"), on: isTimer }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -8659,7 +8998,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 34개";
+      else label.textContent = "전체 모드 36개";
     }
   }
 
@@ -8699,7 +9038,8 @@
     leftover: "leftover-pane", night: "night-pane", spike: "spike-pane", office: "office-pane",
     weekplan: "weekplan-pane", coupon: "coupon-pane", expiry: "expiry-pane", monthbudget: "monthbudget-pane",
     seasonal: "seasonal-pane", alcohol: "alcohol-pane",
-    splitbill: "splitbill-pane", foodguide: "foodguide-pane"
+    splitbill: "splitbill-pane", foodguide: "foodguide-pane",
+    unitconv: "unitconv-pane", timer: "timer-pane"
   };
 
   function validAppMode(mode) {
@@ -8744,7 +9084,9 @@
     seasonal: function () { return true; },
     alcohol: function () { return true; },
     splitbill: function () { return true; },
-    foodguide: function () { return true; }
+    foodguide: function () { return true; },
+    unitconv: function () { return true; },
+    timer: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -8770,6 +9112,7 @@
     if (mode === "seasonal") return { situation: Core.seasonalSeasonOf(state.se.month) };
     if (mode === "alcohol") return { situation: alcoholRecoVariant() };
     if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
+    if (mode === "timer") return { group: state.tm && state.tm.group };
     return {};
   }
 
@@ -8949,6 +9292,10 @@
       renderSplitbill();
     } else if (state.appMode === "foodguide") {
       renderFoodguide();
+    } else if (state.appMode === "unitconv") {
+      renderUnitconv();
+    } else if (state.appMode === "timer") {
+      renderTimer();
     }
   }
 
@@ -9945,6 +10292,8 @@
     renderAlcohol();
     renderSplitbill();
     renderFoodguide();
+    renderUnitconv();
+    renderTimer();
     renderRecentBar();
     renderLadder();
     renderRoulette();
@@ -10498,6 +10847,30 @@
       clearFgQuery();
     } else if (act === "fg-copy") {
       copyFoodguide();
+    } else if (act === "uc-unit") {
+      setUcUnit(el.getAttribute("data-value"));
+    } else if (act === "uc-ing") {
+      setUcIngredient(el.getAttribute("data-value"));
+    } else if (act === "uc-copy") {
+      copyUnitconv();
+    } else if (act === "tm-group") {
+      tmSetGroup(el.getAttribute("data-value"));
+    } else if (act === "tm-preset") {
+      tmSetPreset(el.getAttribute("data-value"));
+    } else if (act === "tm-doneness") {
+      tmSetDoneness(el.getAttribute("data-value"));
+    } else if (act === "tm-heat") {
+      tmSetHeat(el.getAttribute("data-value"));
+    } else if (act === "tm-start") {
+      tmStart();
+    } else if (act === "tm-pause") {
+      tmPause();
+    } else if (act === "tm-reset") {
+      tmReset();
+    } else if (act === "tm-beep") {
+      testTmBeep();
+    } else if (act === "tm-copy") {
+      copyTimer();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -10619,6 +10992,10 @@
       if (dpR >= 0 && dpR < 3 && state.dp.rounds[dpR]) el.value = state.dp.rounds[dpR][dpK] || "";
     }
     else if (act === "dp-name") { el.value = String(state.dp.names[parseInt(el.getAttribute("data-person"), 10)] || ""); }
+    else if (act === "uc-amount" || act === "uc-from" || act === "uc-to") {
+      var ucf = act === "uc-amount" ? "amount" : (act === "uc-from" ? "fromServings" : "toServings");
+      if (!setUcField(ucf, el.value)) el.value = state.uc[ucf];
+    }
     syncCoupangReco();
   }
 
@@ -10653,6 +11030,9 @@
     else if (act === "mb-input") setMbField(event.target.getAttribute("data-field"), event.target.value);
     else if (act === "al-weight") setAlWeight(event.target.value);
     else if (act === "fg-query") setFgQuery(event.target.value);
+    else if (act === "uc-amount") setUcField("amount", event.target.value);
+    else if (act === "uc-from") setUcField("fromServings", event.target.value);
+    else if (act === "uc-to") setUcField("toServings", event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -10795,6 +11175,7 @@
     loadSeasonal();
     dpLoad();
     fgLoad();
+    ucLoad();
     syncDietInputs();
 
     var initialApp = applyAppQuery();
@@ -11320,6 +11701,33 @@
     setFgKey: setFgKey,
     clearFgQuery: clearFgQuery,
     copyFoodguide: copyFoodguide,
+    ucNow: ucNow,
+    ucUnitsMarkup: ucUnitsMarkup,
+    ucIngsMarkup: ucIngsMarkup,
+    ucSummaryMarkup: ucSummaryMarkup,
+    renderUnitconv: renderUnitconv,
+    setUcField: setUcField,
+    setUcUnit: setUcUnit,
+    setUcIngredient: setUcIngredient,
+    copyUnitconv: copyUnitconv,
+    tmCalc: tmCalc,
+    tmNowLeft: tmNowLeft,
+    tmGroupsMarkup: tmGroupsMarkup,
+    tmPresetsMarkup: tmPresetsMarkup,
+    tmDonenessMarkup: tmDonenessMarkup,
+    tmHeatMarkup: tmHeatMarkup,
+    renderTimer: renderTimer,
+    tmSetGroup: tmSetGroup,
+    tmSetPreset: tmSetPreset,
+    tmSetDoneness: tmSetDoneness,
+    tmSetHeat: tmSetHeat,
+    tmStart: tmStart,
+    tmPause: tmPause,
+    tmReset: tmReset,
+    tmTick: tmTick,
+    tmBeep: tmBeep,
+    testTmBeep: testTmBeep,
+    copyTimer: copyTimer,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,
