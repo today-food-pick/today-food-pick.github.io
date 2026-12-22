@@ -7744,6 +7744,374 @@
     return lines.join("\n");
   }
 
+  /* ---------- 회식·술자리 차등 정산 (splitbill 모드) ----------
+     1·2·3차 차수마다 음식·안주 금액과 술·주류 금액을 따로 받고,
+     사람마다 '술 마심'과 '참석한 차수'를 체크해 차등 정산합니다.
+     · 음식·안주 금액 → 그 차수 참석자끼리 똑같이
+     · 술·주류 금액 → 그 차수에 참석한 '술 마심' 사람끼리만
+       (마신 사람이 없으면 참석자끼리 나눠요)
+     · 1원 단위는 앞사람부터 1원씩 더해 총액과 딱 맞춰요. */
+  function splitData() { return (typeof window !== "undefined" && window.SPLIT_DATA) || {}; }
+  function splitRounds() { return splitData().rounds || []; }
+  function splitRoundDef(index) {
+    var list = splitRounds(), i = parseInt(index, 10);
+    if (!isFinite(i) || i < 0 || i >= list.length) return null;
+    return list[i];
+  }
+  function splitLimits() {
+    return splitData().limits || { people: { min: 2, max: 8 }, amountMax: 9999999, nameMax: 10 };
+  }
+  function splitPresets(round) {
+    var list = splitData().presets || [], out = [];
+    var want = round == null ? null : parseInt(round, 10);
+    for (var i = 0; i < list.length; i++) {
+      if (want != null && isFinite(want) && list[i].round !== want) continue;
+      out.push(list[i]);
+    }
+    return out;
+  }
+  function splitPresetById(id) {
+    var list = splitData().presets || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function splitPeopleCount(n) {
+    var lim = splitLimits().people || { min: 2, max: 8 };
+    var v = parseInt(n, 10);
+    if (!isFinite(v)) v = 4;
+    if (v < lim.min) v = lim.min;
+    if (v > lim.max) v = lim.max;
+    return v;
+  }
+  function splitAmountValue(raw) {
+    var max = splitLimits().amountMax || 9999999;
+    if (raw == null || raw === "") return 0;
+    var digits = String(raw).replace(/[^\d]/g, "");
+    if (!digits) return 0;
+    var v = parseInt(digits, 10);
+    if (!isFinite(v) || v < 0) v = 0;
+    if (v > max) v = max;
+    return v;
+  }
+  function splitAmountInput(raw) {
+    var v = splitAmountValue(raw);
+    return v > 0 ? String(v) : "";
+  }
+  function splitNameOf(names, i) {
+    var raw = names && names[i] != null ? String(names[i]) : "";
+    raw = raw.replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    var max = splitLimits().nameMax || 10;
+    if (raw.length > max) raw = raw.slice(0, max);
+    return raw;
+  }
+  function splitLabel(names, i) {
+    var custom = splitNameOf(names, i);
+    return custom || ((i + 1) + "번");
+  }
+  /* 기본값(모바일 예시 포함)을 깊은 복사로 돌려줍니다. */
+  function splitDefaultState() {
+    var d = splitData().defaults || {
+      people: 4,
+      names: ["", "", "", ""],
+      drink: [true, true, true, false],
+      attend: [[true, true, true], [true, true, true], [true, true, true], [true, true, false]],
+      rounds: [
+        { on: true, food: "120000", drink: "0" },
+        { on: true, food: "23000", drink: "30000" },
+        { on: true, food: "15000", drink: "18000" }
+      ]
+    };
+    var people = splitPeopleCount(d.people);
+    var out = { people: people, names: [], drink: [], attend: [], rounds: [] };
+    for (var i = 0; i < people; i++) {
+      out.names.push(splitNameOf(d.names, i));
+      out.drink.push(!(d.drink && d.drink[i] === false));
+      var att = [true, true, true];
+      if (d.attend && d.attend[i]) att = [d.attend[i][0] !== false, d.attend[i][1] !== false, d.attend[i][2] !== false];
+      out.attend.push(att);
+    }
+    for (var r = 0; r < 3; r++) {
+      var src = (d.rounds && d.rounds[r]) || { on: r === 0, food: "0", drink: "0" };
+      out.rounds.push({
+        on: src.on !== false,
+        food: splitAmountInput(src.food),
+        drink: splitAmountInput(src.drink)
+      });
+    }
+    return out;
+  }
+  /* 화면 상태(문자열 금액)를 계산하기 좋은 모양으로 정리합니다. */
+  function splitNormalize(input) {
+    var d = splitDefaultState();
+    var src = input && typeof input === "object" ? input : d;
+    var people = splitPeopleCount(src.people != null ? src.people : d.people);
+    var out = { people: people, names: [], drink: [], attend: [], rounds: [] };
+    for (var i = 0; i < people; i++) {
+      out.names.push(splitNameOf(src.names, i));
+      var drink = true;
+      if (src.drink && typeof src.drink[i] === "boolean") drink = src.drink[i];
+      else if (d.drink && i < d.drink.length) drink = d.drink[i];
+      out.drink.push(drink);
+      var att = [true, true, true];
+      if (src.attend && src.attend[i]) {
+        att = [src.attend[i][0] !== false, src.attend[i][1] !== false, src.attend[i][2] !== false];
+      } else if (d.attend && d.attend[i]) {
+        att = [d.attend[i][0] !== false, d.attend[i][1] !== false, d.attend[i][2] !== false];
+      }
+      out.attend.push(att);
+    }
+    for (var r = 0; r < 3; r++) {
+      var rs = (src.rounds && src.rounds[r]) || (d.rounds && d.rounds[r]) || { on: r === 0, food: 0, drink: 0 };
+      out.rounds.push({
+        on: rs.on !== false,
+        food: splitAmountValue(rs.food),
+        drink: splitAmountValue(rs.drink)
+      });
+    }
+    return out;
+  }
+  /* 금액을 n명에게 1원 단위까지 똑같이 나눕니다. 앞사람부터 1원씩 더해요. */
+  function splitEvenShares(total, n) {
+    var out = [];
+    if (!(n > 0)) return out;
+    var amount = Math.max(0, Math.round(total));
+    var base = Math.floor(amount / n), rem = amount - base * n;
+    for (var i = 0; i < n; i++) out.push(base + (i < rem ? 1 : 0));
+    return out;
+  }
+  function splitbillCalc(input) {
+    var n = splitNormalize(input), notes = splitData().notes || {};
+    var rounds = [];
+    var perPerson = [];
+    var i, r;
+    for (i = 0; i < n.people; i++) {
+      var cells = [];
+      for (r = 0; r < 3; r++) cells.push({ food: 0, drink: 0 });
+      perPerson.push({ index: i, label: splitLabel(n.names, i), customName: !!splitNameOf(n.names, i), drink: n.drink[i], attend: n.attend[i].slice(), cells: cells });
+    }
+    var total = 0, foodTotal = 0, drinkTotal = 0, allocatedTotal = 0;
+    for (r = 0; r < 3; r++) {
+      var def = splitRoundDef(r) || { id: r + 1, label: (r + 1) + "차", title: (r + 1) + "차", emoji: "" };
+      var rd = n.rounds[r];
+      var att = [], drk = [];
+      for (i = 0; i < n.people; i++) {
+        if (n.attend[i][r]) {
+          att.push(i);
+          if (n.drink[i]) drk.push(i);
+        }
+      }
+      var row = {
+        index: r, id: def.id, label: def.label, title: def.title, emoji: def.emoji, on: !!rd.on,
+        food: rd.on ? rd.food : 0, drink: rd.on ? rd.drink : 0, total: rd.on ? rd.food + rd.drink : 0,
+        attendees: att, attendeeCount: att.length, drinkers: drk, drinkerCount: drk.length,
+        foodPer: 0, drinkPer: 0, note: "", unfilled: false
+      };
+      if (rd.on) {
+        total += row.total;
+        foodTotal += row.food;
+        drinkTotal += row.drink;
+        if (!att.length) {
+          row.unfilled = true;
+          row.note = notes.noBody || "이 차수에 참석자가 없어 금액이 나뉘지 않아요.";
+        } else {
+          var fs = splitEvenShares(row.food, att.length);
+          for (i = 0; i < att.length; i++) perPerson[att[i]].cells[r].food = fs[i];
+          row.foodPer = row.food / att.length;
+          if (row.drink > 0) {
+            if (drk.length > 0) {
+              var ds = splitEvenShares(row.drink, drk.length);
+              for (i = 0; i < drk.length; i++) perPerson[drk[i]].cells[r].drink = ds[i];
+              row.drinkPer = row.drink / drk.length;
+              row.note = notes.drink || "";
+            } else {
+              var as = splitEvenShares(row.drink, att.length);
+              for (i = 0; i < att.length; i++) perPerson[att[i]].cells[r].drink = as[i];
+              row.drinkPer = row.drink / att.length;
+              row.note = notes.noDrinker || "";
+            }
+          }
+          allocatedTotal += row.food + row.drink;
+        }
+      }
+      rounds.push(row);
+    }
+    var drinkerList = [], nonDrinkerList = [];
+    var activeRounds = [];
+    for (r = 0; r < 3; r++) if (rounds[r].on) activeRounds.push(r);
+    for (i = 0; i < n.people; i++) {
+      var p = perPerson[i], fsum = 0, dsum = 0, br = [];
+      for (r = 0; r < 3; r++) {
+        fsum += p.cells[r].food; dsum += p.cells[r].drink;
+        if (n.attend[i][r]) br.push({ round: rounds[r].id, label: rounds[r].label, food: p.cells[r].food, drink: p.cells[r].drink, total: p.cells[r].food + p.cells[r].drink });
+      }
+      p.breakdown = br;
+      p.foodTotal = fsum; p.drinkTotal = dsum; p.amount = fsum + dsum;
+      p.attendRounds = [];
+      for (r = 0; r < 3; r++) if (n.attend[i][r]) p.attendRounds.push(rounds[r].id);
+      p.attendedActive = activeRounds.filter(function (x) { return n.attend[i][x]; }).length;
+      var attendedR1 = !!n.attend[i][0];
+      var laterActive = activeRounds.some(function (x) { return x > 0 && n.attend[i][x]; });
+      var missingLater = activeRounds.some(function (x) { return x > 0 && !n.attend[i][x]; });
+      p.late = !attendedR1 && laterActive;
+      p.earlyLeave = rounds[0].on ? (attendedR1 && missingLater) : missingLater;
+      if (p.drink) drinkerList.push(p); else nonDrinkerList.push(p);
+    }
+    function avg(list) {
+      if (!list.length) return 0;
+      var s = 0; list.forEach(function (x) { s += x.amount; });
+      return Math.round(s / list.length);
+    }
+    var avgDrinker = avg(drinkerList), avgNonDrinker = avg(nonDrinkerList);
+    return {
+      people: n.people, rows: perPerson, rounds: rounds, activeRounds: activeRounds,
+      total: total, foodTotal: foodTotal, drinkTotal: drinkTotal,
+      allocatedTotal: allocatedTotal, unallocatedTotal: total - allocatedTotal,
+      perHead: n.people ? Math.round(total / n.people) : 0,
+      drinkerCount: drinkerList.length, nonDrinkerCount: nonDrinkerList.length,
+      avgDrinker: avgDrinker, avgNonDrinker: avgNonDrinker, diff: avgDrinker - avgNonDrinker,
+      hasNonDrinker: nonDrinkerList.length > 0 && drinkerList.length > 0,
+      hasLate: perPerson.some(function (p) { return p.late; }),
+      hasEarlyLeave: perPerson.some(function (p) { return p.earlyLeave; })
+    };
+  }
+  function splitbillText(calc, url) {
+    if (!calc) return "";
+    var lines = ["🍽️ 푸드픽 회식·술자리 정산 — " + calc.people + "명 · 총 " + comma(calc.total) + "원"];
+    if (!calc.total) {
+      lines.push("• 아직 입력된 차수 금액이 없어요.");
+    } else {
+      var rline = [];
+      calc.rounds.forEach(function (rd) {
+        if (!rd.on) return;
+        var t = rd.label + " " + comma(rd.total) + "원 (참석 " + rd.attendeeCount + "명";
+        if (rd.drink > 0) t += "·술 " + rd.drinkerCount + "명";
+        t += ")";
+        rline.push(t);
+      });
+      lines.push("• " + rline.join(" | "));
+      calc.rows.forEach(function (p) {
+        var tags = (p.drink ? "술" : "술 안 마심") + " · " + (p.attendRounds.length ? p.attendRounds.join("·") + "차 참석" : "참석 없음");
+        lines.push("• " + p.label + "(" + tags + "): " + comma(p.amount) + "원");
+        if (p.breakdown.length) {
+          lines.push("  └ " + p.breakdown.map(function (b) {
+            return b.label + " " + comma(b.total) + "원";
+          }).join(" · "));
+        }
+      });
+      if (calc.hasNonDrinker) {
+        lines.push("• 술 마신 " + calc.drinkerCount + "명 평균 " + comma(calc.avgDrinker) + "원 · 안 마신 " + calc.nonDrinkerCount + "명 평균 " + comma(calc.avgNonDrinker) + "원 (차이 " + comma(Math.abs(calc.diff)) + "원)");
+      }
+      lines.push("• 음식·안주 " + comma(calc.foodTotal) + "원 · 술·주류 " + comma(calc.drinkTotal) + "원");
+      calc.rounds.forEach(function (rd) {
+        if (rd.on && rd.unfilled) lines.push("⚠️ " + rd.label + ": 참석자가 없어 " + comma(rd.total) + "원이 나뉘지 않았어요.");
+        else if (rd.on && rd.drink > 0 && rd.drinkerCount === 0) lines.push("⚠️ " + rd.label + ": 술 마신 사람이 없어 술값을 참석자끼리 나눠요.");
+      });
+      lines.push("※ 음식값은 그 차수 참석자끼리, 술값은 그 차수에 술 마신 사람끼리 나눠요.");
+    }
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* ---------- 식재료 대체재 · 보관·손질 사전 (foodguide 모드) ----------
+     FOODGUIDE_DATA의 substitutes(대체재 35종)와 storage(보관·손질 38종)를
+     검색어(띄우면 여러 단어 모두 포함)와 분류 칩으로 걸러 돌려줍니다. */
+  function foodguideData() { return (typeof window !== "undefined" && window.FOODGUIDE_DATA) || {}; }
+  function foodguideSubs() { return foodguideData().substitutes || []; }
+  function foodguideStorage() { return foodguideData().storage || []; }
+  function foodguideSubCats() { return foodguideData().subCats || []; }
+  function foodguideStoCats() { return foodguideData().stoCats || []; }
+  function foodguidePopular() { return foodguideData().popular || []; }
+  function foodguideSubCatLabel(id) {
+    var list = foodguideSubCats();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].emoji + " " + list[i].label;
+    return "";
+  }
+  function foodguideStoCatLabel(id) {
+    var list = foodguideStoCats();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].emoji + " " + list[i].label;
+    return "";
+  }
+  function foodguideSubById(id) {
+    var list = foodguideSubs();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function foodguideStorageById(id) {
+    var list = foodguideStorage();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function foodguideNormalizeQuery(raw) {
+    return String(raw == null ? "" : raw).toLowerCase().replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+  }
+  function foodguideTokens(query) {
+    var q = foodguideNormalizeQuery(query);
+    return q ? q.split(" ") : [];
+  }
+  function foodguideSubHaystack(s) {
+    var parts = [s.name, s.for, (s.aliases || []).join(" "), s.cat, foodguideSubCatLabel(s.cat), s.tip];
+    (s.subs || []).forEach(function (o) { parts.push(o.name); parts.push(o.ratio); parts.push(o.note); });
+    return parts.join(" ").toLowerCase();
+  }
+  function foodguideStoHaystack(st) {
+    var parts = [st.name, st.cat, foodguideStoCatLabel(st.cat), st.fridge, st.freeze, st.room, "보관 손질 냉장 냉동 실온"];
+    (st.tips || []).forEach(function (t) { parts.push(t); });
+    return parts.join(" ").toLowerCase();
+  }
+  function foodguideHasTokens(hay, tokens) {
+    for (var i = 0; i < tokens.length; i++) if (hay.indexOf(tokens[i]) === -1) return false;
+    return true;
+  }
+  function foodguideFilter(opts) {
+    var o = opts || {};
+    var tab = o.tab === "storage" ? "storage" : "subs";
+    var cat = o.cat && o.cat !== "all" ? String(o.cat) : "all";
+    var query = foodguideNormalizeQuery(o.query);
+    var tokens = foodguideTokens(query);
+    var subMatched = [], stoMatched = [];
+    foodguideSubs().forEach(function (s) {
+      if (foodguideHasTokens(foodguideSubHaystack(s), tokens)) subMatched.push(s);
+    });
+    foodguideStorage().forEach(function (st) {
+      if (foodguideHasTokens(foodguideStoHaystack(st), tokens)) stoMatched.push(st);
+    });
+    var subs = subMatched.filter(function (s) { return cat === "all" || s.cat === cat; });
+    var storage = stoMatched.filter(function (st) { return cat === "all" || st.cat === cat; });
+    return {
+      tab: tab, cat: cat, query: query, tokens: tokens,
+      subs: subs, storage: storage,
+      subsMatched: subMatched.length, storageMatched: stoMatched.length,
+      subsTotal: foodguideSubs().length, storageTotal: foodguideStorage().length
+    };
+  }
+  function foodguideText(result, url) {
+    if (!result || !result.items || !result.items.length) return "";
+    var isSto = result.tab === "storage";
+    var lines = ["🍽️ 푸드픽 " + (isSto ? "재료 보관·손질 사전" : "재료 대체 사전") +
+      (result.query ? " — \"" + result.query + "\" 검색 결과" : "") + " " + result.items.length + "가지"];
+    if (!isSto) {
+      result.items.forEach(function (s, idx) {
+        lines.push((idx + 1) + ". " + s.name + " — " + s.for);
+        (s.subs || []).forEach(function (o, k) {
+          lines.push("   " + (k + 1) + ") " + o.name + ": " + o.ratio + (o.note ? " (" + o.note + ")" : ""));
+        });
+        if (s.tip) lines.push("   💡 " + s.tip);
+      });
+    } else {
+      result.items.forEach(function (st, idx) {
+        lines.push((idx + 1) + ". " + st.name + " (" + foodguideStoCatLabel(st.cat) + ")");
+        lines.push("   🧊 냉장: " + st.fridge);
+        lines.push("   ❄️ 냉동: " + st.freeze);
+        if (st.room) lines.push("   🌤️ 실온: " + st.room);
+        (st.tips || []).forEach(function (t) { lines.push("   · " + t); });
+      });
+    }
+    lines.push("");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   /* ---------- 모드별 맞춤 쿠팡 추천 ----------
      쿠팡 파트너스 설정(파트너 ID AF5533407 · 다이나믹 배너 위젯 1068092)은
      사이트 하단 배너와 같은 검증값만 그대로 씁니다. 지어낸 파트너스 단축링크는
@@ -7952,14 +8320,20 @@
     },
     alcohol: { kicker: "술 깨는 시간", title: "음주 후 수분·해장 준비",
       lead: "다음 날을 위해 미리 챙겨 두기 좋은 것들.",
-      queries: ["숙취해소제", "이온음료", "즉석 해장국"] }
+      queries: ["숙취해소제", "이온음료", "즉석 해장국"] },
+    splitbill: { kicker: "회식·술자리 정산", title: "다음 술자리 안주·해장 준비",
+      lead: "집에서 2차 할 때 같이 찾기 좋은 안주와 해장 준비.",
+      queries: ["마른안주", "육포", "숙취해소제"] },
+    foodguide: { kicker: "재료 대체·보관", title: "보관 용기·대체 조미료",
+      lead: "남은 재료 보관과 집에 없는 재료 대신할 것들.",
+      queries: ["유리 밀폐용기", "지퍼백", "굴소스"] }
   };
 
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
-    "seasonal", "alcohol"];
+    "seasonal", "alcohol", "splitbill", "foodguide"];
 
   function coupangRecoContextKey(mode, ctx) {
     var node = COUPANG_RECO_SETS[mode];
@@ -8661,6 +9035,35 @@
     alcoholDurationText: alcoholDurationText,
     alcoholCalc: alcoholCalc,
     alcoholText: alcoholText,
+    splitData: splitData,
+    splitRounds: splitRounds,
+    splitRoundDef: splitRoundDef,
+    splitLimits: splitLimits,
+    splitPresets: splitPresets,
+    splitPresetById: splitPresetById,
+    splitPeopleCount: splitPeopleCount,
+    splitAmountValue: splitAmountValue,
+    splitAmountInput: splitAmountInput,
+    splitLabel: splitLabel,
+    splitDefaultState: splitDefaultState,
+    splitNormalize: splitNormalize,
+    splitEvenShares: splitEvenShares,
+    splitbillCalc: splitbillCalc,
+    splitbillText: splitbillText,
+    foodguideData: foodguideData,
+    foodguideSubs: foodguideSubs,
+    foodguideStorage: foodguideStorage,
+    foodguideSubCats: foodguideSubCats,
+    foodguideStoCats: foodguideStoCats,
+    foodguidePopular: foodguidePopular,
+    foodguideSubCatLabel: foodguideSubCatLabel,
+    foodguideStoCatLabel: foodguideStoCatLabel,
+    foodguideSubById: foodguideSubById,
+    foodguideStorageById: foodguideStorageById,
+    foodguideNormalizeQuery: foodguideNormalizeQuery,
+    foodguideTokens: foodguideTokens,
+    foodguideFilter: foodguideFilter,
+    foodguideText: foodguideText,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,

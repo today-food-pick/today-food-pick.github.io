@@ -21,6 +21,8 @@
   var LS_EXPIRY = "menuPicker.expiry.v1";
   var LS_MONTHBUDGET = "menuPicker.monthbudget.v1";
   var LS_SEASONAL = "menuPicker.seasonal.v1";
+  var LS_SPLIT = "menuPicker.splitbill.v1";
+  var LS_FOODGUIDE = "menuPicker.foodguide.v1";
   var SS_LF_HANDOFF = "menuPicker.lfHandoff.v1";
   var MAX_HISTORY = 12;
   var MAX_FAVORITES = 60;
@@ -186,6 +188,10 @@
     seText: "",
     al: { sex: "male", weight: 70, hours: 0, drinks: {} }, /* 술 깨는 시간: 성별·체중·경과 시간·음료 잔 수 */
     alText: "",
+    dp: Core.splitDefaultState(), /* 회식·술자리 정산: 인원·이름·술 마심·참석 차수·차수별 금액 */
+    dpText: "",
+    fg: { tab: "subs", cat: "all", query: "" }, /* 재료 대체·보관 사전: 탭·분류·검색어 */
+    fgText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -7839,6 +7845,429 @@
   function alToAnju() { setAppMode("anju"); revealAppSwitch(); return true; }
   function alToNight() { setAppMode("night"); revealAppSwitch(); return true; }
 
+  /* ---------- 회식·술자리 차등 정산 (splitbill 모드) ----------
+     1·2·3차 금액과 사람별 '술 마심'·'참석한 차수'를 state.dp에 두고
+     Core.splitbillCalc로 차등 정산한 결과를 보여 줍니다. */
+  function dpNow() { return Core.splitbillCalc(state.dp); }
+  function dpSave() { lsSet(LS_SPLIT, JSON.stringify(state.dp)); }
+  /* state.dp를 계산·저장하기 좋은 모양으로 정리합니다(금액은 숫자 문자만). */
+  function dpStateClean() {
+    var n = Core.splitNormalize(state.dp);
+    state.dp = {
+      people: n.people, names: n.names, drink: n.drink, attend: n.attend,
+      rounds: n.rounds.map(function (r) {
+        return { on: r.on, food: r.food ? String(r.food) : "", drink: r.drink ? String(r.drink) : "" };
+      })
+    };
+    return state.dp;
+  }
+  function dpLoad() {
+    var raw = lsGet(LS_SPLIT);
+    if (raw == null) return;
+    try {
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== "object") return;
+      var n = Core.splitNormalize(o);
+      state.dp = {
+        people: n.people, names: n.names, drink: n.drink, attend: n.attend,
+        rounds: n.rounds.map(function (r) {
+          return { on: r.on, food: r.food ? String(r.food) : "", drink: r.drink ? String(r.drink) : "" };
+        })
+      };
+    } catch (e) { /* 저장값이 깨졌으면 기본 예시 유지 */ }
+  }
+  function dpPeopleMarkup(calc) {
+    return calc.rows.map(function (p) {
+      var att = [0, 1, 2].map(function (r) {
+        var on = !!p.attend[r];
+        return '<button type="button" class="dp-att-chip' + (on ? " is-on" : "") + '" data-act="dp-attend" data-person="' + p.index + '" data-round="' + r + '" aria-pressed="' + (on ? "true" : "false") + '">' + (r + 1) + '차</button>';
+      }).join("");
+      var nameVal = state.dp.names[p.index] || "";
+      return '<div class="dp-person' + (p.drink ? " is-drinker" : " is-nondrink") + '" data-person="' + p.index + '">' +
+        '<span class="dp-person__no" aria-hidden="true">' + (p.index + 1) + '</span>' +
+        '<input class="dp-name" id="dp-name-' + p.index + '" type="text" maxlength="10" placeholder="' + (p.index + 1) + '번" value="' + esc(nameVal) + '" data-act="dp-name" data-person="' + p.index + '" aria-label="' + (p.index + 1) + '번 이름">' +
+        '<button type="button" class="dp-drink-chip' + (p.drink ? " is-on" : "") + '" data-act="dp-drink" data-person="' + p.index + '" aria-pressed="' + (p.drink ? "true" : "false") + '">' + (p.drink ? "🍺 술 마심" : "🥤 안 마심") + '</button>' +
+        '<div class="dp-attend" role="group" aria-label="' + esc(p.label) + ' 참석 차수">' + att + '</div>' +
+      '</div>';
+    }).join("");
+  }
+  function dpPresetChips(list, rd) {
+    return list.map(function (it) {
+      var add = it.per === "person" ? it.price * Math.max(1, rd.attendeeCount) : it.price;
+      var price = it.per === "person" ? Core.comma(it.price) + "원 ×" + Math.max(1, rd.attendeeCount) + "명" : Core.comma(it.price) + "원";
+      var title = (it.per === "person" ? "참석 " + Math.max(1, rd.attendeeCount) + "명 기준 " : "") + Core.comma(add) + "원이 더해져요";
+      return '<button type="button" class="dp-preset" data-act="dp-preset" data-id="' + esc(it.id) + '" title="' + esc(title) + '">' +
+        '<span class="dp-preset__emoji" aria-hidden="true">' + esc(it.emoji || "") + '</span>' + esc(it.name) +
+        ' <small>' + esc(price) + '</small></button>';
+    }).join("");
+  }
+  function dpRoundsMarkup(calc) {
+    return calc.rounds.map(function (rd) {
+      var raw = state.dp.rounds[rd.index] || { on: rd.on, food: "", drink: "" };
+      var foodVal = raw.food == null ? "" : String(raw.food);
+      var drinkVal = raw.drink == null ? "" : String(raw.drink);
+      var all = Core.splitPresets(rd.id);
+      var foods = all.filter(function (x) { return x.kind === "food"; });
+      var drinks = all.filter(function (x) { return x.kind === "drink"; });
+      var note = rd.on && rd.note ? '<p class="dp-round__note">' + esc(rd.note) + '</p>' : "";
+      var presets = rd.on ? (
+        '<div class="dp-presets">' +
+          '<p class="dp-presets__label">빠른 금액 — 누르면 더해져요</p>' +
+          '<div class="dp-presets__group" role="group" aria-label="' + esc(rd.label) + ' 음식·안주 빠른 금액">' + dpPresetChips(foods, rd) + '</div>' +
+          (drinks.length ? '<div class="dp-presets__group" role="group" aria-label="' + esc(rd.label) + ' 술·주류 빠른 금액">' + dpPresetChips(drinks, rd) + '</div>' : "") +
+        '</div>') : "";
+      return '<section class="dp-round' + (rd.on ? "" : " is-off") + '" aria-labelledby="dp-round-title-' + rd.index + '">' +
+        '<div class="dp-round__head">' +
+          '<label class="dp-round__toggle" for="dp-round-on-' + rd.index + '">' +
+            '<input type="checkbox" id="dp-round-on-' + rd.index + '" data-act="dp-round-on" data-round="' + rd.index + '"' + (rd.on ? " checked" : "") + '>' +
+            '<span class="dp-round__emoji" aria-hidden="true">' + esc(rd.emoji || "") + '</span>' +
+            '<b id="dp-round-title-' + rd.index + '">' + esc(rd.title) + '</b>' +
+          '</label>' +
+          '<span class="dp-round__total" id="dp-round-total-' + rd.index + '">' + Core.comma(rd.total) + '원</span>' +
+        '</div>' +
+        (rd.on ? '<div class="dp-round__fields">' +
+          '<label class="dp-field" for="dp-round-' + rd.index + '-food"><span class="dp-field__label">🍽️ 음식·안주 <small>(원)</small></span>' +
+            '<input class="dp-input" id="dp-round-' + rd.index + '-food" type="number" inputmode="numeric" min="0" max="9999999" step="1000" placeholder="0" value="' + esc(foodVal) + '" data-act="dp-amount" data-round="' + rd.index + '" data-kind="food" aria-label="' + esc(rd.label) + ' 음식·안주 금액"></label>' +
+          '<label class="dp-field" for="dp-round-' + rd.index + '-drink"><span class="dp-field__label">🍺 술·주류 <small>(원)</small></span>' +
+            '<input class="dp-input" id="dp-round-' + rd.index + '-drink" type="number" inputmode="numeric" min="0" max="9999999" step="1000" placeholder="0" value="' + esc(drinkVal) + '" data-act="dp-amount" data-round="' + rd.index + '" data-kind="drink" aria-label="' + esc(rd.label) + ' 술·주류 금액"></label>' +
+        '</div>' : "") +
+        note + presets +
+      '</section>';
+    }).join("");
+  }
+  function dpSummaryMarkup(calc) {
+    if (!calc.total) {
+      return '<div class="dp-empty"><b>아직 차수 금액이 없어요</b><p>위에서 참석 차수를 체크하고 1·2·3차 금액을 넣으면 각자 낼 금액을 바로 계산해요.</p></div>';
+    }
+    var roundLines = calc.rounds.filter(function (rd) { return rd.on; }).map(function (rd) {
+      var detail = [];
+      if (rd.attendeeCount) {
+        detail.push("참석 " + rd.attendeeCount + "명 · 음식 1인 " + Core.comma(Math.round(rd.foodPer)) + "원");
+        if (rd.drink > 0) {
+          detail.push(rd.drinkerCount > 0
+            ? "술 " + rd.drinkerCount + "명 · 1인 " + Core.comma(Math.round(rd.drinkPer)) + "원"
+            : "술 마신 사람 없음 → 참석자끼리 1인 " + Core.comma(Math.round(rd.drinkPer)) + "원");
+        }
+      }
+      return '<li class="dp-rline' + (rd.unfilled ? " is-warn" : "") + '"><b>' + esc(rd.label + " " + Core.comma(rd.total) + "원") + '</b><span>' + esc(detail.join(" · ")) + '</span>' +
+        (rd.unfilled ? '<em>참석자가 없어 나뉘지 않았어요</em>' : "") + '</li>';
+    }).join("");
+    var rows = calc.rows.map(function (p) {
+      var tags = (p.drink ? '<em class="dp-tag dp-tag--drink">🍺 술</em>' : '<em class="dp-tag">🥤 안 마심</em>') +
+        (p.attendRounds.length ? '<em class="dp-tag">' + p.attendRounds.join("·") + '차 참석</em>' : '<em class="dp-tag">참석 없음</em>') +
+        (p.late ? '<em class="dp-tag dp-tag--late">늦게 합류</em>' : "") +
+        (p.earlyLeave ? '<em class="dp-tag dp-tag--early">먼저 이탈</em>' : "");
+      var bd = p.breakdown.length ? p.breakdown.map(function (b) {
+        return b.label + " " + Core.comma(b.total) + "원";
+      }).join(" · ") : "참석한 차수 없음";
+      return '<li class="dp-row' + (p.drink ? "" : " dp-row--nondrink") + '">' +
+        '<div class="dp-row__who"><b class="dp-row__name">' + esc(p.label) + '</b><span class="dp-row__tags">' + tags + '</span></div>' +
+        '<span class="dp-row__bd">' + esc(bd) + '</span>' +
+        '<b class="dp-row__amt">' + Core.comma(p.amount) + '<small>원</small></b>' +
+      '</li>';
+    }).join("");
+    var compare = calc.hasNonDrinker
+      ? '<div class="dp-compare">' +
+          '<div class="dp-compare__cell"><span>술 마신 ' + calc.drinkerCount + '명 평균</span><b>' + Core.comma(calc.avgDrinker) + '<small>원</small></b></div>' +
+          '<div class="dp-compare__cell"><span>안 마신 ' + calc.nonDrinkerCount + '명 평균</span><b>' + Core.comma(calc.avgNonDrinker) + '<small>원</small></b></div>' +
+          '<div class="dp-compare__cell dp-compare__cell--diff"><span>1인 차이</span><b>' + Core.comma(Math.abs(calc.diff)) + '<small>원</small></b></div>' +
+        '</div>'
+      : "";
+    var flags = [];
+    if (calc.hasLate) flags.push("늦게 온 사람");
+    if (calc.hasEarlyLeave) flags.push("먼저 간 사람");
+    var unalloc = calc.unallocatedTotal > 0
+      ? '<p class="dp-warn">⚠️ 참석자가 없는 차수의 ' + Core.comma(calc.unallocatedTotal) + '원은 아직 나뉘지 않았어요. 참석 차수를 확인해 주세요.</p>'
+      : "";
+    return '<div class="dp-verdict">' +
+        '<span class="dp-verdict__kicker">' + calc.people + '명 · ' + calc.activeRounds.length + '차 · ' + (flags.length ? flags.join("·") + " 자동 반영" : "차수 참석 자동 반영") + '</span>' +
+        '<b class="dp-verdict__total">' + Core.comma(calc.total) + '<small>원</small></b>' +
+        '<span class="dp-verdict__sub">1인 평균 ' + Core.comma(calc.perHead) + '원 · 음식 ' + Core.comma(calc.foodTotal) + '원 · 술 ' + Core.comma(calc.drinkTotal) + '원</span>' +
+      '</div>' +
+      '<ul class="dp-rlines" aria-label="차수별 나누기">' + roundLines + '</ul>' +
+      compare +
+      '<ol class="dp-rows" aria-label="사람별 낼 금액">' + rows + '</ol>' + unalloc;
+  }
+  function renderDpResult(calc) {
+    calc = calc || dpNow();
+    if ($("dp-summary")) html($("dp-summary"), dpSummaryMarkup(calc));
+    calc.rounds.forEach(function (rd) {
+      var el = $("dp-round-total-" + rd.index);
+      if (el) txt(el, Core.comma(rd.total) + "원");
+    });
+    state.dpText = Core.splitbillText(calc, SITE_URL);
+    var prev = $("dp-preview");
+    if (prev) { html(prev, esc(state.dpText)); show(prev, true); }
+    syncCoupangReco();
+    return calc;
+  }
+  function renderSplitbill() {
+    if (!$("splitbill-pane")) return null;
+    dpStateClean();
+    var calc = dpNow();
+    if ($("dp-people-count")) txt($("dp-people-count"), calc.people + "명");
+    if ($("dp-people")) html($("dp-people"), dpPeopleMarkup(calc));
+    if ($("dp-rounds")) html($("dp-rounds"), dpRoundsMarkup(calc));
+    renderDpResult(calc);
+    return calc;
+  }
+  function setDpPeople(delta) {
+    var o = dpStateClean();
+    var cur = o.people;
+    var next = Core.splitPeopleCount(cur + (delta > 0 ? 1 : -1));
+    if (next === cur) return false;
+    if (next > cur) {
+      while (o.names.length < next) {
+        o.names.push("");
+        o.drink.push(true);
+        o.attend.push([true, true, true]);
+      }
+    } else {
+      o.names.length = next; o.drink.length = next; o.attend.length = next;
+    }
+    o.people = next;
+    dpSave(); renderSplitbill();
+    return true;
+  }
+  function setDpDrink(i) {
+    var o = dpStateClean(), idx = parseInt(i, 10);
+    if (!(idx >= 0 && idx < o.people)) return false;
+    o.drink[idx] = !o.drink[idx];
+    dpSave(); renderSplitbill();
+    return true;
+  }
+  function setDpAttend(i, r) {
+    var o = dpStateClean(), idx = parseInt(i, 10), ri = parseInt(r, 10);
+    if (!(idx >= 0 && idx < o.people) || !(ri >= 0 && ri < 3)) return false;
+    o.attend[idx][ri] = !o.attend[idx][ri];
+    dpSave(); renderSplitbill();
+    return true;
+  }
+  function setDpRoundOn(r) {
+    var o = dpStateClean(), ri = parseInt(r, 10);
+    if (!(ri >= 0 && ri < 3)) return false;
+    o.rounds[ri].on = !o.rounds[ri].on;
+    dpSave(); renderSplitbill();
+    return true;
+  }
+  function setDpName(i, raw) {
+    var idx = parseInt(i, 10), max = Core.splitLimits().nameMax || 10;
+    if (!state.dp || !state.dp.names || !(idx >= 0 && idx < state.dp.names.length)) return false;
+    state.dp.names[idx] = String(raw == null ? "" : raw).slice(0, max);
+    dpSave(); renderDpResult(dpNow());
+    return true;
+  }
+  function setDpAmount(r, kind, raw) {
+    var ri = parseInt(r, 10);
+    if (!(ri >= 0 && ri < 3) || (kind !== "food" && kind !== "drink")) return false;
+    var digits = String(raw == null ? "" : raw).replace(/[^\d]/g, "").replace(/^0+(?=\d)/, "");
+    var max = Core.splitLimits().amountMax || 9999999;
+    if (digits.length > 7) digits = digits.slice(0, 7);
+    if (parseInt(digits || "0", 10) > max) digits = String(max);
+    var cur = state.dp.rounds[ri][kind] || "";
+    if (String(cur) === digits) return false;
+    state.dp.rounds[ri][kind] = digits;
+    dpSave();
+    renderDpResult(dpNow());
+    return true;
+  }
+  function addDpPreset(id) {
+    var it = Core.splitPresetById(id);
+    if (!it) return false;
+    var o = dpStateClean();
+    var r = it.round - 1;
+    if (!(r >= 0 && r < 3)) return false;
+    o.rounds[r].on = true;
+    var cnt = 0;
+    for (var i = 0; i < o.people; i++) if (o.attend[i][r]) cnt += 1;
+    if (cnt < 1) cnt = 1;
+    var add = it.per === "person" ? it.price * cnt : it.price;
+    var max = Core.splitLimits().amountMax || 9999999;
+    var next = Core.splitAmountValue(o.rounds[r][it.kind]) + add;
+    if (next > max) next = max;
+    o.rounds[r][it.kind] = String(next);
+    dpSave(); renderSplitbill();
+    return true;
+  }
+  function resetSplitbill() {
+    state.dp = Core.splitDefaultState();
+    dpSave(); renderSplitbill();
+    toast("정산 예시로 되돌렸어요");
+    return true;
+  }
+  function copySplitbill() {
+    var text = state.dpText || Core.splitbillText(dpNow(), SITE_URL);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "정산 결과를 복사했어요. 단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
+  /* ---------- 식재료 대체재 · 보관·손질 사전 (foodguide 모드) ----------
+     state.fg의 탭(대체재/보관)·분류·검색어로 FOODGUIDE_DATA를 걸러
+     카드 목록과 복사 문구를 보여 줍니다. */
+  function fgCatsFor(tab) { return tab === "storage" ? Core.foodguideStoCats() : Core.foodguideSubCats(); }
+  function fgSave() { lsSet(LS_FOODGUIDE, JSON.stringify({ tab: state.fg.tab, cat: state.fg.cat })); }
+  function fgLoad() {
+    var raw = lsGet(LS_FOODGUIDE);
+    if (raw == null) return;
+    try {
+      var o = JSON.parse(raw);
+      if (o && (o.tab === "subs" || o.tab === "storage")) state.fg.tab = o.tab;
+      if (o && typeof o.cat === "string") state.fg.cat = o.cat;
+      var ok = state.fg.cat === "all" || fgCatsFor(state.fg.tab).some(function (c) { return c.id === state.fg.cat; });
+      if (!ok) state.fg.cat = "all";
+    } catch (e) { /* 저장값이 깨졌으면 기본값 유지 */ }
+  }
+  /* 검색어·분류를 정리합니다. (탭 자동 전환은 검색어를 바꿀 때만 fgAutoTab에서) */
+  function fgSyncTab() {
+    state.fg.query = Core.foodguideNormalizeQuery(state.fg.query);
+    var ok = state.fg.cat === "all" || fgCatsFor(state.fg.tab).some(function (c) { return c.id === state.fg.cat; });
+    if (!ok) state.fg.cat = "all";
+  }
+  /* 검색어를 넣었을 때 활성 탭에 결과가 없고 다른 탭에 있으면 그 탭으로 넘어갑니다. */
+  function fgAutoTab() {
+    var q = Core.foodguideNormalizeQuery(state.fg.query);
+    if (!q) return;
+    var both = Core.foodguideFilter({ tab: "subs", cat: "all", query: q });
+    if (state.fg.tab === "subs" && both.subs.length === 0 && both.storage.length > 0) { state.fg.tab = "storage"; state.fg.cat = "all"; }
+    else if (state.fg.tab === "storage" && both.storage.length === 0 && both.subs.length > 0) { state.fg.tab = "subs"; state.fg.cat = "all"; }
+  }
+  function fgTabsMarkup(res) {
+    return [
+      { id: "subs", emoji: "🔄", label: "없는 재료 대체", n: res.query ? res.subsMatched : res.subsTotal },
+      { id: "storage", emoji: "🧊", label: "보관·손질법", n: res.query ? res.storageMatched : res.storageTotal }
+    ].map(function (t) {
+      var on = res.tab === t.id;
+      return '<button type="button" class="fg-tab' + (on ? " is-active" : "") + '" data-act="fg-tab" data-value="' + t.id + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span aria-hidden="true">' + t.emoji + '</span> ' + t.label + ' <span class="fg-tab__n">' + t.n + '</span></button>';
+    }).join("");
+  }
+  function fgPopularMarkup() {
+    var q = state.fg.query;
+    return Core.foodguidePopular().map(function (w) {
+      var on = q === Core.foodguideNormalizeQuery(w);
+      return '<button type="button" class="fg-pop' + (on ? " is-active" : "") + '" data-act="fg-key" data-value="' + esc(w) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(w) + '</button>';
+    }).join("");
+  }
+  function fgCatsMarkup(tab, query) {
+    var cats = fgCatsFor(tab);
+    var all = Core.foodguideFilter({ tab: tab, cat: "all", query: query });
+    var list = tab === "storage" ? all.storage : all.subs;
+    var counts = {};
+    list.forEach(function (it) { counts[it.cat] = (counts[it.cat] || 0) + 1; });
+    var out = '<button type="button" class="fg-cat' + (state.fg.cat === "all" ? " is-active" : "") + '" data-act="fg-cat" data-value="all" aria-pressed="' + (state.fg.cat === "all" ? "true" : "false") + '">전체 <span class="fg-cat__n">' + list.length + '</span></button>';
+    out += cats.map(function (c) {
+      var on = state.fg.cat === c.id;
+      return '<button type="button" class="fg-cat' + (on ? " is-active" : "") + '" data-act="fg-cat" data-value="' + esc(c.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(c.emoji) + ' ' + esc(c.label) + ' <span class="fg-cat__n">' + (counts[c.id] || 0) + '</span></button>';
+    }).join("");
+    return out;
+  }
+  function fgSubCard(s) {
+    var cat = Core.foodguideSubCats().filter(function (c) { return c.id === s.cat; })[0] || null;
+    var subs = (s.subs || []).map(function (o, k) {
+      return '<li class="fg-sub"><span class="fg-sub__rank" aria-hidden="true">' + (k + 1) + '</span>' +
+        '<div class="fg-sub__body"><b class="fg-sub__name">' + esc(o.name) + '</b>' +
+        '<span class="fg-sub__ratio">' + esc(o.ratio) + '</span>' +
+        '<p class="fg-sub__note">' + esc(o.note) + '</p></div></li>';
+    }).join("");
+    return '<article class="fg-card fg-card--sub" data-id="' + esc(s.id) + '">' +
+      '<header class="fg-card__head"><span class="fg-card__emoji" aria-hidden="true">' + esc(s.emoji || "🍽️") + '</span>' +
+        '<h4 class="fg-card__name">' + esc(s.name) + '</h4>' +
+        (cat ? '<span class="fg-card__cat">' + esc(cat.label) + '</span>' : "") + '</header>' +
+      '<p class="fg-card__for">' + esc(s.for) + '</p>' +
+      '<ol class="fg-subs" aria-label="' + esc(s.name) + ' 대체 재료">' + subs + '</ol>' +
+      (s.tip ? '<p class="fg-card__tip"><span aria-hidden="true">💡</span> ' + esc(s.tip) + '</p>' : "") +
+    '</article>';
+  }
+  function fgStoCard(st) {
+    var cat = Core.foodguideStoCats().filter(function (c) { return c.id === st.cat; })[0] || null;
+    var ways = '<div class="fg-way"><dt><span aria-hidden="true">🧊</span> 냉장</dt><dd>' + esc(st.fridge) + '</dd></div>' +
+      '<div class="fg-way"><dt><span aria-hidden="true">❄️</span> 냉동</dt><dd>' + esc(st.freeze) + '</dd></div>' +
+      (st.room ? '<div class="fg-way"><dt><span aria-hidden="true">🌤️</span> 실온</dt><dd>' + esc(st.room) + '</dd></div>' : "");
+    var tips = (st.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("");
+    return '<article class="fg-card fg-card--sto" data-id="' + esc(st.id) + '">' +
+      '<header class="fg-card__head"><span class="fg-card__emoji" aria-hidden="true">' + esc(st.emoji || "🥬") + '</span>' +
+        '<h4 class="fg-card__name">' + esc(st.name) + '</h4>' +
+        (cat ? '<span class="fg-card__cat">' + esc(cat.label) + '</span>' : "") + '</header>' +
+      '<dl class="fg-ways">' + ways + '</dl>' +
+      (tips ? '<ul class="fg-tips" aria-label="손질·보관 팁">' + tips + '</ul>' : "") +
+    '</article>';
+  }
+  function renderFoodguide() {
+    if (!$("foodguide-pane")) return null;
+    fgSyncTab();
+    var res = Core.foodguideFilter(state.fg);
+    var items = res.tab === "storage" ? res.storage : res.subs;
+    if ($("fg-tabs")) html($("fg-tabs"), fgTabsMarkup(res));
+    if ($("fg-popular")) html($("fg-popular"), fgPopularMarkup());
+    if ($("fg-cats")) html($("fg-cats"), fgCatsMarkup(res.tab, res.query));
+    var qEl = $("fg-query");
+    if (qEl && String(qEl.value) !== state.fg.query && (typeof document === "undefined" || document.activeElement !== qEl)) qEl.value = state.fg.query;
+    var countLabel = res.query
+      ? "‘" + res.query + "’ 검색 결과 " + items.length + "가지 (대체 " + res.subsMatched + " · 보관 " + res.storageMatched + ")"
+      : "대체재 " + res.subsTotal + "종 · 보관·손질 " + res.storageTotal + "종";
+    if ($("fg-count")) txt($("fg-count"), countLabel);
+    if ($("fg-results")) {
+      if (items.length) html($("fg-results"), items.map(res.tab === "storage" ? fgStoCard : fgSubCard).join(""));
+      else html($("fg-results"), '<div class="fg-empty"><b>‘' + esc(res.query || "이 분류") + '’에 맞는 결과가 없어요.</b><p>인기 검색어를 눌러 보거나 짧게 검색해 보세요. 예: 미림, 굴소스, 대파, 냉동</p></div>');
+    }
+    state.fgText = Core.foodguideText({ tab: res.tab, query: res.query, items: items }, SITE_URL);
+    var prev = $("fg-preview");
+    if (prev) { html(prev, esc(state.fgText)); show(prev, true); }
+    syncCoupangReco();
+    return res;
+  }
+  function setFgTab(tab) {
+    tab = tab === "storage" ? "storage" : "subs";
+    if (state.fg.tab === tab) return false;
+    state.fg.tab = tab;
+    state.fg.cat = "all";
+    fgSave(); renderFoodguide();
+    return true;
+  }
+  function setFgCat(cat) {
+    cat = cat || "all";
+    var ok = cat === "all" || fgCatsFor(state.fg.tab).some(function (c) { return c.id === cat; });
+    if (!ok) cat = "all";
+    if (state.fg.cat === cat) return false;
+    state.fg.cat = cat;
+    fgSave(); renderFoodguide();
+    return true;
+  }
+  function setFgQuery(q) {
+    state.fg.query = String(q == null ? "" : q);
+    state.fg.cat = "all";
+    state.fg.query = Core.foodguideNormalizeQuery(state.fg.query);
+    fgAutoTab();
+    renderFoodguide();
+    return true;
+  }
+  function setFgKey(word) {
+    state.fg.query = Core.foodguideNormalizeQuery(word);
+    state.fg.cat = "all";
+    var qEl = $("fg-query");
+    if (qEl) qEl.value = state.fg.query;
+    fgAutoTab();
+    renderFoodguide();
+    return true;
+  }
+  function clearFgQuery() {
+    state.fg.query = "";
+    state.fg.cat = "all";
+    var qEl = $("fg-query");
+    if (qEl) qEl.value = "";
+    renderFoodguide();
+    return true;
+  }
+  function copyFoodguide() {
+    var text = state.fgText || "";
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "대체·보관 내용을 복사했어요. 메모·단톡방에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -7875,6 +8304,8 @@
     var isMonthbudget = state.appMode === "monthbudget";
     var isSeasonal = state.appMode === "seasonal";
     var isAlcohol = state.appMode === "alcohol";
+    var isSplitbill = state.appMode === "splitbill";
+    var isFoodguide = state.appMode === "foodguide";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -7907,6 +8338,8 @@
     show($("monthbudget-pane"), isMonthbudget);
     show($("seasonal-pane"), isSeasonal);
     show($("alcohol-pane"), isAlcohol);
+    show($("splitbill-pane"), isSplitbill);
+    show($("foodguide-pane"), isFoodguide);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -7942,6 +8375,8 @@
       { el: $("app-switch-monthbudget"), on: isMonthbudget },
       { el: $("app-switch-seasonal"), on: isSeasonal },
       { el: $("app-switch-alcohol"), on: isAlcohol },
+      { el: $("app-switch-splitbill"), on: isSplitbill },
+      { el: $("app-switch-foodguide"), on: isFoodguide },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -7973,7 +8408,9 @@
       { el: $("quick-expiry"), on: isExpiry },
       { el: $("quick-monthbudget"), on: isMonthbudget },
       { el: $("quick-seasonal"), on: isSeasonal },
-      { el: $("quick-alcohol"), on: isAlcohol }
+      { el: $("quick-alcohol"), on: isAlcohol },
+      { el: $("quick-splitbill"), on: isSplitbill },
+      { el: $("quick-foodguide"), on: isFoodguide }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -7989,7 +8426,7 @@
   }
 
   /* ---------- 모드 탭: 핵심 3탭 + '전체 모드' 펼치기 ----------
-     처음에는 핵심 3탭만 보이고, 나머지 29개는 '전체 모드 32개' 버튼으로 펼칩니다.
+     처음에는 핵심 3탭만 보이고, 나머지 31개는 '전체 모드 34개' 버튼으로 펼칩니다.
      다른 경로(빠른 칩·딥링크·결과 카드 버튼)로 숨은 모드를 켜면 버튼에 그 모드 이름을 보여 줍니다. */
   function syncAppSwitchMore() {
     var box = $("app-switch");
@@ -8005,7 +8442,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 32개";
+      else label.textContent = "전체 모드 34개";
     }
   }
 
@@ -8044,7 +8481,8 @@
     mealprep: "mealprep-pane", caffeine: "caffeine-pane", workout: "workout-pane", solo: "solo-pane",
     leftover: "leftover-pane", night: "night-pane", spike: "spike-pane", office: "office-pane",
     weekplan: "weekplan-pane", coupon: "coupon-pane", expiry: "expiry-pane", monthbudget: "monthbudget-pane",
-    seasonal: "seasonal-pane", alcohol: "alcohol-pane"
+    seasonal: "seasonal-pane", alcohol: "alcohol-pane",
+    splitbill: "splitbill-pane", foodguide: "foodguide-pane"
   };
 
   function validAppMode(mode) {
@@ -8087,7 +8525,9 @@
     expiry: function () { return (state.exItems || []).length > 0; },
     monthbudget: function () { return true; },
     seasonal: function () { return true; },
-    alcohol: function () { return true; }
+    alcohol: function () { return true; },
+    splitbill: function () { return true; },
+    foodguide: function () { return true; }
   };
 
   function coupangRecoContext(mode) {
@@ -8254,6 +8694,10 @@
       renderSeasonal();
     } else if (state.appMode === "alcohol") {
       renderAlcohol();
+    } else if (state.appMode === "splitbill") {
+      renderSplitbill();
+    } else if (state.appMode === "foodguide") {
+      renderFoodguide();
     }
   }
 
@@ -9247,6 +9691,8 @@
     renderMonthBudget();
     renderSeasonal();
     renderAlcohol();
+    renderSplitbill();
+    renderFoodguide();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -9771,6 +10217,32 @@
       alToAnju();
     } else if (act === "al-to-night") {
       alToNight();
+    } else if (act === "dp-people-minus") {
+      setDpPeople(-1);
+    } else if (act === "dp-people-plus") {
+      setDpPeople(1);
+    } else if (act === "dp-drink") {
+      setDpDrink(el.getAttribute("data-person"));
+    } else if (act === "dp-attend") {
+      setDpAttend(el.getAttribute("data-person"), el.getAttribute("data-round"));
+    } else if (act === "dp-round-on") {
+      setDpRoundOn(el.getAttribute("data-round"));
+    } else if (act === "dp-preset") {
+      addDpPreset(el.getAttribute("data-id"));
+    } else if (act === "dp-copy") {
+      copySplitbill();
+    } else if (act === "dp-reset") {
+      resetSplitbill();
+    } else if (act === "fg-tab") {
+      setFgTab(el.getAttribute("data-value"));
+    } else if (act === "fg-cat") {
+      setFgCat(el.getAttribute("data-value"));
+    } else if (act === "fg-key") {
+      setFgKey(el.getAttribute("data-value"));
+    } else if (act === "fg-clear") {
+      clearFgQuery();
+    } else if (act === "fg-copy") {
+      copyFoodguide();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -9885,6 +10357,13 @@
     else if (act === "ex-backup-input") state.exBackupText = el.value;
     else if (act === "mb-input") { if (!setMbField(el.getAttribute("data-field"), el.value)) renderMonthBudget(); }
     else if (act === "al-weight") { if (!setAlWeight(el.value)) renderAlcohol(); }
+    else if (act === "dp-amount") {
+      setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), el.value);
+      var dpR = parseInt(el.getAttribute("data-round"), 10);
+      var dpK = el.getAttribute("data-kind");
+      if (dpR >= 0 && dpR < 3 && state.dp.rounds[dpR]) el.value = state.dp.rounds[dpR][dpK] || "";
+    }
+    else if (act === "dp-name") { el.value = String(state.dp.names[parseInt(el.getAttribute("data-person"), 10)] || ""); }
     syncCoupangReco();
   }
 
@@ -9918,6 +10397,11 @@
     else if (act === "ex-backup-input") state.exBackupText = event.target.value;
     else if (act === "mb-input") setMbField(event.target.getAttribute("data-field"), event.target.value);
     else if (act === "al-weight") setAlWeight(event.target.value);
+    else if (act === "fg-query") setFgQuery(event.target.value);
+    else if (act === "dp-amount") {
+      setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
+    }
+    else if (act === "dp-name") setDpName(el.getAttribute("data-person"), event.target.value);
     syncCoupangReco();
   }
 
@@ -10052,6 +10536,8 @@
     loadExpiry();
     loadMonthBudget();
     loadSeasonal();
+    dpLoad();
+    fgLoad();
     ["age", "height", "weight"].forEach(function (k) {
       var input = $("diet-" + k);
       if (input) input.value = state.diet[k];
@@ -10506,6 +10992,36 @@
     copyAlcohol: copyAlcohol,
     alToAnju: alToAnju,
     alToNight: alToNight,
+    dpNow: dpNow,
+    dpStateClean: dpStateClean,
+    dpPeopleMarkup: dpPeopleMarkup,
+    dpRoundsMarkup: dpRoundsMarkup,
+    dpSummaryMarkup: dpSummaryMarkup,
+    renderDpResult: renderDpResult,
+    renderSplitbill: renderSplitbill,
+    setDpPeople: setDpPeople,
+    setDpDrink: setDpDrink,
+    setDpAttend: setDpAttend,
+    setDpRoundOn: setDpRoundOn,
+    setDpName: setDpName,
+    setDpAmount: setDpAmount,
+    addDpPreset: addDpPreset,
+    resetSplitbill: resetSplitbill,
+    copySplitbill: copySplitbill,
+    fgCatsFor: fgCatsFor,
+    fgAutoTab: fgAutoTab,
+    fgTabsMarkup: fgTabsMarkup,
+    fgPopularMarkup: fgPopularMarkup,
+    fgCatsMarkup: fgCatsMarkup,
+    fgSubCard: fgSubCard,
+    fgStoCard: fgStoCard,
+    renderFoodguide: renderFoodguide,
+    setFgTab: setFgTab,
+    setFgCat: setFgCat,
+    setFgQuery: setFgQuery,
+    setFgKey: setFgKey,
+    clearFgQuery: clearFgQuery,
+    copyFoodguide: copyFoodguide,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,
