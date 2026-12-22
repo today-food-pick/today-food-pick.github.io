@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>회식·술자리 차등 정산 계산기 — 1·2·3차·술 마신 사람만 나눠 내기 | 푸드픽</title>
+<meta name="description" content="회식·술자리에서 1·2·3차 차수별 음식·안주 금액과 술·주류 금액을 넣고 사람마다 술 마심·참석 차수만 체크하면 안 마신 사람·늦게 온 사람·먼저 간 사람까지 차등으로 정산합니다. 음식값은 그 차수 참석자끼리, 술값은 그 차수에 술 마신 사람끼리만 나누고 1원 단위는 앞사람부터 1원씩 맞춰요. 기본 예시 4명 총 206,000원(1·2·3번 56,750원·4번 35,750원, 차이 21,000원)이 바로 계산됩니다.">
+<link rel="canonical" href="https://today-food-pick.github.io/splitbill.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="회식·술자리 차등 정산 계산기 — 술 마신 사람·참석 차수만 나눠 내기">
+<meta property="og:description" content="1·2·3차 금액과 술 마심·참석 차수만 체크하면 안 마신 사람까지 공평하게 나눠요.">
+<meta property="og:url" content="https://today-food-pick.github.io/splitbill.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-splitbill.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="회식·술자리 차등 정산 계산기 — 술 마신 사람·참석 차수만 나눠 내기">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="회식·술자리 차등 정산 계산기 — 술 마신 사람·참석 차수만 나눠 내기">
+<meta name="twitter:description" content="1·2·3차 금액과 술 마심·참석 차수만 체크하면 안 마신 사람까지 공평하게 나눠요.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-splitbill.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="assets/style.css?v=52">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/splitbill.html#app",
+      "name": "회식·술자리 차등 정산 계산기",
+      "url": "https://today-food-pick.github.io/splitbill.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "회식·술자리에서 1·2·3차 차수마다 음식·안주 금액과 술·주류 금액을 넣고, 사람별 이름·술 마심·참석한 차수(1·2·3차)를 체크하면 차등으로 정산하는 도구입니다. 음식·안주 금액은 그 차수 참석자끼리 똑같이, 술·주류 금액은 그 차수에 참석한 ‘술 마심’ 사람끼리만 나누고(마신 사람이 없으면 참석자끼리), 1원 단위는 앞사람부터 1원씩 더해 총액과 맞춥니다. 인원 2~8명, 빠른 금액 프리셋 39종(1차 12·2차 18·3차 9), 사람별 금액·차수별 내역·술 마신 사람/안 마신 사람 평균과 차이·미배분 경고, 카톡·클립보드 복사, 예시로 되돌리기, 브라우저 저장(localStorage)을 지원합니다.",
+      "featureList": [
+        "차수 3개(1차 저녁 식사·2차 안주와 술·3차 마무리 한 잔)별 음식·안주 금액과 술·주류 금액 입력",
+        "인원 2~8명·사람별 이름(10자)·🍺 술 마심·1·2·3차 참석 체크",
+        "빠른 금액 프리셋 39종(1차 12·2차 18·3차 9) — 1인 프리셋은 그 차수 참석 인원만큼 더하기",
+        "음식값은 그 차수 참석자끼리, 술값은 그 차수에 술 마신 사람끼리만 나누기(마신 사람이 없으면 참석자끼리)",
+        "1원 단위는 앞사람부터 1원씩 배분 · 술 마신/안 마신 사람 평균과 차이 · 참석 없는 차수 미배분 경고",
+        "카톡·클립보드 복사, 예시로 되돌리기, 이름·금액은 이 브라우저(localStorage, menuPicker.splitbill.v1)에만 저장"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/splitbill.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "회식·술자리 차등 정산 계산기",
+          "item": "https://today-food-pick.github.io/splitbill.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/splitbill.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "회식·술자리 차등 정산은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "음식·안주 금액은 그 차수에 참석한 사람끼리 똑같이 나누고, 술·주류 금액은 그 차수에 참석한 사람 중 ‘술 마심’을 체크한 사람끼리만 나눕니다. 술 마신 사람이 없으면 그 차수 참석자끼리 나눠요. 1원 단위는 앞사람부터 1원씩 더해 총액과 딱 맞춥니다. 기본 예시(4명·1차 120,000원·2차 안주 23,000원+술 30,000원·3차 안주 15,000원+술 18,000원, 4번 술 안 마심·3차 불참)는 총 206,000원이 1·2·3번 56,750원, 4번 35,750원으로 나뉘고 차이는 21,000원입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "기본 예시 4명은 1인당 얼마를 내나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "1차 120,000원은 4명이 똑같이 30,000원씩 냅니다. 2차는 안주 23,000원을 4명이 5,750원씩, 술 30,000원을 술 마신 1·2·3번이 10,000원씩 내요. 3차는 참석한 1·2·3번만 안주 15,000원을 5,000원씩, 술 18,000원을 6,000원씩 냅니다. 그래서 1·2·3번은 30,000+5,750+10,000+5,000+6,000=56,750원, 4번은 30,000+5,750=35,750원이고, 술 마신 3명 평균 56,750원과 안 마신 1명의 차이는 21,000원입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "술을 안 마시거나 늦게 온 사람은 어떻게 처리하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘🍺 술 마심’을 끄면 그 사람은 술값을 내지 않고, 1차·2차·3차 버튼으로 참석한 차수만 켜면 그 차수 몫만 부담합니다. 1차에 없다가 뒤 차수에 오면 ‘늦게 합류’, 마지막 차수에 빠지면 ‘먼저 이탈’ 태그가 자동으로 붙어요. 기본 예시에서 1번을 술 안 마심으로 바꾸면 40,750원·64,750원·64,750원·35,750원(차이 26,500원), 1번이 2차부터 합류하면 26,750원·66,750원·66,750원·45,750원(차이 7,667원)이 됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "‘빠른 금액’ 프리셋 39종은 어떻게 더해지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "프리셋은 1차 12종(삼겹살 1인 17,000원·고기구이 1인 20,000원 등), 2차 18종(안주 9·술 9: 치킨 한 마리 23,000원·소주 1병 5,000원 등), 3차 9종(해장국 1인 10,000원·맥주 1캔 3,500원 등)입니다. ‘1인’ 프리셋은 그 차수에 참석한 인원만큼 곱해 더하고(4명이면 삼겹살 17,000원 × 4 = 68,000원), 한 번에 금액이 정해진 프리셋은 그 금액 그대로 더합니다. 이미 들어 있는 금액에 더해지고 9,999,999원을 넘지 않습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "1원 단위 나머지와 참석자·술 마신 사람이 없는 차수는 어떻게 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "나누어떨어지지 않으면 앞사람부터 1원씩 더해 총액과 맞춥니다. 예를 들어 4번이 2차에 빠지면 2차 안주 23,000원과 술 30,000원을 1·2·3번이 나눠 1번 58,667원·2번 58,667원·3번 58,666원·4번 30,000원이 됩니다. 참석자가 없는 차수에 금액이 있으면 나뉘지 않고 ‘참석자가 없는 차수의 ○○원은 아직 나뉘지 않았어요’ 경고가 뜹니다. 술값이 있는데 그 차수에 술 마신 사람이 없으면 참석자끼리 나눠요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "입력한 내용은 저장되나요? 복사하면 어떤 문구가 나오나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "이름·술 마심·참석 차수·차수별 금액은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.splitbill.v1)에만 저장돼 새로고침해도 유지됩니다. ‘🔄 예시로 되돌리기’로 기본 예시로 돌아갈 수 있어요. ‘📋 카톡·클립보드 복사’ 문구는 ‘🍽️ 푸드픽 회식·술자리 정산 — 4명 · 총 206,000원’으로 시작해 ‘• 1차 120,000원 (참석 4명) | 2차 53,000원 (참석 4명·술 3명) | 3차 33,000원 (참석 3명·술 3명)’ 같은 차수별 줄, ‘• 4번(술 안 마심 · 1·2차 참석): 35,750원’ 같은 사람별 줄, 술 마신/안 마신 평균과 차이, 음식·술 합계, 푸드픽 주소가 담깁니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="splitbill">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘회식·술자리 차등 정산 계산기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="splitbill.html" aria-current="page">회식 정산</a>
+      <a href="foodguide.html">대체·보관</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="expiry.html">소비기한</a>
+      <a href="monthbudget.html">월 식비</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 🎄 XMAS-SEASON-START — 크리스마스·연말 시즌 리본 (2026-12-26까지 한정, 12/27 원복 시 이 블록 삭제) -->
+<div class="xmas-season xmas-bar" id="xmas-season" role="note" aria-label="크리스마스·연말 시즌 에디션 안내">
+  <span class="xmas-season__snow xmas-season__snow--a" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--b" aria-hidden="true">✦</span>
+  <span class="xmas-season__snow xmas-season__snow--c" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--d" aria-hidden="true">✦</span>
+  <div class="container xmas-season__inner">
+    <p class="xmas-season__badge">
+      <span class="xmas-season__tree" aria-hidden="true">🎄</span>
+      크리스마스·연말 시즌 에디션
+      <span class="xmas-season__sub">· 연말 모임/홈파티 메뉴부터 룰렛까지!</span>
+    </p>
+  </div>
+</div>
+<!-- XMAS-SEASON-END -->
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>회식·술자리 차등 정산 계산기</li>
+      </ol>
+      <h1>회식·술자리 차등 정산 계산기</h1>
+      <p>1·2·3차 금액과 술 마심·참석 차수만 체크하면 차등으로 나눠 드려요.</p>
+    </div>
+
+    <!-- ===================== 회식·술자리 차등 정산 계산기 — index.html의 splitbill 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title">
+      <h2 class="sr-only" id="app-title">회식·술자리 차등 정산 계산기</h2>
+<div class="splitbill-pane" id="splitbill-pane">
+        <p class="brand-pane__lead">1·2·3차 금액과 <strong>술 마신 사람</strong>·<strong>참석한 차수</strong>만 체크하면 안 마신 사람·늦게 온 사람까지 차등으로 나눠 드려요.</p>
+
+        <section class="dp-setup" aria-labelledby="dp-people-title">
+          <div class="dp-setup__head">
+            <h3 class="dp-setup__title" id="dp-people-title">인원과 참석 <span class="dp-count" id="dp-people-count">4명</span></h3>
+            <div class="dp-people-ctrl" role="group" aria-label="인원 바꾸기">
+              <button type="button" class="dp-step" id="dp-people-minus" data-act="dp-people-minus" aria-label="한 명 빼기">−</button>
+              <button type="button" class="dp-step" id="dp-people-plus" data-act="dp-people-plus" aria-label="한 명 더하기">+</button>
+            </div>
+          </div>
+          <div class="dp-people" id="dp-people" role="group" aria-label="사람별 술 마심·참석 차수"><!-- 사람 목록은 app.js가 그립니다 --></div>
+          <p class="dp-hint">이름은 비워도 “1번·2번”으로 표시돼요. <b>🍺 술</b>을 켠 사람끼리 술값을, <b>1차·2차·3차</b> 버튼은 그 차수에 참석한 사람만 켜 두면 돼요.</p>
+        </section>
+
+        <section class="dp-rounds-wrap" aria-labelledby="dp-rounds-title">
+          <h3 class="dp-setup__title" id="dp-rounds-title">차수별 금액</h3>
+          <div class="dp-rounds" id="dp-rounds"><!-- 1·2·3차 카드와 빠른 금액은 app.js가 그립니다 --></div>
+        </section>
+
+        <section class="dp-result" aria-labelledby="dp-result-title">
+          <h3 class="dp-setup__title" id="dp-result-title">이렇게 나눠요</h3>
+          <div class="dp-summary" id="dp-summary" role="status" aria-live="polite"><!-- 결과는 app.js가 그립니다 --></div>
+          <pre class="dp-preview" id="dp-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="dp-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="dp-copy" data-act="dp-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="dp-reset" data-act="dp-reset">🔄 예시로 되돌리기</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-splitbill" data-creco="splitbill" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="dp-foot">금액은 예시이고 실제 영수증·결제 내역을 확인해 주세요. 음식값은 그 차수 참석자끼리 똑같이, 술값은 그 차수에 술 마신 사람끼리만 나누며 1원 단위는 앞사람부터 1원씩 더해 맞춰요. 입력한 이름·금액은 이 브라우저에만 저장됩니다.</p>
+      </div>
+      <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
+        <!-- AdSense Slot: 계산기 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
+        <span class="ad-slot__label">AD</span>
+        <p>광고</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 회식·술자리 정산, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">회식·술자리 정산, 이렇게 계산합니다</h2>
+        <p>
+          화면 맨 위에서 인원을 2~8명으로 맞추고, 사람마다 이름(비워 두면 1번·2번)과 <strong>🍺 술 마심</strong>, 참석한 차수(1차·2차·3차)를 체크해요.
+          아래 1·2·3차 카드에 그 차수의 <strong>음식·안주 금액</strong>과 <strong>술·주류 금액</strong>을 넣으면 결과가 바로 바뀌어요.
+        </p>
+        <p>
+          나누는 규칙은 간단해요. 음식·안주 금액은 그 차수에 참석한 사람끼리 똑같이 나누고, 술·주류 금액은 그 차수에 참석한 사람 중
+          ‘술 마심’을 체크한 사람끼리만 나눠요. 술 마신 사람이 없으면 그 차수 참석자끼리 나눠요. 1원 단위는 앞사람부터 1원씩 더해 총액과 딱 맞춰요.
+        </p>
+        <p>
+          기본 예시는 4명(1·2·3번 술 마심, 4번 술 안 마심·3차 불참)에 1차 120,000원, 2차 안주 23,000원·술 30,000원, 3차 안주 15,000원·술 18,000원이에요.
+          총 206,000원이 1·2·3번 56,750원, 4번 35,750원으로 나뉘고, 술 마신 3명 평균과 안 마신 1명의 차이는 21,000원이에요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 차수별로 음식값과 술값을 따로 나누는 이유 ===================== -->
+    <section class="section" id="rounds" aria-labelledby="rounds-title">
+      <div class="card prose">
+        <h2 id="rounds-title">차수별로 음식값과 술값을 따로 나누는 이유</h2>
+        <p>
+          <strong>1차 저녁 식사</strong>는 고기·식사 위주라 술값이 0원인 경우가 많아요. <strong>2차 안주와 술</strong>은 안주(음식)와 술을 나눠 넣으면
+          술을 안 마신 사람은 안주값만 내요. <strong>3차 마무리 한 잔</strong>은 호프·해장·마무리 식사예요.
+        </p>
+        <p>
+          ‘빠른 금액 — 누르면 더해져요’ 칩은 자주 쓰는 금액을 입력칸에 더해 줘요. 1차 12종(삼겹살 1인 17,000원 등), 2차 18종(치킨 한 마리 23,000원·소주 1병 5,000원 등),
+          3차 9종(해장국 1인 10,000원 등)이고, ‘1인’ 프리셋은 그 차수에 참석한 인원만큼 곱해서 더해요. 4명이 참석한 1차에서 삼겹살 1인을 누르면 17,000원 × 4명 = 68,000원이 더해져요.
+        </p>
+        <p>
+          그 차수를 안 갔으면 카드 제목 옆 체크를 꺼 주세요. 끈 차수의 금액은 합계와 결과에서 빠져요. 금액은 한 칸에 9,999,999원까지 넣을 수 있어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 늦게 온 사람·먼저 간 사람·안 마신 사람 ===================== -->
+    <section class="section" id="people" aria-labelledby="people-title">
+      <div class="card prose">
+        <h2 id="people-title">늦게 온 사람·먼저 간 사람·안 마신 사람</h2>
+        <p>
+          참석 차수 버튼으로 그 차수에 없던 사람을 표시할 수 있어요. 1차에 없고 뒤 차수에 온 사람은 <strong>늦게 합류</strong>, 마지막 차수에 빠진 사람은
+          <strong>먼저 이탈</strong> 태그가 자동으로 붙어요. 늦게 온 사람은 온 차수부터, 먼저 간 사람은 간 차수까지의 몫만 내요.
+        </p>
+        <p>
+          술 마심을 체크하지 않은 사람은 술값을 내지 않아요. 결과에는 <strong>술 마신 사람 평균·안 마신 사람 평균·1인 차이</strong>가 나와서 얼마나 차이가 나는지 바로 볼 수 있어요.
+          예를 들어 기본 예시에서 1번도 술을 안 마시게 바꾸면 1번 40,750원, 2·3번 64,750원, 4번 35,750원이 되고 두 평균의 차이는 26,500원으로 벌어져요.
+        </p>
+        <p>
+          참석자가 한 명도 없는 차수에 금액이 들어 있으면 그 금액은 나뉘지 않아요. 결과 아래에 ‘⚠️ 참석자가 없는 차수의 ○○원은 아직 나뉘지 않았어요’ 경고가 뜨니 참석 차수를 확인해 주세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 복사·저장·쿠팡 추천 ===================== -->
+    <section class="section" id="save" aria-labelledby="save-title">
+      <div class="card prose">
+        <h2 id="save-title">복사·저장·쿠팡 추천</h2>
+        <p>
+          ‘📋 카톡·클립보드 복사’를 누르면 ‘🍽️ 푸드픽 회식·술자리 정산 — 4명 · 총 206,000원’으로 시작해 차수별 금액, 사람별 금액과 차수 내역,
+          술 마신 사람/안 마신 사람 평균과 차이, 음식·술 합계, 나누기 규칙, 푸드픽 주소가 담긴 문구가 복사돼요. 단톡방에 그대로 붙여넣으면 돼요.
+        </p>
+        <p>
+          이름·술 마심·참석 차수·차수별 금액은 이 브라우저(localStorage, menuPicker.splitbill.v1)에만 저장돼요. 서버로 보내지 않고 새로고침해도 그대로 남아요.
+          ‘🔄 예시로 되돌리기’를 누르면 기본 예시로 돌아가요.
+        </p>
+        <p>
+          금액은 2026년 서울·수도권 회식·술자리 기준의 대략값이라 실제 영수증과 다를 수 있어요. 결과 아래 쿠팡 추천 상자는 술자리 준비에 맞춘 상품을 찾아 주고,
+          아래 쿠팡 배너는 <strong>foodpick_splitbill</strong>로 구분돼요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 기본 예시에서 조건만 바꾼 정산 결과 비교 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">기본 예시에서 조건만 바꾼 정산 결과 비교</h2>
+        <p>
+          기본 예시(4명·1차 120,000원·2차 안주 23,000원+술 30,000원·3차 안주 15,000원+술 18,000원, 1·2·3번 술 마심, 4번 술 안 마심·3차 불참)에서
+          조건 하나만 바꿔 계산기를 그대로 돌린 결과예요. 사람 이름을 비워 두면 1번·2번·3번·4번으로 표시돼요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">기본 예시 4명에서 술 마심·참석 차수·차수 금액 조건을 바꾼 1인당 정산 결과 8가지</caption>
+            <thead>
+              <tr><th scope="col">바꾼 조건</th><th scope="col">총액</th><th scope="col">1번</th><th scope="col">2번</th><th scope="col">3번</th><th scope="col">4번</th><th scope="col">술 마신 사람 평균</th><th scope="col">안 마신 사람 평균</th><th scope="col">1인 차이</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">기본 예시 (3명 술 마심 · 4번 3차 불참)</th><td>206,000원</td><td>56,750원</td><td>56,750원</td><td>56,750원</td><td>35,750원</td><td>56,750원</td><td>35,750원</td><td>21,000원</td></tr>
+              <tr><th scope="row">1번 술 안 마심</th><td>206,000원</td><td>40,750원</td><td>64,750원</td><td>64,750원</td><td>35,750원</td><td>64,750원</td><td>38,250원</td><td>26,500원</td></tr>
+              <tr><th scope="row">1번 2차부터 합류</th><td>206,000원</td><td>26,750원</td><td>66,750원</td><td>66,750원</td><td>45,750원</td><td>53,417원</td><td>45,750원</td><td>7,667원</td></tr>
+              <tr><th scope="row">4번 2차 불참 (1차만 참석)</th><td>206,000원</td><td>58,667원</td><td>58,667원</td><td>58,666원</td><td>30,000원</td><td>58,667원</td><td>30,000원</td><td>28,667원</td></tr>
+              <tr><th scope="row">4번 3차까지 참석</th><td>206,000원</td><td>55,500원</td><td>55,500원</td><td>55,500원</td><td>39,500원</td><td>55,500원</td><td>39,500원</td><td>16,000원</td></tr>
+              <tr><th scope="row">3차 끄기</th><td>173,000원</td><td>45,750원</td><td>45,750원</td><td>45,750원</td><td>35,750원</td><td>45,750원</td><td>35,750원</td><td>10,000원</td></tr>
+              <tr><th scope="row">2차 안주 46,000원</th><td>229,000원</td><td>62,500원</td><td>62,500원</td><td>62,500원</td><td>41,500원</td><td>62,500원</td><td>41,500원</td><td>21,000원</td></tr>
+              <tr><th scope="row">2차 술값 0원</th><td>176,000원</td><td>46,750원</td><td>46,750원</td><td>46,750원</td><td>35,750원</td><td>46,750원</td><td>35,750원</td><td>11,000원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>술 마심·참석 차수 하나가 1인 금액을 크게 바꿔요.</strong> 1번이 술을 안 마시면 그만큼 2·3번이 더 내고(차이 26,500원), 1번이 2차부터 합류하면 1차 몫이 빠져 26,750원으로 줄어요.
+          4번이 2차에 빠지면 2차 안주 23,000원을 3명이 나눠 58,667·58,667·58,666원으로 1원 단위가 갈리고, 3차를 끄면 33,000원이 빠져 총액이 173,000원이 돼요.
+        </p>
+        <p>
+          인원을 5명으로 늘리면(새 5번은 술 마심·전 차수 참석) 같은 206,000원이 1·2·3·5번 44,350원, 4번 28,600원으로 나뉘고 차이는 15,750원으로 줄어요.
+          반대로 5번을 술 안 마심으로 바꾸면 1·2·3번 48,350원, 4번 28,600원, 5번 32,350원이 돼요.
+        </p>
+      </div>
+    </section>
+
+    <div class="ad-slot ad-slot--banner" aria-label="광고 영역">
+      <!-- AdSense Slot: 본문 하단 배너 (승인 후 ins 태그로 교체) -->
+      <span class="ad-slot__label">AD</span>
+      <p>광고</p>
+    </div>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>회식·술자리 차등 정산은 어떻게 계산하나요?</summary>
+          <p class="faq-a">음식·안주 금액은 그 차수에 참석한 사람끼리 똑같이 나누고, 술·주류 금액은 그 차수에 참석한 사람 중 ‘술 마심’을 체크한 사람끼리만 나눕니다. 술 마신 사람이 없으면 그 차수 참석자끼리 나눠요. 1원 단위는 앞사람부터 1원씩 더해 총액과 딱 맞춥니다. 기본 예시(4명·1차 120,000원·2차 안주 23,000원+술 30,000원·3차 안주 15,000원+술 18,000원, 4번 술 안 마심·3차 불참)는 총 206,000원이 1·2·3번 56,750원, 4번 35,750원으로 나뉘고 차이는 21,000원입니다.</p>
+        </details>
+        <details>
+          <summary>기본 예시 4명은 1인당 얼마를 내나요?</summary>
+          <p class="faq-a">1차 120,000원은 4명이 똑같이 30,000원씩 냅니다. 2차는 안주 23,000원을 4명이 5,750원씩, 술 30,000원을 술 마신 1·2·3번이 10,000원씩 내요. 3차는 참석한 1·2·3번만 안주 15,000원을 5,000원씩, 술 18,000원을 6,000원씩 냅니다. 그래서 1·2·3번은 30,000+5,750+10,000+5,000+6,000=56,750원, 4번은 30,000+5,750=35,750원이고, 술 마신 3명 평균 56,750원과 안 마신 1명의 차이는 21,000원입니다.</p>
+        </details>
+        <details>
+          <summary>술을 안 마시거나 늦게 온 사람은 어떻게 처리하나요?</summary>
+          <p class="faq-a">‘🍺 술 마심’을 끄면 그 사람은 술값을 내지 않고, 1차·2차·3차 버튼으로 참석한 차수만 켜면 그 차수 몫만 부담합니다. 1차에 없다가 뒤 차수에 오면 ‘늦게 합류’, 마지막 차수에 빠지면 ‘먼저 이탈’ 태그가 자동으로 붙어요. 기본 예시에서 1번을 술 안 마심으로 바꾸면 40,750원·64,750원·64,750원·35,750원(차이 26,500원), 1번이 2차부터 합류하면 26,750원·66,750원·66,750원·45,750원(차이 7,667원)이 됩니다.</p>
+        </details>
+        <details>
+          <summary>‘빠른 금액’ 프리셋 39종은 어떻게 더해지나요?</summary>
+          <p class="faq-a">프리셋은 1차 12종(삼겹살 1인 17,000원·고기구이 1인 20,000원 등), 2차 18종(안주 9·술 9: 치킨 한 마리 23,000원·소주 1병 5,000원 등), 3차 9종(해장국 1인 10,000원·맥주 1캔 3,500원 등)입니다. ‘1인’ 프리셋은 그 차수에 참석한 인원만큼 곱해 더하고(4명이면 삼겹살 17,000원 × 4 = 68,000원), 한 번에 금액이 정해진 프리셋은 그 금액 그대로 더합니다. 이미 들어 있는 금액에 더해지고 9,999,999원을 넘지 않습니다.</p>
+        </details>
+        <details>
+          <summary>1원 단위 나머지와 참석자·술 마신 사람이 없는 차수는 어떻게 되나요?</summary>
+          <p class="faq-a">나누어떨어지지 않으면 앞사람부터 1원씩 더해 총액과 맞춥니다. 예를 들어 4번이 2차에 빠지면 2차 안주 23,000원과 술 30,000원을 1·2·3번이 나눠 1번 58,667원·2번 58,667원·3번 58,666원·4번 30,000원이 됩니다. 참석자가 없는 차수에 금액이 있으면 나뉘지 않고 ‘참석자가 없는 차수의 ○○원은 아직 나뉘지 않았어요’ 경고가 뜹니다. 술값이 있는데 그 차수에 술 마신 사람이 없으면 참석자끼리 나눠요.</p>
+        </details>
+        <details>
+          <summary>입력한 내용은 저장되나요? 복사하면 어떤 문구가 나오나요?</summary>
+          <p class="faq-a">이름·술 마심·참석 차수·차수별 금액은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.splitbill.v1)에만 저장돼 새로고침해도 유지됩니다. ‘🔄 예시로 되돌리기’로 기본 예시로 돌아갈 수 있어요. ‘📋 카톡·클립보드 복사’ 문구는 ‘🍽️ 푸드픽 회식·술자리 정산 — 4명 · 총 206,000원’으로 시작해 ‘• 1차 120,000원 (참석 4명) | 2차 53,000원 (참석 4명·술 3명) | 3차 33,000원 (참석 3명·술 3명)’ 같은 차수별 줄, ‘• 4번(술 안 마심 · 1·2차 참석): 35,750원’ 같은 사람별 줄, 술 마신/안 마신 평균과 차이, 음식·술 합계, 푸드픽 주소가 담깁니다.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 34가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="alcohol.html">술 깨는 시간·혈중알코올농도 계산기</a></h3>
+          <p>성별·체중·경과 시간과 마신 술 12종의 잔 수로 예상 혈중알코올농도와 0.00%까지 남은 시간을 계산합니다.</p>
+          <p class="pick__menu">Widmark · 0.03%·0.08% 기준 · 12종</p>
+        </article>
+        <article class="pick">
+          <h3><a href="party.html">모임·홈파티 주문량 계산기</a></h3>
+          <p>치킨·피자·고기·회·족발·중식·분식 적정 주문 수량과 1인당 N빵, 예산 초과 여부를 계산합니다.</p>
+          <p class="pick__menu">치킨 2마리 + 사이드 · 4명 50,000원</p>
+        </article>
+        <article class="pick">
+          <h3><a href="delivery.html">배달 vs 포장 실결제 비교기</a></h3>
+          <p>배달팁·쿠폰·최소주문 추가 메뉴·포장 할인·교통비까지 넣은 최종 결제액과 월·연 절약액을 비교합니다.</p>
+          <p class="pick__menu">차액 · 월 8회 절약 · 시간당 절약액</p>
+        </article>
+        <article class="pick">
+          <h3><a href="night.html">야식·해장 메뉴 추천</a></h3>
+          <p>야식(부담 없는·든든한)과 해장(얼큰·담백·죽) 상황, 배달·편의점·집밥, 예산으로 61종 중 하나를 뽑습니다.</p>
+          <p class="pick__menu">상황 5종 · 장소 3종 · 메뉴 61종</p>
+        </article>
+        <article class="pick">
+          <h3><a href="coupon.html">배달 쿠폰·배달팁 실결제 역산기</a></h3>
+          <p>배달앱 쿠폰 최대 4장과 포장 할인을 실결제 금액·할인율 순으로 비교하고 최소주문 채우기까지 계산합니다.</p>
+          <p class="pick__menu">정액·정률·최대 한도 · 최소주문 채우기 · 포장 비교</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 34가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 34가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_splitbill&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 ksakist4@gmail.com</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=23"></script>
+<script src="assets/brand-data.js?v=1"></script>
+<script src="assets/fridge-data.js?v=1"></script>
+<script src="assets/course-data.js?v=2"></script>
+<script src="assets/diet-data.js?v=1"></script>
+<script src="assets/nutrition-data.js?v=2"></script>
+<script src="assets/situation-data.js?v=1"></script>
+<script src="assets/value-data.js?v=1"></script>
+<script src="assets/shopping-data.js?v=1"></script>
+<script src="assets/anju-data.js?v=1"></script>
+<script src="assets/cafe-data.js?v=1"></script>
+<script src="assets/cvs-data.js?v=1"></script>
+<script src="assets/home-data.js?v=1"></script>
+<script src="assets/safe-data.js?v=1"></script>
+<script src="assets/mealprep-data.js?v=1"></script>
+<script src="assets/caffeine-data.js?v=1"></script>
+<script src="assets/workout-data.js?v=1"></script>
+<script src="assets/solo-data.js?v=1"></script>
+<script src="assets/leftover-data.js?v=1"></script>
+<script src="assets/night-data.js?v=1"></script>
+<script src="assets/expiry-data.js?v=1"></script>
+<script src="assets/seasonal-data.js?v=1"></script>
+<script src="assets/alcohol-data.js?v=1"></script>
+<script src="assets/split-data.js?v=1"></script>
+<script src="assets/foodguide-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=43"></script>
+<script src="assets/app.js?v=51"></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

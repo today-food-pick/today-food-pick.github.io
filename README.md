@@ -69,13 +69,15 @@ menu-picker-site/
 ├── monthbudget.html           # 검색용 전용(4차): 월 식비 페이스·예산 소진율 계산기(monthbudget 모드)
 ├── seasonal.html              # 검색용 전용(5차): 제철 식재료·오늘의 제철 메뉴(seasonal 모드)
 ├── alcohol.html               # 검색용 전용(5차): 술 깨는 시간·혈중알코올농도 계산기(alcohol 모드)
+├── splitbill.html             # 검색용 전용(6차): 회식·술자리 차등 정산 계산기(splitbill 모드)
+├── foodguide.html             # 검색용 전용(6차): 재료 대체·보관·손질 사전(foodguide 모드)
 ├── guide.html                 # 오늘 뭐 먹지? 상황·예산별 메뉴 선택 가이드(결정 기준·상황별 추천·카페 페어링·5일 순환표·냉장고 재료·모임 회식 2차·3차 풀코스·정산·투표 링크)
 ├── about.html                 # 사이트 소개·푸드픽 운영·수익 구조·데이터 기준·운영자
 ├── privacy.html               # 개인정보처리방침(localStorage·AdSense 맞춤형 광고·쿠팡 파트너스)
 ├── 404.html                   # 오류 페이지(noindex)
 ├── ads.txt                    # Google AdSense 게시자 확인 파일(pub-2802554156227715)
 ├── robots.txt                 # 사이트맵 안내
-├── sitemap.xml                # 배포 URL 기준 22개 페이지(홈·전용 18종·가이드·소개·방침)
+├── sitemap.xml                # 배포 URL 기준 24개 페이지(홈·전용 20종·가이드·소개·방침)
 ├── site.webmanifest           # 홈 화면 추가용 매니페스트
 ├── assets/
 │   ├── style.css              # 전체 스타일(파스텔 테마 고정, 다크 모드 미지원, 모바일 우선)
@@ -107,7 +109,7 @@ menu-picker-site/
 │   ├── picker-core.js         # 필터(포함·제외·식단/알레르기)·랜덤·토너먼트·기록·최근 3일/7일/5회 제외·찜·페어링·투표 문구·5일 식단·주간 식단·사다리·룰렛·브랜드·냉장고 재료·코스 뽑기·정산 도우미·투표 링크(?vote=)·다이어트 칼로리 계산·칼로리 사전 검색·당류/카페인/나트륨 뱃지·상황별 추천·1인분 가성비 계산·장보기 재료 합산·식비 절약 시뮬레이터·식사 달력/통계·안주 궁합·카페 간식 궁합 뽑기·배달 vs 포장 실결제 비교·편의점 꿀조합 뽑기·모임 주문량 계산·집밥 vs 외식 손익 계산·안심 외식 추천·밀프렙 3·5일 단가 계산·카페인·당류 권장량 계산·운동 환산(MET) 계산·혼밥 추천 뽑기·냉장고 파먹기 재료 조합 매칭·야식·해장 추천·7일 식단 플래너(주간 예산·스타일·점심+저녁)·배달 쿠폰 실결제 역산기(정액/정률·최대 한도·최소주문 채우기·포장 비교)·소비기한 D-day·장보기 주기·바로 되는 레시피 추천·월 식비 페이스/예산 소진율·하루 한도 메뉴 추천·제철 식재료·술 깨는 시간(Widmark)·회식·술자리 차등 정산(차수별 음식·술 나누기·1원 배분)·재료 대체·보관 사전 검색·기록 백업/공유 링크(meals·shopping) 순수 로직
 │   ├── app.js                 # 화면 렌더링·이벤트·localStorage·기록 백업/공유 링크 연결
 │   ├── og.png                 # 공유 이미지 1200×630(홈·소개·방침·404)
-│   ├── og-party.png 외 18장   # 전용 페이지 18종·가이드 공유 이미지 1200×630(make_images.py가 생성)
+│   ├── og-party.png 외 20장   # 전용 페이지 20종·가이드 공유 이미지 1200×630(make_images.py가 생성)
 │   ├── icon-180.png           # iOS 홈 화면 아이콘
 │   └── icon-512.png           # 매니페스트 아이콘
 ├── tests/
@@ -117,7 +119,7 @@ menu-picker-site/
 │   ├── smoke_backup.js        # 기록 백업·공유 링크(?app=…&backup=…) DOM 스모크 시나리오
 │   └── dom-stub.js            # quickjs용 최소 DOM 스텁
 └── tools/
-    ├── build_seo_pages.py     # 검색용 전용 페이지 18종 생성기(index.html의 패널·스크립트를 그대로 추출해 동기화)
+    ├── build_seo_pages.py     # 검색용 전용 페이지 20종 생성기(index.html의 패널·스크립트를 그대로 추출해 동기화)
     ├── sync_faq_jsonld.py     # index·guide·about의 화면 FAQ와 FAQPage JSON-LD(질문·답변) 동기화
     ├── make_images.py         # og.png·전용 페이지 OG 이미지·아이콘 재생성
     ├── fill_menu_meta.py      # menu_meta.tsv → 메뉴별 제외 재료·칼로리·식사 형태 채우기
@@ -135,10 +137,10 @@ python3 -m http.server 8000
 
 `index.html`을 파일로 직접 열어도 동작하지만, 지도 링크·클립보드 등은 HTTP 환경에서 더 자연스럽습니다.
 
-검색 유입용 전용 페이지 18종(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`,
-`leftover.html`·`night.html`·`spike.html`·`office.html`·`solo.html`·`workout.html`, `weekplan.html`·`coupon.html`, `expiry.html`·`monthbudget.html`, `seasonal.html`·`alcohol.html`)은
+검색 유입용 전용 페이지 20종(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`,
+`leftover.html`·`night.html`·`spike.html`·`office.html`·`solo.html`·`workout.html`, `weekplan.html`·`coupon.html`, `expiry.html`·`monthbudget.html`, `seasonal.html`·`alcohol.html`, `splitbill.html`·`foodguide.html`)은
 `index.html`의 해당 모드 패널과 같은 스크립트·스타일을 그대로 쓰며, `<body data-initial-app="모드">`로 그 모드만 첫 화면에 바로 띄웁니다.
-상단 한 줄 바로가기 바는 1차 6종·2차 6종·3차 2종·4차 2종·5차 2종이 각각 9개 링크 줄을 쓰고, 모든 전용 페이지의 바닥글·본문 카드는 18종 전체와 연결됩니다.
+상단 한 줄 바로가기 바는 1차 6종·2차 6종·3차 2종·4차 2종·5차 2종·6차 2종이 각각 9개 링크 줄을 쓰고, 모든 전용 페이지의 바닥글·본문 카드는 20종 전체와 연결됩니다.
 `index.html`의 패널을 고쳤다면 `python3 tools/build_seo_pages.py`를 다시 실행해 전용 페이지를 동기화하세요(`verify_site.py`가 패널 불일치를 잡아냅니다).
 `index.html`·`guide.html`·`about.html`의 화면 FAQ를 고쳤다면 `python3 tools/sync_faq_jsonld.py`로 FAQPage JSON-LD(질문·답변)를 함께 맞춰 주세요.
 
@@ -226,6 +228,7 @@ pip install quickjs
 - **📦 기록 백업·기기 옮기기·공유 링크 (`식사 기록` · `장보기 체크` 탭 아래, 29차)**: 내 식사 기록과 장보기 체크리스트를 **JSON 파일로 내보내기/불러오기**하고, 주소(`?app=meals&backup=…` / `?app=shopping&backup=…`)에 담은 **공유 링크**로 다른 기기·카톡에 옮길 수 있습니다.
   `Core.mealsBackupJson`·`Core.shoppingBackupJson`(봉투: `app:"foodpick"`, `type`, `version:1`, `exportedAt`, `data`), `Core.backupParse`(파일·예전 저장값 배열/객체 모두 받고 없는 메뉴·잘못된 값은 정리), `Core.backupEncode`·`Core.backupDecode`(UTF-8 → base64url, 12,000자 한도), `Core.backupUrl`, `Core.mealsBackupImport`·`Core.shoppingBackupImport`(지금 기록은 그대로 두고 겹치지 않는 기록만 합치기), `Core.backupSummary`(받은 기록 요약 문구).
   공유 링크로 열면 저절로 합치지 않고 해당 탭에 ‘공유 링크로 받은 기록이 있어요 — 불러오기/취소’ 배너만 띄우며, 불러오거나 취소하면 주소에서 `backup` 파라미터를 정리합니다. ‘JSON 내보내기’는 `foodpick-meals-YYYYMMDD.json`·`foodpick-shopping-YYYYMMDD.json`으로 내려받고(Blob API가 없는 환경은 JSON 복사로 대체), ‘카톡·공유하기’는 Web Share API(`navigator.share`)가 있으면 공유 창을, 없으면 링크 복사를 엽니다. (`exportBackupJson`·`shareBackupLink`·`importBackupText`·`confirmBackupImport`·`cancelBackupImport`·`readBackupFile`·`applyBackupQuery`·`renderBackupBanner`)
+- **🔍 검색 전용 페이지 20종으로 확장 — 회식·술자리 정산·재료 대체·보관 사전 분리 (36차 SEO)**: 13차 신규 모드 2종을 각각 독립 검색 페이지로 분리했습니다 — `splitbill.html`(회식·술자리 차등 정산 계산기: 고유 title·desc·OG `og-splitbill.png` 1200×630, 기본 예시에서 조건만 바꾼 정산 결과 8행 비교 표, FAQ 6문항=FAQPage JSON-LD, 모드 쿠팡 추천 `subId=foodpick_splitbill` + 하단 배너 `subId=foodpick_splitbill`, 카톡 복사·예시 되돌리기) · `foodguide.html`(재료 대체·보관·손질 사전: `og-foodguide.png`, 대표 대체재 12종·보관·손질 10종 비교 표 2개, FAQ 6문항, `subId=foodpick_foodguide`, 클립보드 복사). 기존 전용 18종 바닥글·관련 카드·index `#tools-pages` 카드·빠른 바로가기·sitemap.xml(lastmod 2026-12-22, 24 URL)까지 상호 링크를 갱신합니다.
 - **🔍 검색 전용 페이지 18종으로 확장 — 제철 식재료·술 깨는 시간 분리 (34차 SEO)**: 12차 신규 모드 2종을 각각 독립 검색 페이지로 분리했습니다 — `seasonal.html`(제철 식재료·오늘의 제철 메뉴: 고유 title·desc·OG `og-seasonal.png` 1200×630, 12개월 제철 수산물·채소·과일·대표 제철 메뉴 비교 표, FAQ 6문항=FAQPage JSON-LD, 모드 쿠팡 추천 `subId=foodpick_seasonal_<계절>` + 하단 배너 `subId=foodpick_seasonal`, 카톡 요약 복사·장보기 담기) · `alcohol.html`(술 깨는 시간·혈중알코올농도 계산기: `og-alcohol.png`, 주종 8종·체중 5단계별 0.03%·0.00% 도달 어림시간 표 2개, FAQ 6문항, `subId=foodpick_alcohol`, 클립보드 복사·안주/해장 이동). 기존 전용 16종 바닥글·관련 카드·index `#tools-pages` 카드·빠른 바로가기·sitemap.xml(lastmod 2026-12-22, 22 URL)까지 상호 링크를 갱신하고, 모든 HTML의 `app.js?v=`를 49로 올렸습니다.
 - **🔍 검색 전용 페이지 14종으로 확장 — 주간 7일 식단·배달 쿠폰 분리 (30차 SEO)**: 10차 신규 모드 2종을 각각 독립 검색 페이지로 분리했습니다 — `weekplan.html`(7일 식단 플래너: 고유 title·desc·OG `og-weekplan.png` 1200×630, 스타일별 후보 수·최소 주간 식비 비교 표, FAQ 6문항=FAQPage JSON-LD, 모드별 쿠팡 추천 `subId=foodpick_weekplan`, 카톡 요약 복사·장보기 담기) · `coupon.html`(배달 쿠폰·배달팁 실결제 역산기: `og-coupon.png`, 음식 가격 7단계별 쿠폰 3장·포장 실결제 비교 표, FAQ 6문항, `subId=foodpick_coupon`, 클립보드 복사). 기존 전용 12종 바닥글·관련 카드·index #tools-pages 카드·빠른 바로가기·sitemap.xml(lastmod 2026-12-21, 18 URL)까지 상호 링크를 갱신하고, 전용 페이지 문구의 도구 수를 26→28가지로 맞췄습니다.
 - **📊 검색 전용 페이지 12종·가이드 본문 내실 보강 (29차)**: 페이지마다 데이터에서 뽑은 **메뉴별 비교 표**(스파이크는 2개)와 사람이 쓴 실전 조합 팁, FAQ 1문항을 추가했습니다 — party(음식별 4·6명 주문량·금액) · cvs(목적별 대표 조합 12) · delivery(주문 조건별 배달·포장 결제액 8) · mealprep(테마별 1끼 단가·3·5일 재료비) · caffeine(커피·간식 20종 카페인·당류) · homevs(대표 메뉴 14종 2인 체감 손익) · leftover(재료 조합 9개 후보·바로 가능 수) · night(상황별 대표 메뉴 20) · spike(나트륨·당류 빨강 메뉴와 같은 분류 대체 메뉴) · office(1만 원 이하 가성비 점심 10선 — 1.2만 원 이하 후보 수 50→68종 정정) · solo(레벨별 대표 메뉴 15·1인석·주문 방식) · workout(65kg 기준 20종×운동 6종). guide.html에는 ‘23. 자주 찾는 메뉴 칼로리·가격대·나트륨·당류 비교표’(한 끼 17종 + 음료·간식 16종)와 ‘24. 직장인 점심 가성비 10선과 야식 운동 환산표’ 섹션, FAQ 2문항을 추가하고 `FAQPage` JSON-LD를 동기화했습니다.
