@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>술 깨는 시간 계산기 — 혈중알코올농도·0.00%까지 남은 시간 | 푸드픽</title>
+<meta name="description" content="성별·체중·마신 술의 잔 수·경과 시간으로 Widmark 공식 어림값인 예상 혈중알코올농도와 0.00%까지·면허 정지 기준 0.03% 아래까지 남은 시간, 알코올 칼로리를 계산합니다. 소주·맥주·막걸리·와인·하이볼·위스키 등 12종을 누르면 바로 계산되고, 체중 40~150kg·경과 시간 0~24시간으로 맞춰요.">
+<link rel="canonical" href="https://today-food-pick.github.io/alcohol.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="술 깨는 시간 계산기 — 혈중알코올농도와 깨는 시간">
+<meta property="og:description" content="성별·체중·술·경과 시간으로 예상 BAC와 0.00%까지 남은 시간을 어림 계산합니다.">
+<meta property="og:url" content="https://today-food-pick.github.io/alcohol.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-alcohol.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="술 깨는 시간 계산기 — 혈중알코올농도와 깨는 시간">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="술 깨는 시간 계산기 — 혈중알코올농도와 깨는 시간">
+<meta name="twitter:description" content="성별·체중·술·경과 시간으로 예상 BAC와 0.00%까지 남은 시간을 어림 계산합니다.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-alcohol.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="assets/style.css?v=50">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/alcohol.html#app",
+      "name": "술 깨는 시간·혈중알코올농도 계산기",
+      "url": "https://today-food-pick.github.io/alcohol.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "성별·체중(40~150kg)·경과 시간(0~24시간, 0.1시간 단위)과 마신 술 12종(소주 1잔·1병, 맥주 1잔·1캔·1병, 와인 1잔, 샴페인 1잔, 막걸리 1사발·1병, 하이볼 1잔, 위스키 1샷, 청하 1잔 — 각 0~20잔)의 잔 수를 넣으면 Widmark 공식 어림값으로 예상 혈중알코올농도(%)와 0.03% 미만·면허 정지 기준(0.03%) 이상·면허 취소 기준(0.08%) 이상 판정, 0.00%까지·0.03% 아래까지·0.08% 아래까지 남은 시간, 섭취 알코올 g·소주 잔 환산·알코올 칼로리를 계산합니다. 카톡·클립보드 복사, 안주 궁합·해장 메뉴 이동, 음주 후 안전·해장 수칙 6가지를 지원합니다.",
+      "featureList": [
+        "성별(남성 r 0.68·여성 r 0.55)·체중 40~150kg·경과 시간 0~24시간(0.1시간) 입력",
+        "대표 술 12종(소주 잔·병, 맥주 잔·캔·병, 와인·샴페인 잔, 막걸리 사발·병, 하이볼, 위스키 샷, 청하) 잔 수 0~20잔",
+        "Widmark 공식 어림값 예상 혈중알코올농도(%)와 0.00%까지 남은 시간",
+        "면허 정지 0.03%·면허 취소 0.08% 기준 판정과 기준 아래까지 남은 시간",
+        "섭취 알코올 g·소주 잔 환산·알코올 칼로리(kcal, 1g=7kcal)",
+        "카톡·클립보드 복사, 안주 궁합·해장 메뉴 이동, 음주 후 안전·해장 수칙 6가지"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/alcohol.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "술 깨는 시간·혈중알코올농도 계산기",
+          "item": "https://today-food-pick.github.io/alcohol.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/alcohol.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "술 깨는 시간·혈중알코올농도는 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Widmark 공식 어림값으로 계산합니다. 예상 혈중알코올농도(%) = 섭취 알코올(g) ÷ (체중(g) × 분포용적 r) × 100 − 0.015 × 경과 시간이고, r은 남성 0.68·여성 0.55입니다. 알코올 g = 음료량(ml) × 도수(%) ÷ 100 × 0.789, 칼로리 = 알코올 g × 7kcal예요. 남성 70kg이 소주 1병(48.3g)을 마시면 48.3 ÷ (70,000 × 0.68) × 100 = 0.101%로 면허 취소 기준(0.08%) 이상이고, 0.00%까지 약 6시간 46분, 0.03% 아래까지 약 4시간 46분, 0.08% 아래까지 약 1시간 26분이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "소주 1병을 마시면 깨어나는 데 얼마나 걸리나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "남성 70kg이면 마신 직후 0.101%로 면허 취소 기준 이상이고, 1시간 뒤 0.086%, 2시간 뒤 0.071%, 4시간 뒤 0.041%, 5시간 뒤 0.026%가 되어 0.03% 아래까지 약 4시간 46분, 0.00%까지 약 6시간 46분 걸립니다. 여성 55kg이면 0.160%로 더 높아 0.03% 아래까지 약 8시간 39분, 0.00%까지 약 10시간 39분이 걸려요. 알코올 48.3g·약 338kcal로 소주 7.2잔 분량입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "체중이 다르면 어림시간은 얼마나 달라지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "소주 1병(48.3g) 기준으로 남성은 50kg 0.142%·0.00%까지 9시간 28분, 70kg 0.101%·6시간 46분, 90kg 0.079%·5시간 16분이고, 여성은 50kg 0.176%·11시간 42분, 70kg 0.125%·8시간 22분, 90kg 0.098%·6시간 30분입니다. 0.03% 아래까지는 남성 50kg 7시간 28분·70kg 4시간 46분·90kg 3시간 16분, 여성 50kg 9시간 42분·70kg 6시간 22분·90kg 4시간 30분이에요. 체중은 40~150kg까지 넣을 수 있고 범위를 벗어나면 가까운 경계값으로 맞춰요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "‘0.03% 미만·면허 정지 기준 이상·면허 취소 기준 이상’은 어떻게 나뉘나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "마신 술이 없으면 ‘아직 마신 술이 없어요’, 0.03% 미만이면 ‘0.03% 미만’, 0.03% 이상 0.08% 미만이면 ‘면허 정지 기준(0.03%) 이상’, 0.08% 이상이면 ‘면허 취소 기준(0.08%) 이상’입니다. 남성 70kg 기준으로 맥주 1캔은 0.026%(0.03% 미만), 소주 4잔은 0.056%(면허 정지 기준 이상), 소주 1병은 0.101%(면허 취소 기준 이상)이에요. 여성 55kg은 소주 2잔 0.044%로 정지 기준 이상, 소주 4잔 0.089%로 취소 기준 이상이 됩니다. 0.03% 미만이어도 술을 마셨다면 운전하면 안 돼요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "대표 술 12종의 알코올 양과 칼로리는 어떻게 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "소주 1잔(50ml·17%) 6.7g·47kcal, 소주 1병(360ml) 48.3g·338kcal, 맥주 1잔(200ml·4.5%) 7.1g·50kcal, 맥주 1캔(355ml) 12.6g·88kcal, 맥주 1병(500ml) 17.8g·124kcal, 와인 1잔(150ml·13%) 15.4g·108kcal, 샴페인 1잔(150ml·12%) 14.2g·99kcal, 막걸리 1사발(300ml·6%) 14.2g·99kcal, 막걸리 1병(750ml) 35.5g·249kcal, 하이볼 1잔(350ml·8%) 22.1g·155kcal, 위스키 1샷(30ml·40%) 9.5g·66kcal, 청하 1잔(50ml·13%) 5.1g·36kcal입니다. 각 술은 0~20잔까지 담을 수 있고 잔 수 칸에 알코올 g과 kcal가 함께 표시돼요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "입력한 값은 저장되나요? 계산 결과대로 운전해도 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "성별·체중·경과 시간·마신 술은 서버로 보내지 않고 이 브라우저에도 저장되지 않아 새로고침하면 처음 상태(남성 70kg·0시간·0잔)로 돌아갑니다. ‘🔄 비우기’로 언제든 초기화할 수 있고, ‘📋 카톡·클립보드 복사’로 결과를 문구로 옮기거나 ‘🍻 안주 궁합 보기’·‘🥣 해장 메뉴 보기’로 메인 앱의 회식·안주, 야식·해장 화면에 이어갈 수 있어요. Widmark 공식 어림값이라 실제 혈중알코올농도와 크게 다를 수 있으니, 술을 마셨다면 계산 결과와 상관없이 운전하지 마세요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="alcohol">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘술 깨는 시간·혈중알코올농도 계산기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html" aria-current="page">술 깨는 시간</a>
+      <a href="expiry.html">소비기한</a>
+      <a href="monthbudget.html">월 식비</a>
+      <a href="weekplan.html">7일 식단</a>
+      <a href="coupon.html">배달 쿠폰</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 🎄 XMAS-SEASON-START — 크리스마스·연말 시즌 리본 (2026-12-26까지 한정, 12/27 원복 시 이 블록 삭제) -->
+<div class="xmas-season xmas-bar" id="xmas-season" role="note" aria-label="크리스마스·연말 시즌 에디션 안내">
+  <span class="xmas-season__snow xmas-season__snow--a" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--b" aria-hidden="true">✦</span>
+  <span class="xmas-season__snow xmas-season__snow--c" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--d" aria-hidden="true">✦</span>
+  <div class="container xmas-season__inner">
+    <p class="xmas-season__badge">
+      <span class="xmas-season__tree" aria-hidden="true">🎄</span>
+      크리스마스·연말 시즌 에디션
+      <span class="xmas-season__sub">· 연말 모임/홈파티 메뉴부터 룰렛까지!</span>
+    </p>
+  </div>
+</div>
+<!-- XMAS-SEASON-END -->
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>술 깨는 시간·혈중알코올농도 계산기</li>
+      </ol>
+      <h1>술 깨는 시간·혈중알코올농도 계산기</h1>
+      <p>마신 술을 누르고 성별·체중·지난 시간을 넣으면 예상 혈중알코올농도와 0.00%까지 남은 시간, 알코올 칼로리를 어림값으로 계산해요. 계산 결과와 상관없이 술을 마신 뒤에는 운전하면 안 돼요.</p>
+    </div>
+
+    <!-- ===================== 술 깨는 시간·혈중알코올농도 계산기 — index.html의 alcohol 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title">
+      <h2 class="sr-only" id="app-title">술 깨는 시간·혈중알코올농도 계산기</h2>
+<div class="alcohol-pane" id="alcohol-pane">
+        <p class="brand-pane__lead">마신 술을 누르고 성별·체중·지난 시간을 넣으면 <strong>예상 혈중알코올농도</strong>와 <strong>0.00%까지 남은 시간</strong>, <strong>알코올 칼로리</strong>를 계산해요. 계산 결과와 상관없이 술을 마신 뒤에는 운전하면 안 돼요.</p>
+
+        <section class="al-setup" aria-labelledby="al-setup-title">
+          <h3 class="al-setup__title" id="al-setup-title">내 조건</h3>
+          <div class="al-grid">
+            <div class="al-opt">
+              <span class="al-opt__label" id="al-sex-label">성별</span>
+              <div class="al-chips" id="al-sex" role="group" aria-labelledby="al-sex-label"><!-- 성별 칩은 app.js가 그립니다 --></div>
+            </div>
+            <label class="al-opt al-opt--field" for="al-weight"><span class="al-opt__label">체중 <small>(kg)</small></span>
+              <input class="al-input" id="al-weight" type="number" inputmode="numeric" min="40" max="150" step="1" value="70" data-act="al-weight" aria-label="체중 (kg)" enterkeyhint="done">
+            </label>
+          </div>
+          <div class="al-opt">
+            <span class="al-opt__label" id="al-hours-label">마신 지 얼마나 지났나요?</span>
+            <div class="al-chips" id="al-hours" role="group" aria-labelledby="al-hours-label"><!-- 경과 시간 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="al-opt__hint">체중은 40~150kg, 경과 시간은 0~24시간(0.1시간 단위)으로 맞춰요. 합계 알코올을 한 번에 마신 것으로 보고 경과 시간만큼 분해량을 뺀 어림값이에요.</p>
+        </section>
+
+        <section class="al-drinks-wrap" aria-labelledby="al-drinks-title">
+          <div class="al-drinks-head">
+            <h3 class="al-setup__title" id="al-drinks-title">마신 술 <span class="al-total" id="al-total">0잔</span></h3>
+            <button type="button" class="btn btn--ghost btn--sm" id="al-reset" data-act="al-reset">🔄 비우기</button>
+          </div>
+          <div class="al-drinks" id="al-drinks" role="group" aria-label="음료별 잔 수"><!-- 음료 목록은 app.js가 그립니다 --></div>
+        </section>
+
+        <section class="al-result" aria-labelledby="al-result-title">
+          <h3 class="al-setup__title" id="al-result-title">예상 혈중알코올농도와 깨는 시간</h3>
+          <div class="al-summary" id="al-summary" role="status" aria-live="polite"><!-- 결과는 app.js가 그립니다 --></div>
+          <pre class="al-preview" id="al-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="al-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="al-copy" data-act="al-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="al-to-anju" data-act="al-to-anju">🍻 안주 궁합 보기</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="al-to-night" data-act="al-to-night">🥣 해장 메뉴 보기</button>
+          </div>
+        </section>
+
+        <section class="al-tips-wrap" aria-labelledby="al-tips-title">
+          <h3 class="al-setup__title" id="al-tips-title">음주 후 안전·해장 수칙</h3>
+          <ul class="al-tips" id="al-tips"><!-- 수칙은 app.js가 그립니다 --></ul>
+        </section>
+        <div class="creco" id="creco-alcohol" data-creco="alcohol" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="al-foot">계산은 Widmark 공식(남성 0.68·여성 0.55, 시간당 0.015%p 분해)을 쓴 어림값이에요. 체질·음주 속도·안주·복용 중인 약에 따라 실제 혈중알코올농도는 크게 달라지고 의학적·법적 판단의 근거가 될 수 없어요. 술을 마셨다면 계산과 상관없이 운전하지 마세요. 입력값은 이 브라우저에 저장되지 않습니다.</p>
+      </div>
+      <div class="ad-slot ad-slot--inline" aria-label="광고 영역">
+        <!-- AdSense Slot: 계산기 아래 인피드 광고 (승인 후 ins 태그로 교체) -->
+        <span class="ad-slot__label">AD</span>
+        <p>광고</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 혈중알코올농도, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">혈중알코올농도, 이렇게 계산합니다</h2>
+        <p>
+          Widmark 공식 어림값이에요. <strong>예상 혈중알코올농도(%) = 섭취 알코올(g) ÷ (체중(g) × 분포용적 r) × 100 − 시간당 분해량 0.015 × 경과 시간</strong>이고,
+          분포용적 r은 남성 0.68·여성 0.55예요.
+        </p>
+        <p>
+          알코올 양은 <strong>음료량(ml) × 도수(%) ÷ 100 × 0.789</strong>(알코올 비중)로 구해요. 소주 1병(360ml·17%)이면 48.3g이고,
+          칼로리는 알코올 1g = 7kcal로 338kcal, 소주 1잔(50ml·17%, 6.7g)의 7.2잔 분량이에요.
+        </p>
+        <p>
+          남성 70kg이 소주 1병을 마시면 최고 0.101%로 면허 취소 기준(0.08%) 이상이고, 0.00%까지 약 6시간 46분, 0.03% 아래까지 약 4시간 46분, 0.08% 아래까지 약 1시간 26분이에요.
+          합계 알코올을 한 번에 마신 것으로 보고 경과 시간만큼 분해량(시간당 0.015%p)을 뺀 어림값이에요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 0.03% 면허 정지 · 0.08% 면허 취소 — 상태 4단계 ===================== -->
+    <section class="section" id="status" aria-labelledby="status-title">
+      <div class="card prose">
+        <h2 id="status-title">0.03% 면허 정지 · 0.08% 면허 취소 — 상태 4단계</h2>
+        <p>
+          마신 술이 없으면 <strong>아직 마신 술이 없어요</strong>, 0.03% 미만이면 <strong>0.03% 미만</strong>, 0.03% 이상 0.08% 미만이면
+          <strong>면허 정지 기준(0.03%) 이상</strong>, 0.08% 이상이면 <strong>면허 취소 기준(0.08%) 이상</strong>으로 나눠요.
+          게이지는 0~0.15% 눈금이고 0.03%·0.08% 자리에 기준선이 있어요.
+        </p>
+        <p>
+          남성 70kg 기준 소주 1병은 0시간 0.101% → 1시간 0.086% → 2시간 0.071% → 4시간 0.041% → 5시간 0.026%로, 5시간이 지나야 0.03% 미만이 돼요.
+          같은 양을 마셔도 여성 55kg이면 0.160%로 더 높고 0.03% 아래까지 8시간 39분, 0.00%까지 10시간 39분이 걸려요.
+        </p>
+        <p>
+          0.03% 미만으로 내려와도 운전은 안 돼요. 계산 결과는 체질·음주 속도·안주·복용 중인 약에 따라 크게 달라지는 어림값이고 의학적·법적 판단 근거가 될 수 없어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 대표 술 12종 — 잔 수를 누르면 바로 계산 ===================== -->
+    <section class="section" id="drinks" aria-labelledby="drinks-title">
+      <div class="card prose">
+        <h2 id="drinks-title">대표 술 12종 — 잔 수를 누르면 바로 계산</h2>
+        <p>
+          술마다 ml와 도수를 단순화한 대표값이에요. 소주 1잔 50ml·17% 6.7g·47kcal, 소주 1병 360ml·17% 48.3g·338kcal,
+          맥주 1잔 200ml·4.5% 7.1g·50kcal, 맥주 1캔 355ml·4.5% 12.6g·88kcal, 맥주 1병 500ml·4.5% 17.8g·124kcal,
+          와인 1잔 150ml·13% 15.4g·108kcal, 샴페인 1잔 150ml·12% 14.2g·99kcal, 막걸리 1사발 300ml·6% 14.2g·99kcal,
+          막걸리 1병 750ml·6% 35.5g·249kcal, 하이볼 1잔 350ml·8% 22.1g·155kcal, 위스키 1샷 30ml·40% 9.5g·66kcal, 청하 1잔 50ml·13% 5.1g·36kcal예요.
+        </p>
+        <p>
+          각 술은 <strong>0~20잔</strong>까지 담을 수 있고, 잔 수를 올리면 그 줄에 알코올 g과 kcal가 함께 표시돼요.
+          체중은 40~150kg, 경과 시간은 0~24시간(0.1시간 단위)까지 넣을 수 있고, 범위를 벗어나면 가까운 경계값으로 맞춰요.
+          빠른 시간 칩은 지금 막·1·2·3·5·8시간이고 기본값은 남성 70kg·0시간·0잔이에요.
+        </p>
+        <p>
+          남성 70kg 기준 소주 1잔은 0.014%로 0.03% 미만(0.00%까지 56분), 2잔은 0.028%로 0.03% 미만(1시간 53분), 3잔은 0.042%로 면허 정지 기준 이상(2시간 49분)이에요.
+          여성 55kg은 1잔 0.022%(1시간 29분), 2잔 0.044%, 3잔 0.067%로 2잔부터 정지 기준 이상이 돼요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 음주 후 안전·해장 수칙과 복사·이동 ===================== -->
+    <section class="section" id="tips" aria-labelledby="tips-title">
+      <div class="card prose">
+        <h2 id="tips-title">음주 후 안전·해장 수칙과 복사·이동</h2>
+        <p>
+          결과 아래에는 안전·해장 수칙 6가지가 함께 나와요. 술을 마셨다면 운전하지 말고 대리운전·택시를 부르고, 한 잔마다 물 한 컵, 빈속은 피하기, 자기 전·아침에 물 먼저,
+          커피·목욕은 술을 깨게 하지 않는다는 것, 그리고 이 계산이 개인차가 큰 어림값이라는 안내예요.
+        </p>
+        <p>
+          ‘📋 카톡·클립보드 복사’를 누르면 ‘🍶 푸드픽 술 깨는 시간 — 남성 70kg · 마신 지 0시간’으로 시작해 마신 술, 섭취 알코올(g·소주 잔 분량·kcal),
+          예상 혈중알코올농도와 0.00%까지 남은 시간이 담긴 문구가 복사돼요.
+        </p>
+        <p>
+          ‘🍻 안주 궁합 보기’는 메인 앱의 회식·안주 화면(index.html?app=anju), ‘🥣 해장 메뉴 보기’는 야식·해장 화면(index.html?app=night)으로 이어져요.
+          ‘🔄 비우기’를 누르면 남성 70kg·0시간·0잔으로 돌아가고, 입력값은 이 브라우저에도 저장되지 않아요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 주종·체중별 0.03%·0.00% 도달 어림시간 표 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">주종·체중별 0.03%·0.00% 도달 어림시간 표</h2>
+        <p>
+          모두 <strong>마신 직후(경과 시간 0시간)</strong> 기준이고, 계산기와 같은 Widmark 공식(남성 r 0.68·여성 r 0.55, 시간당 0.015%p 분해)으로 낸 어림값이에요.
+          ‘0.03% 아래까지’는 면허 정지 기준 바로 아래로 내려오는 데 걸리는 시간, ‘0.00%까지’는 예상 혈중알코올농도가 0이 되는 시간이에요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">대표 주종 8가지의 남성 70kg·여성 55kg 기준 예상 혈중알코올농도와 0.03%·0.00% 도달 어림시간</caption>
+            <thead>
+              <tr><th scope="col">주종</th><th scope="col">알코올 · 칼로리</th><th scope="col">남 70kg 최고 BAC</th><th scope="col">남 0.03% 아래까지</th><th scope="col">남 0.00%까지</th><th scope="col">여 55kg 최고 BAC</th><th scope="col">여 0.03% 아래까지</th><th scope="col">여 0.00%까지</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">소주 1병</th><td>48.3g · 338kcal</td><td>0.101%</td><td>4시간 46분</td><td>6시간 46분</td><td>0.160%</td><td>8시간 39분</td><td>10시간 39분</td></tr>
+              <tr><th scope="row">소주 4잔</th><td>26.8g · 188kcal</td><td>0.056%</td><td>1시간 45분</td><td>3시간 45분</td><td>0.089%</td><td>3시간 55분</td><td>5시간 55분</td></tr>
+              <tr><th scope="row">맥주 3캔</th><td>37.8g · 265kcal</td><td>0.079%</td><td>3시간 18분</td><td>5시간 18분</td><td>0.125%</td><td>6시간 20분</td><td>8시간 20분</td></tr>
+              <tr><th scope="row">맥주 1병</th><td>17.8g · 124kcal</td><td>0.037%</td><td>29분</td><td>2시간 29분</td><td>0.059%</td><td>1시간 55분</td><td>3시간 55분</td></tr>
+              <tr><th scope="row">막걸리 1병</th><td>35.5g · 249kcal</td><td>0.075%</td><td>2시간 58분</td><td>4시간 58분</td><td>0.117%</td><td>5시간 49분</td><td>7시간 49분</td></tr>
+              <tr><th scope="row">와인 2잔</th><td>30.8g · 215kcal</td><td>0.065%</td><td>2시간 19분</td><td>4시간 19분</td><td>0.102%</td><td>4시간 47분</td><td>6시간 47분</td></tr>
+              <tr><th scope="row">위스키 3샷</th><td>28.4g · 199kcal</td><td>0.060%</td><td>1시간 59분</td><td>3시간 59분</td><td>0.094%</td><td>4시간 16분</td><td>6시간 16분</td></tr>
+              <tr><th scope="row">하이볼 1잔</th><td>22.1g · 155kcal</td><td>0.046%</td><td>1시간 6분</td><td>3시간 6분</td><td>0.073%</td><td>2시간 52분</td><td>4시간 52분</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          같은 한 병이라도 도수와 양에 따라 알코올 양이 달라요. 소주 1병(48.3g)은 맥주 1병(17.8g)의 2.7배, 막걸리 1병(35.5g)보다 많고,
+          위스키 3샷(28.4g)은 소주 4잔(26.8g)과 비슷해요. 남성 70kg 기준 소주 4잔은 0.056%로 면허 정지 기준(0.03%) 이상이지만,
+          여성 55kg 기준으로는 0.089%로 면허 취소 기준(0.08%)을 넘어요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">소주 1병(48.3g) 기준 체중 50~90kg·성별별 예상 혈중알코올농도와 0.03%·0.00% 도달 어림시간</caption>
+            <thead>
+              <tr><th scope="col">체중</th><th scope="col">남 최고 BAC</th><th scope="col">남 0.03% 아래까지</th><th scope="col">남 0.00%까지</th><th scope="col">여 최고 BAC</th><th scope="col">여 0.03% 아래까지</th><th scope="col">여 0.00%까지</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">50kg</th><td>0.142%</td><td>7시간 28분</td><td>9시간 28분</td><td>0.176%</td><td>9시간 42분</td><td>11시간 42분</td></tr>
+              <tr><th scope="row">60kg</th><td>0.118%</td><td>5시간 53분</td><td>7시간 53분</td><td>0.146%</td><td>7시간 45분</td><td>9시간 45분</td></tr>
+              <tr><th scope="row">70kg</th><td>0.101%</td><td>4시간 46분</td><td>6시간 46분</td><td>0.125%</td><td>6시간 22분</td><td>8시간 22분</td></tr>
+              <tr><th scope="row">80kg</th><td>0.089%</td><td>3시간 55분</td><td>5시간 55분</td><td>0.110%</td><td>5시간 19분</td><td>7시간 19분</td></tr>
+              <tr><th scope="row">90kg</th><td>0.079%</td><td>3시간 16분</td><td>5시간 16분</td><td>0.098%</td><td>4시간 30분</td><td>6시간 30분</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          예상 BAC는 체중에 반비례해서, 소주 1병(48.3g)을 마신 직후 기준 남성은 50kg 0.142%에서 90kg 0.079%로, 여성은 50kg 0.176%에서 90kg 0.098%로 낮아져요.
+          표의 10칸 중 면허 취소 기준(0.08%) 아래인 경우는 남성 90kg(0.079%) 하나뿐이고, 남성 80kg 이하와 여성 전부는 취소 기준 이상이에요.
+        </p>
+      </div>
+    </section>
+
+    <div class="ad-slot ad-slot--banner" aria-label="광고 영역">
+      <!-- AdSense Slot: 본문 하단 배너 (승인 후 ins 태그로 교체) -->
+      <span class="ad-slot__label">AD</span>
+      <p>광고</p>
+    </div>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>술 깨는 시간·혈중알코올농도는 어떻게 계산하나요?</summary>
+          <p class="faq-a">Widmark 공식 어림값으로 계산합니다. 예상 혈중알코올농도(%) = 섭취 알코올(g) ÷ (체중(g) × 분포용적 r) × 100 − 0.015 × 경과 시간이고, r은 남성 0.68·여성 0.55입니다. 알코올 g = 음료량(ml) × 도수(%) ÷ 100 × 0.789, 칼로리 = 알코올 g × 7kcal예요. 남성 70kg이 소주 1병(48.3g)을 마시면 48.3 ÷ (70,000 × 0.68) × 100 = 0.101%로 면허 취소 기준(0.08%) 이상이고, 0.00%까지 약 6시간 46분, 0.03% 아래까지 약 4시간 46분, 0.08% 아래까지 약 1시간 26분이에요.</p>
+        </details>
+        <details>
+          <summary>소주 1병을 마시면 깨어나는 데 얼마나 걸리나요?</summary>
+          <p class="faq-a">남성 70kg이면 마신 직후 0.101%로 면허 취소 기준 이상이고, 1시간 뒤 0.086%, 2시간 뒤 0.071%, 4시간 뒤 0.041%, 5시간 뒤 0.026%가 되어 0.03% 아래까지 약 4시간 46분, 0.00%까지 약 6시간 46분 걸립니다. 여성 55kg이면 0.160%로 더 높아 0.03% 아래까지 약 8시간 39분, 0.00%까지 약 10시간 39분이 걸려요. 알코올 48.3g·약 338kcal로 소주 7.2잔 분량입니다.</p>
+        </details>
+        <details>
+          <summary>체중이 다르면 어림시간은 얼마나 달라지나요?</summary>
+          <p class="faq-a">소주 1병(48.3g) 기준으로 남성은 50kg 0.142%·0.00%까지 9시간 28분, 70kg 0.101%·6시간 46분, 90kg 0.079%·5시간 16분이고, 여성은 50kg 0.176%·11시간 42분, 70kg 0.125%·8시간 22분, 90kg 0.098%·6시간 30분입니다. 0.03% 아래까지는 남성 50kg 7시간 28분·70kg 4시간 46분·90kg 3시간 16분, 여성 50kg 9시간 42분·70kg 6시간 22분·90kg 4시간 30분이에요. 체중은 40~150kg까지 넣을 수 있고 범위를 벗어나면 가까운 경계값으로 맞춰요.</p>
+        </details>
+        <details>
+          <summary>‘0.03% 미만·면허 정지 기준 이상·면허 취소 기준 이상’은 어떻게 나뉘나요?</summary>
+          <p class="faq-a">마신 술이 없으면 ‘아직 마신 술이 없어요’, 0.03% 미만이면 ‘0.03% 미만’, 0.03% 이상 0.08% 미만이면 ‘면허 정지 기준(0.03%) 이상’, 0.08% 이상이면 ‘면허 취소 기준(0.08%) 이상’입니다. 남성 70kg 기준으로 맥주 1캔은 0.026%(0.03% 미만), 소주 4잔은 0.056%(면허 정지 기준 이상), 소주 1병은 0.101%(면허 취소 기준 이상)이에요. 여성 55kg은 소주 2잔 0.044%로 정지 기준 이상, 소주 4잔 0.089%로 취소 기준 이상이 됩니다. 0.03% 미만이어도 술을 마셨다면 운전하면 안 돼요.</p>
+        </details>
+        <details>
+          <summary>대표 술 12종의 알코올 양과 칼로리는 어떻게 되나요?</summary>
+          <p class="faq-a">소주 1잔(50ml·17%) 6.7g·47kcal, 소주 1병(360ml) 48.3g·338kcal, 맥주 1잔(200ml·4.5%) 7.1g·50kcal, 맥주 1캔(355ml) 12.6g·88kcal, 맥주 1병(500ml) 17.8g·124kcal, 와인 1잔(150ml·13%) 15.4g·108kcal, 샴페인 1잔(150ml·12%) 14.2g·99kcal, 막걸리 1사발(300ml·6%) 14.2g·99kcal, 막걸리 1병(750ml) 35.5g·249kcal, 하이볼 1잔(350ml·8%) 22.1g·155kcal, 위스키 1샷(30ml·40%) 9.5g·66kcal, 청하 1잔(50ml·13%) 5.1g·36kcal입니다. 각 술은 0~20잔까지 담을 수 있고 잔 수 칸에 알코올 g과 kcal가 함께 표시돼요.</p>
+        </details>
+        <details>
+          <summary>입력한 값은 저장되나요? 계산 결과대로 운전해도 되나요?</summary>
+          <p class="faq-a">성별·체중·경과 시간·마신 술은 서버로 보내지 않고 이 브라우저에도 저장되지 않아 새로고침하면 처음 상태(남성 70kg·0시간·0잔)로 돌아갑니다. ‘🔄 비우기’로 언제든 초기화할 수 있고, ‘📋 카톡·클립보드 복사’로 결과를 문구로 옮기거나 ‘🍻 안주 궁합 보기’·‘🥣 해장 메뉴 보기’로 메인 앱의 회식·안주, 야식·해장 화면에 이어갈 수 있어요. Widmark 공식 어림값이라 실제 혈중알코올농도와 크게 다를 수 있으니, 술을 마셨다면 계산 결과와 상관없이 운전하지 마세요.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 32가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="night.html">야식·해장 메뉴 추천</a></h3>
+          <p>야식(부담 없는·든든한)과 해장(얼큰·담백·죽) 상황, 배달·편의점·집밥, 예산으로 61종 중 하나를 뽑습니다.</p>
+          <p class="pick__menu">상황 5종 · 장소 3종 · 메뉴 61종</p>
+        </article>
+        <article class="pick">
+          <h3><a href="caffeine.html">카페인·당류 체크 & 대체 음료</a></h3>
+          <p>마신 커피·간식을 눌러 담으면 하루 상한 게이지와 남은 하루 저카페인·저당 대체 음료를 알려 줍니다.</p>
+          <p class="pick__menu">400mg · 50g/25g · 20종</p>
+        </article>
+        <article class="pick">
+          <h3><a href="spike.html">혈당·나트륨 스파이크 체크</a></h3>
+          <p>메뉴 하나를 고르면 탄수·당류·나트륨을 초록·노랑·빨강으로 보고 같은 분류의 저당·저염 대체 메뉴 3개를 추천합니다.</p>
+          <p class="pick__menu">273종 · 나트륨 667/1,334mg · 대체 3개</p>
+        </article>
+        <article class="pick">
+          <h3><a href="workout.html">칼로리 운동시간 환산기</a></h3>
+          <p>먹은 야식·간식 20종의 칼로리를 체중에 맞춰 걷기·조깅·자전거·줄넘기·계단·수영 시간으로 바꿔 줍니다.</p>
+          <p class="pick__menu">MET 공식 · 운동 6종 · 간식 20종</p>
+        </article>
+        <article class="pick">
+          <h3><a href="solo.html">혼밥 메뉴·식당 추천</a></h3>
+          <p>혼밥 레벨(Lv.1~4)과 기분·예산으로 36종 중 하나를 뽑아 식당 유형, 1인석, 주문 방식, 한산한 시간대를 알려 줍니다.</p>
+          <p class="pick__menu">혼밥 레벨 4 · 기분 3 · 36종</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 32가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 32가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_alcohol&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 ksakist4@gmail.com</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=23"></script>
+<script src="assets/brand-data.js?v=1"></script>
+<script src="assets/fridge-data.js?v=1"></script>
+<script src="assets/course-data.js?v=2"></script>
+<script src="assets/diet-data.js?v=1"></script>
+<script src="assets/nutrition-data.js?v=2"></script>
+<script src="assets/situation-data.js?v=1"></script>
+<script src="assets/value-data.js?v=1"></script>
+<script src="assets/shopping-data.js?v=1"></script>
+<script src="assets/anju-data.js?v=1"></script>
+<script src="assets/cafe-data.js?v=1"></script>
+<script src="assets/cvs-data.js?v=1"></script>
+<script src="assets/home-data.js?v=1"></script>
+<script src="assets/safe-data.js?v=1"></script>
+<script src="assets/mealprep-data.js?v=1"></script>
+<script src="assets/caffeine-data.js?v=1"></script>
+<script src="assets/workout-data.js?v=1"></script>
+<script src="assets/solo-data.js?v=1"></script>
+<script src="assets/leftover-data.js?v=1"></script>
+<script src="assets/night-data.js?v=1"></script>
+<script src="assets/expiry-data.js?v=1"></script>
+<script src="assets/seasonal-data.js?v=1"></script>
+<script src="assets/alcohol-data.js?v=1"></script>
+<script src="assets/picker-core.js?v=42"></script>
+<script src="assets/app.js?v=49"></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>
