@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=55">
+<link rel="stylesheet" href="assets/style.css?v=56">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -584,7 +584,7 @@
 }
 </script>
 </head>
-<body>
+<body class="has-season-hub">
 <a class="skip-link" href="#app">메뉴 뽑기로 건너뛰기</a>
 <noscript><p class="noscript-note">메뉴 뽑기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
 
@@ -715,6 +715,20 @@
       <!-- 최근 쓴 도구 · 즐겨찾기 1줄 스트립 — 기록이 있을 때만 app.js가 채워 보여 줍니다(첫 방문 높이 0px) -->
       <nav class="recent-bar" id="recent-bar" aria-label="최근 쓴 도구와 즐겨찾기" hidden>
         <div class="recent-bar__row" id="recent-bar-row"></div>
+      </nav>
+
+      <!-- 연말·신년·설 모임 허브 (상시 노출 · 크리스마스 장식과 별개라 12/27 원복 뒤에도 남습니다) -->
+      <nav class="season-hub" id="season-hub" aria-label="연말·신년·설 모임 도구 바로가기">
+        <span class="season-hub__lead"><span aria-hidden="true">🎉</span> 연말·신년·설 모임</span>
+        <div class="season-hub__row">
+          <a class="season-hub__item" href="splitbill.html">술자리 정산</a>
+          <a class="season-hub__item" href="alcohol.html">술 깨는 시간</a>
+          <a class="season-hub__item" href="seasonal.html">제철 식재료</a>
+          <a class="season-hub__item" href="unitconv.html">계량 변환</a>
+          <a class="season-hub__item" href="timer.html">조리 타이머</a>
+          <a class="season-hub__item" href="weekplan.html">7일 식단</a>
+          <a class="season-hub__item" href="coupon.html">배달 쿠폰</a>
+        </div>
       </nav>
 
       <!-- 🎄 XMAS-SEASON-START: 산타 셰프·루돌프·선물상자 (12/27 삭제) -->
@@ -3378,9 +3392,9 @@
 <script src="assets/nutrition-data.js?v=3" defer></script>
 <script src="assets/shopping-data.js?v=2" defer></script>
 <script src="assets/course-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=3" defer></script>
+<script src="assets/data-manifest.js?v=4" defer></script>
 <script src="assets/picker-core.js?v=46" defer></script>
-<script src="assets/app.js?v=54" defer></script>
+<script src="assets/app.js?v=55" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

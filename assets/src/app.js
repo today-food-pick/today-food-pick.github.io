@@ -88,6 +88,14 @@
     else if (mode === "foodguide") fgLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
+  /* 최신 모드 5종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
+  var MODE_PAGE_URL = {
+    seasonal: SITE_URL + "seasonal.html",
+    alcohol: SITE_URL + "alcohol.html",
+    splitbill: SITE_URL + "splitbill.html",
+    unitconv: SITE_URL + "unitconv.html",
+    timer: SITE_URL + "timer.html"
+  };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
   var LS_FAVORITES = "menuPicker.favorites.v1";
@@ -7868,7 +7876,7 @@
     var info = seInfo(new Date());
     if ($("se-months")) html($("se-months"), seMonthChipsMarkup(info ? info.month : seNow()));
     if ($("se-body")) html($("se-body"), seBodyMarkup(info));
-    state.seText = Core.seasonalText(info, SITE_URL);
+    state.seText = Core.seasonalText(info, MODE_PAGE_URL.seasonal);
     var prev = $("se-preview");
     if (prev) { html(prev, esc(state.seText)); show(prev, true); }
     syncCoupangReco();
@@ -7884,9 +7892,9 @@
     return true;
   }
   function copySeasonal() {
-    var text = state.seText || Core.seasonalText(seInfo(new Date()), SITE_URL);
+    var text = state.seText || Core.seasonalText(seInfo(new Date()), MODE_PAGE_URL.seasonal);
     if (!text) { toast("복사할 결과가 없어요"); return false; }
-    copyToClipboard(text, "이번 달 제철 목록을 복사했어요. 장보기 메모에 붙여넣으면 끝.",
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
       "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
     return true;
   }
@@ -8010,7 +8018,7 @@
     txt($("al-total"), calc.totalCount + "잔 · " + calc.grams + "g");
     if ($("al-summary")) html($("al-summary"), alSummaryMarkup(calc));
     if ($("al-tips")) html($("al-tips"), alTipsMarkup());
-    state.alText = Core.alcoholText(calc, SITE_URL);
+    state.alText = Core.alcoholText(calc, MODE_PAGE_URL.alcohol);
     var prev = $("al-preview");
     if (prev) { html(prev, esc(state.alText)); show(prev, true); }
     syncCoupangReco();
@@ -8056,9 +8064,9 @@
     return true;
   }
   function copyAlcohol() {
-    var text = state.alText || Core.alcoholText(alNow(), SITE_URL);
+    var text = state.alText || Core.alcoholText(alNow(), MODE_PAGE_URL.alcohol);
     if (!text) { toast("복사할 결과가 없어요"); return false; }
-    copyToClipboard(text, "술 깨는 시간 계산을 복사했어요. 단톡방이나 메모에 붙여넣으면 끝.",
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
       "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
     return true;
   }
@@ -8215,7 +8223,7 @@
       var el = $("dp-round-total-" + rd.index);
       if (el) txt(el, Core.comma(rd.total) + "원");
     });
-    state.dpText = Core.splitbillText(calc, SITE_URL);
+    state.dpText = Core.splitbillText(calc, MODE_PAGE_URL.splitbill);
     var prev = $("dp-preview");
     if (prev) { html(prev, esc(state.dpText)); show(prev, true); }
     syncCoupangReco();
@@ -8317,9 +8325,9 @@
     return true;
   }
   function copySplitbill() {
-    var text = state.dpText || Core.splitbillText(dpNow(), SITE_URL);
+    var text = state.dpText || Core.splitbillText(dpNow(), MODE_PAGE_URL.splitbill);
     if (!text) { toast("복사할 결과가 없어요"); return false; }
-    copyToClipboard(text, "정산 결과를 복사했어요. 단톡방에 붙여넣으면 끝.",
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
       "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
     return true;
   }
@@ -8549,7 +8557,7 @@
     txt($("uc-factor"), calc.factorText);
     txt($("uc-hint"), "1" + calc.unit.label + " = " + Core.unitconvFmt(calc.baseMl) + "ml · " + calc.ingredient.name + " " + Core.unitconvFmt(calc.baseG) + "g 기준이에요. 기준 인분과 만들 인분이 같으면 1배예요.");
     if ($("uc-summary")) html($("uc-summary"), ucSummaryMarkup(calc));
-    state.ucText = Core.unitconvText(calc, SITE_URL);
+    state.ucText = Core.unitconvText(calc, MODE_PAGE_URL.unitconv);
     var prev = $("uc-preview");
     if (prev) { html(prev, state.ucText ? esc(state.ucText) : ""); show(prev, !!state.ucText); }
     return calc;
@@ -8583,9 +8591,9 @@
   }
 
   function copyUnitconv() {
-    var text = state.ucText || Core.unitconvText(ucNow(), SITE_URL);
+    var text = state.ucText || Core.unitconvText(ucNow(), MODE_PAGE_URL.unitconv);
     if (!text) { toast("복사할 변환 결과가 없어요"); return false; }
-    copyToClipboard(text, "계량 변환을 복사했어요. 메모·단톡방에 붙여넣으면 끝.",
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
       "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
     return true;
   }
@@ -8669,7 +8677,7 @@
     }
     var pauseBtn = $("tm-pause");
     if (pauseBtn) pauseBtn.disabled = run.status !== "running";
-    state.tmText = Core.timerText(calc, SITE_URL);
+    state.tmText = Core.timerText(calc, MODE_PAGE_URL.timer);
     var prev = $("tm-preview");
     if (prev) { html(prev, state.tmText ? esc(state.tmText) : ""); show(prev, !!state.tmText); }
     return calc;
@@ -8808,9 +8816,9 @@
   }
 
   function copyTimer() {
-    var text = state.tmText || Core.timerText(tmCalc(), SITE_URL);
+    var text = state.tmText || Core.timerText(tmCalc(), MODE_PAGE_URL.timer);
     if (!text) { toast("복사할 타이머 정보가 없어요"); return false; }
-    copyToClipboard(text, "타이머 정보를 복사했어요. 메모·단톡방에 붙여넣으면 끝.",
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
       "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
     return true;
   }
