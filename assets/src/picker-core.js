@@ -8426,6 +8426,48 @@
         fish: { kicker: "회·해산물", title: "회 준비·초장",
           lead: "회를 집에서 챙겨 먹을 때 같이 찾기 좋은 것들.",
           queries: ["회용 초장", "와사비", "회 칼"] }
+      } },
+    waste: {
+      base: { kicker: "분리배출 가이드", title: "분리배출·주방 정리 용품",
+        lead: "음식물·배달 용기를 버리기 전에 같이 있으면 좋은 것들.",
+        queries: ["음식물 쓰레기 봉투", "싱크대 거름망", "분리수거함"] },
+      variants: {
+        foodok: { kicker: "음식물 쓰레기", title: "음식물 처리·탈수 용품",
+          lead: "물기를 빼고 버리면 처리하기 좋은 것들.",
+          queries: ["음식물 쓰레기 봉투", "싱크대 거름망", "음식물 탈수기"] },
+        foodno: { kicker: "음식물 쓰레기 NO", title: "종량제 봉투·주방 쓰레기통",
+          lead: "뼈·껍데기를 따로 담을 때 같이 있으면 좋은 것들.",
+          queries: ["종량제 봉투", "주방 쓰레기통", "음식물 쓰레기 봉투"] },
+        delivery: { kicker: "배달 용기", title: "배달 용기 세척·분리 용품",
+          lead: "배달 용기를 씻어 분리배출할 때 같이 있으면 좋은 것들.",
+          queries: ["배달 용기 세척 브러시", "분리수거함", "기름종이"] },
+        recycle: { kicker: "재활용품", title: "분리수거함·재활용 정리",
+          lead: "재활용품을 재질별로 모아 둘 때 같이 있으면 좋은 것들.",
+          queries: ["분리수거함", "재활용 봉투", "페트병 압착기"] },
+        oil: { kicker: "기름·폐식용유", title: "폐식용유 정리 용품",
+          lead: "폐식용유를 모아 버릴 때 같이 있으면 좋은 것들.",
+          queries: ["폐식용유 응고제", "폐식용유 수거병", "기름걸이"] }
+      } },
+    protein: {
+      base: { kicker: "단백질 가성비", title: "고단백 식품·보충제",
+        lead: "단백질 1g당 가격이 싼 식품을 비교했어요. 같이 찾아보면 좋은 것들.",
+        queries: ["닭가슴살", "프로틴 파우더", "그릭요거트"] },
+      variants: {
+        meat: { kicker: "육류·달걀", title: "닭가슴살·계란·고기",
+          lead: "고단백 육류와 달걀을 찾을 때.",
+          queries: ["닭가슴살", "닭다리살", "계란"] },
+        legume: { kicker: "두부·콩·견과", title: "두부·콩·견과",
+          lead: "식물성 단백질 재료를 찾을 때.",
+          queries: ["두부", "검은콩", "렌틸콩"] },
+        dairy: { kicker: "유제품", title: "우유·요거트·치즈",
+          lead: "유제품으로 단백질을 채울 때.",
+          queries: ["그릭요거트", "우유", "코티지치즈"] },
+        seafood: { kicker: "수산·통조림", title: "참치캔·고등어·연어",
+          lead: "생선과 통조림으로 단백질을 채울 때.",
+          queries: ["참치캔", "고등어", "연어"] },
+        supp: { kicker: "간편·보충제", title: "프로틴·단백질 간식",
+          lead: "간편하게 단백질을 보충할 때.",
+          queries: ["프로틴 파우더", "프로틴바", "닭가슴살 소시지"] }
       } }
   };
 
@@ -8433,7 +8475,7 @@
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
-    "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut"];
+    "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein"];
 
   function coupangRecoContextKey(mode, ctx) {
     var node = COUPANG_RECO_SETS[mode];
@@ -9508,6 +9550,220 @@
     return lines.join("\n");
   }
 
+  /* ---------- ROUND 48: 음식물·배달 용기 분리배출 가이드(waste) · 단백질 1g당 가성비(protein) ----------
+     · waste: WASTE_DATA(assets/waste-data.js)의 항목을 검색·갈래 탭으로 찾고
+       어디에(음식물 쓰레기·일반 종량제·재활용·폐식용유 수거·수거함) 어떻게 버리는지 보여 줍니다.
+     · protein: PROTEIN_DATA(assets/protein-data.js)의 고단백 식품 30종을 단백질 1g당 가격이
+       싼 순으로 비교하고 체중·목표로 하루 목표 단백질과 채우는 비용을 계산합니다. */
+  function wasteData() { return (typeof window !== "undefined" && window.WASTE_DATA) || {}; }
+  function wasteDestinations() { return wasteData().destinations || []; }
+  function wasteGroups() { return wasteData().groups || [{ id: "all", label: "전체", emoji: "♻️" }]; }
+  function wasteItems() { return wasteData().items || []; }
+  function wastePopular() { return wasteData().popular || []; }
+  function wasteGroupById(id) {
+    var gs = wasteGroups();
+    for (var i = 0; i < gs.length; i++) if (gs[i].id === id) return gs[i];
+    return null;
+  }
+  function wasteGroupLabel(id) {
+    var g = wasteGroupById(id);
+    return g ? g.label : "";
+  }
+  function wasteDestinationById(id) {
+    var ds = wasteDestinations();
+    for (var i = 0; i < ds.length; i++) if (ds[i].id === id) return ds[i];
+    return null;
+  }
+  function wasteDestinationLabel(id) {
+    var d = wasteDestinationById(id);
+    return d ? d.label : "";
+  }
+  function wasteItemById(id) {
+    var items = wasteItems();
+    for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
+    return null;
+  }
+  function wasteNormalizeQuery(q) {
+    return String(q == null ? "" : q).replace(/\s+/g, " ").trim().slice(0, 40);
+  }
+  function wasteTokens(q) {
+    var s = wasteNormalizeQuery(q);
+    return s ? s.toLowerCase().split(" ") : [];
+  }
+  function wasteNormalize(raw) {
+    var s = raw || {};
+    return {
+      group: wasteGroupById(s.group) ? s.group : "all",
+      query: wasteNormalizeQuery(s.query)
+    };
+  }
+  function wasteHaystack(item) {
+    return [item.name, wasteGroupLabel(item.group), wasteDestinationLabel(item.dest), item.how, item.why]
+      .concat(item.keywords || []).join(" ").toLowerCase();
+  }
+  function wasteFilter(raw) {
+    var st = wasteNormalize(raw);
+    var toks = wasteTokens(st.query);
+    var items = wasteItems().filter(function (it) {
+      if (st.group !== "all" && it.group !== st.group) return false;
+      if (!toks.length) return true;
+      var hay = wasteHaystack(it);
+      return toks.every(function (t) { return hay.indexOf(t) > -1; });
+    });
+    var counts = {};
+    wasteItems().forEach(function (it) { counts[it.group] = (counts[it.group] || 0) + 1; });
+    return { state: st, group: st.group, query: st.query, items: items, total: wasteItems().length,
+      matched: items.length, counts: counts };
+  }
+  function wasteText(result, url) {
+    if (!result || !result.items) return "";
+    var items = result.items;
+    var shown = items.slice(0, 8);
+    var head = result.query ? (" \"" + result.query + "\" 검색 결과") : (result.group === "all" ? " 전체" : " " + wasteGroupLabel(result.group));
+    var lines = ["♻️ 푸드픽 분리배출 가이드 —" + head + " " + items.length + "가지"];
+    if (!items.length) lines.push("", "- 검색 결과가 없어요. 물건 이름(치킨 박스·닭뼈·계란 껍질·폐식용유 등)으로 다시 검색해 보세요.");
+    shown.forEach(function (it, i) {
+      lines.push("");
+      lines.push((i + 1) + ". [" + wasteDestinationLabel(it.dest) + "] " + it.name);
+      lines.push("   • 버리는 법: " + it.how);
+      if (it.why) lines.push("   • 이유·팁: " + it.why);
+    });
+    if (items.length > shown.length) lines.push("", "…외 " + (items.length - shown.length) + "가지 (앱에서 전체 보기)");
+    lines.push("");
+    lines.push("• 지자체마다 세부 기준이 달라요. 헷갈리면 거주지 구청·동주민센터 안내를 확인하세요.");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  function proteinData() { return (typeof window !== "undefined" && window.PROTEIN_DATA) || {}; }
+  function proteinGoals() { return proteinData().goals || []; }
+  function proteinGroups() { return proteinData().groups || [{ id: "all", label: "전체", emoji: "🍽️" }]; }
+  function proteinFoods() { return proteinData().foods || []; }
+  function proteinLimits() {
+    var d = proteinData();
+    return (d.limits && d.limits.weight) || { min: 20, max: 200 };
+  }
+  function proteinDefaults() {
+    return proteinData().defaults || { weight: 65, goal: "maintain", group: "all" };
+  }
+  function proteinGoalById(id) {
+    var gs = proteinGoals();
+    for (var i = 0; i < gs.length; i++) if (gs[i].id === id) return gs[i];
+    return null;
+  }
+  function proteinGroupById(id) {
+    var gs = proteinGroups();
+    for (var i = 0; i < gs.length; i++) if (gs[i].id === id) return gs[i];
+    return null;
+  }
+  function proteinGroupLabel(id) {
+    var g = proteinGroupById(id);
+    return g ? g.label : "";
+  }
+  function proteinFoodById(id) {
+    var foods = proteinFoods();
+    for (var i = 0; i < foods.length; i++) if (foods[i].id === id) return foods[i];
+    return null;
+  }
+  function proteinWeight(v) {
+    var d = proteinDefaults();
+    var s = String(v == null ? "" : v).replace(",", ".").trim();
+    if (s === "") return d.weight;
+    var n = Number(s);
+    if (!isFinite(n)) n = d.weight;
+    n = Math.round(n);
+    var lim = proteinLimits();
+    if (n < lim.min) n = lim.min;
+    if (n > lim.max) n = lim.max;
+    return n;
+  }
+  function proteinNormalize(raw) {
+    var s = raw || {};
+    var d = proteinDefaults();
+    return {
+      weight: proteinWeight(s.weight === undefined || s.weight === "" ? d.weight : s.weight),
+      goal: proteinGoalById(s.goal) ? s.goal : d.goal,
+      group: proteinGroupById(s.group) ? s.group : d.group
+    };
+  }
+  function proteinRound1(n) { return Math.round(n * 10) / 10; }
+  function proteinGramText(g) {
+    var n = Number(g) || 0;
+    if (n >= 1000) return proteinRound1(n / 1000) + "kg";
+    return Math.round(n) + "g";
+  }
+  function proteinVolumeText(ml) {
+    var n = Number(ml) || 0;
+    if (n >= 1000) return proteinRound1(n / 1000) + "L";
+    return Math.round(n) + "ml";
+  }
+  function proteinAmountText(food, grams) {
+    return food && food.unit === "L" ? proteinVolumeText(grams) : proteinGramText(grams);
+  }
+  function proteinCalc(raw) {
+    var st = proteinNormalize(raw);
+    var goal = proteinGoalById(st.goal) || proteinGoals()[0] || { id: "maintain", label: "건강 유지", perKg: 1.2, note: "" };
+    var target = Math.round(st.weight * goal.perKg);
+    var rows = proteinFoods().map(function (f) {
+      var perPack = f.packGrams * f.proteinPer100 / 100;
+      var costPerG = f.price / perPack;
+      var fillGrams = target / (f.proteinPer100 / 100);
+      var fillUnits = fillGrams / f.packGrams;
+      return {
+        id: f.id, name: f.name, emoji: f.emoji, group: f.group, groupLabel: proteinGroupLabel(f.group),
+        packLabel: f.packLabel, packGrams: f.packGrams, unit: f.unit, price: f.price,
+        proteinPer100: f.proteinPer100, kcalPer100: f.kcalPer100, note: f.note || "",
+        proteinPerPack: proteinRound1(perPack),
+        rawCost: costPerG, costPerG: proteinRound1(costPerG),
+        costPer10g: Math.round(costPerG * 10),
+        per1000: proteinRound1(1000 / costPerG),
+        fillGrams: Math.round(fillGrams),
+        fillAmountText: proteinAmountText(f, fillGrams),
+        fillUnitsText: f.unit === "L" ? "" : ("약 " + proteinRound1(fillUnits) + f.unit),
+        fillCost: Math.round(target * costPerG),
+        cheap: false
+      };
+    });
+    var items = rows.filter(function (r) { return st.group === "all" || r.group === st.group; });
+    items.sort(function (a, b) {
+      if (a.rawCost !== b.rawCost) return a.rawCost - b.rawCost;
+      return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+    });
+    items.forEach(function (r, i) { r.rank = i + 1; });
+    var best = items.length ? items[0] : null;
+    if (best) best.cheap = true;
+    return {
+      state: st, weight: st.weight, goal: st.goal, goalLabel: goal.label, perKg: goal.perKg,
+      goalNote: goal.note || "", target: target,
+      group: st.group, groupLabel: st.group === "all" ? "전체" : proteinGroupLabel(st.group),
+      items: items, total: rows.length, matched: items.length, best: best,
+      spread: items.length > 1 ? proteinRound1(items[items.length - 1].rawCost - items[0].rawCost) : 0
+    };
+  }
+  function proteinText(result, url) {
+    if (!result || !result.items) return "";
+    var items = result.items;
+    var shown = items.slice(0, 10);
+    var lines = ["💪 푸드픽 단백질 가성비 — " + result.weight + "kg · " + result.goalLabel + " · 하루 목표 " + result.target + "g"];
+    lines.push("• " + result.groupLabel + " " + items.length + "가지 · 단백질 1g당 가격이 싼 순");
+    if (!items.length) lines.push("", "- 이 갈래에 해당하는 식품이 없어요.");
+    if (result.best) {
+      lines.push("• 가성비 1위: " + result.best.emoji + " " + result.best.name + " — 단백질 1g당 " + result.best.costPerG + "원 · 1,000원당 " + result.best.per1000 + "g");
+      lines.push("• 이 음식만으로 하루 목표 " + result.target + "g을 채우면 " + result.best.fillAmountText + (result.best.fillUnitsText ? "(" + result.best.fillUnitsText + ")" : "") + " · 약 " + comma(result.best.fillCost) + "원");
+    }
+    shown.forEach(function (it, i) {
+      lines.push("");
+      lines.push((i + 1) + ". " + it.emoji + " " + it.name + " (" + it.groupLabel + ") — 단백질 1g당 " + it.costPerG + "원");
+      lines.push("   • " + it.packLabel + " " + comma(it.price) + "원 · 단백질 " + it.proteinPer100 + "g/100g · " + it.kcalPer100 + "kcal/100g");
+      lines.push("   • 1,000원당 단백질 " + it.per1000 + "g · 하루 목표 " + result.target + "g → " + it.fillAmountText + (it.fillUnitsText ? "(" + it.fillUnitsText + ")" : "") + " · 약 " + comma(it.fillCost) + "원");
+    });
+    if (items.length > shown.length) lines.push("", "…외 " + (items.length - shown.length) + "가지 (앱에서 전체 보기)");
+    lines.push("");
+    lines.push("• 가격은 2026년 12월 국내 마트·온라인몰 대략값이고, 단백질·칼로리는 식품 성분표 평균값을 참고한 어림값이에요.");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   global.MenuPickerCore = {
     cvsBrands: cvsBrands,
     cvsPurposes: cvsPurposes,
@@ -9830,6 +10086,40 @@
     meatcutTotalGrams: meatcutTotalGrams,
     meatcutGramText: meatcutGramText,
     meatcutText: meatcutText,
+    wasteData: wasteData,
+    wasteDestinations: wasteDestinations,
+    wasteGroups: wasteGroups,
+    wasteItems: wasteItems,
+    wastePopular: wastePopular,
+    wasteGroupById: wasteGroupById,
+    wasteGroupLabel: wasteGroupLabel,
+    wasteDestinationById: wasteDestinationById,
+    wasteDestinationLabel: wasteDestinationLabel,
+    wasteItemById: wasteItemById,
+    wasteNormalizeQuery: wasteNormalizeQuery,
+    wasteTokens: wasteTokens,
+    wasteNormalize: wasteNormalize,
+    wasteHaystack: wasteHaystack,
+    wasteFilter: wasteFilter,
+    wasteText: wasteText,
+    proteinData: proteinData,
+    proteinGoals: proteinGoals,
+    proteinGroups: proteinGroups,
+    proteinFoods: proteinFoods,
+    proteinLimits: proteinLimits,
+    proteinDefaults: proteinDefaults,
+    proteinGoalById: proteinGoalById,
+    proteinGroupById: proteinGroupById,
+    proteinGroupLabel: proteinGroupLabel,
+    proteinFoodById: proteinFoodById,
+    proteinWeight: proteinWeight,
+    proteinNormalize: proteinNormalize,
+    proteinRound1: proteinRound1,
+    proteinGramText: proteinGramText,
+    proteinVolumeText: proteinVolumeText,
+    proteinAmountText: proteinAmountText,
+    proteinCalc: proteinCalc,
+    proteinText: proteinText,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,

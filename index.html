@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=57">
+<link rel="stylesheet" href="assets/style.css?v=58">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -593,6 +593,22 @@
             "@type": "Answer",
             "text": "‘고기·회 가이드’ 탭에서 검색어(예: 삼겹살·목살·안심·연어)나 구분 탭(전체·소고기·돼지고기·닭·회)으로 부위 25종(소고기 8·돼지고기 8·닭 3·회 6)을 찾아요. 부위마다 맛·식감, 1인분 양(g), 굽기·손질, 고르는 법, 활용 요리를 보여 주고, 인원(1~20명)을 넣으면 1인분 양 × 인원으로 총 필요량을 계산해요(예: 삼겹살 1인분 200g → 4명 약 800g). ‘📋 카톡·클립보드 복사’로 검색 결과를 옮길 수 있고, 구분에 따라 쿠팡 추천(소고기 구이·삼겹살 구이·닭고기·회)도 바뀌어요. 1인분 양과 굽기 시간은 부위·두께·화력에 따른 어림값이에요."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "음식물 쓰레기와 배달 용기 분리배출은 어떻게 확인하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘분리배출 가이드’ 탭에서 검색어(예: 치킨 박스·닭뼈·계란 껍질·폐식용유)나 갈래 탭(전체·음식물 쓰레기 OK·음식물 쓰레기 NO·배달 용기·재활용품·기름·폐식용유)으로 62가지를 찾아요. 닭뼈·생선뼈·조개 껍데기·달걀 껍질·커피 찌꺼기·양파 껍질·대파 뿌리처럼 사료·퇴비로 재활용하기 어려운 것은 일반 종량제 봉투로, 밥·남은 반찬(물기 제거)·과일 껍질·신선한 채소 껍질은 음식물 쓰레기로 배출해요. 배달 플라스틱 용기는 비우고 헹궈 재활용, 기름·양념이 묻은 치킨·피자 박스와 기름종이는 종량제, 폐식용유는 이물질 없이 모아 주민센터·아파트 전용 수거함으로 내요. ‘📋 카톡·클립보드 복사’로 결과를 옮길 수 있고 검색어·갈래는 이 브라우저(localStorage)에 저장돼요. 지자체마다 세부 기준이 다르니 헷갈리면 거주지 구청·동주민센터 안내를 확인하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "단백질 1g당 가성비는 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘단백질 가성비’ 탭에서 체중(20~200kg)과 목표(건강 유지 1.2g·운동·근성장 1.6g·감량·고강도 2.0g/kg)를 고르면 하루 목표 단백질을 계산하고, 식품 갈래(전체 / 육류·달걀 / 두부·콩·견과 / 유제품 / 수산·통조림 / 간편·보충제)별로 30종을 단백질 1g당 가격이 싼 순으로 보여 줘요. 65kg·건강 유지면 하루 목표 78g이고, 대두(마른 콩)가 단백질 1g당 27.2원으로 가성비 1위예요. 식품마다 1,000원당 단백질 g, 하루 목표를 이 음식만으로 채울 때 필요한 양과 비용도 계산해요. 가격은 2026년 12월 국내 마트·온라인몰 대략값, 단백질·칼로리는 식품 성분표 평균값이라 브랜드·중량·조리법에 따라 달라져요. 입력값은 이 브라우저(localStorage)에 저장돼요."
+          }
         }
       ]
     }
@@ -712,6 +728,8 @@
           <button type="button" class="quick-chip" id="quick-timer" data-act="quick-mode" data-app="timer" aria-pressed="false">조리 타이머</button>
           <button type="button" class="quick-chip" id="quick-seollal" data-act="quick-mode" data-app="seollal" aria-pressed="false">설 상차림</button>
           <button type="button" class="quick-chip" id="quick-meatcut" data-act="quick-mode" data-app="meatcut" aria-pressed="false">고기·회 가이드</button>
+          <button type="button" class="quick-chip" id="quick-waste" data-act="quick-mode" data-app="waste" aria-pressed="false">분리배출 가이드</button>
+          <button type="button" class="quick-chip" id="quick-protein" data-act="quick-mode" data-app="protein" aria-pressed="false">단백질 가성비</button>
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
@@ -918,9 +936,13 @@
                   aria-selected="false" data-act="app-mode" data-app="seollal">설 상차림</button>
           <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-meatcut" role="tab"
                   aria-selected="false" data-act="app-mode" data-app="meatcut">고기·회 가이드</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-waste" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="waste">분리배출 가이드</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-protein" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="protein">단백질 가성비</button>
         </div>
         <button type="button" class="app-switch-more" id="app-switch-more" data-act="app-more" aria-expanded="false" aria-controls="app-switch">
-          <span id="app-switch-more-label">전체 모드 38개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
+          <span id="app-switch-more-label">전체 모드 40개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
         </button>
         <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
       </div>
@@ -2752,6 +2774,76 @@
         <div class="creco" id="creco-meatcut" data-creco="meatcut" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="mc-foot">1인분 양과 굽기 시간은 어림값이라 부위·두께·화력에 따라 달라져요. 회는 구입 후 바로 드시고, 임산부·면역이 약한 분은 익힌 생선을 추천해요. 생고기 보관법은 ‘재료 대체·보관’에서 더 볼 수 있어요. 입력값은 이 브라우저에 저장됩니다.</p>
       </div>
+
+      <!-- 음식물·배달 용기 분리배출 가이드 (서른아홉 번째 모드) -->
+      <div class="waste-pane" id="waste-pane" hidden>
+        <p class="brand-pane__lead">음식물 쓰레기·배달 용기를 <strong>어디에 어떻게 버리는지</strong> 검색하거나 갈래로 찾아보세요. 헷갈리기 쉬운 <strong>62가지</strong>를 담았어요.</p>
+
+        <section class="ws-setup" aria-labelledby="ws-setup-title">
+          <h3 class="ws-setup__title" id="ws-setup-title">이거 어디에 버려요?</h3>
+          <div class="ws-search__row">
+            <label class="sr-only" for="ws-query">분리배출 검색</label>
+            <input class="ws-input" id="ws-query" type="search" inputmode="search" autocomplete="off" placeholder="예: 치킨 박스, 닭뼈, 계란 껍질, 폐식용유" data-act="ws-query" enterkeyhint="search">
+            <button type="button" class="btn btn--ghost btn--sm" id="ws-clear" data-act="ws-clear">지우기</button>
+          </div>
+          <div class="ws-popular" id="ws-popular" role="group" aria-label="인기 검색어"><!-- 인기 검색어는 app.js가 그립니다 --></div>
+          <div class="ws-tabs" id="ws-tabs" role="group" aria-label="분리배출 갈래"><!-- 갈래 탭은 app.js가 그립니다 --></div>
+        </section>
+
+        <section class="ws-result" aria-labelledby="ws-count">
+          <h3 class="ws-count" id="ws-count">전체 62가지</h3>
+          <ul class="ws-legend" id="ws-legend" aria-label="어디에 버리나 (5갈래)"><!-- 갈래 안내는 app.js가 그립니다 --></ul>
+          <div class="ws-results" id="ws-results" role="region" aria-label="분리배출 카드"><!-- 카드는 app.js가 그립니다 --></div>
+          <pre class="ws-preview" id="ws-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="ws-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="ws-copy" data-act="ws-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="ws-reset" data-act="ws-reset">↺ 전체로</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-waste" data-creco="waste" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="ws-foot">환경부·서울시 등 분리배출 안내를 참고해 정리한 참고용 가이드예요. 지자체마다 세부 기준이 달라요(예: 커피 찌꺼기는 2026년 기준 일반 종량제로 안내하는 곳이 많아요). 헷갈리면 거주지 구청·동주민센터 안내를 먼저 확인하세요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+
+      <!-- 단백질 1g당 가성비 계산기 (마흔 번째 모드) -->
+      <div class="protein-pane" id="protein-pane" hidden>
+        <p class="brand-pane__lead">고단백 식품 30종을 <strong>단백질 1g당 가격</strong>이 싼 순으로 비교해요. 체중과 목표를 넣으면 <strong>하루 목표 단백질</strong>과 이 음식만으로 채울 때의 양·비용도 계산해 드려요.</p>
+
+        <section class="pt-setup" aria-labelledby="pt-setup-title">
+          <h3 class="pt-setup__title" id="pt-setup-title">체중과 목표를 알려 주세요</h3>
+          <div class="pt-weight">
+            <span class="pt-weight__label">체중</span>
+            <div class="pt-weight__ctrl" role="group" aria-label="체중 바꾸기">
+              <button type="button" class="pt-step" id="pt-weight-minus" data-act="pt-weight-minus" aria-label="1kg 빼기">−</button>
+              <input class="pt-weight-input" id="pt-weight" type="number" inputmode="numeric" min="20" max="200" step="1" value="65" data-act="pt-weight" aria-label="체중(kg)" enterkeyhint="done">
+              <span class="pt-weight-unit">kg</span>
+              <button type="button" class="pt-step" id="pt-weight-plus" data-act="pt-weight-plus" aria-label="1kg 더하기">+</button>
+            </div>
+            <span class="pt-weight__note" id="pt-weight-note"></span>
+          </div>
+          <div class="pt-opt">
+            <span class="pt-opt__label" id="pt-goal-label">목표</span>
+            <div class="pt-chips" id="pt-goals" role="group" aria-labelledby="pt-goal-label"><!-- 목표 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="pt-opt">
+            <span class="pt-opt__label" id="pt-tab-label">식품 갈래</span>
+            <div class="pt-chips" id="pt-tabs" role="group" aria-labelledby="pt-tab-label"><!-- 갈래 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="pt-hint" id="pt-hint"></p>
+        </section>
+
+        <section class="pt-result" aria-labelledby="pt-count">
+          <h3 class="pt-count" id="pt-count">전체 30가지 · 단백질 1g당 가격이 싼 순</h3>
+          <div class="pt-summary" id="pt-summary" role="status" aria-live="polite"><!-- 요약은 app.js가 그립니다 --></div>
+          <div class="pt-list" id="pt-list"><!-- 순위 카드는 app.js가 그립니다 --></div>
+          <pre class="pt-preview" id="pt-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="pt-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="pt-copy" data-act="pt-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="pt-reset" data-act="pt-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-protein" data-creco="protein" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="pt-foot">가격은 2026년 12월 국내 마트·온라인몰 대략값이고, 단백질·칼로리는 식품 성분표 평균값을 참고한 어림값(생·조리 전 100g 기준)이에요. 브랜드·중량·조리법에 따라 달라지니 실제 제품 표시를 확인하세요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
     </section>
 
     <!-- ===================== 사용법 ===================== -->
@@ -3434,6 +3526,14 @@
           <summary>고기·회 부위별 1인분 양과 굽기·고르는 법은 어떻게 보나요?</summary>
           <p class="faq-a">‘고기·회 가이드’ 탭에서 검색어(예: 삼겹살·목살·안심·연어)나 구분 탭(전체·소고기·돼지고기·닭·회)으로 부위 25종(소고기 8·돼지고기 8·닭 3·회 6)을 찾아요. 부위마다 맛·식감, 1인분 양(g), 굽기·손질, 고르는 법, 활용 요리를 보여 주고, 인원(1~20명)을 넣으면 1인분 양 × 인원으로 총 필요량을 계산해요(예: 삼겹살 1인분 200g → 4명 약 800g). ‘📋 카톡·클립보드 복사’로 검색 결과를 옮길 수 있고, 구분에 따라 쿠팡 추천(소고기 구이·삼겹살 구이·닭고기·회)도 바뀌어요. 1인분 양과 굽기 시간은 부위·두께·화력에 따른 어림값이에요.</p>
         </details>
+        <details>
+          <summary>음식물 쓰레기와 배달 용기 분리배출은 어떻게 확인하나요?</summary>
+          <p class="faq-a">‘분리배출 가이드’ 탭에서 검색어(예: 치킨 박스·닭뼈·계란 껍질·폐식용유)나 갈래 탭(전체·음식물 쓰레기 OK·음식물 쓰레기 NO·배달 용기·재활용품·기름·폐식용유)으로 62가지를 찾아요. 닭뼈·생선뼈·조개 껍데기·달걀 껍질·커피 찌꺼기·양파 껍질·대파 뿌리처럼 사료·퇴비로 재활용하기 어려운 것은 일반 종량제 봉투로, 밥·남은 반찬(물기 제거)·과일 껍질·신선한 채소 껍질은 음식물 쓰레기로 배출해요. 배달 플라스틱 용기는 비우고 헹궈 재활용, 기름·양념이 묻은 치킨·피자 박스와 기름종이는 종량제, 폐식용유는 이물질 없이 모아 주민센터·아파트 전용 수거함으로 내요. ‘📋 카톡·클립보드 복사’로 결과를 옮길 수 있고 검색어·갈래는 이 브라우저(localStorage)에 저장돼요. 지자체마다 세부 기준이 다르니 헷갈리면 거주지 구청·동주민센터 안내를 확인하세요.</p>
+        </details>
+        <details>
+          <summary>단백질 1g당 가성비는 어떻게 계산하나요?</summary>
+          <p class="faq-a">‘단백질 가성비’ 탭에서 체중(20~200kg)과 목표(건강 유지 1.2g·운동·근성장 1.6g·감량·고강도 2.0g/kg)를 고르면 하루 목표 단백질을 계산하고, 식품 갈래(전체 / 육류·달걀 / 두부·콩·견과 / 유제품 / 수산·통조림 / 간편·보충제)별로 30종을 단백질 1g당 가격이 싼 순으로 보여 줘요. 65kg·건강 유지면 하루 목표 78g이고, 대두(마른 콩)가 단백질 1g당 27.2원으로 가성비 1위예요. 식품마다 1,000원당 단백질 g, 하루 목표를 이 음식만으로 채울 때 필요한 양과 비용도 계산해요. 가격은 2026년 12월 국내 마트·온라인몰 대략값, 단백질·칼로리는 식품 성분표 평균값이라 브랜드·중량·조리법에 따라 달라져요. 입력값은 이 브라우저(localStorage)에 저장돼요.</p>
+        </details>
       </div>
     </section>
 
@@ -3511,9 +3611,9 @@
 <script src="assets/nutrition-data.js?v=3" defer></script>
 <script src="assets/shopping-data.js?v=2" defer></script>
 <script src="assets/course-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=6" defer></script>
-<script src="assets/picker-core.js?v=48" defer></script>
-<script src="assets/app.js?v=57" defer></script>
+<script src="assets/data-manifest.js?v=7" defer></script>
+<script src="assets/picker-core.js?v=49" defer></script>
+<script src="assets/app.js?v=58" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

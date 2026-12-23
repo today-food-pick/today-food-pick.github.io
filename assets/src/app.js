@@ -96,7 +96,9 @@
     unitconv: SITE_URL + "unitconv.html",
     timer: SITE_URL + "timer.html",
     seollal: SITE_URL + "seollal.html",
-    meatcut: SITE_URL + "meatcut.html"
+    meatcut: SITE_URL + "meatcut.html",
+    waste: SITE_URL + "?app=waste",
+    protein: SITE_URL + "?app=protein"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -114,6 +116,8 @@
   var LS_UNITCONV = "menuPicker.unitconv.v1";
   var LS_SEOLLAL = "menuPicker.seollal.v1";
   var LS_MEATCUT = "menuPicker.meatcut.v1";
+  var LS_WASTE = "menuPicker.waste.v1";
+  var LS_PROTEIN = "menuPicker.protein.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 6 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 8 */
   var RECENT_TOOLS_MAX = 6;
@@ -299,6 +303,10 @@
     slText: "",
     mc: Core.meatcutNormalize(null), /* 고기·회 부위 가이드: 구분·검색어·인원 */
     mcText: "",
+    ws: Core.wasteNormalize(null),   /* 분리배출 가이드: 갈래·검색어 */
+    wsText: "",
+    pt: Core.proteinNormalize(null), /* 단백질 가성비: 체중·목표·식품 갈래 */
+    ptText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -9076,6 +9084,256 @@
     return true;
   }
 
+  /* ---------- 음식물·배달 용기 분리배출 가이드 (waste 모드) ----------
+     WASTE_DATA의 항목을 검색·갈래 탭으로 찾고, 어디에 어떻게 버리는지 보여 줍니다.
+     입력은 menuPicker.waste.v1 에 저장. */
+  function wsLoad() {
+    var raw = lsGet(LS_WASTE);
+    if (raw != null) {
+      try { state.ws = Core.wasteNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.ws = Core.wasteNormalize(null);
+  }
+
+  function wsSave() { lsSet(LS_WASTE, JSON.stringify(state.ws)); }
+
+  function wsNow() { return Core.wasteFilter(state.ws); }
+
+  function wsTabsMarkup() {
+    var total = Core.wasteItems().length;
+    var counts = Core.wasteFilter({ group: "all", query: "" }).counts || {};
+    return Core.wasteGroups().map(function (g) {
+      var on = state.ws.group === g.id;
+      var n = g.id === "all" ? total : (counts[g.id] || 0);
+      return '<button type="button" class="ws-chip' + (on ? " is-active" : "") + '" data-act="ws-group" data-value="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(g.emoji) + "</span>" + esc(g.label) + '<span class="ws-chip__n">' + n + "</span></button>";
+    }).join("");
+  }
+
+  function wsPopularMarkup() {
+    var q = state.ws.query;
+    return Core.wastePopular().map(function (w) {
+      var on = q === w;
+      return '<button type="button" class="ws-pop' + (on ? " is-active" : "") + '" data-act="ws-key" data-value="' + esc(w) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(w) + "</button>";
+    }).join("");
+  }
+
+  function wsLegendMarkup() {
+    return Core.wasteDestinations().map(function (d) {
+      return '<li class="ws-legend__item"><b class="ws-dest ws-dest--' + esc(d.id) + '"><span aria-hidden="true">' + esc(d.emoji) + "</span>" + esc(d.label) + '</b><span class="ws-legend__hint">' + esc(d.hint) + "</span></li>";
+    }).join("");
+  }
+
+  function wsCardMarkup(item) {
+    var g = Core.wasteGroupById(item.group), d = Core.wasteDestinationById(item.dest);
+    return '<article class="ws-card ws-card--' + esc(item.dest) + '">' +
+      '<div class="ws-card__head">' +
+        '<p class="ws-card__kicker">' + esc(g ? g.emoji + " " + g.label : "") + "</p>" +
+        '<h4 class="ws-card__title">' + esc(item.emoji + " " + item.name) + "</h4>" +
+        '<span class="ws-dest ws-dest--' + esc(item.dest) + '"><span aria-hidden="true">' + esc(d ? d.emoji : "") + "</span>" + esc(d ? d.label : "") + "</span>" +
+      "</div>" +
+      '<dl class="ws-card__facts">' +
+        "<div><dt>버리는 법</dt><dd>" + esc(item.how) + "</dd></div>" +
+        (item.why ? "<div><dt>이유·팁</dt><dd>" + esc(item.why) + "</dd></div>" : "") +
+      "</dl>" +
+    "</article>";
+  }
+
+  function renderWaste() {
+    if (!modeDataReady("waste")) return;
+    if (!$("waste-pane")) return null;
+    if ($("ws-tabs")) html($("ws-tabs"), wsTabsMarkup());
+    if ($("ws-popular")) html($("ws-popular"), wsPopularMarkup());
+    if ($("ws-legend")) html($("ws-legend"), wsLegendMarkup());
+    var qEl = $("ws-query");
+    if (qEl) {
+      var qf = typeof document !== "undefined" && document.activeElement === qEl;
+      if (!qf && String(qEl.value) !== String(state.ws.query)) qEl.value = state.ws.query;
+    }
+    var res = wsNow();
+    var gLabel = state.ws.group === "all" ? "전체" : Core.wasteGroupLabel(state.ws.group);
+    txt($("ws-count"), res.query
+      ? ('"' + res.query + '" 검색 ' + res.items.length + "가지")
+      : (gLabel + " " + res.items.length + "가지"));
+    if ($("ws-results")) {
+      html($("ws-results"), res.items.length
+        ? res.items.map(wsCardMarkup).join("")
+        : '<p class="ws-empty">검색 결과가 없어요. 물건 이름(치킨 박스·닭뼈·계란 껍질·폐식용유 등)으로 다시 검색해 보세요.</p>');
+    }
+    state.wsText = Core.wasteText(res, MODE_PAGE_URL.waste);
+    var prev = $("ws-preview");
+    if (prev) { html(prev, state.wsText ? esc(state.wsText) : ""); show(prev, !!state.wsText); }
+    syncCoupangReco();
+    return res;
+  }
+
+  function setWsGroup(id) {
+    if (!Core.wasteGroupById(id) || state.ws.group === id) return false;
+    state.ws = Core.wasteNormalize({ group: id, query: state.ws.query });
+    wsSave(); renderWaste(); syncCoupangReco(); return true;
+  }
+
+  function setWsQuery(q) {
+    var nq = Core.wasteNormalizeQuery(q);
+    if (state.ws.query === nq) return false;
+    state.ws = Core.wasteNormalize({ group: state.ws.group, query: nq });
+    wsSave(); renderWaste(); return true;
+  }
+
+  function setWsKey(word) {
+    state.ws = Core.wasteNormalize({ group: "all", query: Core.wasteNormalizeQuery(word) });
+    var qEl = $("ws-query");
+    if (qEl) qEl.value = state.ws.query;
+    wsSave(); renderWaste(); return true;
+  }
+
+  function clearWsQuery() {
+    state.ws = Core.wasteNormalize({ group: state.ws.group, query: "" });
+    var qEl = $("ws-query");
+    if (qEl) qEl.value = "";
+    wsSave(); renderWaste(); return true;
+  }
+
+  function resetWaste() {
+    state.ws = Core.wasteNormalize(null);
+    var qEl = $("ws-query");
+    if (qEl) qEl.value = "";
+    wsSave(); renderWaste(); return true;
+  }
+
+  function copyWaste() {
+    var text = state.wsText || Core.wasteText(wsNow(), MODE_PAGE_URL.waste);
+    if (!text) { toast("복사할 분리배출 정보가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
+  /* ---------- 단백질 1g당 가성비 계산기 (protein 모드) ----------
+     PROTEIN_DATA의 고단백 식품 30종을 단백질 1g당 가격이 싼 순으로 비교하고,
+     체중·목표로 하루 목표 단백질과 채우는 비용을 계산합니다.
+     입력은 menuPicker.protein.v1 에 저장. */
+  function ptLoad() {
+    var raw = lsGet(LS_PROTEIN);
+    if (raw != null) {
+      try { state.pt = Core.proteinNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.pt = Core.proteinNormalize(null);
+  }
+
+  function ptSave() { lsSet(LS_PROTEIN, JSON.stringify(state.pt)); }
+
+  function ptNow() { return Core.proteinCalc(state.pt); }
+
+  function ptGoalsMarkup() {
+    return Core.proteinGoals().map(function (g) {
+      var on = state.pt.goal === g.id;
+      return '<button type="button" class="pt-chip' + (on ? " is-active" : "") + '" data-act="pt-goal" data-value="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(g.label) + '<span class="pt-chip__per">' + esc(g.perKg + "g/kg") + "</span></button>";
+    }).join("");
+  }
+
+  function ptTabsMarkup() {
+    var foods = Core.proteinFoods();
+    return Core.proteinGroups().map(function (g) {
+      var on = state.pt.group === g.id;
+      var n = g.id === "all" ? foods.length : foods.filter(function (f) { return f.group === g.id; }).length;
+      return '<button type="button" class="pt-chip' + (on ? " is-active" : "") + '" data-act="pt-group" data-value="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(g.emoji) + "</span>" + esc(g.label) + '<span class="pt-chip__n">' + n + "</span></button>";
+    }).join("");
+  }
+
+  function ptSummaryMarkup(calc) {
+    if (!calc) return "";
+    var top = '<div class="pt-verdict">' +
+      '<p class="pt-verdict__kicker">하루 목표 단백질</p>' +
+      '<b class="pt-verdict__main">' + esc(calc.target + "g") + "</b>" +
+      '<p class="pt-verdict__sub">' + esc(calc.weight + "kg × " + calc.perKg + "g/kg · " + calc.goalLabel + (calc.goalNote ? " · " + calc.goalNote : "")) + "</p>" +
+      "</div>";
+    if (!calc.best) return top;
+    var b = calc.best;
+    var best = '<div class="pt-best">' +
+      '<p class="pt-best__kicker">' + esc(calc.groupLabel + " 가성비 1위") + "</p>" +
+      '<p class="pt-best__title">' + esc(b.emoji + " " + b.name + " — 단백질 1g당 " + b.costPerG + "원") + "</p>" +
+      '<p class="pt-best__sub">' + esc("1,000원당 단백질 " + b.per1000 + "g · 하루 목표 " + calc.target + "g을 이 음식만으로 채우면 " + b.fillAmountText + (b.fillUnitsText ? "(" + b.fillUnitsText + ")" : "") + " · 약 " + Core.comma(b.fillCost) + "원") + "</p>" +
+      "</div>";
+    return top + best;
+  }
+
+  function ptCardMarkup(row, calc) {
+    return '<article class="pt-card' + (row.rank === 1 ? " pt-card--best" : "") + '">' +
+      '<div class="pt-card__rank" aria-hidden="true">' + esc(row.rank + "위") + "</div>" +
+      '<div class="pt-card__body">' +
+        '<p class="pt-card__kicker">' + esc(row.groupLabel) + "</p>" +
+        '<h4 class="pt-card__title">' + esc(row.emoji + " " + row.name) + "</h4>" +
+        '<p class="pt-card__cost">단백질 1g당 <b>' + esc(row.costPerG + "원") + '</b> <span class="pt-card__p10">' + esc("10g당 " + Core.comma(row.costPer10g) + "원") + "</span></p>" +
+        '<p class="pt-card__meta">' + esc(row.packLabel + " " + Core.comma(row.price) + "원 · 단백질 " + row.proteinPer100 + "g/100g · " + row.kcalPer100 + "kcal/100g") + "</p>" +
+        '<p class="pt-card__sub">' + esc("1,000원당 단백질 " + row.per1000 + "g · 하루 목표 " + calc.target + "g → " + row.fillAmountText + (row.fillUnitsText ? "(" + row.fillUnitsText + ")" : "") + " · 약 " + Core.comma(row.fillCost) + "원") + "</p>" +
+        (row.note ? '<p class="pt-card__note">' + esc(row.note) + "</p>" : "") +
+      "</div>" +
+    "</article>";
+  }
+
+  function renderProtein() {
+    if (!modeDataReady("protein")) return;
+    if (!$("protein-pane")) return null;
+    if ($("pt-goals")) html($("pt-goals"), ptGoalsMarkup());
+    if ($("pt-tabs")) html($("pt-tabs"), ptTabsMarkup());
+    var wEl = $("pt-weight");
+    if (wEl) {
+      var wf = typeof document !== "undefined" && document.activeElement === wEl;
+      if (!wf && String(wEl.value) !== String(state.pt.weight)) wEl.value = String(state.pt.weight);
+    }
+    var calc = ptNow();
+    txt($("pt-weight-note"), calc.weight + "kg 기준");
+    txt($("pt-count"), calc.groupLabel + " " + calc.matched + "가지 · 단백질 1g당 가격이 싼 순");
+    txt($("pt-hint"), calc.best
+      ? ("하루 " + calc.target + "g · 가성비 1위 " + calc.best.name + " 단백질 1g당 " + calc.best.costPerG + "원")
+      : ("하루 " + calc.target + "g"));
+    if ($("pt-summary")) html($("pt-summary"), ptSummaryMarkup(calc));
+    if ($("pt-list")) {
+      html($("pt-list"), calc.items.length
+        ? calc.items.map(function (r) { return ptCardMarkup(r, calc); }).join("")
+        : '<p class="pt-empty">이 갈래에 해당하는 식품이 없어요. 다른 갈래를 골라 보세요.</p>');
+    }
+    state.ptText = Core.proteinText(calc, MODE_PAGE_URL.protein);
+    var prev = $("pt-preview");
+    if (prev) { html(prev, state.ptText ? esc(state.ptText) : ""); show(prev, !!state.ptText); }
+    syncCoupangReco();
+    return calc;
+  }
+
+  function setPtWeight(raw) {
+    var next = Core.proteinNormalize({ weight: raw, goal: state.pt.goal, group: state.pt.group });
+    if (next.weight === state.pt.weight) return false;
+    state.pt = next;
+    ptSave(); renderProtein(); return true;
+  }
+
+  function stepPtWeight(delta) { return setPtWeight(state.pt.weight + delta); }
+
+  function setPtGoal(id) {
+    if (!Core.proteinGoalById(id) || state.pt.goal === id) return false;
+    state.pt = Core.proteinNormalize({ weight: state.pt.weight, goal: id, group: state.pt.group });
+    ptSave(); renderProtein(); return true;
+  }
+
+  function setPtGroup(id) {
+    if (!Core.proteinGroupById(id) || state.pt.group === id) return false;
+    state.pt = Core.proteinNormalize({ weight: state.pt.weight, goal: state.pt.goal, group: id });
+    ptSave(); renderProtein(); syncCoupangReco(); return true;
+  }
+
+  function resetProtein() {
+    state.pt = Core.proteinNormalize(null);
+    ptSave(); renderProtein(); return true;
+  }
+
+  function copyProtein() {
+    var text = state.ptText || Core.proteinText(ptNow(), MODE_PAGE_URL.protein);
+    if (!text) { toast("복사할 단백질 가성비 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -9118,6 +9376,8 @@
     var isTimer = state.appMode === "timer";
     var isSeollal = state.appMode === "seollal";
     var isMeatcut = state.appMode === "meatcut";
+    var isWaste = state.appMode === "waste";
+    var isProtein = state.appMode === "protein";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -9156,6 +9416,8 @@
     show($("timer-pane"), isTimer);
     show($("seollal-pane"), isSeollal);
     show($("meatcut-pane"), isMeatcut);
+    show($("waste-pane"), isWaste);
+    show($("protein-pane"), isProtein);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -9197,6 +9459,8 @@
       { el: $("app-switch-timer"), on: isTimer },
       { el: $("app-switch-seollal"), on: isSeollal },
       { el: $("app-switch-meatcut"), on: isMeatcut },
+      { el: $("app-switch-waste"), on: isWaste },
+      { el: $("app-switch-protein"), on: isProtein },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -9234,7 +9498,9 @@
       { el: $("quick-unitconv"), on: isUnitconv },
       { el: $("quick-timer"), on: isTimer },
       { el: $("quick-seollal"), on: isSeollal },
-      { el: $("quick-meatcut"), on: isMeatcut }
+      { el: $("quick-meatcut"), on: isMeatcut },
+      { el: $("quick-waste"), on: isWaste },
+      { el: $("quick-protein"), on: isProtein }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -9267,7 +9533,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 38개";
+      else label.textContent = "전체 모드 40개";
     }
   }
 
@@ -9309,7 +9575,8 @@
     seasonal: "seasonal-pane", alcohol: "alcohol-pane",
     splitbill: "splitbill-pane", foodguide: "foodguide-pane",
     unitconv: "unitconv-pane", timer: "timer-pane",
-    seollal: "seollal-pane", meatcut: "meatcut-pane"
+    seollal: "seollal-pane", meatcut: "meatcut-pane",
+    waste: "waste-pane", protein: "protein-pane"
   };
 
   function validAppMode(mode) {
@@ -9358,7 +9625,9 @@
     unitconv: function () { return true; },
     timer: function () { return true; },
     seollal: function () { return true; },
-    meatcut: function () { return true; }
+    meatcut: function () { return true; },
+    waste: function () { return true; },
+    protein: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -9386,6 +9655,8 @@
     if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
     if (mode === "timer") return { group: state.tm && state.tm.group };
     if (mode === "meatcut") return { group: state.mc && state.mc.group !== "all" ? state.mc.group : "" };
+    if (mode === "waste") return { group: state.ws && state.ws.group !== "all" ? state.ws.group : "" };
+    if (mode === "protein") return { group: state.pt && state.pt.group !== "all" ? state.pt.group : "" };
     return {};
   }
 
@@ -9573,6 +9844,10 @@
       renderSeollal();
     } else if (state.appMode === "meatcut") {
       renderMeatcut();
+    } else if (state.appMode === "waste") {
+      renderWaste();
+    } else if (state.appMode === "protein") {
+      renderProtein();
     }
   }
 
@@ -10573,6 +10848,8 @@
     renderTimer();
     renderSeollal();
     renderMeatcut();
+    renderWaste();
+    renderProtein();
     renderRecentBar();
     renderLadder();
     renderRoulette();
@@ -11174,6 +11451,28 @@
       stepMcPeople(1);
     } else if (act === "mc-copy") {
       copyMeatcut();
+    } else if (act === "ws-group") {
+      setWsGroup(el.getAttribute("data-value"));
+    } else if (act === "ws-key") {
+      setWsKey(el.getAttribute("data-value"));
+    } else if (act === "ws-clear") {
+      clearWsQuery();
+    } else if (act === "ws-reset") {
+      resetWaste();
+    } else if (act === "ws-copy") {
+      copyWaste();
+    } else if (act === "pt-goal") {
+      setPtGoal(el.getAttribute("data-value"));
+    } else if (act === "pt-group") {
+      setPtGroup(el.getAttribute("data-value"));
+    } else if (act === "pt-weight-minus") {
+      stepPtWeight(-1);
+    } else if (act === "pt-weight-plus") {
+      stepPtWeight(1);
+    } else if (act === "pt-reset") {
+      resetProtein();
+    } else if (act === "pt-copy") {
+      copyProtein();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -11301,6 +11600,8 @@
     }
     else if (act === "sl-people") { if (!setSlPeople(el.value)) el.value = state.sl.people; }
     else if (act === "mc-people") { if (!setMcPeople(el.value)) el.value = state.mc.people; }
+    else if (act === "ws-query") setWsQuery(el.value);
+    else if (act === "pt-weight") { if (!setPtWeight(el.value)) el.value = state.pt.weight; }
     syncCoupangReco();
   }
 
@@ -11341,6 +11642,8 @@
     else if (act === "sl-people") setSlPeople(event.target.value);
     else if (act === "mc-query") setMcQuery(event.target.value);
     else if (act === "mc-people") setMcPeople(event.target.value);
+    else if (act === "ws-query") setWsQuery(event.target.value);
+    else if (act === "pt-weight") setPtWeight(event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -11486,6 +11789,8 @@
     ucLoad();
     slLoad();
     mcLoad();
+    wsLoad();
+    ptLoad();
     syncDietInputs();
 
     var initialApp = applyAppQuery();
@@ -12063,6 +12368,30 @@
     setMcPeople: setMcPeople,
     stepMcPeople: stepMcPeople,
     copyMeatcut: copyMeatcut,
+    wsNow: wsNow,
+    wsTabsMarkup: wsTabsMarkup,
+    wsPopularMarkup: wsPopularMarkup,
+    wsLegendMarkup: wsLegendMarkup,
+    wsCardMarkup: wsCardMarkup,
+    renderWaste: renderWaste,
+    setWsGroup: setWsGroup,
+    setWsQuery: setWsQuery,
+    setWsKey: setWsKey,
+    clearWsQuery: clearWsQuery,
+    resetWaste: resetWaste,
+    copyWaste: copyWaste,
+    ptNow: ptNow,
+    ptGoalsMarkup: ptGoalsMarkup,
+    ptTabsMarkup: ptTabsMarkup,
+    ptSummaryMarkup: ptSummaryMarkup,
+    ptCardMarkup: ptCardMarkup,
+    renderProtein: renderProtein,
+    setPtWeight: setPtWeight,
+    stepPtWeight: stepPtWeight,
+    setPtGoal: setPtGoal,
+    setPtGroup: setPtGroup,
+    resetProtein: resetProtein,
+    copyProtein: copyProtein,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,
