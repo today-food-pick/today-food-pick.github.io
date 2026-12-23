@@ -41,8 +41,8 @@ window.FOODPICK_DATA_MANIFEST = {
     "waste-data.js": 1,
     "protein-data.js": 1,
     "picker-core.js": 49,
-    "app.js": 58,
-    "data-manifest.js": 7
+    "app.js": 59,
+    "data-manifest.js": 8
   },
   "globals": {
     "menu-data.js": "MENU_DATA",
