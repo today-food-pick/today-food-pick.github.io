@@ -72,13 +72,17 @@ menu-picker-site/
 ├── alcohol.html               # 검색용 전용(5차): 술 깨는 시간·혈중알코올농도 계산기(alcohol 모드)
 ├── splitbill.html             # 검색용 전용(6차): 회식·술자리 차등 정산 계산기(splitbill 모드)
 ├── foodguide.html             # 검색용 전용(6차): 재료 대체·보관·손질 사전(foodguide 모드)
+├── unitconv.html              # 검색용 전용(7차): 요리 계량 단위 변환기(unitconv 모드)
+├── timer.html                 # 검색용 전용(7차): 라면·파스타·계란 조리 타이머(timer 모드)
+├── seollal.html               # 검색용 전용(8차): 설 명절 상차림 장보기·예산 계산기(seollal 모드)
+├── meatcut.html               # 검색용 전용(8차): 고기·회 부위별 구이·손질 가이드(meatcut 모드)
 ├── guide.html                 # 오늘 뭐 먹지? 상황·예산별 메뉴 선택 가이드(결정 기준·상황별 추천·카페 페어링·5일 순환표·냉장고 재료·모임 회식 2차·3차 풀코스·정산·투표 링크)
 ├── about.html                 # 사이트 소개·푸드픽 운영·수익 구조·데이터 기준·운영자
 ├── privacy.html               # 개인정보처리방침(localStorage·AdSense 맞춤형 광고·쿠팡 파트너스)
 ├── 404.html                   # 오류 페이지(noindex)
 ├── ads.txt                    # Google AdSense 게시자 확인 파일(pub-2802554156227715)
 ├── robots.txt                 # 사이트맵 안내
-├── sitemap.xml                # 배포 URL 기준 26개 페이지(홈·전용 22종·가이드·소개·방침)
+├── sitemap.xml                # 배포 URL 기준 28개 페이지(홈·전용 24종·가이드·소개·방침)
 ├── site.webmanifest           # 홈 화면 추가용 매니페스트
 ├── assets/
 │   ├── style.css              # 전체 스타일(파스텔 테마 고정, 다크 모드 미지원, 모바일 우선)
@@ -112,7 +116,7 @@ menu-picker-site/
 │   ├── picker-core.js         # 필터(포함·제외·식단/알레르기)·랜덤·토너먼트·기록·최근 3일/7일/5회 제외·찜·페어링·투표 문구·5일 식단·주간 식단·사다리·룰렛·브랜드·냉장고 재료·코스 뽑기·정산 도우미·투표 링크(?vote=)·다이어트 칼로리 계산·칼로리 사전 검색·당류/카페인/나트륨 뱃지·상황별 추천·1인분 가성비 계산·장보기 재료 합산·식비 절약 시뮬레이터·식사 달력/통계·안주 궁합·카페 간식 궁합 뽑기·배달 vs 포장 실결제 비교·편의점 꿀조합 뽑기·모임 주문량 계산·집밥 vs 외식 손익 계산·안심 외식 추천·밀프렙 3·5일 단가 계산·카페인·당류 권장량 계산·운동 환산(MET) 계산·혼밥 추천 뽑기·냉장고 파먹기 재료 조합 매칭·야식·해장 추천·7일 식단 플래너(주간 예산·스타일·점심+저녁)·배달 쿠폰 실결제 역산기(정액/정률·최대 한도·최소주문 채우기·포장 비교)·소비기한 D-day·장보기 주기·바로 되는 레시피 추천·월 식비 페이스/예산 소진율·하루 한도 메뉴 추천·제철 식재료·술 깨는 시간(Widmark)·회식·술자리 차등 정산(차수별 음식·술 나누기·1원 배분)·재료 대체·보관 사전 검색·요리 계량 단위 변환(재료 14종 밀도·인분 배수)·라면·파스타·계란 조리 타이머(프리셋·익힘·열원)·기록 백업/공유 링크(meals·shopping) 순수 로직
 │   ├── app.js                 # (경량화 산출물) 화면 렌더링·이벤트·localStorage·기록 백업/공유 링크 연결 + 모드 데이터 지연 로더
 │   ├── og.png                 # 공유 이미지 1200×630(홈·소개·방침·404)
-│   ├── og-party.png 외 22장   # 전용 페이지 22종·가이드 공유 이미지 1200×630(make_images.py가 생성)
+│   ├── og-party.png 외 24장   # 전용 페이지 24종·가이드 공유 이미지 1200×630(make_images.py가 생성)
 │   ├── icon-180.png           # iOS 홈 화면 아이콘
 │   └── icon-512.png           # 매니페스트 아이콘
 ├── tests/
@@ -123,7 +127,7 @@ menu-picker-site/
 │   └── dom-stub.js            # quickjs용 최소 DOM 스텁
 └── tools/
     ├── minify.py              # assets/src/*.js → assets/*.js 경량화 빌드(rjsmin 공백·주석 제거, 원본 배너 부착)
-    ├── build_seo_pages.py     # 검색용 전용 페이지 22종 생성기(index.html 패널 + data-manifest.js의 모드별 데이터 스크립트만 동기화)
+    ├── build_seo_pages.py     # 검색용 전용 페이지 24종 생성기(index.html 패널 + data-manifest.js의 모드별 데이터 스크립트만 동기화)
     ├── sync_faq_jsonld.py     # index·guide·about의 화면 FAQ와 FAQPage JSON-LD(질문·답변) 동기화
     ├── make_images.py         # og.png·전용 페이지 OG 이미지·아이콘 재생성
     ├── fill_menu_meta.py      # menu_meta.tsv → 메뉴별 제외 재료·칼로리·식사 형태 채우기
@@ -141,10 +145,10 @@ python3 -m http.server 8000
 
 `index.html`을 파일로 직접 열어도 동작하지만, 지도 링크·클립보드 등은 HTTP 환경에서 더 자연스럽습니다.
 
-검색 유입용 전용 페이지 22종(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`,
-`leftover.html`·`night.html`·`spike.html`·`office.html`·`solo.html`·`workout.html`, `weekplan.html`·`coupon.html`, `expiry.html`·`monthbudget.html`, `seasonal.html`·`alcohol.html`, `splitbill.html`·`foodguide.html`, `unitconv.html`·`timer.html`)은
+검색 유입용 전용 페이지 24종(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`,
+`leftover.html`·`night.html`·`spike.html`·`office.html`·`solo.html`·`workout.html`, `weekplan.html`·`coupon.html`, `expiry.html`·`monthbudget.html`, `seasonal.html`·`alcohol.html`, `splitbill.html`·`foodguide.html`, `unitconv.html`·`timer.html`, `seollal.html`·`meatcut.html`)은
 `index.html`의 해당 모드 패널과 같은 스크립트·스타일을 그대로 쓰며, `<body data-initial-app="모드">`로 그 모드만 첫 화면에 바로 띄웁니다.
-상단 한 줄 바로가기 바는 1차 6종·2차 6종·3차 2종·4차 2종·5차 2종·6차 2종·7차 2종이 각각 9개 링크 줄을 쓰고, 모든 전용 페이지의 바닥글·본문 카드는 22종 전체와 연결됩니다.
+상단 한 줄 바로가기 바는 1차 6종·2차 6종·3차 2종·4차 2종·5차 2종·6차 2종·7차 2종·8차 2종이 각각 9개 링크 줄을 쓰고, 모든 전용 페이지의 바닥글·본문 카드는 24종 전체와 연결됩니다.
 `index.html`의 패널을 고쳤다면 `python3 tools/build_seo_pages.py`를 다시 실행해 전용 페이지를 동기화하세요(`verify_site.py`가 패널 불일치를 잡아냅니다).
 JS를 고칠 때는 **`assets/src/*.js` 원본을 고치고 `python3 tools/minify.py`로 경량화 빌드**한 뒤, `assets/data-manifest.js`의 해당 파일 `versions` 숫자를 올리고 `python3 tools/build_seo_pages.py`로 전용 페이지 스크립트 목록을 갱신하세요(`verify_site.py`가 빌드 불일치·버전 불일치를 잡아냅니다). 사이트가 실제로 싣는 `assets/*.js`는 산출물이니 직접 고치지 마세요.
 `index.html`·`guide.html`·`about.html`의 화면 FAQ를 고쳤다면 `python3 tools/sync_faq_jsonld.py`로 FAQPage JSON-LD(질문·답변)를 함께 맞춰 주세요.
@@ -222,6 +226,7 @@ pip install quickjs
 
 ## 최근 추가 기능
 
+- **🔍 검색 전용 페이지 24종으로 확장 — 설 명절 상차림·고기·회 부위 가이드 분리 (38차 SEO / 47차)**: 15차 신규 모드 2종을 각각 독립 검색 페이지로 분리했습니다 — `seollal.html`(설 명절 상차림 장보기·예산 계산기: 고유 title·desc·OG `og-seollal.png` 1200×630, 상차림 규모 3종×인원별 예상 예산 표 + 음식 8종 금액 표 + 기본 6명 장보기 14품목 표, FAQ 6문항=FAQPage JSON-LD, 모드 쿠팡 추천 `subId=foodpick_seollal` + 하단 배너 `subId=foodpick_seollal`, 카톡 복사·`menuPicker.seollal.v1` 저장) · `meatcut.html`(고기·회 부위별 구이·손질 가이드: `og-meatcut.png`, 부위 25종 1인분·4명·6명 표 + 구분별 요약 + 인원별 2·4·6·8명 표, FAQ 6문항, `subId=foodpick_meatcut`(+`_beef`·`_pork`·`_poultry`·`_fish`)). 기존 전용 22종 바닥글·관련 카드(`party`·`seasonal`→seollal, `foodguide`→meatcut)·index `#tools-pages` 카드 2종·`#season-hub`의 ‘설 상차림’을 `seollal.html` 링크로 변경·sitemap.xml(28 URL, lastmod 2026-12-23)까지 상호 링크를 갱신했습니다. `app.js` `MODE_PAGE_URL`의 `seollal`·`meatcut` 공유·복사 끝 링크를 홈 `?app=` 딥링크에서 전용 페이지(`seollal.html`·`meatcut.html`)로 바꿨습니다. `?v=` 갱신: app 57 (picker-core 48 · style.css 57 · data-manifest 6 유지). `tests/verify_site.py` 925 통과(신규 12건: 15차 전용 페이지 표·FAQ·데이터 일치·OG·관련 카드·허브 링크·공유 URL).
 - **🍲 설 명절 상차림 장보기·예산 · 🥩 고기·회 부위별 구이·손질 가이드 (46차 · 총 38개 모드)**: 15차 신규 기능 2종을 더했습니다. **① 설 상차림(`seollal`)** — 인원(1~30명)과 상차림 규모(간단 4가지·기본 6가지·푸짐 8가지) 또는 차릴 음식 8종(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과)을 고르면 1인분 기준량 × 인원으로 재료 필요량을 계산하고, 같은 재료(예: 계란)는 합쳐서 판·봉지 단위(떡국떡 1kg·계란 30구·소갈비 1kg 등)로 올림해 구매 수량·예상 금액·장보기 목록·남은 음식 활용 팁을 보여 줍니다. 기본값(6명·기본 6가지)은 장보기 14품목·총 약 196,900원·1인당 약 32,817원, 간단 4가지는 92,200원, 푸짐 8가지는 213,000원입니다. 입력은 `menuPicker.seollal.v1`에 저장, `Core.seollalCalc`·`Core.seollalText` 복사 문구, 쿠팡 추천 `creco-seollal`(`subId=foodpick_seollal`). **② 고기·회 가이드(`meatcut`)** — 소고기 8(등심·안심·채끝·살치살·차돌박이·소갈비·부채살·양지)·돼지고기 8(삼겹살·목살·항정살·가브리살·갈매기살·돼지등심·돼지갈비·오겹살)·닭 3(닭다리살·닭가슴살·닭날개)·회 6(연어·참치·광어·우럭·방어·도미) 부위 25종의 맛·식감, 1인분 양(g), 굽기·손질, 고르는 법, 활용 요리를 검색·구분 탭으로 찾고 인원(1~20명)에 맞춘 총 필요량(예: 삼겹살 1인분 200g → 4명 약 800g)을 계산합니다. `menuPicker.meatcut.v1`에 저장, `Core.meatcutFilter`·`Core.meatcutText` 복사 문구, 구분별 쿠팡 추천 `creco-meatcut`(`subId=foodpick_meatcut`, 소고기·삼겹살·닭고기·회는 `_beef`·`_pork`·`_poultry`·`_fish`). **기존 36모드 전수 대조**: `cvs`(편의점 꿀조합)는 이미 있어 추가하지 않았고, 1인 가성비 비교는 `value`·`cafe`와, 알레르기 대체는 `foodguide`·`safe`와, 양념 비율은 `unitconv`와 겹쳐 고기·회 부위 가이드로 대체했습니다. 두 모드 모두 최근 쓴 도구·즐겨찾기·홈 모드 탭(핵심 3 + 펼치기 35 = 38개, `전체 모드 38개`, 3열 13줄·4열 10줄 빈칸 없음)·빠른 칩·`#season-hub`의 ‘설 상차림’ 버튼에 연결했고, 홈 FAQ 2문항(=FAQPage 60문항)을 추가했습니다. 공유 링크는 전용 페이지가 없어 홈 `?app=seollal`·`?app=meatcut` 딥링크로 연결하며, 복사 완료 토스트는 "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝."으로 통일했습니다. `?v=` 갱신: picker-core 48 · app 56 · style.css 57 · data-manifest 6 (전용 페이지 22종 도구 수 문구 38가지로 정리, build_seo_pages.py 생성기 동기화 후 재실행 회귀 diff 0). `tests/verify_site.py` 913 통과(단위 303·신규 DOM 스모크 17건 포함).
 - **🛒 연말·설 쿠팡 전환 튜닝 + 전수 링크·모바일 총점검 (45차)**: 7개 시즌 모드(`splitbill`·`alcohol`·`seasonal`·`unitconv`·`timer`·`weekplan`·`coupon`)의 결과 카드 아래 쿠팡 추천 문구(kicker/title/lead)를 연말·신년·설 모임 맥락에 맞게 다듬었습니다(송년회·신년회·설 모임 2차 안주·해장, 연말·설 술자리 해장, 겨울·설 제철 장보기, 명절 요리 계량 도구, 연휴 조리 타이머, 연휴·설 7일 장보기, 연말·설 모임 배달·포장). 검색어·subId·대가성 고지는 그대로 유지하고, 와인·양주 해장 추천의 오탈자(`곱들일` → `곁들일`)를 고쳤습니다. 전용 페이지 22종 하단 쿠팡 배너에 `subId=foodpick_<mode>`를 빠짐없이 붙이고(그동안 16종은 빈 값), 홈 하단 배너는 `subId=foodpick_home`으로 구분했습니다. 전수 점검: 27개 HTML 내부 링크·앵커 186개 깨짐 0 · `sitemap.xml` 26 URL 라이브 HTTP 200·lastmod 2026-12-23 · `?v=` 통일 · `minify.py --check` 통과 · `build_seo_pages.py` 재실행 diff 0 · `verify_site.py` 896 통과(신규 9건: 앵커 전수·하단 배너 subId·연말·설 추천 문구·오탈자). `?v=` 갱신: picker-core 47 · data-manifest 5.
 - **🎉 2027 연말·신년·설 모임 허브 + 최신 모드 5종 공유 링크 정리 (44차)**: 홈 히어로에 상시형 **연말·신년·설 모임 허브 스트립(`#season-hub`)**을 추가했습니다 — `술자리 정산`(`splitbill.html`)·`술 깨는 시간`(`alcohol.html`)·`제철 식재료`(`seasonal.html`)·`계량 변환`(`unitconv.html`)·`조리 타이머`(`timer.html`)·`7일 식단`(`weekplan.html`)·`배달 쿠폰`(`coupon.html`) 7종 전용 페이지로 바로 이동합니다. 데스크톱은 1~2줄(58px), 560px 이하는 스트립 안에서만 가로 스크롤하는 1줄 pill(25px)이라 모바일 첫 화면의 ‘뽑기 시작’ 버튼을 24px만 밀고(하단 820/844), `body.has-season-hub`로 히어로·앱 여백을 조금 덜어 지킵니다. 크리스마스 장식(XMAS-SEASON-START~END·`🎄 XMAS SEASON 2026` CSS 블록) 바깥·파일 끝 ROUND 44에 둬 12/27 원복 뒤에도 남습니다. 최신 모드 5종(`seasonal`·`alcohol`·`splitbill`·`unitconv`·`timer`)의 복사·공유 문구 끝 링크를 홈(`/`) 대신 자기 전용 페이지(`*.html`)로 바꾸고(`MODE_PAGE_URL`, app.js 호출 10곳), 복사 완료 토스트를 "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝."으로 통일했습니다. `?v=` 갱신: app.js 55 · style.css 56 · data-manifest.js 4(picker-core 46 유지). `tools/build_seo_pages.py` 재실행 시 기존 22종 전용 페이지 회귀 diff 0. `tests/verify_site.py` 887 통과(신규 9건: 허브 위치·링크 7종·XMAS 블록 바깥·모바일 가로 스크롤·MODE_PAGE_URL 10곳·토스트 통일·DOM 스텁 5종 미리보기 URL).
@@ -462,7 +467,7 @@ Safari 캐시를 갱신하세요.
 
 - 색인 대상 26개 URL은 title·description·h1·canonical을 고유하게 두고, 표시 폭은 title·og:title·h1 60 이하, description 150 이하로 유지합니다(한글 2, 영문·공백 1).
 - 웹폰트(Pretendard CDN)는 `preload` + `onload` 비차단 로드, 로컬 스크립트는 모두 `defer`입니다.
-- **데이터 지연 로딩**: 홈은 `modes.menu`(메뉴·영양·장보기·코스) 4개 데이터만 정적으로 싣고, 나머지 모드 데이터는 모드를 처음 열 때 `app.js`가 `<script>`로 부릅니다. 전용 페이지 22종은 `menu-data.js` + 그 모드에 필요한 데이터만 정적으로 싣습니다. 모드별 데이터 목록·파일 버전은 `assets/data-manifest.js`가 단일 기준입니다.
+- **데이터 지연 로딩**: 홈은 `modes.menu`(메뉴·영양·장보기·코스) 4개 데이터만 정적으로 싣고, 나머지 모드 데이터는 모드를 처음 열 때 `app.js`가 `<script>`로 부릅니다. 전용 페이지 24종은 `menu-data.js` + 그 모드에 필요한 데이터만 정적으로 싣습니다. 모드별 데이터 목록·파일 버전은 `assets/data-manifest.js`가 단일 기준입니다.
 - JS는 `assets/src/*.js` 원본을 `python3 tools/minify.py`로 경량화한 `assets/*.js`를 싣습니다(둘이 다르면 `verify_site.py` 실패).
 - CSS·JS를 고치면 `assets/data-manifest.js`의 `versions`를 올리고, 그 숫자가 모든 HTML의 `?v=`와 같아야 합니다(`verify_site.py`가 불일치를 잡습니다).
 

@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설 명절 상차림 장보기·예산 계산기 — 떡국·전·갈비찜 | 푸드픽</title>
+<meta name="description" content="설 인원과 차릴 음식만 고르면 떡국·전·잡채·갈비찜·나물 장보기 목록과 판·봉지 구매 수량, 예상 예산·1인당 금액을 계산합니다.">
+<link rel="canonical" href="https://today-food-pick.github.io/seollal.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="설 명절 상차림 장보기·예산 계산기 — 떡국·전·갈비찜">
+<meta property="og:description" content="인원과 차릴 음식만 고르면 재료 필요량·장보기 목록·예상 예산을 계산해요.">
+<meta property="og:url" content="https://today-food-pick.github.io/seollal.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-seollal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="설 명절 상차림 장보기·예산 계산기 — 떡국·전·갈비찜과 장보기 목록">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="설 명절 상차림 장보기·예산 계산기 — 떡국·전·갈비찜">
+<meta name="twitter:description" content="인원과 차릴 음식만 고르면 재료 필요량·장보기 목록·예상 예산을 계산해요.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-seollal.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=57">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/seollal.html#app",
+      "name": "설 명절 상차림 장보기·예산 계산기",
+      "url": "https://today-food-pick.github.io/seollal.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "설 명절 상차림 장보기·예산 계산기는 인원(1~30명)과 상차림 규모(간단 4가지·기본 6가지·푸짐 8가지) 또는 차릴 음식 8종(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과)을 고르면, 음식별 1인분 기준량 × 인원으로 재료 필요량을 계산하고 같은 재료(예: 계란)를 합산한 뒤 판·봉지 단위로 올림해 구매 수량·예상 금액·1인당 금액·장보기 목록·남은 음식 활용 팁을 보여 주는 무료 도구입니다. 기본값은 6명·기본 6가지로 장보기 14품목·총 196,900원·1인당 약 32,817원이고, 간단 4가지 92,200원·푸짐 8가지 213,000원입니다. 가격은 2026년 설 시장·마트 기준의 대략값이고 양념은 집에 있는 것을 쓰는 기준으로 예산에서 제외합니다. 입력은 브라우저 저장소(menuPicker.seollal.v1)에만 저장되고, 카톡·클립보드 복사를 지원합니다.",
+      "featureList": [
+        "인원 1~30명 · 상차림 규모 3종(간단 4가지·기본 6가지·푸짐 8가지)과 음식 8종(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과) 개별 선택",
+        "음식별 1인분 기준량 × 인원으로 필요량 계산 — 떡국떡 200g·소갈비 250g·과일 모둠 200g 등",
+        "같은 재료 합산(계란 = 떡국 0.5개 + 전 3종 1개 = 1인당 1.5개 → 6명 9개) 후 계란 30구·떡국떡 1kg 같은 판·봉지 단위 올림 구매 수량",
+        "예상 예산 총액·1인당 금액·장보기 품목 수 — 기본 6명·기본 6가지 = 14품목·196,900원·1인당 32,817원 (간단 92,200원·푸짐 213,000원)",
+        "음식별 남은 음식 활용 팁(남은 떡국떡은 떡볶이·떡만둣국, 남은 전은 냉동, 잡채밥, 갈비 떡볶이, 나물전, 과일화채 등)",
+        "‘📋 카톡·클립보드 복사’ · 입력값은 이 브라우저(localStorage, menuPicker.seollal.v1)에만 저장 · 결과 아래 쿠팡 추천(subId=foodpick_seollal)"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/seollal.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "설 명절 상차림 장보기·예산 계산기",
+          "item": "https://today-food-pick.github.io/seollal.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/seollal.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "설 상차림 장보기·예산은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "인원(1~30명)을 넣고 상차림 규모(간단 4가지·기본 6가지·푸짐 8가지)나 차릴 음식 칩(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과)을 고르면 음식별 1인분 기준량에 인원을 곱해 필요량을 계산합니다. 같은 재료(예: 계란)는 음식이 달라도 합쳐서 계산하고, 판·봉지 단위(떡국떡 1kg·계란 30구·소갈비 1kg 등)로 올림해 구매 수량과 예상 금액을 매깁니다. 예를 들어 6명·기본 6가지면 장보기 14품목·총 약 196,900원·1인당 약 32,817원입니다. 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "간단·기본·푸짐 상차림은 뭐가 다른가요? 금액은 얼마인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "6명 기준으로 간단 4가지(떡국·전 3종·나물 3종·과일)는 장보기 9품목·92,200원, 기본 6가지(간단 + 잡채·갈비찜)는 14품목·196,900원, 푸짐 8가지(기본 + 한과·약과·식혜·수정과)는 16품목·213,000원입니다. 가장 큰 차이는 갈비찜으로, 소갈비 250g/인 × 6명 = 1.5kg이라 1kg 2봉(68,000원)이 들어가 6명 기준 73,000원(1인당 12,167원)을 차지합니다. 음식 칩을 따로 켜고 끄면 규모 칩 대신 ‘custom’ 조합으로 계산됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "인원을 바꾸면 예상 예산은 얼마나 달라지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "기본 6가지 기준으로 4명 150,200원, 6명 196,900원(1인당 32,817원), 8명 204,400원(25,550원), 10명 252,400원(25,240원), 20명 439,000원(21,950원)입니다. 간단 4가지는 6명 92,200원·10명 107,200원, 푸짐 8가지는 6명 213,000원·10명 272,300원입니다. 판·봉지 단위로 최소 1개부터 사기 때문에 2명과 4명은 기본 6가지 150,200원으로 같습니다. 인원은 1~30명 범위로 보정됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "장보기 목록의 구매 수량은 어떻게 정해지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "재료마다 정한 판·봉지 단위로 필요량을 나눠 올림(올림 나눗셈)하고 최소 1개부터 셉니다. 예를 들어 떡국떡은 200g/인 × 6명 = 1.2kg이라 1kg 봉지 2개(10,400원), 계란은 떡국 0.5개 + 전 3종 1개 = 9개라 30구 1판(6,900원), 대파는 0.15단 × 6명 = 0.9단이라 1단(3,000원), 소갈비는 250g × 6명 = 1.5kg이라 1kg 2봉(68,000원)입니다. 소고기 양지·사태 240g은 600g 1팩(18,000원)으로 사고, 같은 재료가 여러 음식에 들어가면 필요량을 먼저 합친 뒤 올림합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "입력한 내용은 저장되나요? 복사하면 어떤 문구가 나오나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "인원과 차릴 음식 선택은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.seollal.v1)에만 저장돼 새로고침해도 유지됩니다. ‘📋 카톡·클립보드 복사’ 문구는 ‘🍲 푸드픽 설 명절 상차림 장보기’로 시작해 ‘• 6명 · 6가지 상차림: 떡국 · 전 3종 · 잡채 · 갈비찜 · 나물 3종 · 과일’, ‘• 예상 예산: 총 196,900원 · 1인당 약 32,817원’, ‘🛒 장보기 목록 (14품목)’의 품목별 필요량·구매 단위·금액, ‘💡 남은 음식 활용’ 팁, https://today-food-pick.github.io/seollal.html 주소가 담깁니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "가격은 얼마나 정확한가요? 양념·상차림 비용도 포함되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "가격은 2026년 설 시기 시장·마트 기준의 대략값이고, 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐습니다. 지역·마트·시기·등급에 따라 실제 가격이 달라질 수 있어요. 그래서 표의 금액은 ‘예상 예산’으로만 보고, 판·봉지 단위로 올림하니 필요한 양보다 여유가 생길 수 있습니다. 남은 재료는 떡볶이·떡만둣국·잡채밥·나물전 등에 쓰면 돼요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="seollal">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘설 명절 상차림 장보기·예산 계산기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="seollal.html" aria-current="page">설 상차림</a>
+      <a href="meatcut.html">고기·회 가이드</a>
+      <a href="splitbill.html">술자리 정산</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="weekplan.html">7일 식단</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">소개</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 🎄 XMAS-SEASON-START — 크리스마스·연말 시즌 리본 (2026-12-26까지 한정, 12/27 원복 시 이 블록 삭제) -->
+<div class="xmas-season xmas-bar" id="xmas-season" role="note" aria-label="크리스마스·연말 시즌 에디션 안내">
+  <span class="xmas-season__snow xmas-season__snow--a" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--b" aria-hidden="true">✦</span>
+  <span class="xmas-season__snow xmas-season__snow--c" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--d" aria-hidden="true">✦</span>
+  <div class="container xmas-season__inner">
+    <p class="xmas-season__badge">
+      <span class="xmas-season__tree" aria-hidden="true">🎄</span>
+      크리스마스·연말 시즌 에디션
+      <span class="xmas-season__sub">· 연말 모임/홈파티 메뉴부터 룰렛까지!</span>
+    </p>
+  </div>
+</div>
+<!-- XMAS-SEASON-END -->
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>설 명절 상차림 장보기·예산 계산기</li>
+      </ol>
+      <h1>설 명절 상차림 장보기·예산 계산기</h1>
+      <p>인원과 차릴 음식을 고르면 재료량·장보기 목록·예상 예산을 계산해요.</p>
+    </div>
+
+    <!-- ===================== 설 명절 상차림 장보기·예산 계산기 — index.html의 seollal 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title">
+      <h2 class="sr-only" id="app-title">설 명절 상차림 장보기·예산 계산기</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
+<div class="seollal-pane" id="seollal-pane">
+        <p class="brand-pane__lead">인원과 차릴 명절 음식을 고르면 <strong>떡국·전·잡채·갈비찜·나물</strong>의 재료량과 <strong>장보기 목록·예상 예산</strong>을 계산해 드려요.</p>
+
+        <section class="sl-setup" aria-labelledby="sl-setup-title">
+          <h3 class="sl-setup__title" id="sl-setup-title">몇 명이서 차리나요?</h3>
+          <div class="sl-people">
+            <button type="button" class="sl-step" id="sl-people-minus" data-act="sl-people-minus" aria-label="한 명 빼기">−</button>
+            <input class="sl-people-input" id="sl-people" type="number" inputmode="numeric" min="1" max="30" step="1" value="6" data-act="sl-people" aria-label="명절 상차림 인원" enterkeyhint="done">
+            <span class="sl-people-unit">명</span>
+            <button type="button" class="sl-step" id="sl-people-plus" data-act="sl-people-plus" aria-label="한 명 더하기">+</button>
+            <span class="sl-people-note" id="sl-people-note"></span>
+          </div>
+          <div class="sl-opt">
+            <span class="sl-opt__label" id="sl-preset-label">상차림 규모</span>
+            <div class="sl-chips" id="sl-presets" role="group" aria-labelledby="sl-preset-label"><!-- 규모 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="sl-opt">
+            <span class="sl-opt__label" id="sl-dishes-label">차릴 음식 (여러 개 고르기)</span>
+            <div class="sl-chips" id="sl-dishes" role="group" aria-labelledby="sl-dishes-label"><!-- 음식 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="sl-hint" id="sl-hint"></p>
+        </section>
+
+        <section class="sl-result" aria-labelledby="sl-result-title">
+          <h3 class="sl-setup__title" id="sl-result-title">예상 예산과 장보기 목록</h3>
+          <div class="sl-summary" id="sl-summary" role="status" aria-live="polite"><!-- 예산 요약은 app.js가 그립니다 --></div>
+          <div class="sl-list" id="sl-list"><!-- 장보기 목록은 app.js가 그립니다 --></div>
+          <div class="sl-tips" id="sl-tips"><!-- 남은 음식 활용 팁은 app.js가 그립니다 --></div>
+          <pre class="sl-preview" id="sl-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="sl-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="sl-copy" data-act="sl-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="sl-reset" data-act="sl-reset">↺ 기본 구성으로</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-seollal" data-creco="seollal" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="sl-foot">가격은 2026년 설 시장·마트 기준의 대략값이고, 판·봉지 단위로 사니 필요한 양보다 여유가 생길 수 있어요. 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐어요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 설 상차림 장보기·예산, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">설 상차림 장보기·예산, 이렇게 계산합니다</h2>
+        <p>
+          맨 위에서 <strong>몇 명이서 차리나요?</strong> 칸에 인원(1~30명)을 넣고, 상차림 규모 칩(간단 4가지·기본 6가지·푸짐 8가지)을 누르거나
+          차릴 음식 칩 8종을 직접 켜고 꺼요. 음식 칩은 여러 개를 동시에 고를 수 있고, 규모 3종과 똑같이 맞추면 규모 칩이 활성화돼요.
+        </p>
+        <p>
+          계산은 간단해요. <strong>음식별 1인분 기준량 × 인원 = 필요량</strong>이고, 같은 재료는 음식이 달라도 합쳐요.
+          예를 들어 계란은 떡국(0.5개/인)과 전 3종(1개/인)에 들어가 1인당 1.5개 → 6명이면 9개예요.
+          합친 필요량은 <strong>판·봉지 단위로 올림</strong>해 사야 할 수량으로 바꾸고(떡국떡 1.2kg → 1kg × 2봉, 계란 9개 → 30구 × 1판),
+          구매 수량 × 가격으로 품목별 금액과 총 예상 예산, 1인당 금액(총액 ÷ 인원)을 계산해요.
+        </p>
+        <p>
+          기본값은 <strong>6명 · 기본 6가지</strong>(떡국·전 3종·잡채·갈비찜·나물 3종·과일)로, 장보기 14품목 · 총 196,900원 · 1인당 약 32,817원이에요.
+          화면의 ‘예상 예산과 장보기 목록’에서 품목별 필요량·구매 단위·금액을 한 줄씩 확인할 수 있어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 상차림 규모 3종 — 간단 4가지·기본 6가지·푸짐 8가지 ===================== -->
+    <section class="section" id="dishes" aria-labelledby="dishes-title">
+      <div class="card prose">
+        <h2 id="dishes-title">상차림 규모 3종 — 간단 4가지·기본 6가지·푸짐 8가지</h2>
+        <p>
+          <strong>간단 4가지</strong>는 떡국·전 3종·나물 3종·과일로 6명 기준 9품목·92,200원이라 작은 가족 모임에 맞춰요.
+          <strong>기본 6가지</strong>는 잡채·갈비찜을 더해 14품목·196,900원으로 명절 상차림의 기본 구성이에요.
+          <strong>푸짐 8가지</strong>는 후식 한과·약과와 식혜·수정과를 더해 16품목·213,000원이에요(모두 6명 기준).
+        </p>
+        <p>
+          가장 큰 몫은 갈비찜이에요. 소갈비 250g/인 × 6명 = 1.5kg이라 1kg 2봉(68,000원)을 사고, 갈비찜만 6명 기준 73,000원(1인당 12,167원)이에요.
+          반대로 나물 3종(12,000원)·과일(19,000원)·한과·약과(8,500원)는 1kg·3kg·500g 봉지 하나로 끝나요.
+          음식 칩을 따로 켜고 끄면 규모 칩 대신 ‘custom’ 조합으로 계산돼요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 장보기 목록 — 판·봉지 단위로 사는 법 ===================== -->
+    <section class="section" id="shopping" aria-labelledby="shopping-title">
+      <div class="card prose">
+        <h2 id="shopping-title">장보기 목록 — 판·봉지 단위로 사는 법</h2>
+        <p>
+          장보기 목록은 필요량을 판·봉지 단위로 올림한 결과예요. 6명 기준 떡국떡은 200g × 6명 = 1.2kg이라 1kg 봉지 2개(10,400원),
+          계란은 0.5개(떡국) + 1개(전 3종) = 9개라 30구 1판(6,900원), 대파는 0.15단 × 6명 = 0.9단이라 1단(3,000원)이에요.
+          소고기 양지·사태 240g은 600g 1팩(18,000원)으로 사요.
+        </p>
+        <p>
+          한 번도 안 쓰는 품목이 없도록 <strong>최소 1개(판·봉지)</strong>부터 세기 때문에 인원이 적으면 금액이 그대로일 수 있어요.
+          기본 6가지 기준 2명·4명은 둘 다 150,200원이지만 6명은 196,900원, 8명은 204,400원, 10명은 252,400원으로 뛰어요.
+          남는 재료는 다음 요리(떡볶이·떡만둣국·잡채밥·나물전 등)에 쓰면 돼요.
+        </p>
+        <p>
+          가격은 2026년 설 시장·마트 기준의 대략값이고, 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐어요.
+          같은 상차림이라도 지역·마트·시기에 따라 가격이 달라질 수 있어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 복사·저장·쿠팡 추천 ===================== -->
+    <section class="section" id="save" aria-labelledby="save-title">
+      <div class="card prose">
+        <h2 id="save-title">복사·저장·쿠팡 추천</h2>
+        <p>
+          ‘📋 카톡·클립보드 복사’를 누르면 ‘🍲 푸드픽 설 명절 상차림 장보기’로 시작해 ‘• 6명 · 6가지 상차림: 떡국 · 전 3종 · 잡채 · 갈비찜 · 나물 3종 · 과일’,
+          ‘• 예상 예산: 총 196,900원 · 1인당 약 32,817원’, ‘🛒 장보기 목록 (14품목)’의 품목별 필요량·구매 단위·금액, ‘💡 남은 음식 활용’ 팁과
+          https://today-food-pick.github.io/seollal.html 주소가 담긴 문구가 복사돼요. ‘↺ 기본 구성으로’를 누르면 6명·기본 6가지로 돌아가요.
+        </p>
+        <p>
+          인원과 차릴 음식 선택은 이 브라우저(localStorage, menuPicker.seollal.v1)에만 저장돼요. 서버로 보내지 않고 새로고침해도 그대로 남아요.
+        </p>
+        <p>
+          장보기 목록 아래 쿠팡 추천 상자는 명절 장보기 상품을 찾아 주고(<strong>subId=foodpick_seollal</strong>), 아래 쿠팡 배너는 <strong>foodpick_seollal</strong>로 구분돼요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 상차림 규모 3종 × 인원별 예상 예산과 장보기 목록 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">상차림 규모 3종 × 인원별 예상 예산과 장보기 목록</h2>
+        <p>
+          화면의 <strong>SELLAL_PRESETS</strong> 3종과 음식 8종(1인분 기준량·판 단위·가격)으로 계산한 그대로의 표예요.
+          금액은 모두 예상 예산(총액)이고, 6명 기준 1인당 금액은 간단 15,367원·기본 32,817원·푸짐 35,500원이에요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">상차림 규모 3종(간단 4·기본 6·푸짐 8)의 인원별 예상 예산과 장보기 품목 수</caption>
+            <thead>
+              <tr><th scope="col">상차림</th><th scope="col">음식</th><th scope="col">품목</th><th scope="col">4명</th><th scope="col">6명</th><th scope="col">8명</th><th scope="col">10명</th><th scope="col">20명</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">간단 4가지</th><td>4가지</td><td>9품목</td><td>79,500원</td><td>92,200원</td><td>99,700원</td><td>107,200원</td><td>189,100원</td></tr>
+              <tr><th scope="row">기본 6가지</th><td>6가지</td><td>14품목</td><td>150,200원</td><td>196,900원</td><td>204,400원</td><td>252,400원</td><td>439,000원</td></tr>
+              <tr><th scope="row">푸짐 8가지</th><td>8가지</td><td>16품목</td><td>162,500원</td><td>213,000원</td><td>220,500원</td><td>272,300원</td><td>475,000원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          판·봉지 단위로 최소 1개부터 사기 때문에 2명과 4명은 금액이 같아요(간단 79,500원·기본 150,200원·푸짐 162,500원).
+          6명이 되면 떡국떡·소갈비처럼 1봉지가 모자라 2봉지로 넘어가는 품목이 생겨 금액이 뛰어요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">음식 8종별 6명 기준 예상 금액·1인당 금액과 1인분 기준 재료</caption>
+            <thead>
+              <tr><th scope="col">음식</th><th scope="col">1인분 기준 재료</th><th scope="col">품목</th><th scope="col">6명 금액</th><th scope="col">6명 1인당</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🍲 떡국</th><td>떡국떡 200g·양지 40g·계란 0.5개·대파 0.15단</td><td>4품목</td><td>38,300원</td><td>6,383원</td></tr>
+              <tr><th scope="row">🥞 전 3종</th><td>부침가루 40g·계란 1개·전 재료 120g·채소 80g</td><td>4품목</td><td>29,800원</td><td>4,967원</td></tr>
+              <tr><th scope="row">🍜 잡채</th><td>당면 40g·소고기 불고기감 50g·채소 100g</td><td>3품목</td><td>31,700원</td><td>5,283원</td></tr>
+              <tr><th scope="row">🍖 갈비찜</th><td>소갈비 250g·무·배·양파 100g</td><td>2품목</td><td>73,000원</td><td>12,167원</td></tr>
+              <tr><th scope="row">🥬 나물 3종</th><td>나물 모둠 80g</td><td>1품목</td><td>12,000원</td><td>2,000원</td></tr>
+              <tr><th scope="row">🍎 과일</th><td>과일 모둠 200g</td><td>1품목</td><td>19,000원</td><td>3,167원</td></tr>
+              <tr><th scope="row">🍘 한과·약과</th><td>한과·약과 40g</td><td>1품목</td><td>8,500원</td><td>1,417원</td></tr>
+              <tr><th scope="row">🥤 식혜·수정과</th><td>식혜·수정과 250ml</td><td>1품목</td><td>7,600원</td><td>1,267원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          음식을 하나만 골랐을 때의 6명 기준 금액이에요. 여러 음식을 함께 고르면 계란처럼 겹치는 재료를 합쳐 한 번만 세니,
+          낱개 금액의 합(38,300 + 29,800 + 31,700 + 73,000 + 12,000 + 19,000 = 203,800원)보다 기본 6가지 합계(196,900원)가 조금 적어요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">기본 6가지·6명 장보기 목록 14품목의 필요량·구매 단위·금액</caption>
+            <thead>
+              <tr><th scope="col">품목</th><th scope="col">필요량</th><th scope="col">구매</th><th scope="col">금액</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">떡국떡</th><td>1.2kg</td><td>떡국떡 1kg × 2</td><td>10,400원</td></tr>
+              <tr><th scope="row">소고기 양지·사태</th><td>240g</td><td>소고기 양지 600g × 1</td><td>18,000원</td></tr>
+              <tr><th scope="row">계란</th><td>9개</td><td>계란 30구 × 1</td><td>6,900원</td></tr>
+              <tr><th scope="row">대파</th><td>0.9단</td><td>대파 1단 × 1</td><td>3,000원</td></tr>
+              <tr><th scope="row">부침가루</th><td>240g</td><td>부침가루 1kg × 1</td><td>3,400원</td></tr>
+              <tr><th scope="row">동태·오징어 등 전 재료</th><td>720g</td><td>오징어 1마리(약 500g) × 2</td><td>15,000원</td></tr>
+              <tr><th scope="row">애호박·깻잎·당근</th><td>480g</td><td>전용 채소 모둠 600g × 1</td><td>4,500원</td></tr>
+              <tr><th scope="row">당면</th><td>240g</td><td>당면 500g × 1</td><td>4,200원</td></tr>
+              <tr><th scope="row">소고기 불고기감</th><td>300g</td><td>소고기 불고기감 600g × 1</td><td>21,000원</td></tr>
+              <tr><th scope="row">시금치·양파·당근·버섯</th><td>600g</td><td>잡채용 채소 모둠 800g × 1</td><td>6,500원</td></tr>
+              <tr><th scope="row">소갈비</th><td>1.5kg</td><td>소갈비 1kg × 2</td><td>68,000원</td></tr>
+              <tr><th scope="row">무·배·양파</th><td>600g</td><td>갈비찜용 채소 1kg × 1</td><td>5,000원</td></tr>
+              <tr><th scope="row">나물 모둠(시금치·도라지·고사리)</th><td>480g</td><td>나물 모둠 1kg × 1</td><td>12,000원</td></tr>
+              <tr><th scope="row">과일 모둠</th><td>1.2kg</td><td>과일 모둠 3kg × 1</td><td>19,000원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          기본 화면(6명·기본 6가지)의 장보기 14품목 합계가 196,900원이에요. 가장 비중이 큰 품목은 소갈비 68,000원(34.5%)이고,
+          소고기 양지 18,000원·소고기 불고기감 21,000원까지 더하면 소고기만 107,000원이에요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>설 상차림 장보기·예산은 어떻게 계산하나요?</summary>
+          <p class="faq-a">인원(1~30명)을 넣고 상차림 규모(간단 4가지·기본 6가지·푸짐 8가지)나 차릴 음식 칩(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과)을 고르면 음식별 1인분 기준량에 인원을 곱해 필요량을 계산합니다. 같은 재료(예: 계란)는 음식이 달라도 합쳐서 계산하고, 판·봉지 단위(떡국떡 1kg·계란 30구·소갈비 1kg 등)로 올림해 구매 수량과 예상 금액을 매깁니다. 예를 들어 6명·기본 6가지면 장보기 14품목·총 약 196,900원·1인당 약 32,817원입니다. 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐습니다.</p>
+        </details>
+        <details>
+          <summary>간단·기본·푸짐 상차림은 뭐가 다른가요? 금액은 얼마인가요?</summary>
+          <p class="faq-a">6명 기준으로 간단 4가지(떡국·전 3종·나물 3종·과일)는 장보기 9품목·92,200원, 기본 6가지(간단 + 잡채·갈비찜)는 14품목·196,900원, 푸짐 8가지(기본 + 한과·약과·식혜·수정과)는 16품목·213,000원입니다. 가장 큰 차이는 갈비찜으로, 소갈비 250g/인 × 6명 = 1.5kg이라 1kg 2봉(68,000원)이 들어가 6명 기준 73,000원(1인당 12,167원)을 차지합니다. 음식 칩을 따로 켜고 끄면 규모 칩 대신 ‘custom’ 조합으로 계산됩니다.</p>
+        </details>
+        <details>
+          <summary>인원을 바꾸면 예상 예산은 얼마나 달라지나요?</summary>
+          <p class="faq-a">기본 6가지 기준으로 4명 150,200원, 6명 196,900원(1인당 32,817원), 8명 204,400원(25,550원), 10명 252,400원(25,240원), 20명 439,000원(21,950원)입니다. 간단 4가지는 6명 92,200원·10명 107,200원, 푸짐 8가지는 6명 213,000원·10명 272,300원입니다. 판·봉지 단위로 최소 1개부터 사기 때문에 2명과 4명은 기본 6가지 150,200원으로 같습니다. 인원은 1~30명 범위로 보정됩니다.</p>
+        </details>
+        <details>
+          <summary>장보기 목록의 구매 수량은 어떻게 정해지나요?</summary>
+          <p class="faq-a">재료마다 정한 판·봉지 단위로 필요량을 나눠 올림(올림 나눗셈)하고 최소 1개부터 셉니다. 예를 들어 떡국떡은 200g/인 × 6명 = 1.2kg이라 1kg 봉지 2개(10,400원), 계란은 떡국 0.5개 + 전 3종 1개 = 9개라 30구 1판(6,900원), 대파는 0.15단 × 6명 = 0.9단이라 1단(3,000원), 소갈비는 250g × 6명 = 1.5kg이라 1kg 2봉(68,000원)입니다. 소고기 양지·사태 240g은 600g 1팩(18,000원)으로 사고, 같은 재료가 여러 음식에 들어가면 필요량을 먼저 합친 뒤 올림합니다.</p>
+        </details>
+        <details>
+          <summary>입력한 내용은 저장되나요? 복사하면 어떤 문구가 나오나요?</summary>
+          <p class="faq-a">인원과 차릴 음식 선택은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.seollal.v1)에만 저장돼 새로고침해도 유지됩니다. ‘📋 카톡·클립보드 복사’ 문구는 ‘🍲 푸드픽 설 명절 상차림 장보기’로 시작해 ‘• 6명 · 6가지 상차림: 떡국 · 전 3종 · 잡채 · 갈비찜 · 나물 3종 · 과일’, ‘• 예상 예산: 총 196,900원 · 1인당 약 32,817원’, ‘🛒 장보기 목록 (14품목)’의 품목별 필요량·구매 단위·금액, ‘💡 남은 음식 활용’ 팁, https://today-food-pick.github.io/seollal.html 주소가 담깁니다.</p>
+        </details>
+        <details>
+          <summary>가격은 얼마나 정확한가요? 양념·상차림 비용도 포함되나요?</summary>
+          <p class="faq-a">가격은 2026년 설 시기 시장·마트 기준의 대략값이고, 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐습니다. 지역·마트·시기·등급에 따라 실제 가격이 달라질 수 있어요. 그래서 표의 금액은 ‘예상 예산’으로만 보고, 판·봉지 단위로 올림하니 필요한 양보다 여유가 생길 수 있습니다. 남은 재료는 떡볶이·떡만둣국·잡채밥·나물전 등에 쓰면 돼요.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 38가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="seasonal.html">제철 식재료·오늘의 제철 메뉴</a></h3>
+          <p>1~12월 월별 제철 수산물·채소·과일과 대표 제철 메뉴, 장보기 포인트·보관 팁을 한눈에 보여 줍니다.</p>
+          <p class="pick__menu">12개월 · 월별 수산물 5·채소 5·메뉴 5</p>
+        </article>
+        <article class="pick">
+          <h3><a href="party.html">모임·홈파티 주문량 계산기</a></h3>
+          <p>치킨·피자·고기·회·족발·중식·분식 적정 주문 수량과 1인당 N빵, 예산 초과 여부를 계산합니다.</p>
+          <p class="pick__menu">치킨 2마리 + 사이드 · 4명 50,000원</p>
+        </article>
+        <article class="pick">
+          <h3><a href="unitconv.html">요리 계량 단위 변환기</a></h3>
+          <p>큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz를 재료 14종 밀도로 서로 바꾸고 기준 인분→만들 인분만큼 자동으로 배수합니다.</p>
+          <p class="pick__menu">단위 10종 · 재료 14종 · 인분 배수</p>
+        </article>
+        <article class="pick">
+          <h3><a href="splitbill.html">회식·술자리 차등 정산 계산기</a></h3>
+          <p>1·2·3차 금액과 술 마심·참석 차수만 체크하면 안 마신 사람·늦게 온 사람까지 차등으로 나눠 줍니다.</p>
+          <p class="pick__menu">기본 4명 206,000원 · 프리셋 39종 · 1원 배분</p>
+        </article>
+        <article class="pick">
+          <h3><a href="expiry.html">냉장고 소비기한 관리·장보기 알림</a></h3>
+          <p>자주 사는 재료 30종을 누르면 보관 방법별 권장 소비기한 D-day와 장보기 시기, 곧 만료되는 재료로 바로 되는 메뉴를 알려 줍니다.</p>
+          <p class="pick__menu">재료 30종 · 냉장·냉동·실온 · 레시피 71종</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 38가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 38가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_seollal&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="unitconv.html">요리 계량 단위 변환기</a>
+      <a href="timer.html">라면·파스타·계란 타이머</a>
+      <a href="seollal.html">설 명절 상차림 장보기</a>
+      <a href="meatcut.html">고기·회 부위별 가이드</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=24" defer></script>
+<script src="assets/data-manifest.js?v=6" defer></script>
+<script src="assets/picker-core.js?v=48" defer></script>
+<script src="assets/app.js?v=57" defer></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

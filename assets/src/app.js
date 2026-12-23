@@ -88,15 +88,15 @@
     else if (mode === "foodguide") fgLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
-  /* 최신 모드 5종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
+  /* 전용 페이지가 있는 최신 모드 7종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
   var MODE_PAGE_URL = {
     seasonal: SITE_URL + "seasonal.html",
     alcohol: SITE_URL + "alcohol.html",
     splitbill: SITE_URL + "splitbill.html",
     unitconv: SITE_URL + "unitconv.html",
     timer: SITE_URL + "timer.html",
-    seollal: SITE_URL + "?app=seollal",
-    meatcut: SITE_URL + "?app=meatcut"
+    seollal: SITE_URL + "seollal.html",
+    meatcut: SITE_URL + "meatcut.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
