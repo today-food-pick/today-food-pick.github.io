@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=56">
+<link rel="stylesheet" href="assets/style.css?v=57">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -577,6 +577,22 @@
             "@type": "Answer",
             "text": "‘조리 타이머’ 탭에서 라면(컵라면·봉지라면 4분/4분 30초/5분·짜장·비빔면), 파스타(스파게티니 1.6mm·스파게티 1.8mm·링귀네 2.0mm·펜네·푸실리), 계란(노른자 흐르는 반숙·반숙·중간 익힘·완숙·단단한 완숙) 중 하나를 고르면 조리 시간이 정해져요. 라면은 쫄깃·기본·푹, 파스타는 알덴테·보통·부드럽게로 익힘 정도를 더하고, 열원(가스·인덕션)에 따라 물 끓이기 예상 시간(가스 약 5분·인덕션 약 3분)을 더한 완성 예상 시간을 보여 줘요. ‘시작’을 누르면 카운트다운이 돌고, ‘일시정지’·‘초기화’로 멈추거나 되돌릴 수 있어요. 시간이 다 되면 Web Audio 알림음이 3번 울리고 진동·화면 안내로 알려 주며, ‘알림음 미리 듣기’로 소리를 먼저 확인할 수 있어요. 조리 시간과 물 끓이기 시간은 모두 어림값이에요."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "설 명절 상차림 장보기·예산은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘설 상차림’ 탭에서 인원(1~30명)을 넣고 상차림 규모(간단 4가지·기본 6가지·푸짐 8가지)나 차릴 음식 칩(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과)를 고르면 음식별 1인분 기준량에 인원을 곱해 필요량을 계산해요. 같은 재료(예: 계란)는 음식 여러 개에 들어가도 합쳐서 계산하고, 판·봉지 단위(떡국떡 1kg·계란 30구·소갈비 1kg 등)로 올림해 사야 할 수량과 예상 금액을 매겨요. 예를 들어 6명·기본 6가지면 총 약 196,900원·1인당 약 32,817원, 장보기 14품목이에요. 각 음식의 남은 음식 활용 팁도 함께 보여 주고, ‘📋 카톡·클립보드 복사’로 장보기 목록을 옮길 수 있으며 인원·음식 선택은 이 브라우저(localStorage)에 저장돼요. 가격은 2026년 설 시장·마트 기준 대략값이고 양념은 집에 있는 것을 쓰는 기준이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "고기·회 부위별 1인분 양과 굽기·고르는 법은 어떻게 보나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘고기·회 가이드’ 탭에서 검색어(예: 삼겹살·목살·안심·연어)나 구분 탭(전체·소고기·돼지고기·닭·회)으로 부위 25종(소고기 8·돼지고기 8·닭 3·회 6)을 찾아요. 부위마다 맛·식감, 1인분 양(g), 굽기·손질, 고르는 법, 활용 요리를 보여 주고, 인원(1~20명)을 넣으면 1인분 양 × 인원으로 총 필요량을 계산해요(예: 삼겹살 1인분 200g → 4명 약 800g). ‘📋 카톡·클립보드 복사’로 검색 결과를 옮길 수 있고, 구분에 따라 쿠팡 추천(소고기 구이·삼겹살 구이·닭고기·회)도 바뀌어요. 1인분 양과 굽기 시간은 부위·두께·화력에 따른 어림값이에요."
+          }
         }
       ]
     }
@@ -694,6 +710,8 @@
           <button type="button" class="quick-chip" id="quick-foodguide" data-act="quick-mode" data-app="foodguide" aria-pressed="false">재료 대체·보관</button>
           <button type="button" class="quick-chip" id="quick-unitconv" data-act="quick-mode" data-app="unitconv" aria-pressed="false">계량 변환</button>
           <button type="button" class="quick-chip" id="quick-timer" data-act="quick-mode" data-app="timer" aria-pressed="false">조리 타이머</button>
+          <button type="button" class="quick-chip" id="quick-seollal" data-act="quick-mode" data-app="seollal" aria-pressed="false">설 상차림</button>
+          <button type="button" class="quick-chip" id="quick-meatcut" data-act="quick-mode" data-app="meatcut" aria-pressed="false">고기·회 가이드</button>
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
@@ -723,6 +741,7 @@
         <div class="season-hub__row">
           <a class="season-hub__item" href="splitbill.html">술자리 정산</a>
           <a class="season-hub__item" href="alcohol.html">술 깨는 시간</a>
+          <button type="button" class="season-hub__item" id="hub-seollal" data-act="quick-mode" data-app="seollal">설 상차림</button>
           <a class="season-hub__item" href="seasonal.html">제철 식재료</a>
           <a class="season-hub__item" href="unitconv.html">계량 변환</a>
           <a class="season-hub__item" href="timer.html">조리 타이머</a>
@@ -895,9 +914,13 @@
                   aria-selected="false" data-act="app-mode" data-app="unitconv">계량 변환</button>
           <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-timer" role="tab"
                   aria-selected="false" data-act="app-mode" data-app="timer">조리 타이머</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-seollal" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="seollal">설 상차림</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-meatcut" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="meatcut">고기·회 가이드</button>
         </div>
         <button type="button" class="app-switch-more" id="app-switch-more" data-act="app-more" aria-expanded="false" aria-controls="app-switch">
-          <span id="app-switch-more-label">전체 모드 36개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
+          <span id="app-switch-more-label">전체 모드 38개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
         </button>
         <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
       </div>
@@ -2653,6 +2676,82 @@
         <div class="creco" id="creco-timer" data-creco="timer" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="tm-foot">조리 시간은 면·계란을 넣은 뒤 끓는 물 기준의 대략값이에요. 면 굵기·양·냄비·화력, 계란 크기·냉장 여부에 따라 달라지니 한 번씩 확인해 보세요. 물 끓이기 시간은 물 1L 기준으로 가스 약 5분·인덕션 약 3분을 참고값으로만 보여 줘요. 타이머가 끝나면 브라우저가 소리를 허용한 경우에만 알림음이 울리고, 소리가 막히면 화면과 진동으로 알려 드려요.</p>
       </div>
+
+      <!-- 설 명절 상차림 장보기·예산 (서른일곱 번째 모드) -->
+      <div class="seollal-pane" id="seollal-pane" hidden>
+        <p class="brand-pane__lead">인원과 차릴 명절 음식을 고르면 <strong>떡국·전·잡채·갈비찜·나물</strong>의 재료량과 <strong>장보기 목록·예상 예산</strong>을 계산해 드려요.</p>
+
+        <section class="sl-setup" aria-labelledby="sl-setup-title">
+          <h3 class="sl-setup__title" id="sl-setup-title">몇 명이서 차리나요?</h3>
+          <div class="sl-people">
+            <button type="button" class="sl-step" id="sl-people-minus" data-act="sl-people-minus" aria-label="한 명 빼기">−</button>
+            <input class="sl-people-input" id="sl-people" type="number" inputmode="numeric" min="1" max="30" step="1" value="6" data-act="sl-people" aria-label="명절 상차림 인원" enterkeyhint="done">
+            <span class="sl-people-unit">명</span>
+            <button type="button" class="sl-step" id="sl-people-plus" data-act="sl-people-plus" aria-label="한 명 더하기">+</button>
+            <span class="sl-people-note" id="sl-people-note"></span>
+          </div>
+          <div class="sl-opt">
+            <span class="sl-opt__label" id="sl-preset-label">상차림 규모</span>
+            <div class="sl-chips" id="sl-presets" role="group" aria-labelledby="sl-preset-label"><!-- 규모 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="sl-opt">
+            <span class="sl-opt__label" id="sl-dishes-label">차릴 음식 (여러 개 고르기)</span>
+            <div class="sl-chips" id="sl-dishes" role="group" aria-labelledby="sl-dishes-label"><!-- 음식 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="sl-hint" id="sl-hint"></p>
+        </section>
+
+        <section class="sl-result" aria-labelledby="sl-result-title">
+          <h3 class="sl-setup__title" id="sl-result-title">예상 예산과 장보기 목록</h3>
+          <div class="sl-summary" id="sl-summary" role="status" aria-live="polite"><!-- 예산 요약은 app.js가 그립니다 --></div>
+          <div class="sl-list" id="sl-list"><!-- 장보기 목록은 app.js가 그립니다 --></div>
+          <div class="sl-tips" id="sl-tips"><!-- 남은 음식 활용 팁은 app.js가 그립니다 --></div>
+          <pre class="sl-preview" id="sl-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="sl-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="sl-copy" data-act="sl-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="sl-reset" data-act="sl-reset">↺ 기본 구성으로</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-seollal" data-creco="seollal" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="sl-foot">가격은 2026년 설 시장·마트 기준의 대략값이고, 판·봉지 단위로 사니 필요한 양보다 여유가 생길 수 있어요. 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐어요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+
+      <!-- 고기·회 부위별 구이·손질 가이드 (서른여덟 번째 모드) -->
+      <div class="meatcut-pane" id="meatcut-pane" hidden>
+        <p class="brand-pane__lead">소·돼지·닭·회 <strong>부위별 1인분 양·굽기·고르는 법</strong>을 찾아보고, 인원을 넣으면 <strong>총 필요량</strong>을 계산해 드려요.</p>
+
+        <section class="mc-setup" aria-labelledby="mc-setup-title">
+          <h3 class="mc-setup__title" id="mc-setup-title">검색하거나 부위를 골라 보세요</h3>
+          <div class="mc-search__row">
+            <label class="sr-only" for="mc-query">고기·회 부위 검색</label>
+            <input class="mc-input" id="mc-query" type="search" inputmode="search" autocomplete="off" placeholder="예: 삼겹살, 목살, 안심, 연어" data-act="mc-query" enterkeyhint="search">
+            <button type="button" class="btn btn--ghost btn--sm" id="mc-clear" data-act="mc-clear">지우기</button>
+          </div>
+          <div class="mc-popular" id="mc-popular" role="group" aria-label="인기 검색어"><!-- 인기 검색어는 app.js가 그립니다 --></div>
+          <div class="mc-tabs" id="mc-tabs" role="group" aria-label="고기·회 종류"><!-- 구분 탭은 app.js가 그립니다 --></div>
+          <div class="mc-people">
+            <span class="mc-people__label">몇 명이 먹나요?</span>
+            <div class="mc-people__ctrl" role="group" aria-label="인원 바꾸기">
+              <button type="button" class="mc-step" id="mc-people-minus" data-act="mc-people-minus" aria-label="한 명 빼기">−</button>
+              <input class="mc-people-input" id="mc-people" type="number" inputmode="numeric" min="1" max="20" step="1" value="4" data-act="mc-people" aria-label="먹을 인원">
+              <span class="mc-people-unit">명</span>
+              <button type="button" class="mc-step" id="mc-people-plus" data-act="mc-people-plus" aria-label="한 명 더하기">+</button>
+            </div>
+            <span class="mc-people__note" id="mc-people-note"></span>
+          </div>
+        </section>
+
+        <section class="mc-result" aria-labelledby="mc-count">
+          <h3 class="mc-count" id="mc-count">부위 25종 · 소고기 8 · 돼지고기 8 · 닭 3 · 회 6</h3>
+          <div class="mc-results" id="mc-results" role="region" aria-label="부위별 가이드"><!-- 카드는 app.js가 그립니다 --></div>
+          <pre class="mc-preview" id="mc-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="mc-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="mc-copy" data-act="mc-copy">📋 카톡·클립보드 복사</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-meatcut" data-creco="meatcut" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="mc-foot">1인분 양과 굽기 시간은 어림값이라 부위·두께·화력에 따라 달라져요. 회는 구입 후 바로 드시고, 임산부·면역이 약한 분은 익힌 생선을 추천해요. 생고기 보관법은 ‘재료 대체·보관’에서 더 볼 수 있어요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
     </section>
 
     <!-- ===================== 사용법 ===================== -->
@@ -3317,6 +3416,14 @@
           <summary>라면·파스타·계란 타이머는 어떻게 쓰나요?</summary>
           <p class="faq-a">‘조리 타이머’ 탭에서 라면(컵라면·봉지라면 4분/4분 30초/5분·짜장·비빔면), 파스타(스파게티니 1.6mm·스파게티 1.8mm·링귀네 2.0mm·펜네·푸실리), 계란(노른자 흐르는 반숙·반숙·중간 익힘·완숙·단단한 완숙) 중 하나를 고르면 조리 시간이 정해져요. 라면은 쫄깃·기본·푹, 파스타는 알덴테·보통·부드럽게로 익힘 정도를 더하고, 열원(가스·인덕션)에 따라 물 끓이기 예상 시간(가스 약 5분·인덕션 약 3분)을 더한 완성 예상 시간을 보여 줘요. ‘시작’을 누르면 카운트다운이 돌고, ‘일시정지’·‘초기화’로 멈추거나 되돌릴 수 있어요. 시간이 다 되면 Web Audio 알림음이 3번 울리고 진동·화면 안내로 알려 주며, ‘알림음 미리 듣기’로 소리를 먼저 확인할 수 있어요. 조리 시간과 물 끓이기 시간은 모두 어림값이에요.</p>
         </details>
+        <details>
+          <summary>설 명절 상차림 장보기·예산은 어떻게 계산하나요?</summary>
+          <p class="faq-a">‘설 상차림’ 탭에서 인원(1~30명)을 넣고 상차림 규모(간단 4가지·기본 6가지·푸짐 8가지)나 차릴 음식 칩(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과)를 고르면 음식별 1인분 기준량에 인원을 곱해 필요량을 계산해요. 같은 재료(예: 계란)는 음식 여러 개에 들어가도 합쳐서 계산하고, 판·봉지 단위(떡국떡 1kg·계란 30구·소갈비 1kg 등)로 올림해 사야 할 수량과 예상 금액을 매겨요. 예를 들어 6명·기본 6가지면 총 약 196,900원·1인당 약 32,817원, 장보기 14품목이에요. 각 음식의 남은 음식 활용 팁도 함께 보여 주고, ‘📋 카톡·클립보드 복사’로 장보기 목록을 옮길 수 있으며 인원·음식 선택은 이 브라우저(localStorage)에 저장돼요. 가격은 2026년 설 시장·마트 기준 대략값이고 양념은 집에 있는 것을 쓰는 기준이에요.</p>
+        </details>
+        <details>
+          <summary>고기·회 부위별 1인분 양과 굽기·고르는 법은 어떻게 보나요?</summary>
+          <p class="faq-a">‘고기·회 가이드’ 탭에서 검색어(예: 삼겹살·목살·안심·연어)나 구분 탭(전체·소고기·돼지고기·닭·회)으로 부위 25종(소고기 8·돼지고기 8·닭 3·회 6)을 찾아요. 부위마다 맛·식감, 1인분 양(g), 굽기·손질, 고르는 법, 활용 요리를 보여 주고, 인원(1~20명)을 넣으면 1인분 양 × 인원으로 총 필요량을 계산해요(예: 삼겹살 1인분 200g → 4명 약 800g). ‘📋 카톡·클립보드 복사’로 검색 결과를 옮길 수 있고, 구분에 따라 쿠팡 추천(소고기 구이·삼겹살 구이·닭고기·회)도 바뀌어요. 1인분 양과 굽기 시간은 부위·두께·화력에 따른 어림값이에요.</p>
+        </details>
       </div>
     </section>
 
@@ -3392,9 +3499,9 @@
 <script src="assets/nutrition-data.js?v=3" defer></script>
 <script src="assets/shopping-data.js?v=2" defer></script>
 <script src="assets/course-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=5" defer></script>
-<script src="assets/picker-core.js?v=47" defer></script>
-<script src="assets/app.js?v=55" defer></script>
+<script src="assets/data-manifest.js?v=6" defer></script>
+<script src="assets/picker-core.js?v=48" defer></script>
+<script src="assets/app.js?v=56" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

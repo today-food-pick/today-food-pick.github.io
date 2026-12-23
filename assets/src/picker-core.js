@@ -8405,6 +8405,27 @@
         egg: { kicker: "계란 타이머", title: "반숙·완숙 계란 준비",
           lead: "반숙·완숙을 시간 맞춰 익힐 때 같이 찾기 좋은 것들.",
           queries: ["계란", "반숙 계란", "주방 타이머"] }
+      } },
+    seollal: { kicker: "설 명절 상차림", title: "명절 장보기·조리 준비",
+      lead: "떡국·전·갈비찜 재료를 한 번에 장보고 조리 도구까지 챙길 때 좋은 것들.",
+      queries: ["떡국떡", "소갈비", "한과"] },
+    meatcut: {
+      base: { kicker: "고기·회 부위", title: "고기 구이·회 준비 도구",
+        lead: "부위를 고르고 구울 때 같이 있으면 좋은 것들.",
+        queries: ["고기 굽기용 집게", "고기 온도계", "회용 초장"] },
+      variants: {
+        beef: { kicker: "소고기 구이", title: "소고기 구이 준비",
+          lead: "소고기를 맛있게 굽는 데 같이 챙기면 좋은 것들.",
+          queries: ["소고기", "스테이크 소금", "고기 굽기용 집게"] },
+        pork: { kicker: "삼겹살·돼지고기 구이", title: "삼겹살 구이 준비",
+          lead: "삼겹살·목살을 구울 때 같이 챙기면 좋은 것들.",
+          queries: ["삼겹살", "고기 굽기용 집게", "쌈장"] },
+        poultry: { kicker: "닭고기 구이", title: "닭고기 구이·조리 준비",
+          lead: "닭다리·닭가슴살을 구울 때 같이 찾기 좋은 것들.",
+          queries: ["닭다리살", "닭가슴살", "고기 온도계"] },
+        fish: { kicker: "회·해산물", title: "회 준비·초장",
+          lead: "회를 집에서 챙겨 먹을 때 같이 찾기 좋은 것들.",
+          queries: ["회용 초장", "와사비", "회 칼"] }
       } }
   };
 
@@ -8412,7 +8433,7 @@
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
-    "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer"];
+    "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut"];
 
   function coupangRecoContextKey(mode, ctx) {
     var node = COUPANG_RECO_SETS[mode];
@@ -9109,6 +9130,384 @@
     return lines.join("\n");
   }
 
+  /* ---------- ROUND 46: 설 명절 상차림 장보기·예산(seollal) · 고기·회 부위 가이드(meatcut) ----------
+     · seollal: 인원과 차릴 명절 음식(떡국·전·잡채·갈비찜·나물·과일·한과·식혜)을 고르면
+       품목별 필요량 → 판·봉지 단위 구매 수량 → 예상 예산과 장보기 목록, 남은 음식 활용 팁을 계산합니다.
+     · meatcut: 소·돼지·닭·회 부위 25종의 1인분 양·굽기·고르는 법을 검색하고,
+       인원에 맞춘 총 필요량을 계산합니다. */
+  var SELLAL_LIMITS = { people: { min: 1, max: 30 } };
+  var SELLAL_DISHES = [
+    { id: "tteokguk", name: "떡국", emoji: "🍲", note: "설 아침 대표 메뉴",
+      items: [
+        { name: "떡국떡", per: 200, unit: "g", packLabel: "떡국떡 1kg", packSize: 1000, packUnit: "g", price: 5200 },
+        { name: "소고기 양지·사태", per: 40, unit: "g", packLabel: "소고기 양지 600g", packSize: 600, packUnit: "g", price: 18000 },
+        { name: "계란", per: 0.5, unit: "개", packLabel: "계란 30구", packSize: 30, packUnit: "개", price: 6900 },
+        { name: "대파", per: 0.15, unit: "단", packLabel: "대파 1단", packSize: 1, packUnit: "단", price: 3000 }
+      ],
+      tip: "남은 떡국떡은 떡볶이·떡만둣국으로, 남은 국물은 된장찌개 베이스로 쓰면 좋아요." },
+    { id: "jeon", name: "전 3종", emoji: "🥞", note: "동태·오징어·호박전",
+      items: [
+        { name: "부침가루", per: 40, unit: "g", packLabel: "부침가루 1kg", packSize: 1000, packUnit: "g", price: 3400 },
+        { name: "계란", per: 1, unit: "개", packLabel: "계란 30구", packSize: 30, packUnit: "개", price: 6900 },
+        { name: "동태·오징어 등 전 재료", per: 120, unit: "g", packLabel: "오징어 1마리(약 500g)", packSize: 500, packUnit: "g", price: 7500 },
+        { name: "애호박·깻잎·당근", per: 80, unit: "g", packLabel: "전용 채소 모둠 600g", packSize: 600, packUnit: "g", price: 4500 }
+      ],
+      tip: "남은 전은 키친타월로 기름을 빼 한 장씩 랩으로 싸 냉동해 두고, 전골·잡채·덮밥에 올려 드세요." },
+    { id: "japchae", name: "잡채", emoji: "🍜", note: "당면·소고기·채소",
+      items: [
+        { name: "당면", per: 40, unit: "g", packLabel: "당면 500g", packSize: 500, packUnit: "g", price: 4200 },
+        { name: "소고기 불고기감", per: 50, unit: "g", packLabel: "소고기 불고기감 600g", packSize: 600, packUnit: "g", price: 21000 },
+        { name: "시금치·양파·당근·버섯", per: 100, unit: "g", packLabel: "잡채용 채소 모둠 800g", packSize: 800, packUnit: "g", price: 6500 }
+      ],
+      tip: "남은 잡채는 밥과 볶아 잡채밥으로, 전을 올려 잡채전으로 변신시켜요." },
+    { id: "galbijjim", name: "갈비찜", emoji: "🍖", note: "소갈비·무·배",
+      items: [
+        { name: "소갈비", per: 250, unit: "g", packLabel: "소갈비 1kg", packSize: 1000, packUnit: "g", price: 34000 },
+        { name: "무·배·양파", per: 100, unit: "g", packLabel: "갈비찜용 채소 1kg", packSize: 1000, packUnit: "g", price: 5000 }
+      ],
+      tip: "남은 갈비찜은 고기를 발라 떡·감자를 더해 갈비 떡볶이로, 국물은 밥에 비벼 먹어도 좋아요." },
+    { id: "namul", name: "나물 3종", emoji: "🥬", note: "시금치·도라지·고사리",
+      items: [
+        { name: "나물 모둠(시금치·도라지·고사리)", per: 80, unit: "g", packLabel: "나물 모둠 1kg", packSize: 1000, packUnit: "g", price: 12000 }
+      ],
+      tip: "남은 나물은 비빔밥 재료로 쓰거나, 밀가루·계란을 묻혀 나물전으로 부쳐 드세요." },
+    { id: "fruit", name: "과일", emoji: "🍎", note: "사과·배·감·귤",
+      items: [
+        { name: "과일 모둠", per: 200, unit: "g", packLabel: "과일 모둠 3kg", packSize: 3000, packUnit: "g", price: 19000 }
+      ],
+      tip: "깎아 둔 과일은 밀폐 용기에 담아 냉장 보관하고, 남으면 과일화채·식혜에 넣으면 좋아요." },
+    { id: "hangwa", name: "한과·약과", emoji: "🍘", note: "후식·손님 대접",
+      items: [
+        { name: "한과·약과", per: 40, unit: "g", packLabel: "한과·약과 500g", packSize: 500, packUnit: "g", price: 8500 }
+      ],
+      tip: "약과가 남으면 우유에 불려 약과 쉐이크로, 부서진 한과는 강정·식혜 토핑으로." },
+    { id: "sikhye", name: "식혜·수정과", emoji: "🥤", note: "전통 음료",
+      items: [
+        { name: "식혜·수정과", per: 250, unit: "ml", packLabel: "식혜 1L", packSize: 1000, packUnit: "ml", price: 3800 }
+      ],
+      tip: "남은 식혜는 얼려 식혜 아이스바로, 수정과는 곶감·대추를 더해 따뜻하게 마셔도 좋아요." }
+  ];
+  var SELLAL_PRESETS = [
+    { id: "simple", label: "간단 4가지", dishes: ["tteokguk", "jeon", "namul", "fruit"] },
+    { id: "basic", label: "기본 6가지", dishes: ["tteokguk", "jeon", "japchae", "galbijjim", "namul", "fruit"] },
+    { id: "full", label: "푸짐 8가지", dishes: ["tteokguk", "jeon", "japchae", "galbijjim", "namul", "fruit", "hangwa", "sikhye"] }
+  ];
+  var SELLAL_DEFAULTS = { people: 6, selected: ["tteokguk", "jeon", "japchae", "galbijjim", "namul", "fruit"] };
+
+  function seollalDishes() { return SELLAL_DISHES; }
+  function seollalPresets() { return SELLAL_PRESETS; }
+  function seollalDishById(id) {
+    for (var i = 0; i < SELLAL_DISHES.length; i++) if (SELLAL_DISHES[i].id === id) return SELLAL_DISHES[i];
+    return null;
+  }
+  function seollalPresetById(id) {
+    for (var i = 0; i < SELLAL_PRESETS.length; i++) if (SELLAL_PRESETS[i].id === id) return SELLAL_PRESETS[i];
+    return null;
+  }
+  function seollalPeople(v) {
+    var s = String(v == null ? "" : v).replace(",", ".").trim();
+    if (s === "") return SELLAL_DEFAULTS.people;
+    var n = Number(s);
+    if (!isFinite(n)) n = SELLAL_DEFAULTS.people;
+    n = Math.round(n);
+    if (n < SELLAL_LIMITS.people.min) n = SELLAL_LIMITS.people.min;
+    if (n > SELLAL_LIMITS.people.max) n = SELLAL_LIMITS.people.max;
+    return n;
+  }
+  function seollalNormalize(raw) {
+    var s = raw || {};
+    var people = seollalPeople(s.people);
+    var selected;
+    if (Array.isArray(s.selected)) {
+      var seen = {}, arr = [];
+      s.selected.forEach(function (id) {
+        if (seollalDishById(id) && !seen[id]) { seen[id] = 1; arr.push(id); }
+      });
+      selected = arr;
+    } else {
+      selected = SELLAL_DEFAULTS.selected.slice();
+    }
+    return { people: people, selected: selected };
+  }
+  function seollalPresetOf(selected) {
+    selected = selected || [];
+    for (var i = 0; i < SELLAL_PRESETS.length; i++) {
+      var p = SELLAL_PRESETS[i];
+      if (p.dishes.length === selected.length && p.dishes.every(function (d) { return selected.indexOf(d) > -1; })) return p.id;
+    }
+    return "custom";
+  }
+  function seollalNeedText(need, unit) {
+    var n = Number(need) || 0;
+    if (unit === "g" && n >= 1000) return (Math.round(n / 100) / 10) + "kg";
+    if (unit === "ml" && n >= 1000) return (Math.round(n / 100) / 10) + "L";
+    if (n >= 10) return String(Math.round(n)) + unit;
+    return String(Math.round(n * 10) / 10) + unit;
+  }
+  function seollalCalc(raw) {
+    var st = seollalNormalize(raw);
+    var people = st.people;
+    var order = [], map = {}, dishes = [];
+    st.selected.forEach(function (id) {
+      var dish = seollalDishById(id);
+      var items = [];
+      dish.items.forEach(function (it) {
+        var need = it.per * people;
+        var key = it.name + "|" + it.unit;
+        if (!map[key]) {
+          map[key] = { name: it.name, unit: it.unit, need: 0, needText: "", packLabel: it.packLabel,
+            packSize: it.packSize, packUnit: it.packUnit, price: it.price, packs: 0, cost: 0, dishes: [] };
+          order.push(key);
+        }
+        var row = map[key];
+        row.need += need;
+        if (row.dishes.indexOf(dish.name) === -1) row.dishes.push(dish.name);
+        items.push({ name: it.name, need: need, needText: seollalNeedText(need, it.unit) });
+      });
+      dishes.push({ id: dish.id, name: dish.name, emoji: dish.emoji, tip: dish.tip, items: items });
+    });
+    var shopping = order.map(function (key) {
+      var r = map[key];
+      r.packs = Math.max(1, Math.ceil(r.need / r.packSize));
+      r.cost = r.packs * r.price;
+      r.needText = seollalNeedText(r.need, r.unit);
+      r.packText = r.packLabel + " × " + r.packs;
+      return r;
+    });
+    var total = shopping.reduce(function (a, r) { return a + r.cost; }, 0);
+    return {
+      state: st, people: people, selected: st.selected.slice(),
+      preset: seollalPresetOf(st.selected),
+      dishes: dishes, shopping: shopping,
+      total: total, perPerson: people ? Math.round(total / people) : 0,
+      tips: dishes.filter(function (d) { return !!d.tip; }).map(function (d) { return { name: d.name, emoji: d.emoji, tip: d.tip }; })
+    };
+  }
+  function seollalText(calc, url) {
+    if (!calc || !calc.state) return "";
+    var lines = ["🍲 푸드픽 설 명절 상차림 장보기", ""];
+    var names = calc.dishes.map(function (d) { return d.name; }).join(" · ");
+    lines.push("• " + calc.people + "명 · " + calc.dishes.length + "가지 상차림: " + (names || "고른 음식 없음"));
+    lines.push("• 예상 예산: 총 " + comma(calc.total) + "원 · 1인당 약 " + comma(calc.perPerson) + "원");
+    lines.push("");
+    lines.push("🛒 장보기 목록 (" + calc.shopping.length + "품목)");
+    if (!calc.shopping.length) lines.push("- 고른 음식이 없어요. 음식 칩을 하나 이상 눌러 주세요.");
+    calc.shopping.forEach(function (r, i) {
+      lines.push((i + 1) + ". " + r.name + " — " + r.needText + " (" + r.packText + ") " + comma(r.cost) + "원");
+    });
+    if (calc.tips.length) {
+      lines.push("");
+      lines.push("💡 남은 음식 활용");
+      calc.tips.forEach(function (t) { lines.push("• " + t.name + ": " + t.tip); });
+    }
+    lines.push("");
+    lines.push("• 가격은 시장·마트 기준 대략값이고 판·봉지 단위로 삽니다. 양념은 집에 있는 것을 쓰는 기준이에요.");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  var MEATCUT_LIMITS = { people: { min: 1, max: 20 } };
+  var MEATCUT_GROUPS = [
+    { id: "all", label: "전체", emoji: "🍖" },
+    { id: "beef", label: "소고기", emoji: "🥩" },
+    { id: "pork", label: "돼지고기", emoji: "🥓" },
+    { id: "poultry", label: "닭", emoji: "🍗" },
+    { id: "fish", label: "회", emoji: "🍣" }
+  ];
+  var MEATCUT_CUTS = [
+    { id: "deungsim", name: "등심", group: "beef", emoji: "🥩", aliases: ["소등심", "sirloin"],
+      part: "소의 등 부위 살", taste: "마블링이 고르고 부드러워 구이 대표 부위",
+      perPerson: 200, cook: "강불에서 겉을 빠르게, 속은 미디엄(분홍)으로",
+      pick: "지방이 하얗고 촘촘하게 박힌 것. 굽기 30분 전 꺼내 실온에 두면 고르게 익어요.", uses: ["구이", "스테이크"] },
+    { id: "ansim", name: "안심", group: "beef", emoji: "🥩", aliases: ["텐더", "tenderloin"],
+      part: "뼈 안쪽의 가장 부드러운 살", taste: "지방이 적고 결이 고와 담백",
+      perPerson: 180, cook: "중불에서 겉을 지지고 안은 로제~미디엄으로",
+      pick: "살색이 선홍색이고 결이 고운 것. 너무 익히면 퍽퍽해져요.", uses: ["구이", "스테이크"] },
+    { id: "chaekkeut", name: "채끝", group: "beef", emoji: "🥩", aliases: ["채끝등심", "striploin"],
+      part: "등심 뒤쪽의 살", taste: "등심보다 담백하고 고소",
+      perPerson: 200, cook: "강불에서 양면 2~3분씩",
+      pick: "지방층이 얇고 고르게 퍼진 것.", uses: ["구이", "스테이크"] },
+    { id: "salchisal", name: "살치살", group: "beef", emoji: "🥩", aliases: ["살치"],
+      part: "목과 어깨 사이 살치 부위", taste: "마블링이 많아 부드럽고 기름진 맛",
+      perPerson: 150, cook: "강불에서 얇게 빠르게",
+      pick: "지방이 소나무 무늬처럼 박힌 것.", uses: ["구이"] },
+    { id: "chadol", name: "차돌박이", group: "beef", emoji: "🥩", aliases: ["차돌", "우삼겹"],
+      part: "양지 머리 부근의 얇은 살", taste: "지방이 차돌처럼 박혀 고소",
+      perPerson: 150, cook: "강불에 얇게 펴서 10~20초씩",
+      pick: "지방이 하얗고 얇게 썬 것. 숙주·대파와 볶아도 좋아요.", uses: ["구이", "볶음", "전골"] },
+    { id: "galbi", name: "소갈비", group: "beef", emoji: "🍖", aliases: ["갈비", "소갈비살"],
+      part: "갈비뼈 사이의 살", taste: "뼈 가까이 살이 쫄깃하고 진한 맛",
+      perPerson: 250, cook: "중불에서 천천히, 겉이 타지 않게",
+      pick: "뼈 양옆 고기가 두툼하고 지방이 적당한 것.", uses: ["구이", "찜", "탕"] },
+    { id: "buchae", name: "부채살", group: "beef", emoji: "🥩", aliases: ["부채살살"],
+      part: "어깨 앞쪽의 부채 모양 살", taste: "결이 있어 씹는 맛이 나고 마블링은 적당",
+      perPerson: 200, cook: "중불에서 양면 2~3분씩",
+      pick: "결이 선명하고 두께가 고른 것.", uses: ["구이", "볶음"] },
+    { id: "yangji", name: "양지", group: "beef", emoji: "🥩", aliases: ["양지머리"],
+      part: "가슴 부위 살", taste: "결이 굵고 담백해 국물에 기름을 내요",
+      perPerson: 100, cook: "구이보다 국물·장조림으로 오래 끓이기",
+      pick: "살과 지방이 반반인 것. 국물용은 핏물을 빼고 쓰세요.", uses: ["국물", "장조림"] },
+    { id: "samgyeopsal", name: "삼겹살", group: "pork", emoji: "🥓", aliases: ["삼겹"],
+      part: "배 부위의 지방과 살이 층층", taste: "기름진 맛과 고기 결이 층을 이뤄 고소",
+      perPerson: 200, cook: "중불~강불에서 뒤집어 가며 6~8분, 겉을 바삭하게",
+      pick: "지방이 너무 두껍지 않고 살코기 층이 고른 것.", uses: ["구이"] },
+    { id: "moksal", name: "목살", group: "pork", emoji: "🥓", aliases: ["목덜미살"],
+      part: "목덜미 부위", taste: "기름이 적고 결이 있어 씹는 맛",
+      perPerson: 200, cook: "중불에서 7~9분, 겉을 노릇하게",
+      pick: "결이 고운 것. 두꺼우면 칼집을 내세요.", uses: ["구이", "수육"] },
+    { id: "hangjeongsal", name: "항정살", group: "pork", emoji: "🥓", aliases: ["항정"],
+      part: "목과 어깨가 만나는 부위", taste: "지방이 쫄깃하고 고소한데 양이 적어 비싸요",
+      perPerson: 150, cook: "중불에서 고기 지방으로 천천히",
+      pick: "지방이 하얗고 살이 촘촘한 것.", uses: ["구이"] },
+    { id: "gabrisal", name: "가브리살", group: "pork", emoji: "🥓", aliases: ["가브리"],
+      part: "항정살 옆쪽 부위", taste: "마블링이 많아 부드럽고 고소",
+      perPerson: 150, cook: "중불에서 기름이 빠질 때까지 천천히",
+      pick: "지방이 많고 살결이 고운 것.", uses: ["구이"] },
+    { id: "galmaegisal", name: "갈매기살", group: "pork", emoji: "🥓", aliases: ["갈매기"],
+      part: "횡격막에 붙은 살", taste: "담백하고 쫄깃, 기름이 적어요",
+      perPerson: 150, cook: "강불에서 빠르게 구워 결대로 썰기",
+      pick: "결대로 얇게 썰린 것. 오래 구우면 질겨요.", uses: ["구이", "볶음"] },
+    { id: "deungsim-pork", name: "돼지등심", group: "pork", emoji: "🥓", aliases: ["등심", "돈등심"],
+      part: "돼지 등 부위", taste: "기름이 적고 담백하며 결이 고르다",
+      perPerson: 180, cook: "중불에서 5~7분, 속까지 익히기",
+      pick: "살코기가 붉고 지방 테두리가 있는 것.", uses: ["구이", "돈까스"] },
+    { id: "dwaejigalbi", name: "돼지갈비", group: "pork", emoji: "🍖", aliases: ["돼지갈비살", "제주갈비"],
+      part: "돼지 갈비뼈 부위", taste: "기름지고 고소해 양념과 잘 어울려요",
+      perPerson: 250, cook: "중불에서 천천히 굽거나 양념해 구이",
+      pick: "고기 두께가 두툼하고 지방이 적당한 것.", uses: ["구이", "찜"] },
+    { id: "ogyeopsal", name: "오겹살", group: "pork", emoji: "🥓", aliases: ["오겹"],
+      part: "삼겹살에 목살과 껍데기를 더한 부위", taste: "껍데기가 쫄깃하고 지방이 진해요",
+      perPerson: 220, cook: "중불에서 껍데기까지 노릇하게 8~10분",
+      pick: "껍데기·지방·살이 선명하게 층진 것.", uses: ["구이"] },
+    { id: "dakdarisal", name: "닭다리살", group: "poultry", emoji: "🍗", aliases: ["닭다리", "닭넓적다리"],
+      part: "닭다리(넓적다리·북채)의 살", taste: "살이 많고 부드럽고 촉촉",
+      perPerson: 180, cook: "중불에서 껍질 쪽부터 10~12분",
+      pick: "껍질이 촉촉하고 살이 탄력 있는 것.", uses: ["구이", "볶음", "튀김"] },
+    { id: "dakgaseumsal", name: "닭가슴살", group: "poultry", emoji: "🍗", aliases: ["닭가슴", "치킨브레스트"],
+      part: "닭 가슴 부위", taste: "기름이 적고 담백하며 단백질이 많아요",
+      perPerson: 120, cook: "중불에서 겉만 익히듯 6~8분",
+      pick: "도톰하고 투명한 핑크빛이 도는 것.", uses: ["구이", "샐러드"] },
+    { id: "daknalgae", name: "닭날개", group: "poultry", emoji: "🍗", aliases: ["닭윙", "윙"],
+      part: "닭 날개(윙)", taste: "살은 적지만 쫄깃하고 껍질이 고소",
+      perPerson: 200, cook: "중불에서 껍질을 노릇하게 10~12분",
+      pick: "마디가 굵고 껍질에 윤기가 도는 것.", uses: ["구이", "튀김"] },
+    { id: "salmon", name: "연어", group: "fish", emoji: "🍣", aliases: ["생연어", "사케"],
+      part: "회용 연어 살", taste: "기름이 많고 부드럽고 달큰",
+      perPerson: 150, cook: "냉장 0~4℃에서 꺼내 바로 얇게 썰기",
+      pick: "선홍색이고 윤기가 도는 것. 뱃살은 기름지고 등살은 담백해요.", uses: ["회", "초밥"] },
+    { id: "tuna", name: "참치", group: "fish", emoji: "🍣", aliases: ["참다랑어", "눈다랑어", "혼마구로"],
+      part: "참다랑어·눈다랑어 살", taste: "부위별로 기름지고 진한 맛",
+      perPerson: 120, cook: "냉동 해동 후 핏물을 닦고 바로 썰기",
+      pick: "아카미(붉은살)·중뱃살·대뱃살 중 취향대로 고르세요.", uses: ["회", "초밥"] },
+    { id: "flatfish", name: "광어", group: "fish", emoji: "🍣", aliases: ["넙치"],
+      part: "넓적한 흰살생선", taste: "담백하고 쫄깃해 씹는 맛이 있어요",
+      perPerson: 200, cook: "차가운 물에 헹궈 물기를 빼고 얇게 썰기",
+      pick: "살이 투명하고 탄력 있는 것. 회는 당일 드세요.", uses: ["회", "물회"] },
+    { id: "rockfish", name: "우럭", group: "fish", emoji: "🍣", aliases: ["조피볼락"],
+      part: "흰살생선, 지느러미 가시 조심", taste: "탄력 있고 담백",
+      perPerson: 200, cook: "비늘·내장을 제거하고 포 뜨기",
+      pick: "살이 희고 탄력 있는 것. 남은 뼈·머리는 매운탕으로.", uses: ["회", "매운탕"] },
+    { id: "yellowtail", name: "방어", group: "fish", emoji: "🍣", aliases: ["부시리"],
+      part: "겨울 제철 회", taste: "기름이 많고 진한 맛",
+      perPerson: 180, cook: "겉만 살짝 불에 쓸어 초절임이나 회로",
+      pick: "11~2월에 살이 두툼한 것. 뱃살은 기름이 많아요.", uses: ["회", "초밥"] },
+    { id: "seabream", name: "도미", group: "fish", emoji: "🍣", aliases: ["참돔", "돔"],
+      part: "고급 흰살생선", taste: "쫄깃하고 단맛이 돌아요",
+      perPerson: 180, cook: "얇게 썰어 차갑게 내기",
+      pick: "아가미가 선홍색이고 살이 투명한 것.", uses: ["회", "초밥"] }
+  ];
+  var MEATCUT_POPULAR = ["삼겹살", "목살", "등심", "안심", "갈비", "연어", "참치", "방어"];
+  var MEATCUT_DEFAULTS = { group: "all", query: "", people: 4 };
+
+  function meatcutGroups() { return MEATCUT_GROUPS; }
+  function meatcutCuts() { return MEATCUT_CUTS; }
+  function meatcutPopular() { return MEATCUT_POPULAR; }
+  function meatcutGroupById(id) {
+    for (var i = 0; i < MEATCUT_GROUPS.length; i++) if (MEATCUT_GROUPS[i].id === id) return MEATCUT_GROUPS[i];
+    return null;
+  }
+  function meatcutGroupLabel(id) {
+    var g = meatcutGroupById(id);
+    return g ? g.label : "";
+  }
+  function meatcutCutById(id) {
+    for (var i = 0; i < MEATCUT_CUTS.length; i++) if (MEATCUT_CUTS[i].id === id) return MEATCUT_CUTS[i];
+    return null;
+  }
+  function meatcutNormalizeQuery(q) {
+    return String(q == null ? "" : q).replace(/\s+/g, " ").trim();
+  }
+  function meatcutTokens(q) {
+    var s = meatcutNormalizeQuery(q);
+    return s ? s.split(" ") : [];
+  }
+  function meatcutPeople(v) {
+    var s = String(v == null ? "" : v).replace(",", ".").trim();
+    if (s === "") return MEATCUT_DEFAULTS.people;
+    var n = Number(s);
+    if (!isFinite(n)) n = MEATCUT_DEFAULTS.people;
+    n = Math.round(n);
+    if (n < MEATCUT_LIMITS.people.min) n = MEATCUT_LIMITS.people.min;
+    if (n > MEATCUT_LIMITS.people.max) n = MEATCUT_LIMITS.people.max;
+    return n;
+  }
+  function meatcutNormalize(raw) {
+    var s = raw || {};
+    return {
+      group: meatcutGroupById(s.group) ? s.group : MEATCUT_DEFAULTS.group,
+      query: meatcutNormalizeQuery(s.query),
+      people: meatcutPeople(s.people === undefined || s.people === "" ? MEATCUT_DEFAULTS.people : s.people)
+    };
+  }
+  function meatcutHaystack(cut) {
+    return [cut.name, meatcutGroupLabel(cut.group), cut.part, cut.taste, (cut.uses || []).join(" ")]
+      .concat(cut.aliases || []).join(" ").toLowerCase();
+  }
+  function meatcutFilter(raw) {
+    var st = meatcutNormalize(raw);
+    var toks = meatcutTokens(st.query).map(function (t) { return t.toLowerCase(); });
+    var items = MEATCUT_CUTS.filter(function (cut) {
+      if (st.group !== "all" && cut.group !== st.group) return false;
+      if (!toks.length) return true;
+      var hay = meatcutHaystack(cut);
+      return toks.every(function (t) { return hay.indexOf(t) > -1; });
+    });
+    return { state: st, group: st.group, query: st.query, people: st.people,
+      items: items, total: MEATCUT_CUTS.length, matched: items.length };
+  }
+  function meatcutTotalGrams(cut, people) {
+    var n = meatcutPeople(people === undefined || people === "" ? MEATCUT_DEFAULTS.people : people);
+    return Math.round((cut ? cut.perPerson : 0) * n);
+  }
+  function meatcutGramText(g) {
+    var n = Number(g) || 0;
+    if (n >= 1000) return (Math.round(n / 100) / 10) + "kg";
+    return Math.round(n) + "g";
+  }
+  function meatcutText(result, url) {
+    if (!result || !result.items) return "";
+    var items = result.items;
+    var shown = items.slice(0, 10);
+    var head = result.query ? (" \"" + result.query + "\" 검색 결과") : (result.group === "all" ? " 전체" : " " + meatcutGroupLabel(result.group));
+    var lines = ["🥩 푸드픽 고기·회 부위 가이드 —" + head + " " + items.length + "가지 (" + result.people + "명 기준)"];
+    if (!items.length) lines.push("", "- 검색 결과가 없어요. 부위 이름(삼겹살·목살·안심·연어 등)으로 다시 검색해 보세요.");
+    shown.forEach(function (cut, i) {
+      lines.push("");
+      lines.push((i + 1) + ". " + cut.name + " (" + cut.emoji + " " + meatcutGroupLabel(cut.group) + ")");
+      lines.push("   • 부위: " + cut.part);
+      lines.push("   • 맛·식감: " + cut.taste);
+      lines.push("   • 1인분 " + cut.perPerson + "g → " + result.people + "명 약 " + meatcutGramText(meatcutTotalGrams(cut, result.people)));
+      lines.push("   • 굽기·손질: " + cut.cook);
+      lines.push("   • 고르기: " + cut.pick);
+      lines.push("   • 활용: " + cut.uses.join(" · "));
+    });
+    if (items.length > shown.length) lines.push("", "…외 " + (items.length - shown.length) + "가지 (앱에서 전체 보기)");
+    lines.push("");
+    lines.push("• 1인분 양과 굽기 시간은 부위·두께·화력에 따른 어림값이에요.");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   global.MenuPickerCore = {
     cvsBrands: cvsBrands,
     cvsPurposes: cvsPurposes,
@@ -9398,6 +9797,39 @@
     timerFormat: timerFormat,
     timerDuration: timerDuration,
     timerText: timerText,
+    SELLAL_DEFAULTS: SELLAL_DEFAULTS,
+    SELLAL_LIMITS: SELLAL_LIMITS,
+    SELLAL_DISHES: SELLAL_DISHES,
+    SELLAL_PRESETS: SELLAL_PRESETS,
+    seollalDishes: seollalDishes,
+    seollalPresets: seollalPresets,
+    seollalDishById: seollalDishById,
+    seollalPresetById: seollalPresetById,
+    seollalPeople: seollalPeople,
+    seollalNormalize: seollalNormalize,
+    seollalPresetOf: seollalPresetOf,
+    seollalNeedText: seollalNeedText,
+    seollalCalc: seollalCalc,
+    seollalText: seollalText,
+    MEATCUT_DEFAULTS: MEATCUT_DEFAULTS,
+    MEATCUT_LIMITS: MEATCUT_LIMITS,
+    MEATCUT_GROUPS: MEATCUT_GROUPS,
+    MEATCUT_CUTS: MEATCUT_CUTS,
+    meatcutGroups: meatcutGroups,
+    meatcutCuts: meatcutCuts,
+    meatcutPopular: meatcutPopular,
+    meatcutGroupById: meatcutGroupById,
+    meatcutGroupLabel: meatcutGroupLabel,
+    meatcutCutById: meatcutCutById,
+    meatcutNormalizeQuery: meatcutNormalizeQuery,
+    meatcutTokens: meatcutTokens,
+    meatcutPeople: meatcutPeople,
+    meatcutNormalize: meatcutNormalize,
+    meatcutHaystack: meatcutHaystack,
+    meatcutFilter: meatcutFilter,
+    meatcutTotalGrams: meatcutTotalGrams,
+    meatcutGramText: meatcutGramText,
+    meatcutText: meatcutText,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,

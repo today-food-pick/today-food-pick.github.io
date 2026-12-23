@@ -94,7 +94,9 @@
     alcohol: SITE_URL + "alcohol.html",
     splitbill: SITE_URL + "splitbill.html",
     unitconv: SITE_URL + "unitconv.html",
-    timer: SITE_URL + "timer.html"
+    timer: SITE_URL + "timer.html",
+    seollal: SITE_URL + "?app=seollal",
+    meatcut: SITE_URL + "?app=meatcut"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -110,6 +112,8 @@
   var LS_SPLIT = "menuPicker.splitbill.v1";
   var LS_FOODGUIDE = "menuPicker.foodguide.v1";
   var LS_UNITCONV = "menuPicker.unitconv.v1";
+  var LS_SEOLLAL = "menuPicker.seollal.v1";
+  var LS_MEATCUT = "menuPicker.meatcut.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 6 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 8 */
   var RECENT_TOOLS_MAX = 6;
@@ -291,6 +295,10 @@
     tm: Core.timerDefaults(),         /* 조리 타이머: 그룹·프리셋·익힘 정도·열원 */
     tmText: "",
     tmRun: { status: "idle", endAt: 0, remaining: 0, total: 0, timerId: null }, /* 타이머 실행 상태 */
+    sl: Core.seollalNormalize(null), /* 설 명절 상차림: 인원·차릴 음식 */
+    slText: "",
+    mc: Core.meatcutNormalize(null), /* 고기·회 부위 가이드: 구분·검색어·인원 */
+    mcText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -8823,6 +8831,251 @@
     return true;
   }
 
+  /* ---------- 설 명절 상차림 장보기·예산 (seollal 모드) ----------
+     인원과 차릴 명절 음식을 고르면 재료 필요량 → 판·봉지 단위 구매 수량 → 예상 예산과
+     장보기 목록, 남은 음식 활용 팁을 계산합니다. 입력은 menuPicker.seollal.v1 에 저장. */
+  function slLoad() {
+    var raw = lsGet(LS_SEOLLAL);
+    if (raw != null) {
+      try { state.sl = Core.seollalNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.sl = Core.seollalNormalize(null);
+  }
+
+  function slSave() { lsSet(LS_SEOLLAL, JSON.stringify(state.sl)); }
+
+  function slNow() { return Core.seollalCalc(state.sl); }
+
+  function slPresetsMarkup() {
+    var active = Core.seollalPresetOf(state.sl.selected);
+    return Core.seollalPresets().map(function (p) {
+      var on = active === p.id;
+      return '<button type="button" class="sl-chip' + (on ? " is-active" : "") + '" data-act="sl-preset" data-value="' + esc(p.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(p.label) + "</button>";
+    }).join("");
+  }
+
+  function slDishesMarkup() {
+    return Core.seollalDishes().map(function (d) {
+      var on = state.sl.selected.indexOf(d.id) > -1;
+      return '<button type="button" class="sl-chip sl-chip--dish' + (on ? " is-active" : "") + '" data-act="sl-dish" data-value="' + esc(d.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(d.emoji) + "</span>" + esc(d.name) + "</button>";
+    }).join("");
+  }
+
+  function slSummaryMarkup(calc) {
+    if (!calc) return "";
+    return '<div class="sl-verdict">' +
+      '<p class="sl-verdict__kicker">' + esc(calc.people + "명 · " + calc.dishes.length + "가지 상차림") + "</p>" +
+      '<b class="sl-verdict__main">' + esc("약 " + Core.comma(calc.total) + "원") + "</b>" +
+      '<p class="sl-verdict__sub">' + esc("1인당 약 " + Core.comma(calc.perPerson) + "원 · 장보기 " + calc.shopping.length + "품목") + "</p>" +
+      "</div>";
+  }
+
+  function slListMarkup(calc) {
+    if (!calc.shopping.length) return '<p class="sl-empty">차릴 음식을 하나 이상 누르면 장보기 목록이 나와요.</p>';
+    return '<ul class="sl-rows" aria-label="장보기 목록">' + calc.shopping.map(function (r) {
+      return '<li class="sl-row"><span class="sl-row__name">' + esc(r.name) + "</span>" +
+        '<span class="sl-row__need">' + esc(r.needText) + "</span>" +
+        '<span class="sl-row__pack">' + esc(r.packText) + "</span>" +
+        '<b class="sl-row__cost">' + esc(Core.comma(r.cost) + "원") + "</b></li>";
+    }).join("") + "</ul>";
+  }
+
+  function slTipsMarkup(calc) {
+    if (!calc.tips.length) return "";
+    return '<h4 class="sl-tips__title">남은 음식 활용</h4><ul class="sl-tips-list">' + calc.tips.map(function (t) {
+      return '<li class="sl-tip"><b>' + esc(t.emoji + " " + t.name) + "</b> " + esc(t.tip) + "</li>";
+    }).join("") + "</ul>";
+  }
+
+  function renderSeollal() {
+    if (!$("seollal-pane")) return null;
+    if ($("sl-presets")) html($("sl-presets"), slPresetsMarkup());
+    if ($("sl-dishes")) html($("sl-dishes"), slDishesMarkup());
+    var pEl = $("sl-people");
+    if (pEl) {
+      var pf = typeof document !== "undefined" && document.activeElement === pEl;
+      if (!pf && String(pEl.value) !== String(state.sl.people)) pEl.value = String(state.sl.people);
+    }
+    var calc = slNow();
+    txt($("sl-people-note"), calc.people + "명 기준");
+    txt($("sl-hint"), calc.dishes.length
+      ? (calc.dishes.length + "가지 · 장보기 " + calc.shopping.length + "품목 · 예상 약 " + Core.comma(calc.total) + "원")
+      : "차릴 음식을 하나 이상 골라 주세요.");
+    if ($("sl-summary")) html($("sl-summary"), slSummaryMarkup(calc));
+    if ($("sl-list")) html($("sl-list"), slListMarkup(calc));
+    if ($("sl-tips")) html($("sl-tips"), slTipsMarkup(calc));
+    state.slText = Core.seollalText(calc, MODE_PAGE_URL.seollal);
+    var prev = $("sl-preview");
+    if (prev) { html(prev, state.slText ? esc(state.slText) : ""); show(prev, !!state.slText); }
+    syncCoupangReco();
+    return calc;
+  }
+
+  function setSlPeople(raw) {
+    var next = Core.seollalNormalize({ people: raw, selected: state.sl.selected });
+    if (next.people === state.sl.people) return false;
+    state.sl = next;
+    slSave();
+    renderSeollal();
+    return true;
+  }
+
+  function stepSlPeople(delta) { return setSlPeople(state.sl.people + delta); }
+
+  function setSlPreset(id) {
+    var p = Core.seollalPresetById(id);
+    if (!p) return false;
+    state.sl = Core.seollalNormalize({ people: state.sl.people, selected: p.dishes.slice() });
+    slSave(); renderSeollal(); return true;
+  }
+
+  function toggleSlDish(id) {
+    if (!Core.seollalDishById(id)) return false;
+    var sel = (state.sl.selected || []).slice();
+    var i = sel.indexOf(id);
+    if (i > -1) sel.splice(i, 1); else sel.push(id);
+    state.sl = Core.seollalNormalize({ people: state.sl.people, selected: sel });
+    slSave(); renderSeollal(); return true;
+  }
+
+  function resetSeollal() {
+    state.sl = Core.seollalNormalize(null);
+    slSave(); renderSeollal(); return true;
+  }
+
+  function copySeollal() {
+    var text = state.slText || Core.seollalText(slNow(), MODE_PAGE_URL.seollal);
+    if (!text) { toast("복사할 장보기 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
+  /* ---------- 고기·회 부위별 구이·손질 가이드 (meatcut 모드) ----------
+     소·돼지·닭·회 부위 25종을 검색·구분 탭으로 찾고,
+     인원에 맞춘 총 필요량을 함께 계산합니다. 입력은 menuPicker.meatcut.v1 에 저장. */
+  function mcLoad() {
+    var raw = lsGet(LS_MEATCUT);
+    if (raw != null) {
+      try { state.mc = Core.meatcutNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.mc = Core.meatcutNormalize(null);
+  }
+
+  function mcSave() { lsSet(LS_MEATCUT, JSON.stringify(state.mc)); }
+
+  function mcNow() { return Core.meatcutFilter(state.mc); }
+
+  function mcTabsMarkup() {
+    return Core.meatcutGroups().map(function (g) {
+      var on = state.mc.group === g.id;
+      return '<button type="button" class="mc-chip' + (on ? " is-active" : "") + '" data-act="mc-group" data-value="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(g.emoji) + "</span>" + esc(g.label) + "</button>";
+    }).join("");
+  }
+
+  function mcPopularMarkup() {
+    var q = state.mc.query;
+    return Core.meatcutPopular().map(function (w) {
+      var on = q === w;
+      return '<button type="button" class="mc-pop' + (on ? " is-active" : "") + '" data-act="mc-key" data-value="' + esc(w) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(w) + "</button>";
+    }).join("");
+  }
+
+  function mcCardMarkup(cut) {
+    var g = Core.meatcutGroupById(cut.group);
+    var total = Core.meatcutTotalGrams(cut, state.mc.people);
+    return '<article class="mc-card">' +
+      '<div class="mc-card__head">' +
+        '<p class="mc-card__kicker">' + esc(cut.emoji + " " + (g ? g.label : "")) + "</p>" +
+        '<h4 class="mc-card__title">' + esc(cut.name) + "</h4>" +
+        '<p class="mc-card__meta">' + esc("1인분 " + cut.perPerson + "g → " + state.mc.people + "명 약 " + Core.meatcutGramText(total)) + "</p>" +
+      "</div>" +
+      '<dl class="mc-card__facts">' +
+        "<div><dt>부위</dt><dd>" + esc(cut.part) + "</dd></div>" +
+        "<div><dt>맛·식감</dt><dd>" + esc(cut.taste) + "</dd></div>" +
+        "<div><dt>굽기·손질</dt><dd>" + esc(cut.cook) + "</dd></div>" +
+        "<div><dt>고르는 법</dt><dd>" + esc(cut.pick) + "</dd></div>" +
+        "<div><dt>활용</dt><dd>" + esc(cut.uses.join(" · ")) + "</dd></div>" +
+      "</dl>" +
+    "</article>";
+  }
+
+  function renderMeatcut() {
+    if (!$("meatcut-pane")) return null;
+    if ($("mc-tabs")) html($("mc-tabs"), mcTabsMarkup());
+    if ($("mc-popular")) html($("mc-popular"), mcPopularMarkup());
+    var qEl = $("mc-query");
+    if (qEl) {
+      var qf = typeof document !== "undefined" && document.activeElement === qEl;
+      if (!qf && String(qEl.value) !== String(state.mc.query)) qEl.value = state.mc.query;
+    }
+    var pEl = $("mc-people");
+    if (pEl) {
+      var pf = typeof document !== "undefined" && document.activeElement === pEl;
+      if (!pf && String(pEl.value) !== String(state.mc.people)) pEl.value = String(state.mc.people);
+    }
+    var res = mcNow();
+    var gLabel = state.mc.group === "all" ? "전체" : Core.meatcutGroupLabel(state.mc.group);
+    txt($("mc-count"), res.query
+      ? ('"' + res.query + '" 검색 ' + res.items.length + "가지 · " + state.mc.people + "명 기준")
+      : (gLabel + " " + res.items.length + "가지 · " + state.mc.people + "명 기준"));
+    txt($("mc-people-note"), state.mc.people + "명 기준으로 필요량을 계산해요");
+    if ($("mc-results")) {
+      html($("mc-results"), res.items.length
+        ? res.items.map(mcCardMarkup).join("")
+        : '<p class="mc-empty">검색 결과가 없어요. 부위 이름(삼겹살·목살·안심·연어 등)으로 다시 검색해 보세요.</p>');
+    }
+    state.mcText = Core.meatcutText(res, MODE_PAGE_URL.meatcut);
+    var prev = $("mc-preview");
+    if (prev) { html(prev, state.mcText ? esc(state.mcText) : ""); show(prev, !!state.mcText); }
+    syncCoupangReco();
+    return res;
+  }
+
+  function setMcGroup(id) {
+    if (!Core.meatcutGroupById(id) || state.mc.group === id) return false;
+    state.mc = Core.meatcutNormalize({ group: id, query: state.mc.query, people: state.mc.people });
+    mcSave(); renderMeatcut(); syncCoupangReco(); return true;
+  }
+
+  function setMcQuery(q) {
+    var nq = Core.meatcutNormalizeQuery(q);
+    if (state.mc.query === nq) return false;
+    state.mc = Core.meatcutNormalize({ group: state.mc.group, query: nq, people: state.mc.people });
+    mcSave(); renderMeatcut(); return true;
+  }
+
+  function setMcKey(word) {
+    state.mc = Core.meatcutNormalize({ group: "all", query: Core.meatcutNormalizeQuery(word), people: state.mc.people });
+    var qEl = $("mc-query");
+    if (qEl) qEl.value = state.mc.query;
+    mcSave(); renderMeatcut(); return true;
+  }
+
+  function clearMcQuery() {
+    state.mc = Core.meatcutNormalize({ group: state.mc.group, query: "", people: state.mc.people });
+    var qEl = $("mc-query");
+    if (qEl) qEl.value = "";
+    mcSave(); renderMeatcut(); return true;
+  }
+
+  function setMcPeople(raw) {
+    var next = Core.meatcutNormalize({ group: state.mc.group, query: state.mc.query, people: raw });
+    if (next.people === state.mc.people) return false;
+    state.mc = next;
+    mcSave(); renderMeatcut(); return true;
+  }
+
+  function stepMcPeople(delta) { return setMcPeople(state.mc.people + delta); }
+
+  function copyMeatcut() {
+    var text = state.mcText || Core.meatcutText(mcNow(), MODE_PAGE_URL.meatcut);
+    if (!text) { toast("복사할 부위 정보가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -8863,6 +9116,8 @@
     var isFoodguide = state.appMode === "foodguide";
     var isUnitconv = state.appMode === "unitconv";
     var isTimer = state.appMode === "timer";
+    var isSeollal = state.appMode === "seollal";
+    var isMeatcut = state.appMode === "meatcut";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -8899,6 +9154,8 @@
     show($("foodguide-pane"), isFoodguide);
     show($("unitconv-pane"), isUnitconv);
     show($("timer-pane"), isTimer);
+    show($("seollal-pane"), isSeollal);
+    show($("meatcut-pane"), isMeatcut);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -8938,6 +9195,8 @@
       { el: $("app-switch-foodguide"), on: isFoodguide },
       { el: $("app-switch-unitconv"), on: isUnitconv },
       { el: $("app-switch-timer"), on: isTimer },
+      { el: $("app-switch-seollal"), on: isSeollal },
+      { el: $("app-switch-meatcut"), on: isMeatcut },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -8973,7 +9232,9 @@
       { el: $("quick-splitbill"), on: isSplitbill },
       { el: $("quick-foodguide"), on: isFoodguide },
       { el: $("quick-unitconv"), on: isUnitconv },
-      { el: $("quick-timer"), on: isTimer }
+      { el: $("quick-timer"), on: isTimer },
+      { el: $("quick-seollal"), on: isSeollal },
+      { el: $("quick-meatcut"), on: isMeatcut }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -9006,7 +9267,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 36개";
+      else label.textContent = "전체 모드 38개";
     }
   }
 
@@ -9047,7 +9308,8 @@
     weekplan: "weekplan-pane", coupon: "coupon-pane", expiry: "expiry-pane", monthbudget: "monthbudget-pane",
     seasonal: "seasonal-pane", alcohol: "alcohol-pane",
     splitbill: "splitbill-pane", foodguide: "foodguide-pane",
-    unitconv: "unitconv-pane", timer: "timer-pane"
+    unitconv: "unitconv-pane", timer: "timer-pane",
+    seollal: "seollal-pane", meatcut: "meatcut-pane"
   };
 
   function validAppMode(mode) {
@@ -9094,7 +9356,9 @@
     splitbill: function () { return true; },
     foodguide: function () { return true; },
     unitconv: function () { return true; },
-    timer: function () { return true; }
+    timer: function () { return true; },
+    seollal: function () { return true; },
+    meatcut: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -9121,6 +9385,7 @@
     if (mode === "alcohol") return { situation: alcoholRecoVariant() };
     if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
     if (mode === "timer") return { group: state.tm && state.tm.group };
+    if (mode === "meatcut") return { group: state.mc && state.mc.group !== "all" ? state.mc.group : "" };
     return {};
   }
 
@@ -9304,6 +9569,10 @@
       renderUnitconv();
     } else if (state.appMode === "timer") {
       renderTimer();
+    } else if (state.appMode === "seollal") {
+      renderSeollal();
+    } else if (state.appMode === "meatcut") {
+      renderMeatcut();
     }
   }
 
@@ -10302,6 +10571,8 @@
     renderFoodguide();
     renderUnitconv();
     renderTimer();
+    renderSeollal();
+    renderMeatcut();
     renderRecentBar();
     renderLadder();
     renderRoulette();
@@ -10879,6 +11150,30 @@
       testTmBeep();
     } else if (act === "tm-copy") {
       copyTimer();
+    } else if (act === "sl-people-minus") {
+      stepSlPeople(-1);
+    } else if (act === "sl-people-plus") {
+      stepSlPeople(1);
+    } else if (act === "sl-preset") {
+      setSlPreset(el.getAttribute("data-value"));
+    } else if (act === "sl-dish") {
+      toggleSlDish(el.getAttribute("data-value"));
+    } else if (act === "sl-reset") {
+      resetSeollal();
+    } else if (act === "sl-copy") {
+      copySeollal();
+    } else if (act === "mc-group") {
+      setMcGroup(el.getAttribute("data-value"));
+    } else if (act === "mc-key") {
+      setMcKey(el.getAttribute("data-value"));
+    } else if (act === "mc-clear") {
+      clearMcQuery();
+    } else if (act === "mc-people-minus") {
+      stepMcPeople(-1);
+    } else if (act === "mc-people-plus") {
+      stepMcPeople(1);
+    } else if (act === "mc-copy") {
+      copyMeatcut();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -11004,6 +11299,8 @@
       var ucf = act === "uc-amount" ? "amount" : (act === "uc-from" ? "fromServings" : "toServings");
       if (!setUcField(ucf, el.value)) el.value = state.uc[ucf];
     }
+    else if (act === "sl-people") { if (!setSlPeople(el.value)) el.value = state.sl.people; }
+    else if (act === "mc-people") { if (!setMcPeople(el.value)) el.value = state.mc.people; }
     syncCoupangReco();
   }
 
@@ -11041,6 +11338,9 @@
     else if (act === "uc-amount") setUcField("amount", event.target.value);
     else if (act === "uc-from") setUcField("fromServings", event.target.value);
     else if (act === "uc-to") setUcField("toServings", event.target.value);
+    else if (act === "sl-people") setSlPeople(event.target.value);
+    else if (act === "mc-query") setMcQuery(event.target.value);
+    else if (act === "mc-people") setMcPeople(event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -11184,6 +11484,8 @@
     dpLoad();
     fgLoad();
     ucLoad();
+    slLoad();
+    mcLoad();
     syncDietInputs();
 
     var initialApp = applyAppQuery();
@@ -11736,6 +12038,31 @@
     tmBeep: tmBeep,
     testTmBeep: testTmBeep,
     copyTimer: copyTimer,
+    slNow: slNow,
+    slPresetsMarkup: slPresetsMarkup,
+    slDishesMarkup: slDishesMarkup,
+    slSummaryMarkup: slSummaryMarkup,
+    slListMarkup: slListMarkup,
+    slTipsMarkup: slTipsMarkup,
+    renderSeollal: renderSeollal,
+    setSlPeople: setSlPeople,
+    stepSlPeople: stepSlPeople,
+    setSlPreset: setSlPreset,
+    toggleSlDish: toggleSlDish,
+    resetSeollal: resetSeollal,
+    copySeollal: copySeollal,
+    mcNow: mcNow,
+    mcTabsMarkup: mcTabsMarkup,
+    mcPopularMarkup: mcPopularMarkup,
+    mcCardMarkup: mcCardMarkup,
+    renderMeatcut: renderMeatcut,
+    setMcGroup: setMcGroup,
+    setMcQuery: setMcQuery,
+    setMcKey: setMcKey,
+    clearMcQuery: clearMcQuery,
+    setMcPeople: setMcPeople,
+    stepMcPeople: stepMcPeople,
+    copyMeatcut: copyMeatcut,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,
