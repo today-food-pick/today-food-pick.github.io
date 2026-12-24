@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
 <title>회식·술자리 차등 정산 계산기 — 1·2·3차 술값 N빵 | 푸드픽</title>
 <meta name="description" content="1·2·3차 음식값과 술값을 넣고 사람별 술 마심·참석 차수만 체크하면 안 마신 사람·늦게 온 사람까지 차등으로 정산해 줍니다.">
 <link rel="canonical" href="https://today-food-pick.github.io/splitbill.html">
@@ -30,7 +31,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=61">
+<link rel="stylesheet" href="assets/style.css?v=62">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -228,6 +229,7 @@
           <pre class="dp-preview" id="dp-preview" aria-label="복사할 문구" hidden></pre>
           <div class="dp-actions">
             <button type="button" class="btn btn--primary btn--sm" id="dp-copy" data-act="dp-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="dp-image" data-act="share-image" data-share-mode="splitbill" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
             <button type="button" class="btn btn--ghost btn--sm" id="dp-reset" data-act="dp-reset">🔄 예시로 되돌리기</button>
           </div>
         </section>
@@ -508,9 +510,10 @@
 
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/split-data.js?v=2" defer></script>
-<script src="assets/data-manifest.js?v=9" defer></script>
+<script src="assets/data-manifest.js?v=10" defer></script>
 <script src="assets/picker-core.js?v=51" defer></script>
-<script src="assets/app.js?v=60" defer></script>
+<script src="assets/share-card.js?v=1" defer></script>
+<script src="assets/app.js?v=61" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

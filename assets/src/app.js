@@ -1000,6 +1000,7 @@
           '<button type="button" class="btn btn--ghost" data-act="draw">다시 뽑기</button>' +
           '<button type="button" class="btn btn--card" data-act="save-card">결과 카드 저장</button>' +
           '<button type="button" class="btn btn--ghost btn--share" data-act="share">단톡방 공유하기</button>' +
+          '<button type="button" class="btn btn--ghost btn--shareimg" data-act="share-image" data-share-mode="pick" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>' +
         "</div>" +
         (confirmed
           ? '<p class="result-card__savednote">최근 기록에 저장했어요. ‘최근 먹은 메뉴 빼기’가 켜져 있으면 ' + esc(recentWindowLabel()) + " 동안 뽑기에서 빠져요.</p>"
@@ -10991,6 +10992,46 @@
     return false;
   }
 
+  /* ---------- 결과 공유 이미지 카드 (1080×1080 PNG, assets/share-card.js) ----------
+     홈 뽑기 결과와 전용 페이지 패널의 ‘이미지 저장’ 버튼이 부릅니다.
+     서버 전송·외부 이미지 없이 캔버스 도형·글자만 그리고, 지원하면 Web Share, 아니면 download. */
+  function shareImageSpec(mode, previewId) {
+    var S = (typeof window !== "undefined" && window.FoodPickShareCard) || null;
+    if (!S) return null;
+    if (mode === "pick") {
+      if (!state.lastResult) return null;
+      var cat = Core.categoryById(state.lastResultCategory) || category();
+      return S.specPick(cat, state.lastResult);
+    }
+    if (mode === "holidaykcal") return S.specHolidayKcal(hkNow());
+    if (mode === "reheat") return S.specReheat(rhNow());
+    if (mode === "splitbill") return S.specSplitbill(dpNow());
+    if (mode === "seollal") return S.specSeollal(slNow());
+    if (previewId) {
+      var prev = $(previewId);
+      var text = prev ? (prev.textContent || "") : "";
+      if (!text) return null;
+      return S.specFromText(text, S.pageUrlForMode(mode));
+    }
+    return null;
+  }
+
+  function saveShareImage(mode, previewId) {
+    var S = (typeof window !== "undefined" && window.FoodPickShareCard) || null;
+    if (!S) { toast("이미지 저장 기능을 불러오지 못했어요. 새로고침해 주세요"); return false; }
+    var spec = null;
+    try { spec = shareImageSpec(mode, previewId); } catch (e) { spec = null; }
+    if (!spec) { toast("저장할 결과가 아직 없어요"); return false; }
+    var canvas = S.render(spec);
+    if (!canvas) { toast("이 브라우저에서는 이미지 저장이 안 됩니다. 화면을 캡처해 주세요"); return false; }
+    S.save(canvas, spec, function (kind) {
+      if (kind === "share") toast("공유 화면에서 ‘이미지 저장’을 누르면 사진첩에 저장됩니다");
+      else if (kind === "download") toast("이미지 카드를 저장했어요 " + spec.file);
+      else toast("이미지 저장이 막혀 있어요. 다시 한 번 눌러 주세요");
+    });
+    return true;
+  }
+
   /* ---------- 토스트 ---------- */
   function toast(message) {
     var el = $("toast");
@@ -11873,6 +11914,8 @@
       copySettle();
     } else if (act === "save-card") {
       saveResultCard();
+    } else if (act === "share-image") {
+      saveShareImage(el.getAttribute("data-share-mode") || "", el.getAttribute("data-share-preview") || "");
     } else if (act === "cup-start") {
       startCup();
     } else if (act === "cup-pick") {
@@ -12213,6 +12256,52 @@
     if ($("diet-activity")) $("diet-activity").value = state.diet.activity;
   }
 
+  /* 첫 렌더 전에 <main>을 잠시 감추는 장치(html.app-boot)를 풉니다.
+     <head> 인라인 스크립트가 붙인 클래스를, 첫 렌더(finishInit)와 웹폰트 준비가 끝난 뒤에 떼어
+     빈 결과 영역이 먼저 보였다가 내용이 채워지며 화면이 밀리는 레이아웃 점프(CLS)를 막습니다.
+     안전장치: 인라인 스크립트의 3.5초 타임아웃(JS 오류 시에도 다시 보임). */
+  function revealBoot() {
+    var done = false, fontsOk = false, loadOk = false, queued = false;
+    function reveal() {
+      if (done) return;
+      done = true;
+      try {
+        if (window.__appBootTimer && window.clearTimeout) window.clearTimeout(window.__appBootTimer);
+        var root = document.documentElement;
+        if (root && typeof root.className === "string") {
+          root.className = root.className.replace(/\bapp-boot\b/g, "").replace(/^\s+|\s+$/g, "");
+        }
+      } catch (e) { /* 무시 */ }
+    }
+    function afterPaint() {
+      if (queued) return;
+      queued = true;
+      if (window.requestAnimationFrame) {
+        window.requestAnimationFrame(function () { window.requestAnimationFrame(reveal); });
+      } else if (hasTimeout()) {
+        window.setTimeout(reveal, 0);
+      } else {
+        reveal();
+      }
+    }
+    function tryReveal() { if (fontsOk && loadOk) afterPaint(); }
+    try {
+      if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
+        document.fonts.ready.then(function () { fontsOk = true; tryReveal(); }, function () { fontsOk = true; tryReveal(); });
+      } else {
+        fontsOk = true;
+      }
+    } catch (e) { fontsOk = true; }
+    if (typeof document !== "undefined" && document.readyState === "complete") {
+      loadOk = true;
+    } else if (typeof window.addEventListener === "function") {
+      window.addEventListener("load", function () { loadOk = true; tryReveal(); });
+    } else {
+      loadOk = true;
+    }
+    tryReveal();
+  }
+
   /* init 뒷부분 — 첫 화면 모드 데이터가 준비된 뒤 한 번만 실행합니다. */
   function finishInit(initialApp) {
     if (initialApp === "leftover") {
@@ -12255,6 +12344,7 @@
       renderAll();
       showResult(deepItem.item, { category: deepItem.category, scroll: true });
     }
+    revealBoot();
   }
 
   window.MenuPickerApp = {
@@ -12816,6 +12906,8 @@
     settleResultMarkup: settleResultMarkup,
     saveResultCard: saveResultCard,
     resultCardCanvas: resultCardCanvas,
+    shareImageSpec: shareImageSpec,
+    saveShareImage: saveShareImage,
     paintResultCard: paintResultCard,
     CARD_FILE: CARD_FILE,
     startCup: startCup,

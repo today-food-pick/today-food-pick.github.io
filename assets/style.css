@@ -11989,3 +11989,19 @@ button.season-hub__item { cursor: pointer; font-family: var(--font); }
   body.has-season-hub.has-recent-bar .app { padding-top: 0; }
   body.has-recent-bar .quick-bar { margin-bottom: 0; }
 }
+
+/* =========================================================
+   ROUND 18 — 첫 렌더 전 레이아웃 점프(CLS) 방지 + 공유 이미지 저장 버튼
+   ---------------------------------------------------------
+   · <head> 인라인 스크립트가 html.app-boot 클래스를 바로 붙이고
+     <main>만 잠시 감춥니다. 앱 페이지는 app.js(finishInit)가 첫 렌더와 웹폰트 준비 후,
+     정적 페이지(about·guide·privacy)는 페이지 끝 인라인 스크립트가 클래스를 뗍니다.
+     → 빈 결과 영역이 먼저 보였다가 내용이 채워지며 화면이 밀리는 현상을 없앱니다.
+   · 안전장치: 인라인 스크립트의 3.5초 타임아웃(스크립트 오류로 클래스가 안 떨어져도 다시 보임).
+     JS가 꺼져 있으면 인라인 스크립트가 실행되지 않아 클래스가 붙지 않으므로 그대로 보입니다. */
+html.app-boot main { visibility: hidden; }
+html.app-boot { background: var(--bg); }
+
+/* 결과 공유 이미지(1080×1080 PNG) 저장 버튼 — 복사/공유 버튼 옆에 같은 높이로 놓입니다. */
+.btn--shareimg { white-space: nowrap; }
+.result-card__actions .btn--shareimg { flex: 0 0 auto; }
