@@ -86,6 +86,8 @@
     else if (mode === "expiry") loadExpiry();
     else if (mode === "splitbill") dpLoad();
     else if (mode === "foodguide") fgLoad();
+    else if (mode === "holidaykcal") hkLoad();
+    else if (mode === "reheat") rhLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -98,7 +100,9 @@
     seollal: SITE_URL + "seollal.html",
     meatcut: SITE_URL + "meatcut.html",
     waste: SITE_URL + "waste.html",
-    protein: SITE_URL + "protein.html"
+    protein: SITE_URL + "protein.html",
+    holidaykcal: SITE_URL + "holiday-kcal.html",
+    reheat: SITE_URL + "reheat.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -118,10 +122,12 @@
   var LS_MEATCUT = "menuPicker.meatcut.v1";
   var LS_WASTE = "menuPicker.waste.v1";
   var LS_PROTEIN = "menuPicker.protein.v1";
+  var LS_HOLIDAYKCAL = "menuPicker.holidaykcal.v1";
+  var LS_REHEAT = "menuPicker.reheat.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 6 */
-  var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 8 */
+  var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
   var RECENT_TOOLS_MAX = 6;
-  var FAV_TOOLS_MAX = 8;
+  var FAV_TOOLS_MAX = 12;
   var SS_LF_HANDOFF = "menuPicker.lfHandoff.v1";
   var MAX_HISTORY = 12;
   var MAX_FAVORITES = 60;
@@ -307,6 +313,10 @@
     wsText: "",
     pt: Core.proteinNormalize(null), /* 단백질 가성비: 체중·목표·식품 갈래 */
     ptText: "",
+    hk: Core.hkNormalize(null),      /* 설 명절 음식 칼로리: 체중·갈래·담은 음식 */
+    hkText: "",
+    rh: Core.rhNormalize(null),      /* 재가열 시간: 기기·상태·갈래·음식 */
+    rhText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -505,6 +515,18 @@
     return res.on;
   }
 
+  /* 스트립의 ★ 칩 옆 ✕ — 그 도구를 즐겨찾기에서 바로 뺍니다. */
+  function removeToolFav(mode) {
+    var m = validAppMode(mode);
+    if (!isFavTool(m)) return false;
+    state.favTools = Core.removeFavTool(state.favTools || [], m);
+    saveFavTools();
+    syncToolStar();
+    renderRecentBar();
+    toast("즐겨찾기에서 뺐어요");
+    return true;
+  }
+
   /* 현재 모드의 ☆(즐겨찾기) 버튼 상태 — 홈 모드 탭 줄·전용 페이지 맨 위 공통 */
   function syncToolStar() {
     var btn = $("tool-star");
@@ -518,9 +540,12 @@
     btn.setAttribute("title", on ? "즐겨찾기에서 빼기" : "자주 쓰는 도구로 즐겨찾기에 추가");
   }
 
-  function recentToolChipMarkup(mode) {
-    return '<button type="button" class="recent-chip" data-act="quick-mode" data-app="' + esc(mode) + '">' +
+  function recentToolChipMarkup(mode, showRemove) {
+    var chip = '<button type="button" class="recent-chip" data-act="quick-mode" data-app="' + esc(mode) + '">' +
       esc(modeLabel(mode)) + "</button>";
+    if (!showRemove) return chip;
+    return '<span class="recent-chip-wrap">' + chip +
+      '<button type="button" class="recent-chip__x" data-act="tool-fav-remove" data-app="' + esc(mode) + '" aria-label="' + esc(modeLabel(mode) + " 즐겨찾기에서 빼기") + '" title="즐겨찾기에서 빼기">✕</button></span>';
   }
 
   /* 홈 히어로의 1줄 스트립 — 기록이 하나도 없으면 통째로 숨겨 높이 0을 유지합니다.
@@ -545,11 +570,11 @@
     var parts = [];
     if (favs.length) {
       parts.push('<span class="recent-bar__label recent-bar__label--fav"><span aria-hidden="true">★</span> 즐겨찾기</span>' +
-        favs.map(recentToolChipMarkup).join(""));
+        favs.map(function (m) { return recentToolChipMarkup(m, true); }).join(""));
     }
     if (recents.length) {
       if (parts.length) parts.push('<span class="recent-bar__sep" aria-hidden="true"></span>');
-      parts.push('<span class="recent-bar__label">최근</span>' + recents.map(recentToolChipMarkup).join(""));
+      parts.push('<span class="recent-bar__label">최근</span>' + recents.map(function (m) { return recentToolChipMarkup(m, false); }).join(""));
     }
     html(row, parts.join(""));
     show(bar, true);
@@ -9334,6 +9359,290 @@
     return true;
   }
 
+  /* ---------- 설 명절 음식 칼로리·나트륨·운동 환산기 (holidaykcal 모드) ----------
+     HOLIDAYKCAL_DATA의 설 명절 음식 28종을 1인분씩 담아 총 칼로리·나트륨·당류와
+     MET 운동 환산 시간을 계산합니다. 입력은 menuPicker.holidaykcal.v1 에 저장. */
+  function hkLoad() {
+    var raw = lsGet(LS_HOLIDAYKCAL);
+    if (raw != null) {
+      try { state.hk = Core.hkNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.hk = Core.hkNormalize(null);
+  }
+
+  function hkSave() { lsSet(LS_HOLIDAYKCAL, JSON.stringify(state.hk)); }
+
+  function hkNow() { return Core.hkCalc(state.hk); }
+
+  function hkPresetsMarkup() {
+    return Core.hkPresets().map(function (p) {
+      var on = state.hk.preset === p.id;
+      return '<button type="button" class="hk-chip' + (on ? " is-active" : "") + '" data-act="hk-preset" data-value="' + esc(p.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(p.label) + "</button>";
+    }).join("");
+  }
+
+  function hkTabsMarkup() {
+    var foods = Core.hkFoods();
+    return Core.hkGroups().map(function (g) {
+      var on = state.hk.group === g.id;
+      var n = g.id === "all" ? foods.length : foods.filter(function (f) { return f.group === g.id; }).length;
+      return '<button type="button" class="hk-chip' + (on ? " is-active" : "") + '" data-act="hk-group" data-value="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(g.emoji) + "</span>" + esc(g.label) + '<span class="hk-chip__n">' + n + "</span></button>";
+    }).join("");
+  }
+
+  function hkPickedMarkup(calc) {
+    if (!calc.selected.length) return "";
+    return '<span class="hk-picked__label">담은 음식 ' + calc.items + '가지</span>' + calc.selected.map(function (it) {
+      return '<button type="button" class="hk-picked__chip" data-act="hk-remove" data-value="' + esc(it.id) + '" aria-label="' + esc(it.name + " 빼기") + '">' + esc(it.emoji + " " + it.name + " ×" + it.count) + '<span class="hk-picked__x" aria-hidden="true">✕</span></button>';
+    }).join("");
+  }
+
+  function hkSummaryMarkup(calc) {
+    var lv = calc.level === "over" ? "over" : (calc.level === "caution" ? "caution" : "ok");
+    var msg = calc.level === "over" ? "하루 기준을 넘었어요" : (calc.level === "caution" ? "하루 기준의 절반을 넘었어요" : "아직 여유가 있어요");
+    return '<div class="hk-verdict hk-verdict--' + lv + '">' +
+      '<p class="hk-verdict__kicker">' + esc(calc.presetLabel + (calc.presetNote ? " · " + calc.presetNote : "")) + "</p>" +
+      '<p class="hk-verdict__main"><b>' + esc(Core.comma(calc.kcal)) + '</b>kcal</p>' +
+      '<p class="hk-verdict__metrics">' +
+        '<span class="hk-metric"><span class="hk-metric__label">나트륨</span><b>' + esc(Core.comma(calc.sodium)) + 'mg</b><span class="hk-metric__pct">하루 ' + calc.daily.sodium + 'mg의 ' + calc.sodiumPct + '%</span></span>' +
+        '<span class="hk-metric"><span class="hk-metric__label">당류</span><b>' + esc(calc.sugar) + 'g</b><span class="hk-metric__pct">하루 ' + calc.daily.sugar + 'g의 ' + calc.sugarPct + '%</span></span>' +
+        '<span class="hk-metric"><span class="hk-metric__label">열량</span><b>' + calc.kcalPct + '%</b><span class="hk-metric__pct">하루 ' + Core.comma(calc.daily.kcal) + 'kcal 기준</span></span>' +
+      "</p>" +
+      '<p class="hk-verdict__msg">' + esc(msg + " · " + calc.weight + "kg 기준") + "</p>" +
+      "</div>";
+  }
+
+  function hkExerciseMarkup(calc) {
+    if (!calc || !calc.items) return "";
+    var lead = calc.exercises.length ? "이만큼 태우려면 " + calc.exercises[0].emoji + " " + calc.exercises[0].name + " " + calc.exercises[0].timeText : "";
+    return '<p class="hk-ex__lead">' + esc(lead) + "</p>" +
+      '<div class="hk-ex__grid">' + calc.exercises.map(function (ex) {
+        return '<div class="hk-ex"><span class="hk-ex__emoji" aria-hidden="true">' + esc(ex.emoji) + '</span><span class="hk-ex__name">' + esc(ex.name) + '</span><b class="hk-ex__time">' + esc(ex.timeText) + "</b></div>";
+      }).join("") + "</div>";
+  }
+
+  function hkCardMarkup(row) {
+    var n = row.count;
+    return '<article class="hk-card' + (n > 0 ? " is-on" : "") + '">' +
+      '<div class="hk-card__head">' +
+        '<p class="hk-card__kicker">' + esc(row.groupLabel) + "</p>" +
+        '<h4 class="hk-card__title">' + esc(row.emoji + " " + row.name) + "</h4>" +
+        '<span class="hk-card__serving">' + esc(row.serving) + "</span>" +
+      "</div>" +
+      '<p class="hk-card__nums"><b>' + esc(row.kcal) + 'kcal</b> · 나트륨 ' + esc(Core.comma(row.sodium)) + "mg · 당류 " + esc(row.sugar) + "g</p>" +
+      '<div class="hk-card__ctrl" role="group" aria-label="' + esc(row.name + " 인분 수") + '">' +
+        '<button type="button" class="hk-step" data-act="hk-minus" data-value="' + esc(row.id) + '" aria-label="' + esc(row.name + " 1인분 빼기") + '"' + (n > 0 ? "" : " disabled") + ">−</button>" +
+        '<span class="hk-card__count">' + (n > 0 ? esc(n + "인분 · " + Core.comma(row.kcalSum) + "kcal") : "0인분") + "</span>" +
+        '<button type="button" class="hk-step" data-act="hk-plus" data-value="' + esc(row.id) + '" aria-label="' + esc(row.name + " 1인분 더하기") + '"' + (n >= 3 ? " disabled" : "") + ">+</button>" +
+      "</div>" +
+      (row.note ? '<p class="hk-card__note">' + esc(row.note) + "</p>" : "") +
+    "</article>";
+  }
+
+  function renderHolidayKcal() {
+    if (!modeDataReady("holidaykcal")) return;
+    if (!$("holidaykcal-pane")) return null;
+    if ($("hk-presets")) html($("hk-presets"), hkPresetsMarkup());
+    if ($("hk-tabs")) html($("hk-tabs"), hkTabsMarkup());
+    var wEl = $("hk-weight");
+    if (wEl) {
+      var wf = typeof document !== "undefined" && document.activeElement === wEl;
+      if (!wf && String(wEl.value) !== String(state.hk.weight)) wEl.value = String(state.hk.weight);
+    }
+    var calc = hkNow();
+    txt($("hk-weight-note"), calc.weight + "kg 기준");
+    txt($("hk-count"), calc.groupLabel + " " + calc.matched + "종 · 1인분씩 담아 계산");
+    txt($("hk-hint"), calc.items
+      ? ("담은 " + calc.items + "가지 · " + Core.comma(calc.kcal) + "kcal · 나트륨 " + calc.sodiumPct + "% · " + (calc.exercises[0] ? calc.exercises[0].name + " " + calc.exercises[0].timeText : ""))
+      : "음식 카드의 +를 눌러 1인분씩 담아 보세요");
+    if ($("hk-summary")) html($("hk-summary"), hkSummaryMarkup(calc));
+    if ($("hk-exercise")) html($("hk-exercise"), hkExerciseMarkup(calc));
+    if ($("hk-picked")) html($("hk-picked"), hkPickedMarkup(calc));
+    if ($("hk-list")) {
+      html($("hk-list"), calc.rows.length
+        ? calc.rows.map(hkCardMarkup).join("")
+        : '<p class="hk-empty">이 갈래에 음식이 없어요.</p>');
+    }
+    state.hkText = Core.hkText(calc, MODE_PAGE_URL.holidaykcal);
+    var prev = $("hk-preview");
+    if (prev) { html(prev, state.hkText ? esc(state.hkText) : ""); show(prev, !!state.hkText); }
+    syncCoupangReco();
+    return calc;
+  }
+
+  function setHkWeight(raw) {
+    var next = Core.hkNormalize({ weight: raw, group: state.hk.group, counts: state.hk.counts });
+    if (next.weight === state.hk.weight) return false;
+    state.hk = next;
+    hkSave(); renderHolidayKcal(); return true;
+  }
+
+  function stepHkWeight(delta) { return setHkWeight(state.hk.weight + delta); }
+
+  function setHkGroup(id) {
+    if (!Core.hkGroupById(id) || state.hk.group === id) return false;
+    state.hk = Core.hkNormalize({ weight: state.hk.weight, group: id, counts: state.hk.counts });
+    hkSave(); renderHolidayKcal(); syncCoupangReco(); return true;
+  }
+
+  function setHkPreset(id) {
+    if (!Core.hkPresetById(id)) return false;
+    state.hk = Core.hkNormalize({ weight: state.hk.weight, group: state.hk.group, preset: id });
+    hkSave(); renderHolidayKcal(); return true;
+  }
+
+  function stepHkFood(id, delta) {
+    if (!Core.hkFoodById(id)) return false;
+    var counts = {};
+    Object.keys(state.hk.counts || {}).forEach(function (k) { counts[k] = state.hk.counts[k]; });
+    var n = (counts[id] || 0) + delta;
+    if (n <= 0) delete counts[id];
+    else if (n > 3) n = 3;
+    if (n > 0 && n <= 3) counts[id] = n;
+    state.hk = Core.hkNormalize({ weight: state.hk.weight, group: state.hk.group, counts: counts });
+    hkSave(); renderHolidayKcal(); return true;
+  }
+
+  function removeHkFood(id) {
+    if (!state.hk.counts || !state.hk.counts[id]) return false;
+    var counts = {};
+    Object.keys(state.hk.counts).forEach(function (k) { if (k !== id) counts[k] = state.hk.counts[k]; });
+    state.hk = Core.hkNormalize({ weight: state.hk.weight, group: state.hk.group, counts: counts });
+    hkSave(); renderHolidayKcal(); return true;
+  }
+
+  function resetHolidayKcal() {
+    state.hk = Core.hkNormalize(null);
+    hkSave(); renderHolidayKcal(); return true;
+  }
+
+  function copyHolidayKcal() {
+    var text = state.hkText || Core.hkText(hkNow(), MODE_PAGE_URL.holidaykcal);
+    if (!text) { toast("복사할 칼로리 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
+  /* ---------- 전자레인지·에어프라이어 재가열 시간 계산기 (reheat 모드) ----------
+     REHEAT_DATA의 남은 음식 24종을 기기·보관 상태에 맞춰 데우는 시간을 계산합니다.
+     입력은 menuPicker.reheat.v1 에 저장. */
+  function rhLoad() {
+    var raw = lsGet(LS_REHEAT);
+    if (raw != null) {
+      try { state.rh = Core.rhNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.rh = Core.rhNormalize(null);
+  }
+
+  function rhSave() { lsSet(LS_REHEAT, JSON.stringify(state.rh)); }
+
+  function rhNow() { return Core.rhCalc(state.rh); }
+
+  function rhAppliancesMarkup() {
+    return Core.rhAppliances().map(function (a) {
+      var on = state.rh.appliance === a.id;
+      return '<button type="button" class="rh-chip' + (on ? " is-active" : "") + '" data-act="rh-app" data-value="' + esc(a.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(a.emoji) + "</span>" + esc(a.label) + "</button>";
+    }).join("");
+  }
+
+  function rhStatesMarkup() {
+    return Core.rhStates().map(function (s) {
+      var on = state.rh.state === s.id;
+      return '<button type="button" class="rh-chip' + (on ? " is-active" : "") + '" data-act="rh-state" data-value="' + esc(s.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(s.emoji) + "</span>" + esc(s.label) + "</button>";
+    }).join("");
+  }
+
+  function rhTabsMarkup() {
+    var foods = Core.rhFoods();
+    return Core.rhGroups().map(function (g) {
+      var on = state.rh.group === g.id;
+      var n = g.id === "all" ? foods.length : foods.filter(function (f) { return f.group === g.id; }).length;
+      return '<button type="button" class="rh-chip' + (on ? " is-active" : "") + '" data-act="rh-group" data-value="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(g.emoji) + "</span>" + esc(g.label) + '<span class="rh-chip__n">' + n + "</span></button>";
+    }).join("");
+  }
+
+  function rhVerdictMarkup(res) {
+    if (!res) return "";
+    var main = res.available ? res.timeText : "다른 기기로";
+    return '<div class="rh-verdict' + (res.available ? "" : " rh-verdict--off") + '">' +
+      '<p class="rh-verdict__kicker">' + esc(res.food.emoji + " " + res.food.name + " · " + res.stateEmoji + " " + res.stateLabel + " · " + res.applianceLabel) + "</p>" +
+      '<p class="rh-verdict__main"><b>' + esc(main) + "</b></p>" +
+      '<p class="rh-verdict__sub">' + esc(res.available ? (res.food.serving + " · " + res.headline) : (res.headline + " — " + res.detail)) + "</p>" +
+      (res.food.tip ? '<p class="rh-verdict__tip">💡 ' + esc(res.food.tip) + "</p>" : "") +
+      (res.altText ? '<p class="rh-verdict__alt">다른 기기: ' + esc(res.altText) + "</p>" : "") +
+      "</div>";
+  }
+
+  function rhCardMarkup(food) {
+    var res = Core.rhCalc({ appliance: state.rh.appliance, state: state.rh.state, food: food.id, group: state.rh.group });
+    var on = state.rh.food === food.id;
+    var t = res && res.available ? (res.kind === "mw" ? res.timeText : (res.temp ? res.temp + "℃ " + res.timeText : res.timeText)) : "맞지 않아요";
+    return '<button type="button" class="rh-card' + (on ? " is-active" : "") + (res && res.available ? "" : " rh-card--off") + '" data-act="rh-food" data-value="' + esc(food.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+      '<span class="rh-card__kicker">' + esc(Core.rhGroupLabel(food.group)) + "</span>" +
+      '<span class="rh-card__title">' + esc(food.emoji + " " + food.name) + "</span>" +
+      '<span class="rh-card__serving">' + esc(food.serving) + "</span>" +
+      '<span class="rh-card__time">' + esc(t) + "</span>" +
+    "</button>";
+  }
+
+  function renderReheat() {
+    if (!modeDataReady("reheat")) return;
+    if (!$("reheat-pane")) return null;
+    if ($("rh-appliances")) html($("rh-appliances"), rhAppliancesMarkup());
+    if ($("rh-states")) html($("rh-states"), rhStatesMarkup());
+    if ($("rh-tabs")) html($("rh-tabs"), rhTabsMarkup());
+    var res = rhNow();
+    var foods = Core.rhFoods().filter(function (f) { return state.rh.group === "all" || f.group === state.rh.group; });
+    txt($("rh-count"), (state.rh.group === "all" ? "전체" : Core.rhGroupLabel(state.rh.group)) + " " + foods.length + "종 · " + Core.rhApplianceLabel(state.rh.appliance) + " · " + Core.rhStateLabel(state.rh.state));
+    txt($("rh-hint"), res ? (res.food.emoji + " " + res.food.name + " → " + (res.available ? res.timeText : "다른 기기로")) : "");
+    if ($("rh-verdict")) html($("rh-verdict"), rhVerdictMarkup(res));
+    if ($("rh-list")) html($("rh-list"), foods.map(rhCardMarkup).join(""));
+    if ($("rh-notes")) html($("rh-notes"), Core.rhNotes().map(function (n) { return "<li>" + esc(n) + "</li>"; }).join(""));
+    state.rhText = Core.rhText(res, MODE_PAGE_URL.reheat);
+    var prev = $("rh-preview");
+    if (prev) { html(prev, state.rhText ? esc(state.rhText) : ""); show(prev, !!state.rhText); }
+    syncCoupangReco();
+    return res;
+  }
+
+  function setRhAppliance(id) {
+    if (!Core.rhApplianceById(id) || state.rh.appliance === id) return false;
+    state.rh = Core.rhNormalize({ appliance: id, state: state.rh.state, group: state.rh.group, food: state.rh.food });
+    rhSave(); renderReheat(); return true;
+  }
+
+  function setRhState(id) {
+    if (!Core.rhStateById(id) || state.rh.state === id) return false;
+    state.rh = Core.rhNormalize({ appliance: state.rh.appliance, state: id, group: state.rh.group, food: state.rh.food });
+    rhSave(); renderReheat(); return true;
+  }
+
+  function setRhGroup(id) {
+    if (!Core.rhGroupById(id) || state.rh.group === id) return false;
+    state.rh = Core.rhNormalize({ appliance: state.rh.appliance, state: state.rh.state, group: id, food: state.rh.food });
+    rhSave(); renderReheat(); syncCoupangReco(); return true;
+  }
+
+  function setRhFood(id) {
+    if (!Core.rhFoodById(id) || state.rh.food === id) return false;
+    state.rh = Core.rhNormalize({ appliance: state.rh.appliance, state: state.rh.state, group: state.rh.group, food: id });
+    rhSave(); renderReheat(); return true;
+  }
+
+  function resetReheat() {
+    state.rh = Core.rhNormalize(null);
+    rhSave(); renderReheat(); return true;
+  }
+
+  function copyReheat() {
+    var text = state.rhText || Core.rhText(rhNow(), MODE_PAGE_URL.reheat);
+    if (!text) { toast("복사할 재가열 정보가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 브랜드 · 편의점 꿀조합 모드 ----------
      MENU_DATA(273종)와 분리된 BRAND_DATA를 씁니다. 메뉴 뽑기 상태는
      그대로 두고 화면만 전환해서, 돌아오면 보던 결과가 남아 있습니다. */
@@ -9378,6 +9687,8 @@
     var isMeatcut = state.appMode === "meatcut";
     var isWaste = state.appMode === "waste";
     var isProtein = state.appMode === "protein";
+    var isHolidaykcal = state.appMode === "holidaykcal";
+    var isReheat = state.appMode === "reheat";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -9418,6 +9729,8 @@
     show($("meatcut-pane"), isMeatcut);
     show($("waste-pane"), isWaste);
     show($("protein-pane"), isProtein);
+    show($("holidaykcal-pane"), isHolidaykcal);
+    show($("reheat-pane"), isReheat);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -9461,6 +9774,8 @@
       { el: $("app-switch-meatcut"), on: isMeatcut },
       { el: $("app-switch-waste"), on: isWaste },
       { el: $("app-switch-protein"), on: isProtein },
+      { el: $("app-switch-holidaykcal"), on: isHolidaykcal },
+      { el: $("app-switch-reheat"), on: isReheat },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -9500,7 +9815,9 @@
       { el: $("quick-seollal"), on: isSeollal },
       { el: $("quick-meatcut"), on: isMeatcut },
       { el: $("quick-waste"), on: isWaste },
-      { el: $("quick-protein"), on: isProtein }
+      { el: $("quick-protein"), on: isProtein },
+      { el: $("quick-holidaykcal"), on: isHolidaykcal },
+      { el: $("quick-reheat"), on: isReheat }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -9533,7 +9850,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 40개";
+      else label.textContent = "전체 모드 42개";
     }
   }
 
@@ -9576,7 +9893,8 @@
     splitbill: "splitbill-pane", foodguide: "foodguide-pane",
     unitconv: "unitconv-pane", timer: "timer-pane",
     seollal: "seollal-pane", meatcut: "meatcut-pane",
-    waste: "waste-pane", protein: "protein-pane"
+    waste: "waste-pane", protein: "protein-pane",
+    holidaykcal: "holidaykcal-pane", reheat: "reheat-pane"
   };
 
   function validAppMode(mode) {
@@ -9627,7 +9945,9 @@
     seollal: function () { return true; },
     meatcut: function () { return true; },
     waste: function () { return true; },
-    protein: function () { return true; }
+    protein: function () { return true; },
+    holidaykcal: function () { return true; },
+    reheat: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -9657,6 +9977,8 @@
     if (mode === "meatcut") return { group: state.mc && state.mc.group !== "all" ? state.mc.group : "" };
     if (mode === "waste") return { group: state.ws && state.ws.group !== "all" ? state.ws.group : "" };
     if (mode === "protein") return { group: state.pt && state.pt.group !== "all" ? state.pt.group : "" };
+    if (mode === "holidaykcal") return { group: state.hk && state.hk.group !== "all" ? state.hk.group : "" };
+    if (mode === "reheat") return { group: state.rh && state.rh.group !== "all" ? state.rh.group : "" };
     return {};
   }
 
@@ -9848,6 +10170,10 @@
       renderWaste();
     } else if (state.appMode === "protein") {
       renderProtein();
+    } else if (state.appMode === "holidaykcal") {
+      renderHolidayKcal();
+    } else if (state.appMode === "reheat") {
+      renderReheat();
     }
   }
 
@@ -10850,6 +11176,8 @@
     renderMeatcut();
     renderWaste();
     renderProtein();
+    renderHolidayKcal();
+    renderReheat();
     renderRecentBar();
     renderLadder();
     renderRoulette();
@@ -11473,6 +11801,38 @@
       resetProtein();
     } else if (act === "pt-copy") {
       copyProtein();
+    } else if (act === "tool-fav-remove") {
+      removeToolFav(el.getAttribute("data-app"));
+    } else if (act === "hk-group") {
+      setHkGroup(el.getAttribute("data-value"));
+    } else if (act === "hk-preset") {
+      setHkPreset(el.getAttribute("data-value"));
+    } else if (act === "hk-weight-minus") {
+      stepHkWeight(-1);
+    } else if (act === "hk-weight-plus") {
+      stepHkWeight(1);
+    } else if (act === "hk-plus") {
+      stepHkFood(el.getAttribute("data-value"), 1);
+    } else if (act === "hk-minus") {
+      stepHkFood(el.getAttribute("data-value"), -1);
+    } else if (act === "hk-remove") {
+      removeHkFood(el.getAttribute("data-value"));
+    } else if (act === "hk-reset") {
+      resetHolidayKcal();
+    } else if (act === "hk-copy") {
+      copyHolidayKcal();
+    } else if (act === "rh-app") {
+      setRhAppliance(el.getAttribute("data-value"));
+    } else if (act === "rh-state") {
+      setRhState(el.getAttribute("data-value"));
+    } else if (act === "rh-group") {
+      setRhGroup(el.getAttribute("data-value"));
+    } else if (act === "rh-food") {
+      setRhFood(el.getAttribute("data-value"));
+    } else if (act === "rh-reset") {
+      resetReheat();
+    } else if (act === "rh-copy") {
+      copyReheat();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -11602,6 +11962,7 @@
     else if (act === "mc-people") { if (!setMcPeople(el.value)) el.value = state.mc.people; }
     else if (act === "ws-query") setWsQuery(el.value);
     else if (act === "pt-weight") { if (!setPtWeight(el.value)) el.value = state.pt.weight; }
+    else if (act === "hk-weight") { if (!setHkWeight(el.value)) el.value = state.hk.weight; }
     syncCoupangReco();
   }
 
@@ -11644,6 +12005,7 @@
     else if (act === "mc-people") setMcPeople(event.target.value);
     else if (act === "ws-query") setWsQuery(event.target.value);
     else if (act === "pt-weight") setPtWeight(event.target.value);
+    else if (act === "hk-weight") setHkWeight(event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -11791,6 +12153,8 @@
     mcLoad();
     wsLoad();
     ptLoad();
+    hkLoad();
+    rhLoad();
     syncDietInputs();
 
     var initialApp = applyAppQuery();
@@ -12392,6 +12756,36 @@
     setPtGroup: setPtGroup,
     resetProtein: resetProtein,
     copyProtein: copyProtein,
+    hkNow: hkNow,
+    hkPresetsMarkup: hkPresetsMarkup,
+    hkTabsMarkup: hkTabsMarkup,
+    hkPickedMarkup: hkPickedMarkup,
+    hkSummaryMarkup: hkSummaryMarkup,
+    hkExerciseMarkup: hkExerciseMarkup,
+    hkCardMarkup: hkCardMarkup,
+    renderHolidayKcal: renderHolidayKcal,
+    setHkWeight: setHkWeight,
+    stepHkWeight: stepHkWeight,
+    setHkGroup: setHkGroup,
+    setHkPreset: setHkPreset,
+    stepHkFood: stepHkFood,
+    removeHkFood: removeHkFood,
+    resetHolidayKcal: resetHolidayKcal,
+    copyHolidayKcal: copyHolidayKcal,
+    rhNow: rhNow,
+    rhAppliancesMarkup: rhAppliancesMarkup,
+    rhStatesMarkup: rhStatesMarkup,
+    rhTabsMarkup: rhTabsMarkup,
+    rhVerdictMarkup: rhVerdictMarkup,
+    rhCardMarkup: rhCardMarkup,
+    renderReheat: renderReheat,
+    setRhAppliance: setRhAppliance,
+    setRhState: setRhState,
+    setRhGroup: setRhGroup,
+    setRhFood: setRhFood,
+    resetReheat: resetReheat,
+    copyReheat: copyReheat,
+    removeToolFav: removeToolFav,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,

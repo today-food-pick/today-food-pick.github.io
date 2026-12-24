@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설 명절 음식 칼로리 계산기 — 떡국·갈비찜·나트륨 | 푸드픽</title>
+<meta name="description" content="설 명절 음식 28종의 1인분 칼로리·나트륨·당류를 담아 총량과 운동 환산 시간을 계산합니다. 떡국 672kcal·나트륨 1,410mg.">
+<link rel="canonical" href="https://today-food-pick.github.io/holiday-kcal.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="설 명절 음식 칼로리 계산기 — 떡국·갈비찜·전">
+<meta property="og:description" content="명절 음식 28종의 칼로리·나트륨·당류와 운동 환산 시간을 계산해요.">
+<meta property="og:url" content="https://today-food-pick.github.io/holiday-kcal.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-holidaykcal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="설 명절 음식 칼로리 계산기 — 떡국·갈비찜·전 28종">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="설 명절 음식 칼로리 계산기 — 떡국·갈비찜·전">
+<meta name="twitter:description" content="명절 음식 28종의 칼로리·나트륨·당류와 운동 환산 시간을 계산해요.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-holidaykcal.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=61">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/holiday-kcal.html#app",
+      "name": "설 명절 음식 칼로리·나트륨·운동 환산기",
+      "url": "https://today-food-pick.github.io/holiday-kcal.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "설 명절 음식 칼로리·나트륨·운동 환산기는 떡국·소갈비찜·전·잡채·나물·김치·한과까지 설 명절 음식 28종의 1인분 칼로리·나트륨·당류를 담아 총량과 하루 기준 대비 비율, 이만큼 태우는 운동 시간을 계산하는 무료 도구입니다. 기본값(65kg·명절 한 끼 예시)은 떡국·소갈비찜·동태전·잡채·시금치나물·배추김치 1인분씩으로 1,785kcal·나트륨 4,116mg(하루 2,000mg의 206%)·당류 8.5g이며, 빠르게 걷기로 6시간 5분·조깅 3시간 16분·줄넘기 2시간 13분이 걸립니다. 음식은 1~3인분까지 담고 담은 칩에서 하나씩 뺄 수 있으며, 입력값은 브라우저 저장소(menuPicker.holidaykcal.v1)에만 저장됩니다. 쿠팡 추천은 갈래별(subId=foodpick_holidaykcal·_guk·_main·_jeon·_namul·_kimchi·_dessert)로 바뀝니다.",
+      "featureList": [
+        "설 명절 음식 28종 — 국·탕 2·주찬 5·전·부침 6·나물·무침 4·김치 3·후식·한과 8",
+        "1인분 기준 칼로리·나트륨(mg)·당류(g) → 합계와 하루 기준(칼로리 2,000kcal·나트륨 2,000mg·당류 50g) 대비 비율",
+        "기본 예시 ‘명절 한 끼 예시’ 1,785kcal · 나트륨 4,116mg(206%) · 당류 8.5g(17%) · 빠르게 걷기 6시간 5분",
+        "빠른 예시 3종(명절 한 끼 예시·전 모둠 1,887kcal·한과·후식 745kcal·당류 74.3g) · 음식 1~3인분 담기·개별 빼기",
+        "운동 환산 6종 — 빠르게 걷기 4.3·조깅 8.0·자전거 6.8·줄넘기 11.8·계단 오르기 8.8·수영 7.0 MET · 체중 30~200kg",
+        "‘📋 카톡·클립보드 복사’ · 담은 음식·체중·갈래는 이 브라우저(localStorage, menuPicker.holidaykcal.v1)에만 저장 · 갈래별 쿠팡 추천(subId=foodpick_holidaykcal_guk·_main·_jeon·_namul·_kimchi·_dessert)"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/holiday-kcal.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "설 명절 음식 칼로리·나트륨·운동 환산기",
+          "item": "https://today-food-pick.github.io/holiday-kcal.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/holiday-kcal.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "설 명절 음식 칼로리는 어떤 기준인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "화면의 28종은 식약처 식품영양성분 데이터베이스와 식약처 ‘명절·제사음식 영양성분 자료집’(2014.9) 값, 일반 가정 조리법을 참고해 1인분(떡국 1그릇 800g, 소갈비찜 1접시 250g, 동태전 6조각 150g 등) 기준으로 정리한 어림값입니다. 떡국 672kcal·나트륨 1,410mg, 소갈비찜 495kcal·754mg, 잡채 291kcal·720mg, 동그랑땡 309kcal·553mg, 약과 119kcal·당류 5.1g, 식혜 130kcal·당류 17g이에요. 집에서 쓰는 양념·기름 양과 국물 양에 따라 달라지니 참고용으로 봐 주세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "명절 한 끼로 하루 나트륨을 얼마나 넘기나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "기본 예시인 ‘명절 한 끼 예시’(떡국·소갈비찜·동태전·잡채·시금치나물·배추김치 1인분씩)는 1,785kcal, 나트륨 4,116mg으로 WHO·식약처 하루 기준 2,000mg의 206%입니다. 떡국 한 그릇(1,410mg)만으로도 71%이고, 여기에 김치(50g 312mg)·간장·소금을 더하면 금방 넘어요. 국물은 건더기 위주로 적게 먹고, 전은 기름을 충분히 빼고, 나물은 볶지 말고 무치면 나트륨을 줄일 수 있어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "운동 환산 시간은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "kcal = MET × 3.5 × 체중(kg) / 200 × 분 공식을 거꾸로 풀어 필요 시간 = kcal × 200 ÷ (MET × 3.5 × 체중)으로 계산합니다. 빠르게 걷기 4.3·조깅 8.0·자전거 6.8·줄넘기 11.8·계단 오르기 8.8·수영 7.0의 MET를 쓰고, 체중은 30~200kg 사이로 보정돼요. 65kg 기준 1,785kcal를 태우려면 빠르게 걷기 6시간 5분, 조깅 3시간 16분, 줄넘기 2시간 13분이에요. 같은 음식이라도 체중이 클수록 시간이 줄어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "전 모둠·한과 후식은 어떻게 다른가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘전 모둠’은 동태전·육전·동그랑땡·호박전·버섯전·해물파전 1인분씩으로 1,887kcal·나트륨 3,555mg(178%)이에요. ‘한과·후식’은 약과·유과·강정·식혜·곶감·배 1인분씩으로 745kcal지만 당류가 74.3g으로 WHO 하루 권고 50g의 149%예요. 한과는 한두 개만, 식혜 대신 배·사과를 고르면 당류를 크게 줄일 수 있어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "복사하면 어떤 문구가 나오고 입력은 저장되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘📋 카톡·클립보드 복사’ 문구는 ‘🍽️ 푸드픽 설 명절 음식 칼로리 — 명절 한 끼 예시 · 65kg’처럼 현재 예시·체중으로 시작해 ‘• 총 1,785kcal · 나트륨 4,116mg(하루 2,000mg의 206%) · 당류 8.5g(하루 50g의 17%)’, 운동 6종 시간, 담은 음식별 kcal·나트륨·당류를 담습니다. 맨 끝에는 https://today-food-pick.github.io/holiday-kcal.html 주소가 들어갑니다. 담은 음식·체중·갈래는 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.holidaykcal.v1)에만 저장됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "나트륨·당류·칼로리 수치는 어디서 왔나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "칼로리·나트륨·당류는 식품의약품안전처 식품영양성분 데이터베이스(2024년 보도자료에 인용된 떡국 800g 672kcal·나트륨 1,410mg·당류 0.7g, 잡채 200g 291kcal·720mg, 소갈비찜 250g 495kcal·754mg, 동그랑땡 150g 309kcal·553mg, 유과 30g 127kcal·당류 7.2g, 약과 30g 119kcal·당류 5.1g, 식혜 150g 130kcal·당류 17g)과 식약처 ‘명절·제사음식 영양성분 자료집’(2014.9: 떡국 400g 356kcal·964mg, 동태전 75g 134kcal·351mg, 동그랑땡 75g 155kcal·277mg, 잡채 75g 102kcal·330mg, 시금치나물 50g 40kcal·218mg, 배추김치 50g 19kcal·312mg, 식혜 150ml 130kcal, 배 225g 89kcal)을 참고해 1인분으로 환산한 어림값입니다. 하루 기준은 1일 영양성분 기준치 칼로리 2,000kcal, WHO·식약처 나트륨 2,000mg, WHO 당류 50g을 썼고, 운동 시간은 MET 공식으로 계산했어요. 조리법·양념 양에 따라 달라지는 참고용 수치예요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="holidaykcal">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘설 명절 음식 칼로리·나트륨·운동 환산기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="holiday-kcal.html" aria-current="page">명절 음식 칼로리</a>
+      <a href="reheat.html">재가열 시간</a>
+      <a href="seollal.html">설 상차림</a>
+      <a href="protein.html">단백질 가성비</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="weekplan.html">7일 식단</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">소개</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 🎄 XMAS-SEASON-START — 크리스마스·연말 시즌 리본 (2026-12-26까지 한정, 12/27 원복 시 이 블록 삭제) -->
+<div class="xmas-season xmas-bar" id="xmas-season" role="note" aria-label="크리스마스·연말 시즌 에디션 안내">
+  <span class="xmas-season__snow xmas-season__snow--a" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--b" aria-hidden="true">✦</span>
+  <span class="xmas-season__snow xmas-season__snow--c" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--d" aria-hidden="true">✦</span>
+  <div class="container xmas-season__inner">
+    <p class="xmas-season__badge">
+      <span class="xmas-season__tree" aria-hidden="true">🎄</span>
+      크리스마스·연말 시즌 에디션
+      <span class="xmas-season__sub">· 연말 모임/홈파티 메뉴부터 룰렛까지!</span>
+    </p>
+  </div>
+</div>
+<!-- XMAS-SEASON-END -->
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>설 명절 음식 칼로리·나트륨·운동 환산기</li>
+      </ol>
+      <h1>설 명절 음식 칼로리·나트륨·운동 환산기</h1>
+      <p>떡국·갈비찜·전·한과까지 설 명절 음식 28종을 1인분씩 담아 칼로리·나트륨과 운동 시간을 계산해요.</p>
+    </div>
+
+    <!-- ===================== 설 명절 음식 칼로리·나트륨·운동 환산기 — index.html의 holidaykcal 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title">
+      <h2 class="sr-only" id="app-title">설 명절 음식 칼로리·나트륨·운동 환산기</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
+<div class="holidaykcal-pane" id="holidaykcal-pane">
+        <p class="brand-pane__lead">설 명절 음식 <strong>28종</strong>을 1인분씩 담으면 <strong>총 칼로리·나트륨·당류</strong>와 이만큼 태우는 <strong>운동 시간</strong>을 계산해요.</p>
+
+        <section class="hk-setup" aria-labelledby="hk-setup-title">
+          <h3 class="hk-setup__title" id="hk-setup-title">체중과 빠른 예시를 골라 주세요</h3>
+          <div class="hk-weight">
+            <span class="hk-weight__label">체중</span>
+            <div class="hk-weight__ctrl" role="group" aria-label="체중 바꾸기">
+              <button type="button" class="hk-step" id="hk-weight-minus" data-act="hk-weight-minus" aria-label="1kg 빼기">−</button>
+              <input class="hk-weight-input" id="hk-weight" type="number" inputmode="numeric" min="30" max="200" step="1" value="65" data-act="hk-weight" aria-label="체중(kg)" enterkeyhint="done">
+              <span class="hk-weight-unit">kg</span>
+              <button type="button" class="hk-step" id="hk-weight-plus" data-act="hk-weight-plus" aria-label="1kg 더하기">+</button>
+            </div>
+            <span class="hk-weight__note" id="hk-weight-note"></span>
+          </div>
+          <div class="hk-opt">
+            <span class="hk-opt__label" id="hk-preset-label">빠른 예시</span>
+            <div class="hk-chips" id="hk-presets" role="group" aria-labelledby="hk-preset-label"><!-- 예시 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="hk-hint" id="hk-hint"></p>
+        </section>
+
+        <section class="hk-result" aria-labelledby="hk-count">
+          <h3 class="hk-count" id="hk-count">전체 28종 · 1인분씩 담아 계산</h3>
+          <div class="hk-summary" id="hk-summary" role="status" aria-live="polite"><!-- 합계는 app.js가 그립니다 --></div>
+          <div class="hk-exercise" id="hk-exercise"><!-- 운동 환산은 app.js가 그립니다 --></div>
+          <div class="hk-picked" id="hk-picked" aria-label="담은 음식"><!-- 담은 음식 칩은 app.js가 그립니다 --></div>
+          <div class="hk-opt">
+            <span class="hk-opt__label" id="hk-tab-label">음식 갈래</span>
+            <div class="hk-chips" id="hk-tabs" role="group" aria-labelledby="hk-tab-label"><!-- 갈래 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="hk-list" id="hk-list"><!-- 음식 카드는 app.js가 그립니다 --></div>
+          <pre class="hk-preview" id="hk-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="hk-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="hk-copy" data-act="hk-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="hk-reset" data-act="hk-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-holidaykcal" data-creco="holidaykcal" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="hk-foot">칼로리·나트륨·당류는 식약처 식품영양성분 DB와 ‘명절·제사음식 영양성분 자료집’을 참고한 1인분 기준 어림값이에요. 조리법·양념 양에 따라 달라지니 참고용으로 봐 주세요. 하루 기준은 칼로리 2,000kcal·나트륨 2,000mg(WHO·식약처)·당류 50g(WHO)이에요. 운동 시간은 MET 공식으로 계산했어요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 명절 음식 칼로리, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">명절 음식 칼로리, 이렇게 계산합니다</h2>
+        <p>
+          위에서 체중(30~200kg)을 넣고 <strong>빠른 예시</strong> 칩(명절 한 끼 예시·전 모둠·한과·후식)이나 음식 카드의 +를 눌러
+          설 명절 음식 28종을 1인분씩 담으면 <strong>총 칼로리·나트륨·당류</strong>와 하루 기준 대비 비율이 바로 바뀌어요.
+          기본값은 65kg · 명절 한 끼 예시(떡국·소갈비찜·동태전·잡채·시금치나물·배추김치 1인분씩)예요.
+        </p>
+        <p>
+          기준은 1일 영양성분 기준치 <strong>칼로리 2,000kcal</strong>, WHO·식약처 <strong>나트륨 2,000mg</strong>, WHO <strong>당류 50g</strong>이에요.
+          예를 들어 떡국 1그릇(800g)은 672kcal·나트륨 1,410mg(하루의 71%), 소갈비찜 1접시(250g)는 495kcal·754mg,
+          동그랑땡 1인분(150g)은 309kcal·553mg이에요.
+        </p>
+        <p>
+          음식 카드는 갈래 칩(전체·국·탕·주찬·전·부침·나물·무침·김치·후식·한과)으로 좁혀 보고, +로 1~3인분까지 담아요.
+          담은 음식은 위의 칩에서 ✕로 하나씩 뺄 수 있고, ‘↺ 기본값으로’를 누르면 기본 예시로 돌아가요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 명절 한 끼 예시 — 1,785kcal·나트륨 4,116mg ===================== -->
+    <section class="section" id="one" aria-labelledby="one-title">
+      <div class="card prose">
+        <h2 id="one-title">명절 한 끼 예시 — 1,785kcal·나트륨 4,116mg</h2>
+        <p>
+          기본 예시 <strong>명절 한 끼 예시</strong>는 떡국·소갈비찜·동태전·잡채·시금치나물·배추김치를 1인분씩 담은 조합이에요.
+          합계는 <strong>1,785kcal · 나트륨 4,116mg(하루 2,000mg의 206%) · 당류 8.5g(하루 50g의 17%)</strong>예요.
+          반찬 없이 이 정도면 한 끼 필요 칼로리(남성 800kcal·여성 660kcal 내외)를 두 배 넘게 넘겨요.
+        </p>
+        <p>
+          <strong>전 모둠</strong>(동태전·육전·동그랑땡·호박전·버섯전·해물파전 1인분씩)은 1,887kcal·나트륨 3,555mg(178%),
+          <strong>한과·후식</strong>(약과·유과·강정·식혜·곶감·배 1인분씩)은 745kcal·당류 74.3g(149%)으로 열량보다 당류가 문제예요.
+          떡국 한 그릇만으로도 나트륨이 하루의 71%예요.
+        </p>
+        <p>
+          식약처는 설 명절에 떡국·소갈비찜·동태전·동그랑땡·잡채·시금치나물·배추김치·식혜·배를 먹는 예시로
+          한 끼 1,520kcal·나트륨 3,217mg을 들며 “한 끼만 먹어도 하루 권고량을 넘기 쉬우니 국물은 적게, 전은 기름을 빼고,
+          나물은 볶지 말고 무쳐 먹으라”고 안내해요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 운동 환산 — 걷기로 6시간 5분 ===================== -->
+    <section class="section" id="ex" aria-labelledby="ex-title">
+      <div class="card prose">
+        <h2 id="ex-title">운동 환산 — 걷기로 6시간 5분</h2>
+        <p>
+          운동 시간은 <strong>kcal = MET × 3.5 × 체중(kg) / 200 × 분</strong> 공식을 거꾸로 풀어
+          필요 시간 = kcal × 200 ÷ (MET × 3.5 × 체중)으로 계산해요.
+          MET는 빠르게 걷기 4.3·조깅 8.0·자전거 6.8·줄넘기 11.8·계단 오르기 8.8·수영 7.0(Compendium of Physical Activities)이에요.
+        </p>
+        <p>
+          65kg 기준 명절 한 끼 예시(1,785kcal)를 태우려면 <strong>빠르게 걷기 6시간 5분</strong>, 조깅 3시간 16분,
+          자전거 3시간 51분, 줄넘기 2시간 13분, 계단 오르기 2시간 58분, 수영 3시간 44분이에요.
+          같은 조합이라도 체중이 80kg이면 1kg당 소모 칼로리가 커져 걷기 4시간 57분으로 줄어요(입력한 체중에 맞춰 자동 계산).
+        </p>
+        <p>
+          숫자가 커 보이니 “국물은 반만, 전은 2조각만, 한과는 한두 개만”처럼 양을 먼저 정해 두면 좋아요.
+          남은 명절 음식을 데울 때 쓰는 <a href="reheat.html">재가열 시간 계산기</a>와 함께 보세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 복사·저장·쿠팡 추천 ===================== -->
+    <section class="section" id="save" aria-labelledby="save-title">
+      <div class="card prose">
+        <h2 id="save-title">복사·저장·쿠팡 추천</h2>
+        <p>
+          ‘📋 카톡·클립보드 복사’를 누르면 ‘🍽️ 푸드픽 설 명절 음식 칼로리 — 명절 한 끼 예시 · 65kg’으로 시작해
+          총 kcal·나트륨·당류와 하루 기준 비율, 운동 6종 시간, 담은 음식마다 1인분 kcal·나트륨·당류를 담아요.
+          맨 끝에는 https://today-food-pick.github.io/holiday-kcal.html 주소가 들어가요.
+        </p>
+        <p>
+          담은 음식·체중·갈래는 이 브라우저(localStorage, menuPicker.holidaykcal.v1)에만 저장돼요.
+          서버로 보내지 않고 새로고침해도 그대로 남아요. ‘↺ 기본값으로’를 누르면 65kg·명절 한 끼 예시로 돌아가요.
+        </p>
+        <p>
+          결과 아래 쿠팡 추천 상자는 갈래에 따라 명절 상차림·소분 용기, 떡국·만둣국 재료, 갈비찜·잡채, 전 부치기, 나물 무침, 김치통, 한과·식혜로 바뀌고
+          (<strong>subId=foodpick_holidaykcal</strong> — 국·탕 _guk · 주찬 _main · 전·부침 _jeon · 나물 _namul · 김치 _kimchi · 후식 _dessert),
+          아래 쿠팡 배너는 <strong>foodpick_holidaykcal</strong>로 구분돼요. 칼로리·나트륨·당류는 1인분 기준 어림값이라 조리법·양념에 따라 달라요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 설 명절 음식 28종 칼로리·나트륨 표와 조합별 운동 환산 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">설 명절 음식 28종 칼로리·나트륨 표와 조합별 운동 환산</h2>
+        <p>
+          화면의 <strong>HOLIDAYKCAL_DATA</strong> 28종을 1인분 기준 칼로리·나트륨·당류와 하루 나트륨 기준(2,000mg) 대비 비율로 옮긴 표예요.
+          갈래는 국·탕 2·주찬 5·전·부침 6·나물·무침 4·김치 3·후식·한과 8이고, 기본값은 65kg · 명절 한 끼 예시예요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">설 명절 음식 28종의 1인분 칼로리·나트륨·당류와 하루 나트륨 기준 비율</caption>
+            <thead>
+              <tr><th scope="col">갈래</th><th scope="col">음식</th><th scope="col">1인분</th><th scope="col">kcal</th><th scope="col">나트륨(mg)</th><th scope="col">당류(g)</th><th scope="col">하루 나트륨</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">국·탕</th><td>🍲 떡국</td><td>1그릇 800g</td><td>672</td><td>1,410</td><td>0.7</td><td>70%</td></tr>
+              <tr><th scope="row">국·탕</th><td>🥟 떡만둣국</td><td>1그릇 700g</td><td>560</td><td>1,250</td><td>2.5</td><td>62%</td></tr>
+              <tr><th scope="row">주찬</th><td>🍖 소갈비찜</td><td>1접시 250g</td><td>495</td><td>754</td><td>4.3</td><td>38%</td></tr>
+              <tr><th scope="row">주찬</th><td>🍖 돼지갈비찜</td><td>1접시 300g</td><td>480</td><td>850</td><td>9</td><td>42%</td></tr>
+              <tr><th scope="row">주찬</th><td>🍜 잡채</td><td>1접시 200g</td><td>291</td><td>720</td><td>1.5</td><td>36%</td></tr>
+              <tr><th scope="row">주찬</th><td>🥩 수육</td><td>1접시 200g</td><td>420</td><td>220</td><td>0.5</td><td>11%</td></tr>
+              <tr><th scope="row">주찬</th><td>🥟 만두</td><td>1인분 150g(3~4개)</td><td>380</td><td>520</td><td>1.5</td><td>26%</td></tr>
+              <tr><th scope="row">전·부침</th><td>🐟 동태전</td><td>1인분 6조각 150g</td><td>268</td><td>702</td><td>1</td><td>35%</td></tr>
+              <tr><th scope="row">전·부침</th><td>🥩 육전</td><td>1인분 150g</td><td>380</td><td>600</td><td>2</td><td>30%</td></tr>
+              <tr><th scope="row">전·부침</th><td>🍡 동그랑땡</td><td>1인분 150g(약 10개)</td><td>309</td><td>553</td><td>1</td><td>28%</td></tr>
+              <tr><th scope="row">전·부침</th><td>🎃 호박전</td><td>1인분 150g</td><td>280</td><td>420</td><td>2.5</td><td>21%</td></tr>
+              <tr><th scope="row">전·부침</th><td>🍄 버섯전</td><td>1인분 150g</td><td>250</td><td>380</td><td>1.2</td><td>19%</td></tr>
+              <tr><th scope="row">전·부침</th><td>🦑 해물파전</td><td>1인분 200g</td><td>400</td><td>900</td><td>1.5</td><td>45%</td></tr>
+              <tr><th scope="row">나물·무침</th><td>🥬 시금치나물</td><td>1작은접시 50g</td><td>40</td><td>218</td><td>0.5</td><td>11%</td></tr>
+              <tr><th scope="row">나물·무침</th><td>🫘 콩나물무침</td><td>1작은접시 50g</td><td>45</td><td>200</td><td>0.8</td><td>10%</td></tr>
+              <tr><th scope="row">나물·무침</th><td>🥕 도라지생채</td><td>1작은접시 50g</td><td>55</td><td>180</td><td>4</td><td>9%</td></tr>
+              <tr><th scope="row">나물·무침</th><td>🍂 고사리나물</td><td>1작은접시 50g</td><td>25</td><td>160</td><td>0.5</td><td>8%</td></tr>
+              <tr><th scope="row">김치</th><td>🥬 배추김치</td><td>1/2작은접시 50g</td><td>19</td><td>312</td><td>0.5</td><td>16%</td></tr>
+              <tr><th scope="row">김치</th><td>🥣 동치미</td><td>1그릇 100g(건더기 위주)</td><td>15</td><td>400</td><td>3</td><td>20%</td></tr>
+              <tr><th scope="row">김치</th><td>🥗 겉절이</td><td>1/2작은접시 50g</td><td>25</td><td>350</td><td>2</td><td>18%</td></tr>
+              <tr><th scope="row">후식·한과</th><td>🍯 약과</td><td>1개 30g</td><td>119</td><td>17</td><td>5.1</td><td>1%</td></tr>
+              <tr><th scope="row">후식·한과</th><td>🍬 유과</td><td>1봉 30g</td><td>127</td><td>7</td><td>7.2</td><td>0%</td></tr>
+              <tr><th scope="row">후식·한과</th><td>🥜 강정</td><td>1개 30g</td><td>140</td><td>15</td><td>8</td><td>1%</td></tr>
+              <tr><th scope="row">후식·한과</th><td>🥤 식혜</td><td>1컵 150ml</td><td>130</td><td>3</td><td>17</td><td>0%</td></tr>
+              <tr><th scope="row">후식·한과</th><td>🟠 곶감</td><td>1개 60g</td><td>140</td><td>5</td><td>20</td><td>0%</td></tr>
+              <tr><th scope="row">후식·한과</th><td>🍐 배</td><td>중 1/2개 225g</td><td>89</td><td>8</td><td>17</td><td>0%</td></tr>
+              <tr><th scope="row">후식·한과</th><td>🍎 사과</td><td>중 1/2개 150g</td><td>75</td><td>2</td><td>15</td><td>0%</td></tr>
+              <tr><th scope="row">후식·한과</th><td>🌰 밤</td><td>5알 100g</td><td>160</td><td>5</td><td>10</td><td>0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">갈래 6가지별 음식 수와 칼로리·나트륨 범위</caption>
+            <thead>
+              <tr><th scope="col">갈래</th><th scope="col">음식 수</th><th scope="col">kcal 범위</th><th scope="col">나트륨 범위(mg)</th><th scope="col">대표 음식</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🍲 국·탕</th><td>2</td><td>560~672</td><td>1,250~1,410</td><td>떡국 · 떡만둣국</td></tr>
+              <tr><th scope="row">🍖 주찬</th><td>5</td><td>291~495</td><td>220~850</td><td>소갈비찜 · 돼지갈비찜</td></tr>
+              <tr><th scope="row">🍳 전·부침</th><td>6</td><td>250~400</td><td>380~900</td><td>동태전 · 육전</td></tr>
+              <tr><th scope="row">🥬 나물·무침</th><td>4</td><td>25~55</td><td>160~218</td><td>시금치나물 · 콩나물무침</td></tr>
+              <tr><th scope="row">🥗 김치</th><td>3</td><td>15~25</td><td>312~400</td><td>배추김치 · 동치미</td></tr>
+              <tr><th scope="row">🍯 후식·한과</th><td>8</td><td>75~160</td><td>2~17</td><td>약과 · 유과</td></tr>
+              <tr><th scope="row">합계</th><td>28</td><td>15~672</td><td>2~1,410</td><td>28종 전체</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          가장 나트륨이 높은 음식은 떡국(1,410mg)·떡만둣국(1,250mg)이고, 한 그릇만으로 하루 기준의 63~71%예요.
+          반대로 수육(220mg)·콩나물무침(200mg)·시금치나물(218mg)은 낮은 편이에요.
+          후식·한과는 나트륨이 적지만(2~17mg) 당류가 약과 5.1g·유과 7.2g·강정 8g·식혜 17g·곶감 20g으로 높아요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">명절 한 끼·전 모둠·한과·후식 조합과 떡국 1그릇의 합계·운동 환산(65kg·MET)</caption>
+            <thead>
+              <tr><th scope="col">조합</th><th scope="col">kcal</th><th scope="col">나트륨</th><th scope="col">당류</th><th scope="col">빠르게 걷기</th><th scope="col">조깅</th><th scope="col">줄넘기</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">명절 한 끼 예시</th><td>1,785</td><td>4,116 (206%)</td><td>8.5 (17%)</td><td>6시간 5분</td><td>3시간 16분</td><td>2시간 13분</td></tr>
+              <tr><th scope="row">전 모둠</th><td>1,887</td><td>3,555 (178%)</td><td>9.2 (18%)</td><td>6시간 26분</td><td>3시간 27분</td><td>2시간 21분</td></tr>
+              <tr><th scope="row">한과·후식</th><td>745</td><td>55 (3%)</td><td>74.3 (149%)</td><td>2시간 32분</td><td>1시간 22분</td><td>56분</td></tr>
+              <tr><th scope="row">떡국 1그릇</th><td>672</td><td>1,410 (71%)</td><td>0.7 (1%)</td><td>2시간 17분</td><td>1시간 14분</td><td>50분</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          운동 시간은 65kg·MET 공식(걷기 4.3·조깅 8.0·줄넘기 11.8)으로 계산했어요.
+          명절 한 끼 예시를 걷기로 태우면 6시간 5분, 조깅 3시간 16분, 줄넘기 2시간 13분이에요.
+          같은 조합도 체중이 80kg이면 걷기 4시간 57분으로 줄어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>설 명절 음식 칼로리는 어떤 기준인가요?</summary>
+          <p class="faq-a">화면의 28종은 식약처 식품영양성분 데이터베이스와 식약처 ‘명절·제사음식 영양성분 자료집’(2014.9) 값, 일반 가정 조리법을 참고해 1인분(떡국 1그릇 800g, 소갈비찜 1접시 250g, 동태전 6조각 150g 등) 기준으로 정리한 어림값입니다. 떡국 672kcal·나트륨 1,410mg, 소갈비찜 495kcal·754mg, 잡채 291kcal·720mg, 동그랑땡 309kcal·553mg, 약과 119kcal·당류 5.1g, 식혜 130kcal·당류 17g이에요. 집에서 쓰는 양념·기름 양과 국물 양에 따라 달라지니 참고용으로 봐 주세요.</p>
+        </details>
+        <details>
+          <summary>명절 한 끼로 하루 나트륨을 얼마나 넘기나요?</summary>
+          <p class="faq-a">기본 예시인 ‘명절 한 끼 예시’(떡국·소갈비찜·동태전·잡채·시금치나물·배추김치 1인분씩)는 1,785kcal, 나트륨 4,116mg으로 WHO·식약처 하루 기준 2,000mg의 206%입니다. 떡국 한 그릇(1,410mg)만으로도 71%이고, 여기에 김치(50g 312mg)·간장·소금을 더하면 금방 넘어요. 국물은 건더기 위주로 적게 먹고, 전은 기름을 충분히 빼고, 나물은 볶지 말고 무치면 나트륨을 줄일 수 있어요.</p>
+        </details>
+        <details>
+          <summary>운동 환산 시간은 어떻게 계산하나요?</summary>
+          <p class="faq-a">kcal = MET × 3.5 × 체중(kg) / 200 × 분 공식을 거꾸로 풀어 필요 시간 = kcal × 200 ÷ (MET × 3.5 × 체중)으로 계산합니다. 빠르게 걷기 4.3·조깅 8.0·자전거 6.8·줄넘기 11.8·계단 오르기 8.8·수영 7.0의 MET를 쓰고, 체중은 30~200kg 사이로 보정돼요. 65kg 기준 1,785kcal를 태우려면 빠르게 걷기 6시간 5분, 조깅 3시간 16분, 줄넘기 2시간 13분이에요. 같은 음식이라도 체중이 클수록 시간이 줄어요.</p>
+        </details>
+        <details>
+          <summary>전 모둠·한과 후식은 어떻게 다른가요?</summary>
+          <p class="faq-a">‘전 모둠’은 동태전·육전·동그랑땡·호박전·버섯전·해물파전 1인분씩으로 1,887kcal·나트륨 3,555mg(178%)이에요. ‘한과·후식’은 약과·유과·강정·식혜·곶감·배 1인분씩으로 745kcal지만 당류가 74.3g으로 WHO 하루 권고 50g의 149%예요. 한과는 한두 개만, 식혜 대신 배·사과를 고르면 당류를 크게 줄일 수 있어요.</p>
+        </details>
+        <details>
+          <summary>복사하면 어떤 문구가 나오고 입력은 저장되나요?</summary>
+          <p class="faq-a">‘📋 카톡·클립보드 복사’ 문구는 ‘🍽️ 푸드픽 설 명절 음식 칼로리 — 명절 한 끼 예시 · 65kg’처럼 현재 예시·체중으로 시작해 ‘• 총 1,785kcal · 나트륨 4,116mg(하루 2,000mg의 206%) · 당류 8.5g(하루 50g의 17%)’, 운동 6종 시간, 담은 음식별 kcal·나트륨·당류를 담습니다. 맨 끝에는 https://today-food-pick.github.io/holiday-kcal.html 주소가 들어갑니다. 담은 음식·체중·갈래는 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.holidaykcal.v1)에만 저장됩니다.</p>
+        </details>
+        <details>
+          <summary>나트륨·당류·칼로리 수치는 어디서 왔나요?</summary>
+          <p class="faq-a">칼로리·나트륨·당류는 식품의약품안전처 식품영양성분 데이터베이스(2024년 보도자료에 인용된 떡국 800g 672kcal·나트륨 1,410mg·당류 0.7g, 잡채 200g 291kcal·720mg, 소갈비찜 250g 495kcal·754mg, 동그랑땡 150g 309kcal·553mg, 유과 30g 127kcal·당류 7.2g, 약과 30g 119kcal·당류 5.1g, 식혜 150g 130kcal·당류 17g)과 식약처 ‘명절·제사음식 영양성분 자료집’(2014.9: 떡국 400g 356kcal·964mg, 동태전 75g 134kcal·351mg, 동그랑땡 75g 155kcal·277mg, 잡채 75g 102kcal·330mg, 시금치나물 50g 40kcal·218mg, 배추김치 50g 19kcal·312mg, 식혜 150ml 130kcal, 배 225g 89kcal)을 참고해 1인분으로 환산한 어림값입니다. 하루 기준은 1일 영양성분 기준치 칼로리 2,000kcal, WHO·식약처 나트륨 2,000mg, WHO 당류 50g을 썼고, 운동 시간은 MET 공식으로 계산했어요. 조리법·양념 양에 따라 달라지는 참고용 수치예요.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 42가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="seollal.html">설 명절 상차림 장보기·예산 계산기</a></h3>
+          <p>인원과 차릴 음식(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·식혜)을 고르면 재료 필요량과 판·봉지 단위 구매 수량, 예상 예산·장보기 목록·남은 음식 활용 팁을 계산합니다.</p>
+          <p class="pick__menu">기본 6명 196,900원 · 장보기 14품목</p>
+        </article>
+        <article class="pick">
+          <h3><a href="reheat.html">전자레인지·에어프라이어 재가열 시간 계산기</a></h3>
+          <p>남은 전·갈비찜·떡국·만두·치킨 등 24종을 전자레인지 700W·1000W, 에어프라이어, 팬으로 데우는 시간을 냉장·냉동·실온에 맞춰 알려 줍니다.</p>
+          <p class="pick__menu">음식 24종 · 기기 4종 · 냉장·냉동·실온</p>
+        </article>
+        <article class="pick">
+          <h3><a href="workout.html">칼로리 운동시간 환산기</a></h3>
+          <p>먹은 야식·간식 20종의 칼로리를 체중에 맞춰 걷기·조깅·자전거·줄넘기·계단·수영 시간으로 바꿔 줍니다.</p>
+          <p class="pick__menu">MET 공식 · 운동 6종 · 간식 20종</p>
+        </article>
+        <article class="pick">
+          <h3><a href="seasonal.html">제철 식재료·오늘의 제철 메뉴</a></h3>
+          <p>1~12월 월별 제철 수산물·채소·과일과 대표 제철 메뉴, 장보기 포인트·보관 팁을 한눈에 보여 줍니다.</p>
+          <p class="pick__menu">12개월 · 월별 수산물 5·채소 5·메뉴 5</p>
+        </article>
+        <article class="pick">
+          <h3><a href="foodguide.html">재료 대체·보관·손질 사전</a></h3>
+          <p>없는 재료 35종의 대체 비율과 채소·과일·고기·생선·유제품·곡물 38종의 냉장·냉동·실온 보관법을 검색합니다.</p>
+          <p class="pick__menu">대체재 35종 · 보관·손질 38종 · 인기 검색어 8</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 42가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 42가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_holidaykcal&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="unitconv.html">요리 계량 단위 변환기</a>
+      <a href="timer.html">라면·파스타·계란 타이머</a>
+      <a href="seollal.html">설 명절 상차림 장보기</a>
+      <a href="meatcut.html">고기·회 부위별 가이드</a>
+      <a href="waste.html">음식물·배달 분리배출 가이드</a>
+      <a href="protein.html">단백질 1g당 가성비</a>
+      <a href="holiday-kcal.html">설 명절 음식 칼로리</a>
+      <a href="reheat.html">남은 음식 재가열 시간</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__sites">
+      같이 쓰는 계산기:
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">머니랩</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">에어픽</a> (공항 운항·여행 경비 도구 52종)</span>
+    </p>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=24" defer></script>
+<script src="assets/holidaykcal-data.js?v=1" defer></script>
+<script src="assets/data-manifest.js?v=9" defer></script>
+<script src="assets/picker-core.js?v=51" defer></script>
+<script src="assets/app.js?v=60" defer></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

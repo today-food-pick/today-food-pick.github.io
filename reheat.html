@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>남은 음식 재가열 시간 — 전자레인지·에어프라이어 | 푸드픽</title>
+<meta name="description" content="남은 전·갈비찜·떡국·만두·치킨 24종을 전자레인지 700W·1000W, 에어프라이어, 팬으로 데우는 시간을 냉장·냉동·실온에 맞춰 알려 줍니다.">
+<link rel="canonical" href="https://today-food-pick.github.io/reheat.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="남은 음식 재가열 시간 계산기 — 전자레인지·에어프라이어">
+<meta property="og:description" content="남은 음식 24종을 전자레인지·에어프라이어·팬으로 데우는 시간을 알려 줘요.">
+<meta property="og:url" content="https://today-food-pick.github.io/reheat.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-reheat.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="남은 음식 재가열 시간 계산기 — 전자레인지·에어프라이어·팬 24종">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="남은 음식 재가열 시간 계산기 — 전자레인지·에어프라이어">
+<meta name="twitter:description" content="남은 음식 24종을 전자레인지·에어프라이어·팬으로 데우는 시간을 알려 줘요.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-reheat.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=61">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/reheat.html#app",
+      "name": "전자레인지·에어프라이어 재가열 시간 계산기",
+      "url": "https://today-food-pick.github.io/reheat.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "전자레인지·에어프라이어 재가열 시간 계산기는 남은 전·갈비찜·떡국·만두·치킨 등 이미 익힌 음식 24종을 전자레인지 700W·1000W, 에어프라이어(170~190℃), 팬·냄비로 데우는 시간을 보관 상태(냉장·냉동·실온)에 맞춰 알려 주는 무료 도구입니다. 예를 들어 냉장 전·부침개 1인분은 전자레인지 700W 40초·1000W 30초, 에어프라이어 180℃ 4분, 팬 2분이고, 냉동이면 전자레인지 1.5배·에어프라이어 2분 추가·팬 1분 추가, 실온이면 줄여서 계산합니다. 떡국·김치찌개·밥처럼 에어프라이어에 맞지 않는 9종은 다른 기기를 안내하고, 선택은 브라우저 저장소(menuPicker.reheat.v1)에만 저장됩니다. 쿠팡 추천은 갈래별(subId=foodpick_reheat·_soup·_main·_rice·_jeon·_snack·_fried)로 바뀝니다.",
+      "featureList": [
+        "재가열 음식 24종 — 국·찌개·죽 4·찜·반찬 5·밥·면 5·전·만두 2·빵·간식 3·고기·튀김 5",
+        "기기 4종(전자레인지 700W·1000W, 에어프라이어 170~190℃, 팬·냄비) × 보관 상태 3종(냉장·냉동·실온)",
+        "냉장 전·부침개 1인분 → 전자레인지 700W 40초·1000W 30초·에어프라이어 180℃ 4분·팬 2분",
+        "냉동이면 전자레인지 1.5배·에어프라이어 +2분·팬 +1분, 실온이면 0.7배·−1분으로 보정",
+        "국물·밥 9종은 에어프라이어 대신 전자레인지·냄비를 안내 · 도시락은 전자레인지만",
+        "‘📋 카톡·클립보드 복사’ · 안전 수칙 5가지 · 선택은 이 브라우저(localStorage, menuPicker.reheat.v1)에만 저장 · 갈래별 쿠팡 추천(subId=foodpick_reheat_soup·_main·_rice·_jeon·_snack·_fried)"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/reheat.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "전자레인지·에어프라이어 재가열 시간 계산기",
+          "item": "https://today-food-pick.github.io/reheat.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/reheat.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "전자레인지 700W와 1000W는 시간이 어떻게 다른가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "700W는 용량이 작은 집, 1000W는 일반 가정용 기준으로 1000W가 약 1.4배 빠릅니다. 예를 들어 냉장 전·부침개 1인분은 700W 40초·1000W 30초, 떡국 1그릇은 700W 3분·1000W 2분 10초, 치킨 1~2조각은 700W 1분 30초·1000W 1분이에요. 실제 출력은 기기마다 다르니 30초씩 끊어 보고 속까지 뜨거운지 확인하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "냉동·실온 음식은 시간이 얼마나 달라지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "전자레인지는 냉장 1배·냉동 1.5배·실온 0.7배로 계산해요. 예를 들어 전·부침개 1인분(700W)은 냉장 40초, 냉동 1분, 실온 30초예요. 에어프라이어는 냉동 +2분·실온 −1분, 팬·냄비는 냉동 +1분·실온 −1분이에요(최소 1분). 냉동 음식은 겉만 뜨겁고 속이 찬 경우가 많으니 한 번 섞거나 뒤집어 주세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "에어프라이어에 맞지 않는 음식은 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "국물·밥 종류 9종(떡국·김치찌개·계란찜·죽·나물·흰밥·카레·파스타·도시락)은 에어프라이어 대신 전자레인지나 팬·냄비를 안내해요. 화면의 24종 중 에어프라이어가 맞는 음식은 전·부침개, 만두, 치킨, 피자, 감자튀김, 햄버거, 소시지, 갈비찜, 잡채, 생선구이, 닭가슴살, 볶음밥, 떡, 붕어빵, 식빵 15종이에요. 도시락은 전자레인지만 추천해요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "남은 명절 음식은 어떻게 데워야 맛있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "전·부침개는 에어프라이어 180℃ 4분이나 팬 2분이 바삭해요. 전자레인지라면 30초씩 끊어 데우세요. 떡국·국물은 냄비에 데우면 떡이 불지 않고 더 맛있어요. 갈비찜은 냄비 5분이나 에어프라이어 160℃ 8분, 치킨은 에어프라이어 180℃ 6분이 좋아요. 전자레인지는 편하지만 튀김·전은 눅눅해질 수 있어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "복사하면 어떤 문구가 나오고 선택은 저장되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘📋 카톡·클립보드 복사’ 문구는 ‘♨️ 푸드픽 재가열 시간 — 🍳 전·부침개 · 냉장 · 전자레인지 700W’처럼 현재 기기·상태·음식으로 시작해 시간, 팁, 다른 기기 참고 시간, 한 번 데운 음식은 다시 데우지 말라는 안내를 담습니다. 맨 끝에는 https://today-food-pick.github.io/reheat.html 주소가 들어갑니다. 기기·보관 상태·갈래·음식은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.reheat.v1)에만 저장됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "시간은 얼마나 정확한가요? 안전하게 데우려면?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "시간은 일반 가정용 기기(700W·1000W 전자레인지, 180~190℃ 에어프라이어, 중불 팬)와 1인분(전 3~4조각, 떡국 500g, 밥 210g 등) 기준 어림값입니다. 기기 출력·음식 양·초기 온도에 따라 달라지니 표시된 시간을 기준으로 30초~1분 단위로 확인하며 늘려 가세요. 속까지 뜨거운지 확인하고, 한 번 데운 음식은 다시 데우지 말고 그날 바로 드세요. 국물은 끓어 넘칠 수 있어 넓은 용기에 담아 1분씩 끊어 데우고, 금속·알루미늄 호일·금박 인쇄 용기는 전자레인지에 넣지 마세요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="reheat">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘전자레인지·에어프라이어 재가열 시간 계산기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="holiday-kcal.html">명절 음식 칼로리</a>
+      <a href="reheat.html" aria-current="page">재가열 시간</a>
+      <a href="seollal.html">설 상차림</a>
+      <a href="protein.html">단백질 가성비</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="weekplan.html">7일 식단</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">소개</a>
+    </nav>
+  </div>
+</header>
+
+<!-- 🎄 XMAS-SEASON-START — 크리스마스·연말 시즌 리본 (2026-12-26까지 한정, 12/27 원복 시 이 블록 삭제) -->
+<div class="xmas-season xmas-bar" id="xmas-season" role="note" aria-label="크리스마스·연말 시즌 에디션 안내">
+  <span class="xmas-season__snow xmas-season__snow--a" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--b" aria-hidden="true">✦</span>
+  <span class="xmas-season__snow xmas-season__snow--c" aria-hidden="true">❄</span>
+  <span class="xmas-season__snow xmas-season__snow--d" aria-hidden="true">✦</span>
+  <div class="container xmas-season__inner">
+    <p class="xmas-season__badge">
+      <span class="xmas-season__tree" aria-hidden="true">🎄</span>
+      크리스마스·연말 시즌 에디션
+      <span class="xmas-season__sub">· 연말 모임/홈파티 메뉴부터 룰렛까지!</span>
+    </p>
+  </div>
+</div>
+<!-- XMAS-SEASON-END -->
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>전자레인지·에어프라이어 재가열 시간 계산기</li>
+      </ol>
+      <h1>전자레인지·에어프라이어 재가열 시간 계산기</h1>
+      <p>남은 전·갈비찜·떡국·치킨까지 24종을 전자레인지·에어프라이어·팬으로 데우는 시간을 알려 드려요.</p>
+    </div>
+
+    <!-- ===================== 전자레인지·에어프라이어 재가열 시간 계산기 — index.html의 reheat 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title">
+      <h2 class="sr-only" id="app-title">전자레인지·에어프라이어 재가열 시간 계산기</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
+<div class="reheat-pane" id="reheat-pane">
+        <p class="brand-pane__lead">남은 명절 음식·익힌 음식 <strong>24종</strong>을 전자레인지·에어프라이어·팬으로 데우는 <strong>시간</strong>을 알려 드려요.</p>
+
+        <section class="rh-setup" aria-labelledby="rh-setup-title">
+          <h3 class="rh-setup__title" id="rh-setup-title">기기와 보관 상태를 골라 주세요</h3>
+          <div class="rh-opt">
+            <span class="rh-opt__label" id="rh-app-label">기기</span>
+            <div class="rh-chips" id="rh-appliances" role="group" aria-labelledby="rh-app-label"><!-- 기기 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="rh-opt">
+            <span class="rh-opt__label" id="rh-state-label">보관 상태</span>
+            <div class="rh-chips" id="rh-states" role="group" aria-labelledby="rh-state-label"><!-- 상태 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="rh-opt">
+            <span class="rh-opt__label" id="rh-tab-label">음식 갈래</span>
+            <div class="rh-chips" id="rh-tabs" role="group" aria-labelledby="rh-tab-label"><!-- 갈래 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="rh-hint" id="rh-hint"></p>
+        </section>
+
+        <section class="rh-result" aria-labelledby="rh-count">
+          <h3 class="rh-count" id="rh-count">전체 24종</h3>
+          <div class="rh-verdict-box" id="rh-verdict" role="status" aria-live="polite"><!-- 지금 고른 음식의 시간은 app.js가 그립니다 --></div>
+          <div class="rh-list" id="rh-list" role="group" aria-label="음식 목록"><!-- 음식 카드는 app.js가 그립니다 --></div>
+          <pre class="rh-preview" id="rh-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="rh-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="rh-copy" data-act="rh-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="rh-reset" data-act="rh-reset">↺ 기본값으로</button>
+          </div>
+          <ul class="rh-notes" id="rh-notes" aria-label="재가열 안전 수칙"><!-- 안전 수칙은 app.js가 그립니다 --></ul>
+        </section>
+        <div class="creco" id="creco-reheat" data-creco="reheat" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="rh-foot">시간은 일반 가정용 기기·1인분 기준 어림값이에요. 음식 양·초기 온도·기기 출력에 따라 달라지니 속까지 뜨거운지 꼭 확인하세요. 조리 타이머(라면·파스타·계란)와 달리 이미 익힌 음식을 데우는 용도예요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 남은 음식 재가열 시간, 이렇게 찾습니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">남은 음식 재가열 시간, 이렇게 찾습니다</h2>
+        <p>
+          맨 위에서 <strong>기기</strong>(전자레인지 700W·1000W, 에어프라이어, 팬·냄비)와 <strong>보관 상태</strong>(냉장·냉동·실온)를 고르고,
+          갈래 칩(전체·국·찌개·죽·찜·반찬·밥·면·전·만두·빵·간식·고기·튀김)으로 좁힌 뒤 음식 카드를 누르면 돼요.
+          기본값은 냉장 전·부침개 · 전자레인지 700W(40초)예요.
+        </p>
+        <p>
+          음식 카드마다 지금 고른 기기·상태 기준 시간이 바로 보이고, 고른 음식은 결과 카드에 <strong>시간·팁·다른 기기 참고 시간</strong>이 함께 나와요.
+          예를 들어 냉장 전·부침개 1인분은 전자레인지 700W 40초·1000W 30초, 에어프라이어 180℃ 4분, 팬 2분이에요.
+        </p>
+        <p>
+          떡국·김치찌개·흰밥처럼 에어프라이어에 맞지 않는 9종은 “다른 기기로” 안내하고, 도시락은 전자레인지만 추천해요.
+          시간은 일반 가정용 기기·1인분 기준 어림값이에요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 냉장·냉동·실온 — 상태별 시간 보정 ===================== -->
+    <section class="section" id="states" aria-labelledby="states-title">
+      <div class="card prose">
+        <h2 id="states-title">냉장·냉동·실온 — 상태별 시간 보정</h2>
+        <p>
+          전자레인지는 <strong>냉장 1배 · 냉동 1.5배 · 실온 0.7배</strong>로 계산해요.
+          예를 들어 전·부침개 1인분(700W)은 냉장 40초, 냉동 1분, 실온 30초예요.
+          에어프라이어는 냉동 +2분·실온 −1분, 팬·냄비는 냉동 +1분·실온 −1분(최소 1분)으로 보정해요.
+        </p>
+        <p>
+          냉동 음식은 겉만 뜨겁고 속이 찬 경우가 많아요. 전자레인지로 돌린 뒤 한 번 섞거나 뒤집고 30초 더 돌리세요.
+          전자레인지 해동은 겉이 익어 버릴 수 있어, 냉동 전·만두는 에어프라이어 180℃나 팬에 바로 데우는 편이 더 바삭해요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 기기 4종 — 무엇에 잘 맞나 ===================== -->
+    <section class="section" id="appliances" aria-labelledby="appliances-title">
+      <div class="card prose">
+        <h2 id="appliances-title">기기 4종 — 무엇에 잘 맞나</h2>
+        <p>
+          <strong>♨️ 전자레인지 700W</strong>는 24종 모두에 쓰지만 튀김·전은 눅눅해질 수 있어요. 국물은 끓어 넘치니 1분씩 끊어 데우고 금속·호일 용기는 넣지 마세요.
+          <strong>♨️ 전자레인지 1000W</strong>는 700W보다 약 1.4배 빨라요(전·부침개 30초, 떡국 2분 10초).
+        </p>
+        <p>
+          <strong>🍟 에어프라이어</strong>는 전·만두·치킨·튀김·빵·고기 등 15종에 잘 맞고 170~190℃로 바삭하게 데워요.
+          <strong>🍳 팬·냄비</strong>는 국물·찌개·볶음·고기 23종에 잘 맞고 약불로 저어 가며 데우면 맛이 살아나요. 도시락은 전자레인지만 편해요.
+        </p>
+        <p>
+          남은 명절 음식이라면 갈비찜은 냄비 5분·에어프라이어 160℃ 8분, 떡국은 냄비 3분, 전·부침개는 에어프라이어 180℃ 4분이 좋아요.
+          조리 시간을 새로 재는 <a href="timer.html">조리 타이머</a>와 달리 이 도구는 이미 익힌 음식을 데우는 용도예요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 복사·저장·쿠팡 추천 ===================== -->
+    <section class="section" id="save" aria-labelledby="save-title">
+      <div class="card prose">
+        <h2 id="save-title">복사·저장·쿠팡 추천</h2>
+        <p>
+          ‘📋 카톡·클립보드 복사’를 누르면 ‘♨️ 푸드픽 재가열 시간 — 🍳 전·부침개 · 냉장 · 전자레인지 700W’처럼 현재 기기·상태·음식으로 시작해
+          시간, 팁, 다른 기기 참고 시간, 한 번 데운 음식은 다시 데우지 말라는 안내를 담아요.
+          맨 끝에는 https://today-food-pick.github.io/reheat.html 주소가 들어가요.
+        </p>
+        <p>
+          기기·보관 상태·갈래·음식은 이 브라우저(localStorage, menuPicker.reheat.v1)에만 저장돼요. 서버로 보내지 않고 새로고침해도 그대로 남아요.
+          ‘↺ 기본값으로’를 누르면 냉장 전·부침개 · 전자레인지 700W로 돌아가요.
+        </p>
+        <p>
+          결과 아래 쿠팡 추천 상자는 갈래에 따라 국물 용기, 전자레인지 용기, 밥그릇, 에어프라이어 종이호일, 밀폐용기로 바뀌고
+          (<strong>subId=foodpick_reheat</strong> — 국·찌개·죽 _soup · 찜·반찬 _main · 밥·면 _rice · 전·만두 _jeon · 빵·간식 _snack · 고기·튀김 _fried),
+          아래 쿠팡 배너는 <strong>foodpick_reheat</strong>로 구분돼요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 남은 음식 24종 재가열 시간 표와 상태별 보정 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">남은 음식 24종 재가열 시간 표와 상태별 보정</h2>
+        <p>
+          화면의 <strong>REHEAT_DATA</strong> 24종을 냉장 기준·1인분으로 옮긴 표예요.
+          국·찌개·죽 4·찜·반찬 5·밥·면 5·전·만두 2·빵·간식 3·고기·튀김 5로, 에어프라이어가 맞는 15종·팬이 맞는 23종이에요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">남은 음식 24종의 1인분 냉장 기준 전자레인지 700W·1000W·에어프라이어·팬 재가열 시간</caption>
+            <thead>
+              <tr><th scope="col">갈래</th><th scope="col">음식</th><th scope="col">1인분</th><th scope="col">전자레인지 700W</th><th scope="col">1000W</th><th scope="col">에어프라이어</th><th scope="col">팬·냄비</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">국·찌개·죽</th><td>🍲 떡국</td><td>1그릇 500g</td><td>3분</td><td>2분 10초</td><td>—</td><td>3분</td></tr>
+              <tr><th scope="row">국·찌개·죽</th><td>🍲 김치찌개</td><td>1그릇 400g</td><td>2분 30초</td><td>1분 50초</td><td>—</td><td>3분</td></tr>
+              <tr><th scope="row">국·찌개·죽</th><td>🥚 계란찜</td><td>1그릇 200g</td><td>1분 30초</td><td>1분 5초</td><td>—</td><td>2분</td></tr>
+              <tr><th scope="row">국·찌개·죽</th><td>🥣 죽</td><td>1그릇 300g</td><td>1분 30초</td><td>1분 5초</td><td>—</td><td>2분</td></tr>
+              <tr><th scope="row">찜·반찬</th><td>🍖 갈비찜</td><td>1접시 250g</td><td>2분 30초</td><td>1분 50초</td><td>160℃ 8분</td><td>5분</td></tr>
+              <tr><th scope="row">찜·반찬</th><td>🍜 잡채</td><td>1접시 200g</td><td>1분 30초</td><td>1분 5초</td><td>160℃ 5분</td><td>3분</td></tr>
+              <tr><th scope="row">찜·반찬</th><td>🥬 나물</td><td>1접시 100g</td><td>40초</td><td>30초</td><td>—</td><td>2분</td></tr>
+              <tr><th scope="row">찜·반찬</th><td>🐟 생선구이</td><td>1인분 150g</td><td>1분</td><td>45초</td><td>180℃ 4분</td><td>3분</td></tr>
+              <tr><th scope="row">찜·반찬</th><td>🍗 닭가슴살</td><td>1인분 150g</td><td>1분</td><td>45초</td><td>180℃ 5분</td><td>3분</td></tr>
+              <tr><th scope="row">밥·면</th><td>🍚 흰밥</td><td>1공기 210g</td><td>1분 30초</td><td>1분</td><td>—</td><td>3분</td></tr>
+              <tr><th scope="row">밥·면</th><td>🍛 카레</td><td>1그릇 300g</td><td>2분</td><td>1분 30초</td><td>—</td><td>3분</td></tr>
+              <tr><th scope="row">밥·면</th><td>🍝 파스타</td><td>1접시 250g</td><td>1분 30초</td><td>1분 5초</td><td>—</td><td>3분</td></tr>
+              <tr><th scope="row">밥·면</th><td>🍚 볶음밥</td><td>1공기 250g</td><td>1분 30초</td><td>1분 5초</td><td>180℃ 4분</td><td>3분</td></tr>
+              <tr><th scope="row">밥·면</th><td>🍱 도시락</td><td>1개 300g</td><td>2분</td><td>1분 30초</td><td>—</td><td>—</td></tr>
+              <tr><th scope="row">전·만두</th><td>🍳 전·부침개</td><td>1인분(전 3~4조각)</td><td>40초</td><td>30초</td><td>180℃ 4분</td><td>2분</td></tr>
+              <tr><th scope="row">전·만두</th><td>🥟 만두</td><td>1인분 5개</td><td>1분</td><td>45초</td><td>180℃ 5분</td><td>4분</td></tr>
+              <tr><th scope="row">빵·간식</th><td>🍡 떡</td><td>2~3개 100g</td><td>20초</td><td>15초</td><td>180℃ 2분</td><td>2분</td></tr>
+              <tr><th scope="row">빵·간식</th><td>🐟 붕어빵</td><td>2개 100g</td><td>40초</td><td>30초</td><td>180℃ 3분</td><td>2분</td></tr>
+              <tr><th scope="row">빵·간식</th><td>🍞 식빵</td><td>2장 100g</td><td>20초</td><td>15초</td><td>180℃ 2분</td><td>2분</td></tr>
+              <tr><th scope="row">고기·튀김</th><td>🍗 치킨</td><td>1~2조각 200g</td><td>1분 30초</td><td>1분</td><td>180℃ 6분</td><td>4분</td></tr>
+              <tr><th scope="row">고기·튀김</th><td>🍕 피자</td><td>2조각 200g</td><td>1분</td><td>45초</td><td>180℃ 4분</td><td>3분</td></tr>
+              <tr><th scope="row">고기·튀김</th><td>🍟 감자튀김</td><td>1인분 150g</td><td>50초</td><td>40초</td><td>190℃ 4분</td><td>3분</td></tr>
+              <tr><th scope="row">고기·튀김</th><td>🍔 햄버거</td><td>1개 200g</td><td>50초</td><td>35초</td><td>170℃ 3분</td><td>3분</td></tr>
+              <tr><th scope="row">고기·튀김</th><td>🌭 소시지</td><td>2개 100g</td><td>30초</td><td>20초</td><td>180℃ 3분</td><td>4분</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">보관 상태(냉장·냉동·실온)별 시간 보정과 전·부침개 기준 시간</caption>
+            <thead>
+              <tr><th scope="col">상태</th><th scope="col">전자레인지 배수</th><th scope="col">전·부침개 700W</th><th scope="col">1000W</th><th scope="col">에어프라이어 180℃</th><th scope="col">팬·냄비</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">냉장</th><td>×1</td><td>40초</td><td>30초</td><td>4분</td><td>2분</td></tr>
+              <tr><th scope="row">냉동</th><td>×1.5</td><td>1분</td><td>45초</td><td>6분</td><td>3분</td></tr>
+              <tr><th scope="row">실온</th><td>×0.7</td><td>30초</td><td>20초</td><td>3분</td><td>1분</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          냉동이면 전자레인지 1.5배·에어프라이어 +2분·팬 +1분, 실온이면 0.7배·−1분으로 보정해요(최소 1분).
+          냉동 떡국은 700W 4분 30초, 냉동 치킨은 에어프라이어 180℃ 8분이에요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">기기 4종이 잘 맞는 음식·주의점·대표 예시</caption>
+            <thead>
+              <tr><th scope="col">기기</th><th scope="col">잘 맞는 음식</th><th scope="col">주의점</th><th scope="col">예시</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">♨️ 전자레인지 700W</th><td>24종 전체 (국물·밥·반찬)</td><td>국물은 1분씩 끊어 데우기 · 금속·호일 금지</td><td>전·부침개 40초 · 떡국 3분</td></tr>
+              <tr><th scope="row">♨️ 전자레인지 1000W</th><td>24종 전체 · 700W보다 약 1.4배 빠름</td><td>700W 기준 시간보다 짧게 · 양이 많으면 30초씩 추가</td><td>전·부침개 30초 · 떡국 2분 10초</td></tr>
+              <tr><th scope="row">🍟 에어프라이어</th><td>15종 (전·만두·치킨·튀김·빵·고기)</td><td>국물·밥 9종은 맞지 않아요 · 170~190℃</td><td>전·부침개 180℃ 4분 · 치킨 180℃ 6분</td></tr>
+              <tr><th scope="row">🍳 팬·냄비</th><td>23종 (국물·찌개·볶음·고기)</td><td>도시락 1종은 전자레인지만 · 약불로</td><td>전·부침개 2분 · 떡국 3분</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          에어프라이어가 맞지 않는 9종(떡국·김치찌개·계란찜·죽·나물·흰밥·카레·파스타·도시락)은 다른 기기를 안내하고,
+          도시락은 전자레인지만 추천해요. 시간은 일반 가정용 기기·1인분 기준 어림값이에요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>전자레인지 700W와 1000W는 시간이 어떻게 다른가요?</summary>
+          <p class="faq-a">700W는 용량이 작은 집, 1000W는 일반 가정용 기준으로 1000W가 약 1.4배 빠릅니다. 예를 들어 냉장 전·부침개 1인분은 700W 40초·1000W 30초, 떡국 1그릇은 700W 3분·1000W 2분 10초, 치킨 1~2조각은 700W 1분 30초·1000W 1분이에요. 실제 출력은 기기마다 다르니 30초씩 끊어 보고 속까지 뜨거운지 확인하세요.</p>
+        </details>
+        <details>
+          <summary>냉동·실온 음식은 시간이 얼마나 달라지나요?</summary>
+          <p class="faq-a">전자레인지는 냉장 1배·냉동 1.5배·실온 0.7배로 계산해요. 예를 들어 전·부침개 1인분(700W)은 냉장 40초, 냉동 1분, 실온 30초예요. 에어프라이어는 냉동 +2분·실온 −1분, 팬·냄비는 냉동 +1분·실온 −1분이에요(최소 1분). 냉동 음식은 겉만 뜨겁고 속이 찬 경우가 많으니 한 번 섞거나 뒤집어 주세요.</p>
+        </details>
+        <details>
+          <summary>에어프라이어에 맞지 않는 음식은 무엇인가요?</summary>
+          <p class="faq-a">국물·밥 종류 9종(떡국·김치찌개·계란찜·죽·나물·흰밥·카레·파스타·도시락)은 에어프라이어 대신 전자레인지나 팬·냄비를 안내해요. 화면의 24종 중 에어프라이어가 맞는 음식은 전·부침개, 만두, 치킨, 피자, 감자튀김, 햄버거, 소시지, 갈비찜, 잡채, 생선구이, 닭가슴살, 볶음밥, 떡, 붕어빵, 식빵 15종이에요. 도시락은 전자레인지만 추천해요.</p>
+        </details>
+        <details>
+          <summary>남은 명절 음식은 어떻게 데워야 맛있나요?</summary>
+          <p class="faq-a">전·부침개는 에어프라이어 180℃ 4분이나 팬 2분이 바삭해요. 전자레인지라면 30초씩 끊어 데우세요. 떡국·국물은 냄비에 데우면 떡이 불지 않고 더 맛있어요. 갈비찜은 냄비 5분이나 에어프라이어 160℃ 8분, 치킨은 에어프라이어 180℃ 6분이 좋아요. 전자레인지는 편하지만 튀김·전은 눅눅해질 수 있어요.</p>
+        </details>
+        <details>
+          <summary>복사하면 어떤 문구가 나오고 선택은 저장되나요?</summary>
+          <p class="faq-a">‘📋 카톡·클립보드 복사’ 문구는 ‘♨️ 푸드픽 재가열 시간 — 🍳 전·부침개 · 냉장 · 전자레인지 700W’처럼 현재 기기·상태·음식으로 시작해 시간, 팁, 다른 기기 참고 시간, 한 번 데운 음식은 다시 데우지 말라는 안내를 담습니다. 맨 끝에는 https://today-food-pick.github.io/reheat.html 주소가 들어갑니다. 기기·보관 상태·갈래·음식은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.reheat.v1)에만 저장됩니다.</p>
+        </details>
+        <details>
+          <summary>시간은 얼마나 정확한가요? 안전하게 데우려면?</summary>
+          <p class="faq-a">시간은 일반 가정용 기기(700W·1000W 전자레인지, 180~190℃ 에어프라이어, 중불 팬)와 1인분(전 3~4조각, 떡국 500g, 밥 210g 등) 기준 어림값입니다. 기기 출력·음식 양·초기 온도에 따라 달라지니 표시된 시간을 기준으로 30초~1분 단위로 확인하며 늘려 가세요. 속까지 뜨거운지 확인하고, 한 번 데운 음식은 다시 데우지 말고 그날 바로 드세요. 국물은 끓어 넘칠 수 있어 넓은 용기에 담아 1분씩 끊어 데우고, 금속·알루미늄 호일·금박 인쇄 용기는 전자레인지에 넣지 마세요.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 42가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="holiday-kcal.html">설 명절 음식 칼로리·나트륨·운동 환산기</a></h3>
+          <p>떡국·소갈비찜·전·잡채·한과까지 설 명절 음식 28종을 1인분씩 담으면 총 칼로리·나트륨·당류와 이만큼 태우는 운동 시간을 계산합니다.</p>
+          <p class="pick__menu">음식 28종 · 한 끼 1,785kcal · 나트륨 206%</p>
+        </article>
+        <article class="pick">
+          <h3><a href="seollal.html">설 명절 상차림 장보기·예산 계산기</a></h3>
+          <p>인원과 차릴 음식(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·식혜)을 고르면 재료 필요량과 판·봉지 단위 구매 수량, 예상 예산·장보기 목록·남은 음식 활용 팁을 계산합니다.</p>
+          <p class="pick__menu">기본 6명 196,900원 · 장보기 14품목</p>
+        </article>
+        <article class="pick">
+          <h3><a href="timer.html">라면·파스타·계란 조리 타이머</a></h3>
+          <p>라면 5종·파스타 면 굵기 4종·계란 5종 프리셋에 익힘 정도와 가스·인덕션 열원을 반영해 조리 시간과 완성 예상 시간을 알려 주고 알림음으로 끝나는 순간을 알려 줍니다.</p>
+          <p class="pick__menu">프리셋 14종 · 익힘 3단계 · 가스·인덕션</p>
+        </article>
+        <article class="pick">
+          <h3><a href="foodguide.html">재료 대체·보관·손질 사전</a></h3>
+          <p>없는 재료 35종의 대체 비율과 채소·과일·고기·생선·유제품·곡물 38종의 냉장·냉동·실온 보관법을 검색합니다.</p>
+          <p class="pick__menu">대체재 35종 · 보관·손질 38종 · 인기 검색어 8</p>
+        </article>
+        <article class="pick">
+          <h3><a href="leftover.html">냉장고 파먹기 — 남은 재료 레시피</a></h3>
+          <p>냉장고 재료 27종을 체크하면 71가지 레시피를 매칭률 순으로 보여 주고, 부족한 재료와 3줄 조리법을 알려 줍니다.</p>
+          <p class="pick__menu">재료 27종 · 레시피 71종 · 8~25분</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 42가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 42가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_reheat&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="unitconv.html">요리 계량 단위 변환기</a>
+      <a href="timer.html">라면·파스타·계란 타이머</a>
+      <a href="seollal.html">설 명절 상차림 장보기</a>
+      <a href="meatcut.html">고기·회 부위별 가이드</a>
+      <a href="waste.html">음식물·배달 분리배출 가이드</a>
+      <a href="protein.html">단백질 1g당 가성비</a>
+      <a href="holiday-kcal.html">설 명절 음식 칼로리</a>
+      <a href="reheat.html">남은 음식 재가열 시간</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__sites">
+      같이 쓰는 계산기:
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">머니랩</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">에어픽</a> (공항 운항·여행 경비 도구 52종)</span>
+    </p>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=24" defer></script>
+<script src="assets/reheat-data.js?v=1" defer></script>
+<script src="assets/data-manifest.js?v=9" defer></script>
+<script src="assets/picker-core.js?v=51" defer></script>
+<script src="assets/app.js?v=60" defer></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

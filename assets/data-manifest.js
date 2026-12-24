@@ -40,9 +40,11 @@ window.FOODPICK_DATA_MANIFEST = {
     "foodguide-data.js": 2,
     "waste-data.js": 1,
     "protein-data.js": 1,
-    "picker-core.js": 50,
-    "app.js": 59,
-    "data-manifest.js": 8
+    "holidaykcal-data.js": 1,
+    "reheat-data.js": 1,
+    "picker-core.js": 51,
+    "app.js": 60,
+    "data-manifest.js": 9
   },
   "globals": {
     "menu-data.js": "MENU_DATA",
@@ -71,7 +73,9 @@ window.FOODPICK_DATA_MANIFEST = {
     "split-data.js": "SPLIT_DATA",
     "foodguide-data.js": "FOODGUIDE_DATA",
     "waste-data.js": "WASTE_DATA",
-    "protein-data.js": "PROTEIN_DATA"
+    "protein-data.js": "PROTEIN_DATA",
+    "holidaykcal-data.js": "HOLIDAYKCAL_DATA",
+    "reheat-data.js": "REHEAT_DATA"
   },
   "modes": {
     "menu": ["nutrition-data.js", "shopping-data.js", "course-data.js"],
@@ -113,6 +117,8 @@ window.FOODPICK_DATA_MANIFEST = {
     "seollal": [],
     "meatcut": [],
     "waste": ["waste-data.js"],
-    "protein": ["protein-data.js"]
+    "protein": ["protein-data.js"],
+    "holidaykcal": ["holidaykcal-data.js"],
+    "reheat": ["reheat-data.js"]
   }
 };

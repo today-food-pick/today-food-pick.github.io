@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=60">
+<link rel="stylesheet" href="assets/style.css?v=61">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -609,6 +609,22 @@
             "@type": "Answer",
             "text": "‘단백질 가성비’ 탭에서 체중(20~200kg)과 목표(건강 유지 1.2g·운동·근성장 1.6g·감량·고강도 2.0g/kg)를 고르면 하루 목표 단백질을 계산하고, 식품 갈래(전체 / 육류·달걀 / 두부·콩·견과 / 유제품 / 수산·통조림 / 간편·보충제)별로 30종을 단백질 1g당 가격이 싼 순으로 보여 줘요. 65kg·건강 유지면 하루 목표 78g이고, 대두(마른 콩)가 단백질 1g당 27.2원으로 가성비 1위예요. 식품마다 1,000원당 단백질 g, 하루 목표를 이 음식만으로 채울 때 필요한 양과 비용도 계산해요. 가격은 2026년 12월 국내 마트·온라인몰 대략값, 단백질·칼로리는 식품 성분표 평균값이라 브랜드·중량·조리법에 따라 달라져요. 입력값은 이 브라우저(localStorage)에 저장돼요."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "설 명절 음식 칼로리·나트륨과 운동 환산은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘명절 음식 칼로리’ 탭에서 체중(30~200kg)을 넣고 음식 카드의 +로 설 명절 음식 28종을 1인분씩 담으면 총 칼로리·나트륨·당류와 하루 기준 대비 비율을 계산해요. 예를 들어 떡국·소갈비찜·동태전·잡채·시금치나물·배추김치를 1인분씩 담은 ‘명절 한 끼 예시’는 1,785kcal·나트륨 4,116mg(하루 2,000mg의 206%)이에요. 하루 기준은 칼로리 2,000kcal(1일 영양성분 기준치)·나트륨 2,000mg(WHO·식약처)·당류 50g(WHO)이고, 운동 시간은 kcal = MET × 3.5 × 체중(kg) / 200 × 분 공식을 거꾸로 풀어 빠르게 걷기·조깅·자전거·줄넘기·계단 오르기·수영별로 보여 줘요. 65kg 기준으로 이 한 끼를 빠르게 걷기로 태우려면 약 6시간 5분이에요. 수치는 식약처 식품영양성분 DB와 ‘명절·제사음식 영양성분 자료집’을 참고한 1인분 기준 어림값이라 조리법·양념 양에 따라 달라지고, 담은 음식과 체중은 이 브라우저(localStorage)에 저장돼요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "남은 명절 음식은 전자레인지·에어프라이어로 얼마나 데우나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘재가열 시간’ 탭에서 기기(전자레인지 700W·1000W, 에어프라이어, 팬·냄비)와 보관 상태(냉장·냉동·실온)를 고르고 전·부침개·갈비찜·떡국·만두·치킨 등 24종 중 음식을 누르면 데우는 시간을 알려 줘요. 예를 들어 냉장 전·부침개 1인분은 전자레인지 700W로 40초, 에어프라이어 180℃로 4분, 팬으로 2분이에요. 냉동은 전자레인지 1.5배·에어프라이어 2분 추가, 실온은 줄여서 계산하고, 국물·밥 종류는 에어프라이어 대신 전자레인지·냄비를 안내해요. 시간은 1인분 기준 어림값이니 양·기기에 맞춰 조절하고, 한 번 데운 음식은 다시 데우지 말고 그날 바로 드세요. 국물은 끓어 넘칠 수 있어 1분씩 끊어 데우고 금속·호일 용기는 전자레인지에 넣지 마세요. 고른 값은 이 브라우저에 저장돼요."
+          }
         }
       ]
     }
@@ -730,6 +746,8 @@
           <button type="button" class="quick-chip" id="quick-meatcut" data-act="quick-mode" data-app="meatcut" aria-pressed="false">고기·회 가이드</button>
           <button type="button" class="quick-chip" id="quick-waste" data-act="quick-mode" data-app="waste" aria-pressed="false">분리배출 가이드</button>
           <button type="button" class="quick-chip" id="quick-protein" data-act="quick-mode" data-app="protein" aria-pressed="false">단백질 가성비</button>
+          <button type="button" class="quick-chip" id="quick-holidaykcal" data-act="quick-mode" data-app="holidaykcal" aria-pressed="false">명절 음식 칼로리</button>
+          <button type="button" class="quick-chip" id="quick-reheat" data-act="quick-mode" data-app="reheat" aria-pressed="false">재가열 시간</button>
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
@@ -760,6 +778,8 @@
           <a class="season-hub__item" href="splitbill.html">술자리 정산</a>
           <a class="season-hub__item" href="alcohol.html">술 깨는 시간</a>
           <a class="season-hub__item" href="seollal.html">설 상차림</a>
+          <a class="season-hub__item" href="holiday-kcal.html">명절 음식 칼로리</a>
+          <a class="season-hub__item" href="reheat.html">재가열 시간</a>
           <a class="season-hub__item" href="seasonal.html">제철 식재료</a>
           <a class="season-hub__item" href="unitconv.html">계량 변환</a>
           <a class="season-hub__item" href="timer.html">조리 타이머</a>
@@ -940,9 +960,13 @@
                   aria-selected="false" data-act="app-mode" data-app="waste">분리배출 가이드</button>
           <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-protein" role="tab"
                   aria-selected="false" data-act="app-mode" data-app="protein">단백질 가성비</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-holidaykcal" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="holidaykcal">명절 음식 칼로리</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-reheat" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="reheat">재가열 시간</button>
         </div>
         <button type="button" class="app-switch-more" id="app-switch-more" data-act="app-more" aria-expanded="false" aria-controls="app-switch">
-          <span id="app-switch-more-label">전체 모드 40개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
+          <span id="app-switch-more-label">전체 모드 42개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
         </button>
         <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
       </div>
@@ -2844,6 +2868,85 @@
         <div class="creco" id="creco-protein" data-creco="protein" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="pt-foot">가격은 2026년 12월 국내 마트·온라인몰 대략값이고, 단백질·칼로리는 식품 성분표 평균값을 참고한 어림값(생·조리 전 100g 기준)이에요. 브랜드·중량·조리법에 따라 달라지니 실제 제품 표시를 확인하세요. 입력값은 이 브라우저에 저장됩니다.</p>
       </div>
+
+      <!-- 설 명절 음식 칼로리·나트륨·운동 환산기 (마흔한 번째 모드) -->
+      <div class="holidaykcal-pane" id="holidaykcal-pane" hidden>
+        <p class="brand-pane__lead">설 명절 음식 <strong>28종</strong>을 1인분씩 담으면 <strong>총 칼로리·나트륨·당류</strong>와 이만큼 태우는 <strong>운동 시간</strong>을 계산해요.</p>
+
+        <section class="hk-setup" aria-labelledby="hk-setup-title">
+          <h3 class="hk-setup__title" id="hk-setup-title">체중과 빠른 예시를 골라 주세요</h3>
+          <div class="hk-weight">
+            <span class="hk-weight__label">체중</span>
+            <div class="hk-weight__ctrl" role="group" aria-label="체중 바꾸기">
+              <button type="button" class="hk-step" id="hk-weight-minus" data-act="hk-weight-minus" aria-label="1kg 빼기">−</button>
+              <input class="hk-weight-input" id="hk-weight" type="number" inputmode="numeric" min="30" max="200" step="1" value="65" data-act="hk-weight" aria-label="체중(kg)" enterkeyhint="done">
+              <span class="hk-weight-unit">kg</span>
+              <button type="button" class="hk-step" id="hk-weight-plus" data-act="hk-weight-plus" aria-label="1kg 더하기">+</button>
+            </div>
+            <span class="hk-weight__note" id="hk-weight-note"></span>
+          </div>
+          <div class="hk-opt">
+            <span class="hk-opt__label" id="hk-preset-label">빠른 예시</span>
+            <div class="hk-chips" id="hk-presets" role="group" aria-labelledby="hk-preset-label"><!-- 예시 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="hk-hint" id="hk-hint"></p>
+        </section>
+
+        <section class="hk-result" aria-labelledby="hk-count">
+          <h3 class="hk-count" id="hk-count">전체 28종 · 1인분씩 담아 계산</h3>
+          <div class="hk-summary" id="hk-summary" role="status" aria-live="polite"><!-- 합계는 app.js가 그립니다 --></div>
+          <div class="hk-exercise" id="hk-exercise"><!-- 운동 환산은 app.js가 그립니다 --></div>
+          <div class="hk-picked" id="hk-picked" aria-label="담은 음식"><!-- 담은 음식 칩은 app.js가 그립니다 --></div>
+          <div class="hk-opt">
+            <span class="hk-opt__label" id="hk-tab-label">음식 갈래</span>
+            <div class="hk-chips" id="hk-tabs" role="group" aria-labelledby="hk-tab-label"><!-- 갈래 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="hk-list" id="hk-list"><!-- 음식 카드는 app.js가 그립니다 --></div>
+          <pre class="hk-preview" id="hk-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="hk-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="hk-copy" data-act="hk-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="hk-reset" data-act="hk-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-holidaykcal" data-creco="holidaykcal" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="hk-foot">칼로리·나트륨·당류는 식약처 식품영양성분 DB와 ‘명절·제사음식 영양성분 자료집’을 참고한 1인분 기준 어림값이에요. 조리법·양념 양에 따라 달라지니 참고용으로 봐 주세요. 하루 기준은 칼로리 2,000kcal·나트륨 2,000mg(WHO·식약처)·당류 50g(WHO)이에요. 운동 시간은 MET 공식으로 계산했어요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+
+      <!-- 전자레인지·에어프라이어 재가열 시간 계산기 (마흔두 번째 모드) -->
+      <div class="reheat-pane" id="reheat-pane" hidden>
+        <p class="brand-pane__lead">남은 명절 음식·익힌 음식 <strong>24종</strong>을 전자레인지·에어프라이어·팬으로 데우는 <strong>시간</strong>을 알려 드려요.</p>
+
+        <section class="rh-setup" aria-labelledby="rh-setup-title">
+          <h3 class="rh-setup__title" id="rh-setup-title">기기와 보관 상태를 골라 주세요</h3>
+          <div class="rh-opt">
+            <span class="rh-opt__label" id="rh-app-label">기기</span>
+            <div class="rh-chips" id="rh-appliances" role="group" aria-labelledby="rh-app-label"><!-- 기기 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="rh-opt">
+            <span class="rh-opt__label" id="rh-state-label">보관 상태</span>
+            <div class="rh-chips" id="rh-states" role="group" aria-labelledby="rh-state-label"><!-- 상태 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="rh-opt">
+            <span class="rh-opt__label" id="rh-tab-label">음식 갈래</span>
+            <div class="rh-chips" id="rh-tabs" role="group" aria-labelledby="rh-tab-label"><!-- 갈래 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="rh-hint" id="rh-hint"></p>
+        </section>
+
+        <section class="rh-result" aria-labelledby="rh-count">
+          <h3 class="rh-count" id="rh-count">전체 24종</h3>
+          <div class="rh-verdict-box" id="rh-verdict" role="status" aria-live="polite"><!-- 지금 고른 음식의 시간은 app.js가 그립니다 --></div>
+          <div class="rh-list" id="rh-list" role="group" aria-label="음식 목록"><!-- 음식 카드는 app.js가 그립니다 --></div>
+          <pre class="rh-preview" id="rh-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="rh-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="rh-copy" data-act="rh-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="rh-reset" data-act="rh-reset">↺ 기본값으로</button>
+          </div>
+          <ul class="rh-notes" id="rh-notes" aria-label="재가열 안전 수칙"><!-- 안전 수칙은 app.js가 그립니다 --></ul>
+        </section>
+        <div class="creco" id="creco-reheat" data-creco="reheat" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="rh-foot">시간은 일반 가정용 기기·1인분 기준 어림값이에요. 음식 양·초기 온도·기기 출력에 따라 달라지니 속까지 뜨거운지 꼭 확인하세요. 조리 타이머(라면·파스타·계란)와 달리 이미 익힌 음식을 데우는 용도예요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
     </section>
 
     <!-- ===================== 사용법 ===================== -->
@@ -3286,6 +3389,16 @@
           <p>고단백 식품 30종의 단백질 1g당 가격을 싼 순으로 비교하고 체중·목표로 하루 목표 단백질과 채울 때의 양·비용을 계산합니다.</p>
           <p class="pick__menu">식품 30종 · 1위 대두 27.2원/g · 65kg 78g</p>
         </article>
+        <article class="pick">
+          <h3><a href="holiday-kcal.html">설 명절 음식 칼로리·나트륨·운동 환산기</a></h3>
+          <p>떡국·소갈비찜·전·잡채·한과까지 설 명절 음식 28종을 1인분씩 담으면 총 칼로리·나트륨·당류와 이만큼 태우는 운동 시간을 계산합니다.</p>
+          <p class="pick__menu">음식 28종 · 한 끼 1,785kcal · 나트륨 206%</p>
+        </article>
+        <article class="pick">
+          <h3><a href="reheat.html">전자레인지·에어프라이어 재가열 시간 계산기</a></h3>
+          <p>남은 전·갈비찜·떡국·만두·치킨 등 24종을 전자레인지 700W·1000W, 에어프라이어, 팬으로 데우는 시간을 냉장·냉동·실온에 맞춰 알려 줍니다.</p>
+          <p class="pick__menu">음식 24종 · 기기 4종 · 냉장·냉동·실온</p>
+        </article>
       </div>
     </section>
 
@@ -3544,6 +3657,14 @@
           <summary>단백질 1g당 가성비는 어떻게 계산하나요?</summary>
           <p class="faq-a">‘단백질 가성비’ 탭에서 체중(20~200kg)과 목표(건강 유지 1.2g·운동·근성장 1.6g·감량·고강도 2.0g/kg)를 고르면 하루 목표 단백질을 계산하고, 식품 갈래(전체 / 육류·달걀 / 두부·콩·견과 / 유제품 / 수산·통조림 / 간편·보충제)별로 30종을 단백질 1g당 가격이 싼 순으로 보여 줘요. 65kg·건강 유지면 하루 목표 78g이고, 대두(마른 콩)가 단백질 1g당 27.2원으로 가성비 1위예요. 식품마다 1,000원당 단백질 g, 하루 목표를 이 음식만으로 채울 때 필요한 양과 비용도 계산해요. 가격은 2026년 12월 국내 마트·온라인몰 대략값, 단백질·칼로리는 식품 성분표 평균값이라 브랜드·중량·조리법에 따라 달라져요. 입력값은 이 브라우저(localStorage)에 저장돼요.</p>
         </details>
+        <details>
+          <summary>설 명절 음식 칼로리·나트륨과 운동 환산은 어떻게 계산하나요?</summary>
+          <p class="faq-a">‘명절 음식 칼로리’ 탭에서 체중(30~200kg)을 넣고 음식 카드의 +로 설 명절 음식 28종을 1인분씩 담으면 총 칼로리·나트륨·당류와 하루 기준 대비 비율을 계산해요. 예를 들어 떡국·소갈비찜·동태전·잡채·시금치나물·배추김치를 1인분씩 담은 ‘명절 한 끼 예시’는 1,785kcal·나트륨 4,116mg(하루 2,000mg의 206%)이에요. 하루 기준은 칼로리 2,000kcal(1일 영양성분 기준치)·나트륨 2,000mg(WHO·식약처)·당류 50g(WHO)이고, 운동 시간은 kcal = MET × 3.5 × 체중(kg) / 200 × 분 공식을 거꾸로 풀어 빠르게 걷기·조깅·자전거·줄넘기·계단 오르기·수영별로 보여 줘요. 65kg 기준으로 이 한 끼를 빠르게 걷기로 태우려면 약 6시간 5분이에요. 수치는 식약처 식품영양성분 DB와 ‘명절·제사음식 영양성분 자료집’을 참고한 1인분 기준 어림값이라 조리법·양념 양에 따라 달라지고, 담은 음식과 체중은 이 브라우저(localStorage)에 저장돼요.</p>
+        </details>
+        <details>
+          <summary>남은 명절 음식은 전자레인지·에어프라이어로 얼마나 데우나요?</summary>
+          <p class="faq-a">‘재가열 시간’ 탭에서 기기(전자레인지 700W·1000W, 에어프라이어, 팬·냄비)와 보관 상태(냉장·냉동·실온)를 고르고 전·부침개·갈비찜·떡국·만두·치킨 등 24종 중 음식을 누르면 데우는 시간을 알려 줘요. 예를 들어 냉장 전·부침개 1인분은 전자레인지 700W로 40초, 에어프라이어 180℃로 4분, 팬으로 2분이에요. 냉동은 전자레인지 1.5배·에어프라이어 2분 추가, 실온은 줄여서 계산하고, 국물·밥 종류는 에어프라이어 대신 전자레인지·냄비를 안내해요. 시간은 1인분 기준 어림값이니 양·기기에 맞춰 조절하고, 한 번 데운 음식은 다시 데우지 말고 그날 바로 드세요. 국물은 끓어 넘칠 수 있어 1분씩 끊어 데우고 금속·호일 용기는 전자레인지에 넣지 마세요. 고른 값은 이 브라우저에 저장돼요.</p>
+        </details>
       </div>
     </section>
 
@@ -3607,6 +3728,8 @@
       <a href="meatcut.html">고기·회 부위별 가이드</a>
       <a href="waste.html">음식물·배달 분리배출 가이드</a>
       <a href="protein.html">단백질 1g당 가성비</a>
+      <a href="holiday-kcal.html">설 명절 음식 칼로리</a>
+      <a href="reheat.html">재가열 시간 계산</a>
     </nav>
     <p class="footer__sites">
       같이 쓰는 계산기:
@@ -3628,9 +3751,9 @@
 <script src="assets/nutrition-data.js?v=3" defer></script>
 <script src="assets/shopping-data.js?v=2" defer></script>
 <script src="assets/course-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=8" defer></script>
-<script src="assets/picker-core.js?v=50" defer></script>
-<script src="assets/app.js?v=59" defer></script>
+<script src="assets/data-manifest.js?v=9" defer></script>
+<script src="assets/picker-core.js?v=51" defer></script>
+<script src="assets/app.js?v=60" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

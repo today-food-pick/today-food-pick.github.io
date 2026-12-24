@@ -78,13 +78,15 @@ menu-picker-site/
 ├── meatcut.html               # 검색용 전용(8차): 고기·회 부위별 구이·손질 가이드(meatcut 모드)
 ├── waste.html                 # 검색용 전용(9차): 음식물·배달 용기 분리배출 가이드 62종(waste 모드)
 ├── protein.html               # 검색용 전용(9차): 단백질 1g당 가성비 계산기 30종(protein 모드)
+├── holiday-kcal.html          # 검색용 전용(17차): 설 명절 음식 칼로리·나트륨·운동 환산기 28종(holidaykcal 모드)
+├── reheat.html                # 검색용 전용(17차): 전자레인지·에어프라이어 재가열 시간 계산기 24종(reheat 모드)
 ├── guide.html                 # 오늘 뭐 먹지? 상황·예산별 메뉴 선택 가이드(결정 기준·상황별 추천·카페 페어링·5일 순환표·냉장고 재료·모임 회식 2차·3차 풀코스·정산·투표 링크)
 ├── about.html                 # 사이트 소개·푸드픽 운영·수익 구조·데이터 기준·운영자
 ├── privacy.html               # 개인정보처리방침(localStorage·AdSense 맞춤형 광고·쿠팡 파트너스)
 ├── 404.html                   # 오류 페이지(noindex)
 ├── ads.txt                    # Google AdSense 게시자 확인 파일(pub-2802554156227715)
 ├── robots.txt                 # 사이트맵 안내
-├── sitemap.xml                # 배포 URL 기준 30개 페이지(홈·전용 26종·가이드·소개·방침)
+├── sitemap.xml                # 배포 URL 기준 32개 페이지(홈·전용 28종·가이드·소개·방침)
 ├── site.webmanifest           # 홈 화면 추가용 매니페스트
 ├── assets/
 │   ├── style.css              # 전체 스타일(파스텔 테마 고정, 다크 모드 미지원, 모바일 우선)
@@ -117,21 +119,23 @@ menu-picker-site/
 │   ├── foodguide-data.js      # 재료 대체·보관 사전 데이터(대체재 35종: 조미료·소스 16·유제품·달걀·두부 9·가루·빵 5·채소·향신료 5, 보관·손질 38종: 채소 16·과일 6·고기·생선 5·두부·달걀·유제품 6·곡물·빵 3·김치·조리 2, 인기 검색어 8개) — 사진 없음
 │   ├── waste-data.js          # 분리배출 가이드 데이터(음식물·배달·재활용 62종: 음식물 OK 16·NO 17·배달 용기 13·재활용 13·기름 3, 목적지 5갈래·갈래 6개·인기 검색어 8개) — 사진 없음
 │   ├── protein-data.js        # 단백질 가성비 데이터(고단백 식품 30종: 육류·달걀 9·두부·콩·견과 9·유제품 4·수산·통조림 5·간편·보충제 3, 판매 단위 가격·단백질g·kcal, 목표 3종 1.2/1.6/2.0g/kg) — 사진 없음
+│   ├── holidaykcal-data.js    # 설 명절 음식 칼로리 데이터(28종: 국·탕 2·주찬 5·전·부침 6·나물·무침 4·김치 3·후식·한과 8 — 1인분 kcal·나트륨mg·당류g, 하루 기준 kcal 2,000·나트륨 2,000mg·당류 50g, 운동 6종 MET, 예시 3종) — 사진 없음
+│   ├── reheat-data.js         # 재가열 시간 데이터(24종: 국·찌개·죽 4·찜·반찬 5·밥·면 5·전·만두 2·빵·간식 3·고기·튀김 5 — 700W·1000W 초, 에어프라이어 온도·분, 팬 분, 상태 보정·안전 수칙 5) — 사진 없음
 │   ├── picker-core.js         # 필터(포함·제외·식단/알레르기)·랜덤·토너먼트·기록·최근 3일/7일/5회 제외·찜·페어링·투표 문구·5일 식단·주간 식단·사다리·룰렛·브랜드·냉장고 재료·코스 뽑기·정산 도우미·투표 링크(?vote=)·다이어트 칼로리 계산·칼로리 사전 검색·당류/카페인/나트륨 뱃지·상황별 추천·1인분 가성비 계산·장보기 재료 합산·식비 절약 시뮬레이터·식사 달력/통계·안주 궁합·카페 간식 궁합 뽑기·배달 vs 포장 실결제 비교·편의점 꿀조합 뽑기·모임 주문량 계산·집밥 vs 외식 손익 계산·안심 외식 추천·밀프렙 3·5일 단가 계산·카페인·당류 권장량 계산·운동 환산(MET) 계산·혼밥 추천 뽑기·냉장고 파먹기 재료 조합 매칭·야식·해장 추천·7일 식단 플래너(주간 예산·스타일·점심+저녁)·배달 쿠폰 실결제 역산기(정액/정률·최대 한도·최소주문 채우기·포장 비교)·소비기한 D-day·장보기 주기·바로 되는 레시피 추천·월 식비 페이스/예산 소진율·하루 한도 메뉴 추천·제철 식재료·술 깨는 시간(Widmark)·회식·술자리 차등 정산(차수별 음식·술 나누기·1원 배분)·재료 대체·보관 사전 검색·요리 계량 단위 변환(재료 14종 밀도·인분 배수)·라면·파스타·계란 조리 타이머(프리셋·익힘·열원)·기록 백업/공유 링크(meals·shopping) 순수 로직
 │   ├── app.js                 # (경량화 산출물) 화면 렌더링·이벤트·localStorage·기록 백업/공유 링크 연결 + 모드 데이터 지연 로더
 │   ├── og.png                 # 공유 이미지 1200×630(홈·소개·방침·404)
-│   ├── og-party.png 외 26장   # 전용 페이지 26종·가이드 공유 이미지 1200×630(make_images.py가 생성)
+│   ├── og-party.png 외 28장   # 전용 페이지 28종·가이드 공유 이미지 1200×630(make_images.py가 생성)
 │   ├── icon-180.png           # iOS 홈 화면 아이콘
 │   └── icon-512.png           # 매니페스트 아이콘
 ├── tests/
 │   ├── verify_site.py         # 전체 검증(HTTP·HTML·CSS·JS·DOM 통합)
-│   ├── picker.test.js         # 로직 단위 테스트 306건
+│   ├── picker.test.js         # 로직 단위 테스트 310건
 │   ├── smoke.js               # 실제 app.js DOM 스모크 시나리오
 │   ├── smoke_backup.js        # 기록 백업·공유 링크(?app=…&backup=…) DOM 스모크 시나리오
 │   └── dom-stub.js            # quickjs용 최소 DOM 스텁
 └── tools/
     ├── minify.py              # assets/src/*.js → assets/*.js 경량화 빌드(rjsmin 공백·주석 제거, 원본 배너 부착)
-    ├── build_seo_pages.py     # 검색용 전용 페이지 26종 생성기(index.html 패널 + data-manifest.js의 모드별 데이터 스크립트만 동기화)
+    ├── build_seo_pages.py     # 검색용 전용 페이지 28종 생성기(index.html 패널 + data-manifest.js의 모드별 데이터 스크립트만 동기화)
     ├── sync_faq_jsonld.py     # index·guide·about의 화면 FAQ와 FAQPage JSON-LD(질문·답변) 동기화
     ├── make_images.py         # og.png·전용 페이지 OG 이미지·아이콘 재생성
     ├── fill_menu_meta.py      # menu_meta.tsv → 메뉴별 제외 재료·칼로리·식사 형태 채우기
@@ -149,10 +153,10 @@ python3 -m http.server 8000
 
 `index.html`을 파일로 직접 열어도 동작하지만, 지도 링크·클립보드 등은 HTTP 환경에서 더 자연스럽습니다.
 
-검색 유입용 전용 페이지 26종(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`,
-`leftover.html`·`night.html`·`spike.html`·`office.html`·`solo.html`·`workout.html`, `weekplan.html`·`coupon.html`, `expiry.html`·`monthbudget.html`, `seasonal.html`·`alcohol.html`, `splitbill.html`·`foodguide.html`, `unitconv.html`·`timer.html`, `seollal.html`·`meatcut.html`, `waste.html`·`protein.html`)은
+검색 유입용 전용 페이지 28종(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`,
+`leftover.html`·`night.html`·`spike.html`·`office.html`·`solo.html`·`workout.html`, `weekplan.html`·`coupon.html`, `expiry.html`·`monthbudget.html`, `seasonal.html`·`alcohol.html`, `splitbill.html`·`foodguide.html`, `unitconv.html`·`timer.html`, `seollal.html`·`meatcut.html`, `waste.html`·`protein.html`, `holiday-kcal.html`·`reheat.html`)은
 `index.html`의 해당 모드 패널과 같은 스크립트·스타일을 그대로 쓰며, `<body data-initial-app="모드">`로 그 모드만 첫 화면에 바로 띄웁니다.
-상단 한 줄 바로가기 바는 1차 6종·2차 6종·3차 2종·4차 2종·5차 2종·6차 2종·7차 2종·8차 2종·9차 2종이 각각 9개 링크 줄을 쓰고, 모든 전용 페이지의 바닥글·본문 카드는 26종 전체와 연결됩니다.
+상단 한 줄 바로가기 바는 1차 6종·2차 6종·3차 2종·4차 2종·5차 2종·6차 2종·7차 2종·8차 2종·9차 2종·17차 2종이 각각 9개 링크 줄을 쓰고, 모든 전용 페이지의 바닥글·본문 카드는 28종 전체와 연결됩니다.
 `index.html`의 패널을 고쳤다면 `python3 tools/build_seo_pages.py`를 다시 실행해 전용 페이지를 동기화하세요(`verify_site.py`가 패널 불일치를 잡아냅니다).
 JS를 고칠 때는 **`assets/src/*.js` 원본을 고치고 `python3 tools/minify.py`로 경량화 빌드**한 뒤, `assets/data-manifest.js`의 해당 파일 `versions` 숫자를 올리고 `python3 tools/build_seo_pages.py`로 전용 페이지 스크립트 목록을 갱신하세요(`verify_site.py`가 빌드 불일치·버전 불일치를 잡아냅니다). 사이트가 실제로 싣는 `assets/*.js`는 산출물이니 직접 고치지 마세요.
 `index.html`·`guide.html`·`about.html`의 화면 FAQ를 고쳤다면 `python3 tools/sync_faq_jsonld.py`로 FAQPage JSON-LD(질문·답변)를 함께 맞춰 주세요.
@@ -230,6 +234,7 @@ pip install quickjs
 
 ## 최근 추가 기능
 
+- **🍽️ 설 명절 음식 칼로리·운동 환산 · ♨️ 재가열 시간 + 즐겨찾기 보강 (17차 · 총 42개 모드)**: 1월·설 검색 수요를 겨냥해 중복 없는 신규 모드 2종과 전용 페이지 2종을 더하고, 40차에 만든 최근 쓴 도구·즐겨찾기를 손봤습니다. **① 명절 음식 칼로리(`holidaykcal`)** — 식약처 식품영양성분 DB·식약처 ‘명절·제사음식 영양성분 자료집’을 참고한 설 명절 음식 28종(국·탕 2·주찬 5·전·부침 6·나물·무침 4·김치 3·후식·한과 8 — 떡국 672kcal·나트륨 1,410mg, 소갈비찜 495kcal·754mg, 잡채 291kcal·720mg, 동그랑땡 309kcal·553mg, 약과 119kcal·당류 5.1g, 식혜 130kcal·당류 17g)을 1~3인분씩 담아 총 칼로리·나트륨·당류와 하루 기준(칼로리 2,000kcal·나트륨 2,000mg·당류 50g) 대비 비율, MET 운동 환산(빠르게 걷기 4.3·조깅 8.0·자전거 6.8·줄넘기 11.8·계단 오르기 8.8·수영 7.0, 체중 30~200kg)을 계산합니다. 기본 예시 ‘명절 한 끼 예시’(떡국·소갈비찜·동태전·잡채·시금치나물·배추김치 1인분씩)는 1,785kcal·나트륨 4,116mg(206%)·당류 8.5g로 빠르게 걷기 6시간 5분·조깅 3시간 16분·줄넘기 2시간 13분이고, ‘전 모둠’ 1,887kcal, ‘한과·후식’ 745kcal·당류 74.3g(149%)입니다. `HOLIDAYKCAL_DATA`·`menuPicker.holidaykcal.v1` 저장, `Core.hkCalc`·`Core.hkText` 복사 문구, 쿠팡 추천 `creco-holidaykcal`(`subId=foodpick_holidaykcal` + 갈래별 `_guk`·`_main`·`_jeon`·`_namul`·`_kimchi`·`_dessert`). **② 재가열 시간(`reheat`)** — 남은 전·갈비찜·떡국·만두·치킨 등 이미 익힌 음식 24종(국·찌개·죽 4·찜·반찬 5·밥·면 5·전·만두 2·빵·간식 3·고기·튀김 5)을 전자레인지 700W·1000W, 에어프라이어(170~190℃), 팬·냄비로 데우는 시간을 냉장(×1)·냉동(×1.5)·실온(×0.7)에 맞춰 계산합니다. 냉장 전·부침개 1인분은 700W 40초·1000W 30초·에어프라이어 180℃ 4분·팬 2분, 냉동이면 700W 1분·에어프라이어 6분·팬 3분이고, 에어프라이어가 맞지 않는 국물·밥 9종과 팬이 맞지 않는 도시락 1종은 다른 기기를 안내합니다. `REHEAT_DATA`·`menuPicker.reheat.v1` 저장, `Core.rhCalc`·`Core.rhText` 복사 문구, 쿠팡 추천 `creco-reheat`(`subId=foodpick_reheat` + 갈래별 `_soup`·`_main`·`_rice`·`_jeon`·`_snack`·`_fried`), 안전 수칙 5가지. **전용 페이지 2종** `holiday-kcal.html`(OG `og-holidaykcal.png`, 표 3개 — 28종 1인분 영양·갈래 요약·조합별 운동 환산, FAQ 6문항) · `reheat.html`(`og-reheat.png`, 표 3개 — 24종 기기별 시간·상태 보정·기기 4종 요약, FAQ 6문항)을 생성기(`NAV_TENTH`·`FOOTER_LINKS`·`RELATED_SLUGS`/`CARDS`·`PAGES`·`SEO_EXTRA`)에 넣고 기존 26종 바닥글·관련 카드(seollal·workout→holiday-kcal, seollal·timer→reheat)·index `#tools-pages` 카드·`#season-hub`(10링크)·`sitemap.xml`(32 URL, lastmod 2026-12-24)까지 동기화했습니다. **재방문 기능 보강** — 40차의 최근 쓴 도구(최대 6)·도구 즐겨찾기는 이미 있어 그대로 두고, 즐겨찾기 최대를 8→**12개**로 늘리고 홈 스트립의 ★ 칩 옆 ✕(`tool-fav-remove`·`Core.removeFavTool`)로 개별 해제를 추가했으며 최근 칩은 다시 감싸지 않도록 고쳤습니다. **중복 대조**: 후보 2(보관 기간·소분 가이드)는 `foodguide`(보관·손질 38종)와 `expiry`(소비기한 30종)와 겹쳐 제외, 대체 후보 양념 비율은 `unitconv`(46차에 같은 이유로 제외), 제철 수산물·과일은 `seasonal`·`meatcut`과 겹쳐 제외하고 원예·조리 시간과 겹치지 않는 **재가열 시간**으로 대체했습니다. `?v=` 갱신: picker-core 51 · app 60 · style.css 61 · data-manifest 9. `tools/build_seo_pages.py` 재실행 회귀 diff 0. `tests/verify_site.py` 985 통과(단위 310 — 신규 4건 포함).
 - **🔗 자매 사이트 교차 유입 정리 (50차)**: 바닥글에 `같이 쓰는 계산기` 한 줄(`footer__sites`)로 **머니랩**(`https://moneylab-kr.github.io/`)·**에어픽**(`https://airpick-kr.github.io/`) 링크를 넣었습니다(HTML 30개, 404 제외). 맥락이 맞는 전용 페이지 7곳의 `#more` 아래에는 짧은 한 줄(`picks__note--cross`)로 머니랩·에어픽 계산기 9개를 이었습니다 — `splitbill`(축의금·부의금 / 여행 경비 정산)·`monthbudget`(연봉 실수령액 / 여행 예산)·`mealprep`(예·적금)·`seollal`(2027 연차 조합)·`homevs`·`office`(연봉 실수령액)·`delivery`(예·적금). `tools/build_seo_pages.py`(`FOOTER_SITES`·`CROSS_NOTES`)에 함께 넣어 재생성 회귀 diff 0, `style.css?v=59`. `tests/verify_site.py`에는 교차 링크 검사(`check_sister_crosslinks`)를 더하고, 이전 브랜드명(`머니랩`) 검사는 머니랩 링크 문구만 예외로 했습니다.
 - **🔍 검색 전용 페이지 26종으로 확장 — 음식물·배달 용기 분리배출 가이드·단백질 1g당 가성비 분리 (39차 SEO / 49차)**: 16차 신규 모드 2종을 각각 독립 검색 페이지로 분리했습니다 — `waste.html`(음식물·배달 용기 분리배출 가이드: 고유 title·desc·OG `og-waste.png` 1200×630, 갈래 5가지별 항목 수·목적지 구성 표 + 목적지 5갈래별 항목 수·버리는 법 표 + 62종 요약 표, FAQ 6문항=FAQPage JSON-LD, 모드 쿠팡 추천 `subId=foodpick_waste`(+`_foodok`·`_foodno`·`_delivery`·`_recycle`·`_oil`) + 하단 배너 `subId=foodpick_waste`, 카톡 복사·`menuPicker.waste.v1` 저장) · `protein.html`(단백질 1g당 가성비 계산기: `og-protein.png`, 고단백 30종 순위 표 + 갈래별 요약 표 + 체중 50·65·80·100kg×목표 3종 표, FAQ 6문항, `subId=foodpick_protein`(+`_meat`·`_legume`·`_dairy`·`_seafood`·`_supp`), 카톡 복사·`menuPicker.protein.v1` 저장). 기존 전용 24종 바닥글·관련 카드(`delivery`·`foodguide`→waste, `meatcut`·`cvs`·`mealprep`→protein)·index `#tools-pages` 카드 2종·바닥글 링크·sitemap.xml(30 URL, lastmod 2026-12-23)까지 상호 링크를 갱신했습니다. `app.js` `MODE_PAGE_URL`의 `waste`·`protein` 공유·복사 끝 링크를 홈 `?app=` 딥링크에서 전용 페이지(`waste.html`·`protein.html`)로 바꿨습니다. `?v=` 갱신: app 59 · data-manifest 8 (picker-core 49 · style.css 58 유지). `tools/build_seo_pages.py` 재실행 회귀 diff 0. `tests/verify_site.py` 956 통과(신규 12건: 16차 전용 페이지 표·FAQ·데이터 일치·OG·관련 카드·index 카드·공유 URL).
 - **♻️ 음식물·배달 용기 분리배출 가이드 · 💪 단백질 1g당 가성비 추가 (48차 · 총 40개 모드)**: 16차 신규 기능 2종을 더해 40모드 마일스톤을 채웠습니다. **① 분리배출 가이드(`waste`)** — 음식물 쓰레기·배달 용기·재활용품·폐식용유 62종(음식물 OK 16·음식물 NO 17·배달 용기 13·재활용 13·기름 3)을 검색어(예: 치킨 박스·닭뼈·계란 껍질·폐식용유)와 갈래 탭(전체·음식물 쓰레기 OK·NO·배달 용기·재활용품·기름·폐식용유)으로 찾고, 항목마다 목적지 배지(음식물 쓰레기·일반 종량제·재활용·폐식용유 수거·수거함·재사용)와 버리는 법·이유·팁을 보여 줍니다. 예: 치킨·피자 박스 → 재활용(기름·양념이 묻으면 종량제), 닭뼈·달걀 껍질·커피 찌꺼기 → 일반 종량제, 폐식용유 → 폐식용유 수거, 배달 플라스틱 용기 → 비우고 헹궈 재활용. `WASTE_DATA`·`menuPicker.waste.v1` 저장, `Core.wasteFilter`·`Core.wasteText` 복사 문구, 쿠팡 추천 `creco-waste`(`subId=foodpick_waste`, 갈래별 `_foodok`·`_foodno`·`_delivery`·`_recycle`·`_oil`). **② 단백질 가성비(`protein`)** — 고단백 식품 30종(육류·달걀 9·두부·콩·견과 9·유제품 4·수산·통조림 5·간편·보충제 3)의 판매 단위 가격과 단백질 함량으로 단백질 1g당 가격·10g당 가격·1,000원당 단백질 g을 계산해 싼 순으로 보여 주고, 체중(20~200kg)·목표(건강 유지 1.2·운동·근성장 1.6·감량·고강도 2.0g/kg)로 하루 목표 단백질과 그 음식만으로 채울 때의 양·비용을 계산합니다. 기본값(65kg·건강 유지)은 하루 목표 78g, 1위 대두(마른 콩) 단백질 1g당 27.2원(1,000원당 36.7g·217g(약 0.4봉)·약 2,123원), 2위 계란 36.5원, 3위 검은콩(마른 콩) 38.3원 순입니다. `PROTEIN_DATA`·`menuPicker.protein.v1` 저장, `Core.proteinCalc`·`Core.proteinText` 복사 문구, 쿠팡 추천 `creco-protein`(`subId=foodpick_protein`, 갈래별 `_meat`·`_legume`·`_dairy`·`_seafood`·`_supp`). **기존 38모드 전수 대조**: 커피·디저트 칼로리/가격 가성비는 `cafe`(음료 64·디저트 50 페어링)·`caffeine`(카페인·당류)·`nutrition`(346종 칼로리 사전)·`value`(1인분 가성비)와, 전통주·와인 안주 페어링은 `anju`(주종 6·안주 100)·`alcohol`과, 집들이·홈파티 구성은 `party`(모임 주문)·`seollal`(명절 상차림)과, 여행 먹킷리스트는 사이트의 한 끼·장보기·식비 범위 밖이라 제외했습니다. 단백질 목표 계산은 `diet`(BMR·TDEE)와, 메뉴별 단백질 함량은 `nutrition`과 역할을 나눠 이 모드는 ‘단백질 1g당 가격’ 비교와 목표를 이 음식만으로 채울 때의 비용에 집중했습니다. 두 모드 모두 최근 쓴 도구·즐겨찾기·홈 모드 탭(핵심 3 + 펼치기 37 = 40개, `전체 모드 40개`, 모바일 3열 13줄+마지막 1줄 3칸 span·데스크톱 4열 10줄 빈칸 없음)·빠른 칩 2종에 연결했고, 홈 FAQ 2문항(=FAQPage 62문항)을 추가했습니다. 공유 링크는 전용 페이지 없이 홈 `?app=waste`·`?app=protein` 딥링크이며, 복사 완료 토스트는 "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝."으로 통일했습니다. `?v=` 갱신: picker-core 49 · app 58 · style.css 58 · data-manifest 7 (신규 데이터 waste-data 1 · protein-data 1은 지연 로딩, 전용 페이지 24종 도구 수 문구 40가지로 정리, build_seo_pages.py 생성기 동기화 후 재실행 회귀 diff 0). `tests/verify_site.py` 944 통과(단위 306·신규 DOM 스모크 16건 포함), 로컬 Playwright 1280×900·390×844 171/171(가로 넘침 0·JS/console error 0, 40탭 펼침 3열 13줄+3칸 span·4열 10줄).
@@ -472,9 +477,9 @@ Safari 캐시를 갱신하세요.
 
 ## SEO·속도 규칙
 
-- 색인 대상 26개 URL은 title·description·h1·canonical을 고유하게 두고, 표시 폭은 title·og:title·h1 60 이하, description 150 이하로 유지합니다(한글 2, 영문·공백 1).
+- 색인 대상 28개 URL은 title·description·h1·canonical을 고유하게 두고, 표시 폭은 title·og:title·h1 60 이하, description 150 이하로 유지합니다(한글 2, 영문·공백 1).
 - 웹폰트(Pretendard CDN)는 `preload` + `onload` 비차단 로드, 로컬 스크립트는 모두 `defer`입니다.
-- **데이터 지연 로딩**: 홈은 `modes.menu`(메뉴·영양·장보기·코스) 4개 데이터만 정적으로 싣고, 나머지 모드 데이터는 모드를 처음 열 때 `app.js`가 `<script>`로 부릅니다. 전용 페이지 26종은 `menu-data.js` + 그 모드에 필요한 데이터만 정적으로 싣습니다. 모드별 데이터 목록·파일 버전은 `assets/data-manifest.js`가 단일 기준입니다.
+- **데이터 지연 로딩**: 홈은 `modes.menu`(메뉴·영양·장보기·코스) 4개 데이터만 정적으로 싣고, 나머지 모드 데이터는 모드를 처음 열 때 `app.js`가 `<script>`로 부릅니다. 전용 페이지 28종은 `menu-data.js` + 그 모드에 필요한 데이터만 정적으로 싣습니다. 모드별 데이터 목록·파일 버전은 `assets/data-manifest.js`가 단일 기준입니다.
 - JS는 `assets/src/*.js` 원본을 `python3 tools/minify.py`로 경량화한 `assets/*.js`를 싣습니다(둘이 다르면 `verify_site.py` 실패).
 - CSS·JS를 고치면 `assets/data-manifest.js`의 `versions`를 올리고, 그 숫자가 모든 HTML의 `?v=`와 같아야 합니다(`verify_site.py`가 불일치를 잡습니다).
 

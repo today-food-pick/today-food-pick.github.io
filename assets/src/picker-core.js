@@ -2022,7 +2022,7 @@
      도구는 화면 모드 id 문자열(menu·splitbill 등)이고, 최근 목록은 가장 최근 것이 앞이며
      같은 도구를 다시 쓰면 맨 앞으로 옮겨 한 번만 남깁니다(최대 6개). */
   var RECENT_TOOLS_MAX = 6;
-  var FAV_TOOLS_MAX = 8;
+  var FAV_TOOLS_MAX = 12;
 
   function toolListClean(list, max) {
     var out = [], seen = {};
@@ -2060,6 +2060,13 @@
       return { list: cleaned.filter(function (x) { return x !== m; }), on: false };
     }
     return { list: [m].concat(cleaned).slice(0, limit), on: true };
+  }
+
+  function removeFavTool(list, mode) {
+    var m = mode == null ? "" : String(mode);
+    var cleaned = toolListClean(list, 0);
+    if (!m) return cleaned.slice(0, FAV_TOOLS_MAX);
+    return cleaned.filter(function (x) { return x !== m; }).slice(0, FAV_TOOLS_MAX);
   }
 
   /* ---------- 브랜드 · 편의점 꿀조합 ----------
@@ -8468,6 +8475,54 @@
         supp: { kicker: "간편·보충제", title: "프로틴·단백질 간식",
           lead: "간편하게 단백질을 보충할 때.",
           queries: ["프로틴 파우더", "프로틴바", "닭가슴살 소시지"] }
+      } },
+    holidaykcal: {
+      base: { kicker: "설 명절 음식 칼로리", title: "명절 상차림·소분 용품",
+        lead: "떡국·갈비찜·전으로 꾸린 명절 한 끼, 같이 있으면 좋은 상차림·보관 용품.",
+        queries: ["명절 음식 포장 용기", "반찬통", "유리 밀폐용기"] },
+      variants: {
+        guk: { kicker: "국·탕", title: "떡국·만둣국 만들기",
+          lead: "떡국·떡만둣국을 끓일 때 같이 있으면 좋은 재료와 용품.",
+          queries: ["떡국떡", "만두", "사골육수"] },
+        main: { kicker: "주찬", title: "갈비찜·잡채 준비",
+          lead: "갈비찜·잡채·수육을 차릴 때 같이 찾기 좋은 것들.",
+          queries: ["소갈비", "당면", "잡채용 채소"] },
+        jeon: { kicker: "전·부침", title: "전 부치기 준비",
+          lead: "명절 전을 부칠 때 기름을 줄여 주는 도구와 재료.",
+          queries: ["부침가루", "키친타월", "전용 프라이팬"] },
+        namul: { kicker: "나물·무침", title: "나물 무침 준비",
+          lead: "나물·생채를 싱겁게 무칠 때 같이 찾기 좋은 것들.",
+          queries: ["참기름", "시금치", "도라지"] },
+        kimchi: { kicker: "김치", title: "김치·겉절이 준비",
+          lead: "배추김치·겉절이를 담글 때 같이 있으면 좋은 것들.",
+          queries: ["김치통", "배추김치", "동치미"] },
+        dessert: { kicker: "후식·한과", title: "한과·식혜·과일",
+          lead: "약과·식혜 대신 당을 줄일 후식과 차 도구.",
+          queries: ["한과", "식혜", "배"] }
+      } },
+    reheat: {
+      base: { kicker: "재가열 시간", title: "전자레인지·에어프라이어 용품",
+        lead: "남은 음식을 데울 때 같이 있으면 좋은 용기와 종이호일.",
+        queries: ["전자레인지 용기", "에어프라이어 종이호일", "유리 밀폐용기"] },
+      variants: {
+        soup: { kicker: "국·찌개·죽", title: "국물 데우기 용기",
+          lead: "국·찌개를 끓어 넘치지 않게 데울 때 같이 찾기 좋은 것들.",
+          queries: ["전자레인지 용기", "냄비", "국물 용기"] },
+        main: { kicker: "찜·반찬", title: "찜·반찬 데우기",
+          lead: "갈비찜·잡채·나물을 고르게 데울 때 같이 있으면 좋은 것들.",
+          queries: ["전자레인지 용기", "유리 밀폐용기", "키친타월"] },
+        rice: { kicker: "밥·면", title: "밥·면 데우기",
+          lead: "밥·카레·파스타를 데울 때 같이 찾기 좋은 것들.",
+          queries: ["전자레인지 밥그릇", "전자레인지 용기", "밀폐용기"] },
+        jeon: { kicker: "전·만두", title: "전·만두 바삭하게",
+          lead: "전·만두를 바삭하게 데울 때 같이 있으면 좋은 것들.",
+          queries: ["에어프라이어 종이호일", "에어프라이어", "키친타월"] },
+        snack: { kicker: "빵·간식", title: "빵·떡 데우기",
+          lead: "빵·떡을 부드럽게 데울 때 같이 찾기 좋은 것들.",
+          queries: ["전자레인지 용기", "에어프라이어 종이호일", "밀폐용기"] },
+        fried: { kicker: "고기·튀김", title: "치킨·튀김 바삭하게",
+          lead: "치킨·튀김을 바삭하게 데울 때 같이 있으면 좋은 것들.",
+          queries: ["에어프라이어 종이호일", "에어프라이어", "기름종이"] }
       } }
   };
 
@@ -8475,7 +8530,8 @@
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
-    "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein"];
+    "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
+    "holidaykcal", "reheat"];
 
   function coupangRecoContextKey(mode, ctx) {
     var node = COUPANG_RECO_SETS[mode];
@@ -9764,6 +9820,305 @@
     return lines.join("\n");
   }
 
+  /* ---------- ROUND 49: 설 명절 음식 칼로리·나트륨·운동 환산(holidaykcal) · 재가열 시간(reheat) ----------
+     · holidaykcal: HOLIDAYKCAL_DATA(assets/holidaykcal-data.js)의 설 명절 음식 28종을 1인분씩 담아
+       총 칼로리·나트륨·당류와 1일 기준 대비 비율, MET 운동 환산 시간을 계산합니다.
+     · reheat: REHEAT_DATA(assets/reheat-data.js)의 남은 음식 24종을 전자레인지(700W·1000W)·
+       에어프라이어·팬으로 데우는 시간을 냉장·냉동·실온 상태에 맞춰 계산합니다. */
+  function hkData() { return (typeof window !== "undefined" && window.HOLIDAYKCAL_DATA) || {}; }
+  function hkGroups() { return hkData().groups || [{ id: "all", label: "전체", emoji: "🍽️" }]; }
+  function hkFoods() { return hkData().foods || []; }
+  function hkExercises() { return hkData().exercises || []; }
+  function hkPresets() { return hkData().presets || []; }
+  function hkDaily() { return hkData().daily || { kcal: 2000, sodium: 2000, sugar: 50 }; }
+  function hkLimits() {
+    var d = hkData();
+    return (d.limits && d.limits.weight) || { min: 30, max: 200 };
+  }
+  function hkDefaults() { return hkData().defaults || { weight: 65, preset: "meal", group: "all" }; }
+  function hkGroupById(id) {
+    var gs = hkGroups();
+    for (var i = 0; i < gs.length; i++) if (gs[i].id === id) return gs[i];
+    return null;
+  }
+  function hkGroupLabel(id) {
+    var g = hkGroupById(id);
+    return g ? g.label : "";
+  }
+  function hkFoodById(id) {
+    var fs = hkFoods();
+    for (var i = 0; i < fs.length; i++) if (fs[i].id === id) return fs[i];
+    return null;
+  }
+  function hkPresetById(id) {
+    var ps = hkPresets();
+    for (var i = 0; i < ps.length; i++) if (ps[i].id === id) return ps[i];
+    return null;
+  }
+  function hkWeight(v) {
+    var d = hkDefaults();
+    var s = String(v == null ? "" : v).replace(",", ".").trim();
+    if (s === "") return d.weight;
+    var n = Number(s);
+    if (!isFinite(n)) n = d.weight;
+    n = Math.round(n);
+    var lim = hkLimits();
+    if (n < lim.min) n = lim.min;
+    if (n > lim.max) n = lim.max;
+    return n;
+  }
+  function hkCountClean(raw) {
+    var out = {};
+    var valid = {};
+    hkFoods().forEach(function (f) { valid[f.id] = 1; });
+    if (raw && typeof raw === "object") {
+      Object.keys(raw).forEach(function (k) {
+        if (!valid[k]) return;
+        var n = Math.round(Number(raw[k]));
+        if (!isFinite(n) || n <= 0) return;
+        if (n > 3) n = 3;
+        out[k] = n;
+      });
+    }
+    return out;
+  }
+  function hkCountsKey(counts) {
+    var c = counts || {};
+    return Object.keys(c).filter(function (k) { return c[k] > 0; }).sort()
+      .map(function (k) { return k + ":" + c[k]; }).join("|");
+  }
+  function hkPresetCounts(id) {
+    var p = hkPresetById(id) || hkPresets()[0];
+    return hkCountClean(p ? p.counts : {});
+  }
+  function hkPresetMatch(counts) {
+    var key = hkCountsKey(counts);
+    var ps = hkPresets();
+    for (var i = 0; i < ps.length; i++) if (hkCountsKey(hkCountClean(ps[i].counts)) === key) return ps[i].id;
+    return "custom";
+  }
+  function hkNormalize(raw) {
+    var s = raw || {};
+    var d = hkDefaults();
+    var counts;
+    if (s.counts && typeof s.counts === "object") counts = hkCountClean(s.counts);
+    else counts = hkPresetCounts(hkPresetById(s.preset) ? s.preset : d.preset);
+    return {
+      weight: hkWeight(s.weight === undefined || s.weight === "" ? d.weight : s.weight),
+      group: hkGroupById(s.group) ? s.group : d.group,
+      preset: hkPresetMatch(counts),
+      counts: counts
+    };
+  }
+  function hkPct(n, base) { return base ? Math.round((n / base) * 100) : 0; }
+  function hkTimeText(minutes) {
+    var m = Math.max(0, Math.round(minutes));
+    if (m < 60) return m + "분";
+    var h = Math.floor(m / 60), r = m % 60;
+    return h + "시간" + (r ? " " + r + "분" : "");
+  }
+  function hkCalc(raw) {
+    var st = hkNormalize(raw);
+    var daily = hkDaily();
+    var totals = { kcal: 0, sodium: 0, sugar: 0, grams: 0, count: 0, items: 0 };
+    var foods = hkFoods();
+    var rows = foods.map(function (f) {
+      var n = st.counts[f.id] || 0;
+      var kcal = f.kcal * n, sodium = f.sodium * n, sugar = f.sugar * n;
+      if (n > 0) {
+        totals.kcal += kcal; totals.sodium += sodium; totals.sugar += sugar;
+        totals.grams += f.grams * n; totals.count += n; totals.items += 1;
+      }
+      return {
+        id: f.id, name: f.name, emoji: f.emoji, group: f.group, groupLabel: hkGroupLabel(f.group),
+        serving: f.serving, grams: f.grams, kcal: f.kcal, sodium: f.sodium, sugar: f.sugar, note: f.note || "",
+        count: n, kcalSum: Math.round(kcal), sodiumSum: Math.round(sodium), sugarSum: Math.round(sugar * 10) / 10
+      };
+    });
+    var shown = rows.filter(function (r) { return st.group === "all" || r.group === st.group; });
+    var selected = rows.filter(function (r) { return r.count > 0; });
+    var kcal = Math.round(totals.kcal);
+    var sodium = Math.round(totals.sodium);
+    var sugar = Math.round(totals.sugar * 10) / 10;
+    var exercises = hkExercises().map(function (ex) {
+      var min = kcal > 0 ? (kcal * 200) / (ex.met * 3.5 * st.weight) : 0;
+      return { id: ex.id, name: ex.name, emoji: ex.emoji, met: ex.met, minutes: Math.round(min), timeText: hkTimeText(min) };
+    });
+    var sodiumPct = hkPct(sodium, daily.sodium);
+    var sugarPct = hkPct(sugar, daily.sugar);
+    var kcalPct = hkPct(kcal, daily.kcal);
+    var level = (sodiumPct >= 100 || sugarPct >= 100) ? "over"
+      : ((sodiumPct >= 50 || sugarPct >= 50 || kcalPct >= 50) ? "caution" : "ok");
+    var preset = hkPresetById(st.preset);
+    return {
+      state: st, weight: st.weight, group: st.group,
+      groupLabel: st.group === "all" ? "전체" : hkGroupLabel(st.group),
+      preset: st.preset, presetLabel: preset ? preset.label : "직접 고른 조합",
+      presetNote: preset ? (preset.note || "") : "",
+      rows: shown, selected: selected, matched: shown.length, total: foods.length,
+      kcal: kcal, sodium: sodium, sugar: sugar, grams: Math.round(totals.grams),
+      count: totals.count, items: totals.items,
+      sodiumPct: sodiumPct, sugarPct: sugarPct, kcalPct: kcalPct, level: level,
+      daily: daily, exercises: exercises,
+      walkText: exercises.length ? exercises[0].timeText : ""
+    };
+  }
+  function hkText(result, url) {
+    if (!result) return "";
+    var lines = ["🍽️ 푸드픽 설 명절 음식 칼로리 — " + result.presetLabel + " · " + result.weight + "kg"];
+    if (!result.items) {
+      lines.push("", "- 고른 음식이 없어요. 음식 카드의 +를 눌러 담아 보세요.");
+      lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+      return lines.join("\n");
+    }
+    lines.push("• 총 " + comma(result.kcal) + "kcal · 나트륨 " + comma(result.sodium) + "mg(하루 " + comma(result.daily.sodium) + "mg의 " + result.sodiumPct + "%) · 당류 " + result.sugar + "g(하루 " + result.daily.sugar + "g의 " + result.sugarPct + "%)");
+    lines.push("• 이만큼 태우려면: " + result.exercises.map(function (ex) {
+      return ex.emoji + " " + ex.name + " " + ex.timeText;
+    }).join(" · "));
+    result.selected.forEach(function (it, i) {
+      lines.push("");
+      lines.push((i + 1) + ". " + it.emoji + " " + it.name + " ×" + it.count + " (" + it.serving + ") — " + comma(it.kcalSum) + "kcal · 나트륨 " + comma(it.sodiumSum) + "mg · 당류 " + it.sugarSum + "g");
+    });
+    lines.push("");
+    lines.push("• 식약처 식품영양성분 DB·명절·제사음식 영양성분 자료집 기준 어림값이라 조리법에 따라 달라져요.");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  function rhData() { return (typeof window !== "undefined" && window.REHEAT_DATA) || {}; }
+  function rhAppliances() { return rhData().appliances || []; }
+  function rhStates() { return rhData().states || []; }
+  function rhGroups() { return rhData().groups || [{ id: "all", label: "전체", emoji: "🍽️" }]; }
+  function rhFoods() { return rhData().foods || []; }
+  function rhNotes() { return rhData().notes || []; }
+  function rhDefaults() { return rhData().defaults || { appliance: "mw700", state: "chilled", group: "all", food: "jeon" }; }
+  function rhApplianceById(id) {
+    var as = rhAppliances();
+    for (var i = 0; i < as.length; i++) if (as[i].id === id) return as[i];
+    return null;
+  }
+  function rhApplianceLabel(id) {
+    var a = rhApplianceById(id);
+    return a ? a.label : "";
+  }
+  function rhStateById(id) {
+    var ss = rhStates();
+    for (var i = 0; i < ss.length; i++) if (ss[i].id === id) return ss[i];
+    return null;
+  }
+  function rhStateLabel(id) {
+    var s = rhStateById(id);
+    return s ? s.label : "";
+  }
+  function rhGroupById(id) {
+    var gs = rhGroups();
+    for (var i = 0; i < gs.length; i++) if (gs[i].id === id) return gs[i];
+    return null;
+  }
+  function rhGroupLabel(id) {
+    var g = rhGroupById(id);
+    return g ? g.label : "";
+  }
+  function rhFoodById(id) {
+    var fs = rhFoods();
+    for (var i = 0; i < fs.length; i++) if (fs[i].id === id) return fs[i];
+    return null;
+  }
+  function rhNormalize(raw) {
+    var s = raw || {};
+    var d = rhDefaults();
+    return {
+      appliance: rhApplianceById(s.appliance) ? s.appliance : d.appliance,
+      state: rhStateById(s.state) ? s.state : d.state,
+      group: rhGroupById(s.group) ? s.group : d.group,
+      food: rhFoodById(s.food) ? s.food : d.food
+    };
+  }
+  function rhRound5(sec) { return Math.max(5, Math.round(sec / 5) * 5); }
+  function rhTimeText(seconds) {
+    var s = Math.max(5, Math.round(seconds));
+    if (s < 60) return s + "초";
+    var m = Math.floor(s / 60), r = s % 60;
+    return r ? (m + "분 " + r + "초") : (m + "분");
+  }
+  function rhMinutesText(min) { return Math.max(1, Math.round(min)) + "분"; }
+  function rhCalc(raw) {
+    var st = rhNormalize(raw);
+    var d = rhData();
+    var food = rhFoodById(st.food) || rhFoods()[0] || null;
+    var app = rhApplianceById(st.appliance) || rhAppliances()[0];
+    var stateRow = rhStateById(st.state) || rhStates()[0];
+    if (!food || !app) return null;
+    var afAdd = (d.afAdd || {})[st.state] || 0;
+    var panAdd = (d.panAdd || {})[st.state] || 0;
+    var out = {
+      state: st, appliance: st.appliance, applianceLabel: app.label, applianceShort: app.short || app.label,
+      stateLabel: stateRow.label, stateEmoji: stateRow.emoji || "",
+      food: { id: food.id, name: food.name, emoji: food.emoji, group: food.group, groupLabel: rhGroupLabel(food.group),
+        serving: food.serving, tip: food.tip || "" },
+      group: st.group, groupLabel: st.group === "all" ? "전체" : rhGroupLabel(st.group),
+      available: true, kind: "mw", seconds: 0, minutes: 0, temp: 0, timeText: "", headline: "", detail: "", altText: ""
+    };
+    /* 고른 기기를 뺀 나머지 기기의 참고 시간 */
+    var factorAll = (d.stateFactors || {})[st.state];
+    if (factorAll === undefined) factorAll = 1;
+    var alt = [];
+    if (st.appliance !== "mw700") alt.push("♨️ 전자레인지 700W " + rhTimeText(rhRound5(food.mw700 * factorAll)));
+    if (st.appliance !== "mw1000") alt.push("♨️ 전자레인지 1000W " + rhTimeText(rhRound5(food.mw1000 * factorAll)));
+    if (st.appliance !== "airfryer" && food.af) alt.push("🍟 에어프라이어 " + food.af.temp + "℃ " + rhMinutesText(Math.max(1, food.af.min + afAdd)));
+    if (st.appliance !== "pan" && food.pan) alt.push("🍳 팬·냄비 " + rhMinutesText(Math.max(1, food.pan + panAdd)));
+    if (st.appliance === "mw700" || st.appliance === "mw1000") {
+      var base = st.appliance === "mw700" ? food.mw700 : food.mw1000;
+      var sec = rhRound5(base * factorAll);
+      out.kind = "mw";
+      out.seconds = sec;
+      out.timeText = rhTimeText(sec);
+      out.headline = app.label + " " + out.timeText;
+      out.detail = food.name + " " + food.serving + " · " + stateRow.label + " 기준";
+    } else if (st.appliance === "airfryer") {
+      if (!food.af) {
+        out.available = false;
+        out.headline = "에어프라이어는 이 음식에 잘 맞지 않아요";
+        out.detail = "국물·밥 종류는 전자레인지나 팬·냄비로 데우세요.";
+      } else {
+        var mins = Math.max(1, food.af.min + afAdd);
+        out.kind = "af";
+        out.minutes = mins;
+        out.temp = food.af.temp;
+        out.timeText = rhMinutesText(mins);
+        out.headline = "에어프라이어 " + food.af.temp + "℃ " + out.timeText;
+        out.detail = food.name + " " + food.serving + " · " + stateRow.label + " 기준";
+      }
+    } else {
+      if (!food.pan) {
+        out.available = false;
+        out.headline = "팬·냄비는 이 음식에 잘 맞지 않아요";
+        out.detail = "도시락은 전자레인지로 데우는 게 가장 간편해요.";
+      } else {
+        var pmin = Math.max(1, food.pan + panAdd);
+        out.kind = "pan";
+        out.minutes = pmin;
+        out.timeText = rhMinutesText(pmin);
+        out.headline = "팬·냄비 " + out.timeText;
+        out.detail = food.name + " " + food.serving + " · " + stateRow.label + " 기준";
+      }
+    }
+    out.altText = alt.join(" · ");
+    return out;
+  }
+  function rhText(result, url) {
+    if (!result) return "";
+    var lines = ["♨️ 푸드픽 재가열 시간 — " + result.food.emoji + " " + result.food.name + " · " + result.stateLabel + " · " + result.applianceLabel];
+    if (!result.available) lines.push("• " + result.headline + " — " + result.detail);
+    else lines.push("• " + result.food.serving + " → " + result.headline + " (" + result.detail + ")");
+    if (result.food.tip) lines.push("• 팁: " + result.food.tip);
+    if (result.altText) lines.push("• 다른 기기: " + result.altText);
+    lines.push("• 한 번 데운 음식은 다시 데우지 말고 그날 바로 먹어요.");
+    lines.push("• 시간은 1인분 기준 어림값이에요. 속까지 뜨거운지 꼭 확인하세요.");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   global.MenuPickerCore = {
     cvsBrands: cvsBrands,
     cvsPurposes: cvsPurposes,
@@ -10120,6 +10475,48 @@
     proteinAmountText: proteinAmountText,
     proteinCalc: proteinCalc,
     proteinText: proteinText,
+    hkData: hkData,
+    hkGroups: hkGroups,
+    hkFoods: hkFoods,
+    hkExercises: hkExercises,
+    hkPresets: hkPresets,
+    hkDaily: hkDaily,
+    hkLimits: hkLimits,
+    hkDefaults: hkDefaults,
+    hkGroupById: hkGroupById,
+    hkGroupLabel: hkGroupLabel,
+    hkFoodById: hkFoodById,
+    hkPresetById: hkPresetById,
+    hkWeight: hkWeight,
+    hkCountClean: hkCountClean,
+    hkCountsKey: hkCountsKey,
+    hkPresetCounts: hkPresetCounts,
+    hkPresetMatch: hkPresetMatch,
+    hkNormalize: hkNormalize,
+    hkPct: hkPct,
+    hkTimeText: hkTimeText,
+    hkCalc: hkCalc,
+    hkText: hkText,
+    rhData: rhData,
+    rhAppliances: rhAppliances,
+    rhStates: rhStates,
+    rhGroups: rhGroups,
+    rhFoods: rhFoods,
+    rhNotes: rhNotes,
+    rhDefaults: rhDefaults,
+    rhApplianceById: rhApplianceById,
+    rhApplianceLabel: rhApplianceLabel,
+    rhStateById: rhStateById,
+    rhStateLabel: rhStateLabel,
+    rhGroupById: rhGroupById,
+    rhGroupLabel: rhGroupLabel,
+    rhFoodById: rhFoodById,
+    rhNormalize: rhNormalize,
+    rhRound5: rhRound5,
+    rhTimeText: rhTimeText,
+    rhMinutesText: rhMinutesText,
+    rhCalc: rhCalc,
+    rhText: rhText,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,
@@ -10203,6 +10600,7 @@
     recentToolPush: recentToolPush,
     isFavTool: isFavTool,
     toggleFavTool: toggleFavTool,
+    removeFavTool: removeFavTool,
     optionValues: optionValues,
     filterOptionList: filterOptionList,
     optionCounts: optionCounts,

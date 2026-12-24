@@ -11109,6 +11109,36 @@ button { font: inherit; color: inherit; }
 }
 .recent-chip:hover { border-color: var(--accent); color: var(--accent-deep); }
 .recent-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* ★ 즐겨찾기 칩 + ✕(개별 해제) — 칩 하나를 두 버튼으로 나눠 감쌉니다(버튼 안 버튼 금지) */
+.recent-chip-wrap {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  border: 1.5px solid var(--butter-line);
+  border-radius: var(--radius-pill);
+  background: var(--butter);
+  overflow: hidden;
+}
+.recent-chip-wrap .recent-chip { border: 0; border-radius: 0; background: transparent; color: var(--butter-ink); }
+.recent-chip__x {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 .45rem 0 .3rem;
+  border: 0;
+  background: transparent;
+  color: var(--butter-ink);
+  font-family: var(--font);
+  font-size: .62rem;
+  font-weight: 850;
+  line-height: 1;
+  cursor: pointer;
+}
+.recent-chip__x:hover { color: #fff; background: var(--butter-ink); }
+.recent-chip__x:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 .tool-star {
   flex: 0 0 auto;
@@ -11156,6 +11186,7 @@ button { font: inherit; color: inherit; }
   .recent-bar { margin: 2px 0 0; }
   .recent-bar__row { padding: 2px 4px; }
   .recent-chip { min-height: 24px; padding: .06rem .5rem; font-size: .69rem; }
+  .recent-chip__x { min-height: 24px; padding: 0 .4rem 0 .25rem; font-size: .58rem; }
   body.has-recent-bar .hero { padding-bottom: 0; }
   body.has-recent-bar .quick-bar { margin-bottom: 0; }
   body.has-recent-bar .app { padding-top: 6px; }
@@ -11746,4 +11777,215 @@ button.season-hub__item { cursor: pointer; font-family: var(--font); }
   .pt-verdict__main { font-size: 1.4rem; }
   .pt-card { grid-template-columns: 38px minmax(0, 1fr); gap: 6px; }
   .pt-card__rank { font-size: .74rem; }
+}
+
+/* ============================================================
+   ROUND 49 — 설 명절 음식 칼로리·나트륨·운동 환산(holidaykcal) · 재가열 시간(reheat)
+   ------------------------------------------------------------
+   · 42개 모드 탭: 모바일 3열 14줄·데스크톱 4열 10줄 + 마지막 2칸 span(ROUND 21의 4n+1·4n+2 규칙).
+   · 390px에서도 넘치지 않게 grid/flex의 minmax(0,1fr)와 wrap만 쓰고 고정 px 폭을 두지 않습니다.
+   ============================================================ */
+.holidaykcal-pane, .reheat-pane { min-width: 0; padding: 2px 0 0; }
+
+.hk-setup, .hk-result, .rh-setup, .rh-result {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 16px 14px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.hk-result, .rh-result { border-color: var(--accent-line); }
+.hk-setup__title, .rh-setup__title { margin: 0 0 10px; color: var(--ink); font-size: 1rem; font-weight: 850; letter-spacing: -.01em; }
+
+/* ---------- holidaykcal: 체중·예시·갈래 칩 ---------- */
+.hk-weight { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; margin-bottom: 12px; }
+.hk-weight__label { color: var(--ink-2); font-size: .78rem; font-weight: 800; }
+.hk-weight__ctrl { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.hk-step {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 .72rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1.05rem;
+  font-weight: 850;
+  line-height: 1;
+  cursor: pointer;
+}
+.hk-step:hover { border-color: var(--accent); color: var(--accent-deep); }
+.hk-step:disabled { opacity: .38; cursor: default; }
+.hk-weight-input {
+  flex: 0 1 72px;
+  min-width: 56px;
+  height: 40px;
+  padding: 0 8px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 850;
+  text-align: right;
+}
+.hk-weight-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.hk-weight-unit { color: var(--ink-2); font-size: .82rem; font-weight: 800; }
+.hk-weight__note { color: var(--muted); font-size: .74rem; font-weight: 750; }
+.hk-opt, .rh-opt { min-width: 0; margin-bottom: 10px; }
+.hk-opt__label, .rh-opt__label { display: block; margin: 0 0 6px; color: var(--ink-2); font-size: .78rem; font-weight: 800; }
+.hk-chips, .rh-chips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.hk-chip, .rh-chip {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: .24rem .64rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: .8rem;
+  font-weight: 800;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.hk-chip:hover, .rh-chip:hover { border-color: var(--accent); color: var(--accent-deep); }
+.hk-chip.is-active, .rh-chip.is-active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-deep); }
+.hk-chip__n, .rh-chip__n { margin-left: 4px; color: var(--muted); font-size: .7rem; font-weight: 850; }
+.hk-chip.is-active .hk-chip__n, .rh-chip.is-active .rh-chip__n { color: var(--accent-deep); }
+.hk-hint, .rh-hint { margin: 8px 0 0; color: var(--muted); font-size: .76rem; font-weight: 750; line-height: 1.55; word-break: keep-all; }
+.hk-count, .rh-count { margin: 0 0 8px; color: var(--ink-2); font-size: .82rem; font-weight: 800; }
+
+/* ---------- holidaykcal: 합계·운동 환산 ---------- */
+.hk-summary { min-width: 0; margin-bottom: 10px; }
+.hk-verdict { display: grid; gap: 4px; padding: 14px 13px; border: 1.5px solid var(--accent-line); border-radius: var(--radius-sm); background: linear-gradient(135deg, var(--accent-soft), #fff); text-align: center; }
+.hk-verdict--over { border-color: var(--accent); background: linear-gradient(135deg, #ffe6ec, #fff); }
+.hk-verdict--caution { border-color: #f0c877; background: linear-gradient(135deg, #fff7dd, #fff); }
+.hk-verdict--ok { border-color: #a7e3c6; background: linear-gradient(135deg, #e9faf1, #fff); }
+.hk-verdict__kicker { margin: 0; color: var(--accent-deep); font-size: .76rem; font-weight: 800; line-height: 1.45; word-break: keep-all; }
+.hk-verdict__main { margin: 0; color: var(--ink); font-size: 1.7rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.15; }
+.hk-verdict__main b { font-variant-numeric: tabular-nums; }
+.hk-verdict__metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 4px 0 0; min-width: 0; }
+.hk-metric { display: grid; gap: 1px; min-width: 0; padding: 7px 4px; border: 1px solid var(--line); border-radius: 10px; background: #fffdfe; }
+.hk-metric__label { color: var(--muted); font-size: .68rem; font-weight: 800; }
+.hk-metric b { color: var(--ink); font-size: .86rem; font-weight: 900; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.hk-metric__pct { color: var(--accent-deep); font-size: .68rem; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+.hk-verdict__msg { margin: 2px 0 0; color: var(--ink-2); font-size: .78rem; font-weight: 800; word-break: keep-all; }
+.hk-exercise { min-width: 0; margin-bottom: 10px; }
+.hk-ex__lead { margin: 0 0 6px; color: var(--ink); font-size: .88rem; font-weight: 900; line-height: 1.4; word-break: keep-all; }
+.hk-ex__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; min-width: 0; }
+.hk-ex { display: flex; align-items: center; gap: 5px; min-width: 0; padding: 7px 8px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+.hk-ex__emoji { font-size: .92rem; line-height: 1; }
+.hk-ex__name { flex: 1 1 auto; min-width: 0; color: var(--ink-2); font-size: .76rem; font-weight: 800; white-space: nowrap; }
+.hk-ex__time { color: var(--accent-deep); font-size: .8rem; font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hk-picked { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; margin-bottom: 10px; }
+.hk-picked:empty { display: none; }
+.hk-picked__label { color: var(--muted); font-size: .72rem; font-weight: 800; }
+.hk-picked__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 28px;
+  padding: .1rem .5rem;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-family: var(--font);
+  font-size: .72rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.hk-picked__chip:hover { border-color: var(--accent); }
+.hk-picked__x { font-size: .6rem; font-weight: 900; }
+.hk-list { display: grid; gap: 8px; min-width: 0; }
+.hk-card {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.hk-card.is-on { border-color: var(--accent); background: #fffafc; }
+.hk-card__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 7px; min-width: 0; }
+.hk-card__kicker { margin: 0; color: var(--accent-deep); font-size: .7rem; font-weight: 800; }
+.hk-card__title { margin: 0; color: var(--ink); font-size: .98rem; font-weight: 900; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.hk-card__serving { color: var(--muted); font-size: .72rem; font-weight: 750; }
+.hk-card__nums { margin: 4px 0 7px; color: var(--ink-2); font-size: .78rem; font-weight: 750; line-height: 1.45; overflow-wrap: anywhere; }
+.hk-card__nums b { color: var(--ink); font-weight: 900; }
+.hk-card__ctrl { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.hk-card__count { flex: 1 1 auto; min-width: 0; color: var(--ink-2); font-size: .76rem; font-weight: 800; text-align: center; }
+.hk-card.is-on .hk-card__count { color: var(--accent-deep); }
+.hk-card__note { margin: 6px 0 0; color: var(--muted); font-size: .72rem; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+.hk-empty { margin: 0; padding: 14px 12px; border: 1.5px dashed var(--line-strong); border-radius: 12px; color: var(--muted); font-size: .8rem; font-weight: 750; text-align: center; }
+.hk-preview, .rh-preview { margin: 10px 0 0; padding: 10px 11px; border: 1.5px dashed var(--line-strong); border-radius: 12px; background: #fffdfe; color: var(--ink-2); font-family: var(--font); font-size: .74rem; font-weight: 700; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.hk-actions, .rh-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.hk-actions .btn, .rh-actions .btn { flex: 1 1 130px; }
+.hk-foot, .rh-foot { margin: 12px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.55; word-break: keep-all; }
+
+/* ---------- reheat: 기기·상태·음식 카드 ---------- */
+.rh-verdict { display: grid; gap: 3px; padding: 14px 13px; border: 1.5px solid var(--accent-line); border-radius: var(--radius-sm); background: linear-gradient(135deg, var(--accent-soft), #fff); text-align: center; }
+.rh-verdict--off { border-color: var(--line-strong); background: #faf7f8; }
+.rh-verdict__kicker { margin: 0; color: var(--accent-deep); font-size: .76rem; font-weight: 800; line-height: 1.45; word-break: keep-all; }
+.rh-verdict__main { margin: 0; color: var(--ink); font-size: 1.7rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.15; }
+.rh-verdict--off .rh-verdict__main { font-size: 1.1rem; color: var(--muted); }
+.rh-verdict__sub { margin: 0; color: var(--ink-2); font-size: .8rem; font-weight: 750; line-height: 1.45; word-break: keep-all; }
+.rh-verdict__tip { margin: 2px 0 0; color: var(--ink-2); font-size: .78rem; font-weight: 750; line-height: 1.5; word-break: keep-all; }
+.rh-verdict__alt { margin: 0; color: var(--muted); font-size: .74rem; font-weight: 750; line-height: 1.45; word-break: keep-all; }
+.rh-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; min-width: 0; margin-top: 10px; }
+.rh-card {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  padding: 10px 10px 9px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+.rh-card:hover { border-color: var(--accent); }
+.rh-card.is-active { border-color: var(--accent); background: #fff5f8; box-shadow: 0 0 0 2px var(--accent-soft); }
+.rh-card--off { background: #faf7f8; }
+.rh-card__kicker { color: var(--accent-deep); font-size: .66rem; font-weight: 800; }
+.rh-card__title { color: var(--ink); font-size: .92rem; font-weight: 900; letter-spacing: -.01em; line-height: 1.35; overflow-wrap: anywhere; }
+.rh-card__serving { color: var(--muted); font-size: .68rem; font-weight: 750; line-height: 1.4; overflow-wrap: anywhere; }
+.rh-card__time { margin-top: 3px; color: var(--accent-deep); font-size: .84rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.rh-card--off .rh-card__time { color: var(--muted); font-size: .74rem; }
+.rh-notes { margin: 12px 0 0; padding: 10px 12px 10px 26px; border: 1.5px dashed var(--line-strong); border-radius: 12px; background: #fffdfe; color: var(--ink-2); font-size: .74rem; font-weight: 700; line-height: 1.55; word-break: keep-all; }
+.rh-notes li { margin: 2px 0; }
+
+@media (min-width: 720px) {
+  .hk-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hk-ex__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rh-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .hk-setup, .hk-result, .rh-setup, .rh-result { padding: 14px 11px 12px; }
+  .hk-verdict__main, .rh-verdict__main { font-size: 1.5rem; }
+  .hk-metric b { font-size: .78rem; }
+  .hk-ex__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hk-chip, .rh-chip { min-height: 32px; padding: .2rem .56rem; font-size: .76rem; }
+  .rh-card { padding: 9px 8px 8px; }
+  .rh-card__title { font-size: .86rem; }
+}
+
+/* ROUND 49 보정 — 최근/즐겨찾기 스트립이 보이는 재방문(390×844)에서도 ‘뽑기 시작’ 버튼이 첫 화면 안(≤844px)에 들어오게
+   스트립 주변 여백을 몇 px 더 덜어 냅니다. 크리스마스 블록 밖(파일 끝)에 둡니다. */
+@media (max-width: 560px) {
+  body.has-recent-bar .recent-bar { margin: 0; }
+  body.has-recent-bar .recent-bar__row { padding: 1px 4px; }
+  body.has-season-hub.has-recent-bar .app { padding-top: 0; }
+  body.has-recent-bar .quick-bar { margin-bottom: 0; }
 }
