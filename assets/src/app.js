@@ -344,7 +344,10 @@
     voteLinkText: "",
     voteEntry: null,
     voteChoiceText: "",
-    pendingBackup: null   /* 공유 링크(?backup=)로 받은 식사 기록·장보기 목록: { type, data } */
+    pendingBackup: null,  /* 공유 링크(?backup=)로 받은 식사 기록·장보기 목록: { type, data } */
+    compare: [],          /* 비교함: 저장한 결과 스냅샷(foodpick_saved_results_v1, 최대 20건) */
+    comparePicked: null,  /* 비교표에 나란히 볼 항목 id(최대 3개). null이면 최근 것부터 자동 선택 */
+    finder: { open: false, query: "", group: "all" }  /* 도구 빠른 검색·필터(접힌 상태가 기본) */
   };
 
   /* ---------- 작은 도우미 ---------- */
@@ -1001,6 +1004,7 @@
           '<button type="button" class="btn btn--card" data-act="save-card">결과 카드 저장</button>' +
           '<button type="button" class="btn btn--ghost btn--share" data-act="share">단톡방 공유하기</button>' +
           '<button type="button" class="btn btn--ghost btn--shareimg" data-act="share-image" data-share-mode="pick" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>' +
+          '<button type="button" class="btn btn--ghost btn--compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>' +
         "</div>" +
         (confirmed
           ? '<p class="result-card__savednote">최근 기록에 저장했어요. ‘최근 먹은 메뉴 빼기’가 켜져 있으면 ' + esc(recentWindowLabel()) + " 동안 뽑기에서 빠져요.</p>"
@@ -9832,6 +9836,7 @@
     renderDietFilterBar();
     syncCoupangReco();
     syncToolStar();
+    positionCompareBox();
   }
 
   /* ---------- 모드 탭: 핵심 3탭 + '전체 모드' 펼치기 ----------
@@ -11279,6 +11284,262 @@
     startRandom();
   }
 
+  /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
+     assets/compare-box.js(FoodPickCompare)가 저장·목록·비교표·HTML을 담당하고,
+     여기서는 현재 모드의 결과를 스냅샷으로 만들어 저장하고 화면에 붙입니다.
+     · 저장 결과(localStorage foodpick_saved_results_v1)는 서버로 보내지 않습니다.
+     · 비교함은 저장된 항목이 있을 때만 DOM에 보입니다(빈 상태 높이 0). */
+  var compareBoxEl = null;
+  var COMPARE_PREVIEW = {
+    delivery: { preview: "dv-preview" }, party: { preview: "party-preview" }, homevs: { preview: "hm-preview" },
+    mealprep: { preview: "mp-preview" }, caffeine: { preview: "cf-preview" }, spike: { preview: "sp-preview" },
+    office: { preview: "of-preview" }, coupon: { preview: "cp-preview" }, expiry: { preview: "ex-preview" },
+    monthbudget: { preview: "mb-preview" }, seasonal: { preview: "se-preview" }, alcohol: { preview: "al-preview" },
+    foodguide: { preview: "fg-preview" }, unitconv: { preview: "uc-preview" }, timer: { preview: "tm-preview" },
+    meatcut: { preview: "mc-preview" }, waste: { preview: "ws-preview" }, protein: { preview: "pt-preview" }
+  };
+
+  function compareApi() {
+    return (typeof window !== "undefined" && window.FoodPickCompare) || null;
+  }
+
+  function compareInit() {
+    var C = compareApi();
+    state.compare = C ? C.load() : [];
+    state.comparePicked = null;
+  }
+
+  function comparePickedNow() {
+    var C = compareApi();
+    if (!C) return [];
+    var ids = (state.compare || []).map(function (x) { return x.id; });
+    if (!state.comparePicked) return ids.slice(0, C.MAX_COMPARE);
+    return ids.filter(function (id) { return state.comparePicked.indexOf(id) > -1; }).slice(0, C.MAX_COMPARE);
+  }
+
+  function ensureCompareBox() {
+    if (compareBoxEl) return compareBoxEl;
+    if (typeof document === "undefined" || typeof document.createElement !== "function") return null;
+    var box = document.createElement("section");
+    box.id = "compare-box";
+    box.className = "compare-box";
+    box.setAttribute("aria-label", "비교함");
+    box.hidden = true;
+    compareBoxEl = box;
+    return box;
+  }
+
+  /* 비교함을 지금 보고 있는 패널 바로 아래로 옮깁니다(홈 뽑기는 결과 카드 아래, 다른 모드는 그 패널 아래). */
+  function positionCompareBox() {
+    var box = compareBoxEl;
+    if (!box || box.hidden) return;
+    var anchor = state.appMode === "menu" ? ($("result-slot") || $("menu-pane")) : $(APP_PANE_IDS[state.appMode]);
+    if (anchor && anchor.parentNode && typeof anchor.parentNode.insertBefore === "function") {
+      if (anchor.nextSibling !== box) anchor.parentNode.insertBefore(box, anchor.nextSibling);
+      return;
+    }
+    if (!box.parentNode && typeof document !== "undefined" && document.body && document.body.appendChild) {
+      document.body.appendChild(box);
+    }
+  }
+
+  function renderCompareBox() {
+    var C = compareApi();
+    var box = ensureCompareBox();
+    if (!C || !box) return;
+    if (!state.compare || !state.compare.length) {
+      box.hidden = true;
+      box.innerHTML = "";
+      return;
+    }
+    box.innerHTML = C.renderBox(state.compare, comparePickedNow());
+    box.hidden = false;
+  }
+
+  /* 지금 모드의 결과를 비교함 저장 항목으로 */
+  function compareItemForCurrent() {
+    var C = compareApi();
+    if (!C) return null;
+    var mode = state.appMode;
+    if (mode === "menu") {
+      if (!state.lastResult) return null;
+      return C.fromPick(Core.categoryById(state.lastResultCategory) || category(), state.lastResult);
+    }
+    if (mode === "holidaykcal") return C.fromHolidayKcal(hkNow());
+    if (mode === "reheat") return C.fromReheat(rhNow());
+    if (mode === "splitbill") return C.fromSplitbill(dpNow());
+    if (mode === "seollal") return C.fromSeollal(slNow());
+    var cfg = COMPARE_PREVIEW[mode];
+    if (!cfg) return null;
+    var spec = null;
+    try { spec = shareImageSpec(mode, cfg.preview); } catch (e) { spec = null; }
+    if (!spec) return null;
+    return C.fromSpec(spec, { mode: mode, page: C.MODE_PAGES[mode] || "" });
+  }
+
+  function compareSaveCurrent() {
+    var C = compareApi();
+    if (!C) { toast("비교함 기능을 불러오지 못했어요. 새로고침해 주세요"); return false; }
+    var item = compareItemForCurrent();
+    if (!item) {
+      toast(state.appMode === "menu" ? "먼저 메뉴를 뽑은 뒤 저장해 주세요" : "저장할 결과가 아직 없어요");
+      return false;
+    }
+    var res = C.addItem(state.compare, item);
+    if (res.duplicate) { toast("이미 비교함에 담긴 결과예요"); return false; }
+    if (!res.added) { toast("저장할 결과를 만들지 못했어요"); return false; }
+    state.compare = res.list;
+    state.comparePicked = null;
+    C.save(undefined, state.compare);
+    renderCompareBox();
+    positionCompareBox();
+    var box = compareBoxEl;
+    if (box && typeof box.scrollIntoView === "function") {
+      try { box.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* 무시 */ }
+    }
+    toast("비교함에 저장했어요 (" + state.compare.length + "/" + C.MAX_ITEMS + ")" +
+      (state.compare.length < 2 ? " · 하나 더 저장하면 나란히 비교해요" : ""));
+    return true;
+  }
+
+  function compareTogglePick(id) {
+    var C = compareApi();
+    if (!C || !id) return false;
+    if (!state.compare.some(function (x) { return x.id === id; })) return false;
+    var cur = comparePickedNow().slice();
+    var out = C.pickToggle(cur, id);
+    if (out.limited) {
+      toast("나란히 비교는 최대 " + C.MAX_COMPARE + "개까지 골라요");
+      state.comparePicked = cur;
+      renderCompareBox();
+      return false;
+    }
+    state.comparePicked = out.list;
+    renderCompareBox();
+    return out.on;
+  }
+
+  function compareRemoveItem(id) {
+    var C = compareApi();
+    if (!C || !id) return false;
+    var before = (state.compare || []).length;
+    state.compare = C.removeItem(state.compare, id);
+    if (state.compare.length === before) return false;
+    if (state.comparePicked) {
+      state.comparePicked = state.comparePicked.filter(function (x) { return x !== id; });
+    }
+    C.save(undefined, state.compare);
+    renderCompareBox();
+    positionCompareBox();
+    return true;
+  }
+
+  function compareClearAll() {
+    var C = compareApi();
+    state.compare = [];
+    state.comparePicked = null;
+    if (C) C.save(undefined, []);
+    renderCompareBox();
+    toast("비교함을 비웠어요");
+    return true;
+  }
+
+  /* ---------- 도구 빠른 검색·필터 (42모드 + 전용 페이지 28종) ----------
+     홈 ‘뽑기 시작’ 아래의 접이식 ‘모드 찾기’ 패널. 목록·검색은 picker-core.js의
+     toolSearch(부분일치·초성·키워드 동의어)가 담당하고 여기서는 화면만 그립니다. */
+  function finderChipsMarkup() {
+    if (!Core.toolGroups) return "";
+    var cur = state.finder.group;
+    return Core.toolGroups().map(function (g) {
+      var on = g.id === cur;
+      return '<button type="button" class="finder__chip' + (on ? " is-active" : "") + '" data-act="finder-group" data-group="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(g.label) + "</button>";
+    }).join("");
+  }
+
+  function finderListMarkup(list) {
+    if (!list.length) {
+      return '<li class="finder__empty" id="finder-empty">검색 결과 0건 — 다른 검색어나 갈래로 찾아보세요.</li>';
+    }
+    return list.map(function (e) {
+      if (e.kind === "page") {
+        return '<li class="finder__item finder__item--page">' +
+          '<a class="finder__link" href="' + esc(e.ref) + '" data-act="finder-page">' +
+            '<span class="finder__name">' + esc(e.title) + "</span>" +
+            '<span class="finder__badge finder__badge--page">전용 페이지</span>' +
+            '<span class="finder__desc">' + esc(e.desc) + "</span>" +
+          "</a></li>";
+      }
+      return '<li class="finder__item">' +
+        '<button type="button" class="finder__link" data-act="finder-go" data-app="' + esc(e.ref) + '">' +
+          '<span class="finder__name">' + esc(e.title) + "</span>" +
+          '<span class="finder__badge">도구</span>' +
+          '<span class="finder__desc">' + esc(e.desc) + "</span>" +
+        "</button></li>";
+    }).join("");
+  }
+
+  function finderResults() {
+    if (typeof Core.toolSearch !== "function") return [];
+    return Core.toolSearch(state.finder.query, state.finder.group);
+  }
+
+  function renderFinder() {
+    var box = $("tool-finder");
+    if (!box) return;
+    var f = state.finder;
+    toggleClass(box, "is-open", !!f.open);
+    var toggle = $("finder-toggle");
+    if (toggle) {
+      toggle.setAttribute("aria-expanded", f.open ? "true" : "false");
+      toggle.textContent = f.open ? "접기 ▴" : "모드 찾기 ▾";
+    }
+    show($("finder-body"), !!f.open);
+    if (!f.open) return;
+    if ($("finder-chips")) html($("finder-chips"), finderChipsMarkup());
+    var list = finderResults();
+    var q = String(f.query == null ? "" : f.query).trim();
+    var label = (typeof Core.toolGroupLabel === "function") ? Core.toolGroupLabel(f.group) : "전체";
+    var countEl = $("finder-count");
+    if (countEl) countEl.textContent = (q ? "‘" + q + "’ " : "") + (f.group !== "all" ? label + " " : "") + list.length + "건";
+    if ($("finder-list")) html($("finder-list"), finderListMarkup(list));
+  }
+
+  function finderToggle() {
+    state.finder.open = !state.finder.open;
+    renderFinder();
+    if (state.finder.open) {
+      var q = $("finder-q");
+      if (q && typeof q.focus === "function") { try { q.focus(); } catch (e) { /* 무시 */ } }
+    }
+    return state.finder.open;
+  }
+
+  function finderSetQuery(value) {
+    state.finder.query = value == null ? "" : String(value);
+    renderFinder();
+  }
+
+  function finderSetGroup(groupId) {
+    state.finder.group = groupId || "all";
+    renderFinder();
+  }
+
+  function finderClear() {
+    state.finder.query = "";
+    var q = $("finder-q");
+    if (q) q.value = "";
+    renderFinder();
+  }
+
+  function finderGo(mode) {
+    var m = validAppMode(mode);
+    state.finder.open = false;
+    renderFinder();
+    setAppMode(m);
+    revealAppSwitch();
+    return true;
+  }
+
   /* ---------- 이벤트 ---------- */
   function closestAction(el) {
     while (el) {
@@ -11912,6 +12173,22 @@
       drawSettle();
     } else if (act === "settle-copy") {
       copySettle();
+    } else if (act === "compare-save") {
+      compareSaveCurrent();
+    } else if (act === "compare-remove") {
+      compareRemoveItem(el.getAttribute("data-id"));
+    } else if (act === "compare-clear") {
+      compareClearAll();
+    } else if (act === "compare-pick") {
+      compareTogglePick(el.getAttribute("data-id"));
+    } else if (act === "finder-toggle") {
+      finderToggle();
+    } else if (act === "finder-clear") {
+      finderClear();
+    } else if (act === "finder-group") {
+      finderSetGroup(el.getAttribute("data-group"));
+    } else if (act === "finder-go") {
+      finderGo(el.getAttribute("data-app"));
     } else if (act === "save-card") {
       saveResultCard();
     } else if (act === "share-image") {
@@ -12053,6 +12330,7 @@
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
     else if (act === "dp-name") setDpName(el.getAttribute("data-person"), event.target.value);
+    else if (act === "finder-q") finderSetQuery(event.target.value);
     syncCoupangReco();
   }
 
@@ -12198,6 +12476,7 @@
     ptLoad();
     hkLoad();
     rhLoad();
+    compareInit();
     syncDietInputs();
 
     var initialApp = applyAppQuery();
@@ -12317,7 +12596,10 @@
     var voteActive = applyVoteQuery();
     var deepItem = (voteActive || initialApp) ? null : applyQuery();
 
+    renderCompareBox();
+    renderFinder();
     renderAll();
+    positionCompareBox();
 
     /* 전용 페이지·?app= 딥링크로 들어오면 그 도구를 '최근 쓴 도구'로 기록합니다. */
     if (initialApp && state.appMode === initialApp) recordToolUse(initialApp);
@@ -12904,6 +13186,23 @@
     copySettle: copySettle,
     renderSettle: renderSettle,
     settleResultMarkup: settleResultMarkup,
+    compareInit: compareInit,
+    compareItemForCurrent: compareItemForCurrent,
+    compareSaveCurrent: compareSaveCurrent,
+    compareTogglePick: compareTogglePick,
+    compareRemoveItem: compareRemoveItem,
+    compareClearAll: compareClearAll,
+    comparePickedNow: comparePickedNow,
+    renderCompareBox: renderCompareBox,
+    positionCompareBox: positionCompareBox,
+    compareBoxEl: function () { return compareBoxEl; },
+    finderToggle: finderToggle,
+    finderSetQuery: finderSetQuery,
+    finderSetGroup: finderSetGroup,
+    finderClear: finderClear,
+    finderGo: finderGo,
+    finderResults: finderResults,
+    renderFinder: renderFinder,
     saveResultCard: saveResultCard,
     resultCardCanvas: resultCardCanvas,
     shareImageSpec: shareImageSpec,

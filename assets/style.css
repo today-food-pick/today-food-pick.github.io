@@ -12005,3 +12005,85 @@ html.app-boot { background: var(--bg); }
 /* 결과 공유 이미지(1080×1080 PNG) 저장 버튼 — 복사/공유 버튼 옆에 같은 높이로 놓입니다. */
 .btn--shareimg { white-space: nowrap; }
 .result-card__actions .btn--shareimg { flex: 0 0 auto; }
+
+/* =========================================================
+   ROUND 19 — 도구 빠른 검색·필터(모드 찾기) + 비교함(저장한 결과 나란히 비교)
+   ---------------------------------------------------------
+   · 크리스마스 시즌 블록(XMAS SEASON 2026) 바깥·파일 끝에 둬서 12/27 원복 뒤에도 남습니다.
+   · ‘모드 찾기’는 홈 뽑기 결과 카드 아래(뽑기 시작 버튼 아래)에 접힌 한 줄로 있어
+     390×844 첫 화면의 ‘뽑기 시작’ 좌표를 밀지 않습니다.
+   · 비교함은 저장 항목이 있을 때만 보입니다([hidden] → 높이 0).
+   ========================================================= */
+
+/* ---------- 모드 찾기(42모드 + 전용 28종) ---------- */
+.finder { margin: 10px 0 0; padding: 6px 8px; border: 1.5px solid var(--line-strong); border-radius: 16px; background: #fffdfe; min-width: 0; }
+.finder__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.finder__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; margin: 0; color: var(--ink-2); font-size: .82rem; font-weight: 800; line-height: 1.35; min-width: 0; }
+.finder__title small { color: var(--muted); font-size: .66rem; font-weight: 700; }
+.finder__toggle { flex: 0 0 auto; min-height: 34px; padding: .25rem .7rem; border: 1.5px solid var(--accent-line, var(--line-strong)); border-radius: var(--radius-pill); background: #fff; color: var(--accent-deep); font-family: var(--font); font-size: .78rem; font-weight: 800; white-space: nowrap; cursor: pointer; transition: border-color .16s ease, background .16s ease; }
+.finder__toggle:hover { border-color: var(--accent); }
+.finder__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.finder.is-open .finder__toggle { background: var(--accent-soft); border-color: var(--accent); }
+.finder__body { display: grid; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line-strong); min-width: 0; }
+.finder__body[hidden] { display: none; }
+.finder__search { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.finder__input { flex: 1 1 auto; min-width: 0; width: 100%; min-height: 40px; padding: .45rem .7rem; border: 1.5px solid var(--line-strong); border-radius: 12px; background: #fff; color: var(--ink); font-family: var(--font); font-size: .86rem; font-weight: 700; }
+.finder__input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.finder__search .linkbtn { flex: 0 0 auto; white-space: nowrap; }
+.finder__chips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.finder__chip { min-height: 30px; padding: .18rem .62rem; border: 1.5px solid var(--line); border-radius: var(--radius-pill); background: #fff; color: var(--ink-2); font-family: var(--font); font-size: .74rem; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.finder__chip.is-active { background: var(--ink); border-color: var(--ink); color: #fff; }
+.finder__count { margin: 0; color: var(--accent-deep); font-size: .74rem; font-weight: 800; }
+.finder__list { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; min-width: 0; max-height: 320px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.finder__item { min-width: 0; list-style: none; }
+.finder__link { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; width: 100%; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font-family: var(--font); text-align: left; text-decoration: none; cursor: pointer; }
+.finder__link:hover { border-color: var(--accent); background: #fff8fa; }
+.finder__name { font-size: .86rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.finder__badge { align-self: center; padding: .05rem .4rem; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); color: var(--muted); font-size: .64rem; font-weight: 800; white-space: nowrap; }
+.finder__badge--page { border-color: var(--accent-line, var(--line-strong)); background: var(--accent-soft); color: var(--accent-deep); }
+.finder__desc { grid-column: 1 / -1; color: var(--muted); font-size: .72rem; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; word-break: keep-all; }
+.finder__empty { padding: 12px 10px; border: 1.5px dashed var(--line-strong); border-radius: 12px; color: var(--muted); font-size: .8rem; font-weight: 750; text-align: center; list-style: none; }
+
+/* ---------- 비교함 ---------- */
+.compare-box { margin: 14px 0 0; padding: 14px 13px 13px; border: 1.5px solid var(--accent-line, var(--line-strong)); border-radius: 18px; background: #fff; box-shadow: var(--shadow-sm); min-width: 0; }
+.compare-box[hidden] { display: none !important; }
+.compare-box__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+.compare-box__headtext { min-width: 0; }
+.compare-box__kicker { margin: 0; color: var(--accent-deep); font-size: .7rem; font-weight: 800; }
+.compare-box__title { margin: 0; color: var(--ink); font-size: 1.08rem; font-weight: 900; letter-spacing: -.01em; line-height: 1.3; }
+.compare-box__n { color: var(--accent-deep); }
+.compare-box__max { color: var(--muted); font-size: .78rem; font-weight: 800; }
+.compare-box__clear { flex: 0 0 auto; white-space: nowrap; }
+.compare-box__hint, .compare-box__note { margin: 6px 0 0; color: var(--muted); font-size: .72rem; font-weight: 700; line-height: 1.5; word-break: keep-all; }
+.compare-list { display: grid; gap: 6px; margin: 9px 0 0; padding: 0; list-style: none; min-width: 0; }
+.compare-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: #fffdfe; min-width: 0; list-style: none; }
+.compare-item.is-picked { border-color: var(--accent); background: #fff5f8; }
+.compare-item__pick { display: flex; align-items: flex-start; gap: 7px; flex: 1 1 190px; min-width: 0; cursor: pointer; }
+.compare-item__check { flex: 0 0 auto; width: 1.15em; height: 1.15em; margin: 2px 0 0; accent-color: var(--accent); }
+.compare-item__text { display: grid; gap: 1px; min-width: 0; }
+.compare-item__title { color: var(--ink); font-size: .84rem; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.compare-item__sub { color: var(--muted); font-size: .68rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.compare-item__side { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }
+.compare-item__link { color: var(--accent-deep); font-size: .72rem; font-weight: 800; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
+.compare-item__x { padding: .2rem .25rem; border: 0; background: none; color: var(--muted); font-family: var(--font); font-size: .7rem; font-weight: 800; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.compare-item__x:hover { color: var(--accent-deep); }
+.compare-result { min-width: 0; }
+.compare-box__need { margin: 10px 0 0; padding: 12px 10px; border: 1.5px dashed var(--line-strong); border-radius: 12px; color: var(--muted); font-size: .8rem; font-weight: 750; line-height: 1.5; text-align: center; word-break: keep-all; }
+.compare-table-wrap { margin-top: 10px; max-width: 100%; overflow-x: auto; border: 1.5px solid var(--line); border-radius: 12px; -webkit-overflow-scrolling: touch; }
+.compare-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .78rem; }
+.compare-table th, .compare-table td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; overflow-wrap: anywhere; word-break: keep-all; }
+.compare-table tr:last-child th, .compare-table tr:last-child td { border-bottom: 0; }
+.compare-table thead th { background: #fff5f8; color: var(--ink); font-size: .76rem; font-weight: 800; line-height: 1.35; }
+.compare-table tbody th { width: 28%; background: #fffdfe; color: var(--muted); font-size: .72rem; font-weight: 800; }
+.compare-table__rowhead { width: 28%; color: var(--muted); font-size: .68rem; }
+.compare-table__tag { display: inline-block; margin-right: 4px; padding: 0 .35rem; border-radius: var(--radius-pill); background: var(--accent); color: #fff; font-size: .64rem; font-weight: 900; vertical-align: 1px; }
+.compare-table__name { font-weight: 800; }
+.compare-table__hero td { color: var(--accent-deep); font-size: .84rem; font-weight: 900; line-height: 1.4; }
+.btn--compare { border-color: var(--accent-line, var(--line-strong)); color: var(--accent-deep); font-weight: 800; white-space: nowrap; }
+
+@media (max-width: 420px) {
+  .compare-box { padding: 12px 10px 11px; }
+  .compare-table { font-size: .74rem; }
+  .compare-table th, .compare-table td { padding: 6px 6px; }
+  .compare-item__side { gap: 7px; }
+}

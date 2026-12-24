@@ -42,10 +42,11 @@ window.FOODPICK_DATA_MANIFEST = {
     "protein-data.js": 1,
     "holidaykcal-data.js": 1,
     "reheat-data.js": 1,
-    "picker-core.js": 51,
+    "picker-core.js": 52,
     "share-card.js": 1,
-    "app.js": 61,
-    "data-manifest.js": 10
+    "compare-box.js": 1,
+    "app.js": 62,
+    "data-manifest.js": 11
   },
   "globals": {
     "menu-data.js": "MENU_DATA",

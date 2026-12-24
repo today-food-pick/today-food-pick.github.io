@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=62">
+<link rel="stylesheet" href="assets/style.css?v=63">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -76,7 +76,7 @@
         <li>개인정보처리방침</li>
       </ol>
       <h1>개인정보처리방침</h1>
-      <p>시행일: 2026년 12월 17일 · 최종 개정: 2026년 12월 22일</p>
+      <p>시행일: 2026년 12월 17일 · 최종 개정: 2026년 12월 24일</p>
     </div>
 
     <section class="card prose">
@@ -110,12 +110,14 @@
         <li><code>menuPicker.shopping.v1</code>: 장보기 체크리스트에 담은 메뉴 id·직접 추가한 재료 이름·보유 체크한 재료 id — 목록을 다시 열 때 채우는 용도로만 쓰고 서버로 보내지 않습니다</li>
         <li><code>menuPicker.savings.v1</code>: 식비 절약 시뮬레이터에 입력한 주간 횟수·1회 비용·집밥 재료비 — 계산을 다시 열 때 채우는 용도로만 쓰고 서버로 보내지 않습니다</li>
         <li><code>menuPicker.meals.v1</code>: 식사 기록(내 식사 달력)에 기록한 메뉴 id·카테고리·날짜 — ‘🍚 오늘 먹음’과 직접 추가한 기록을 달력·단골 메뉴 통계로 다시 보여 주는 용도로만 쓰고 서버로 보내지 않습니다</li>
+        <li><code>foodpick_saved_results_v1</code>: 비교함에 저장한 결과 스냅샷(도구 이름, 결과 요약·수치, 저장 시각 — 최대 20건) — 홈 뽑기 결과나 계산기 결과에서 ‘저장·비교’ 버튼을 직접 눌렀을 때만 담기고, 다른 결과와 나란히 비교하는 용도로만 쓰며 서버로 보내지 않습니다</li>
       </ul>
       <p>
         한편 편의점 조합·모임 주문·집밥 vs 외식·안심 외식·밀프렙·카페인·당류·운동 환산·혼밥 추천·냉장고 파먹기·야식·해장·혈당·나트륨 체크·직장인 점심 탭에 입력한 값(외식비·재료비·소요 시간·시급, 알레르기·식성 제한 조건, 밀프렙 테마·기간·인원, 오늘 마신·먹은 카페인·당류 항목, 먹은 메뉴·직접 입력 kcal·체중, 혼밥 레벨·기분·예산, 냉장고 재료 선택·부족 재료 필터·요리 종류, 야식·해장 상황·장소·예산, 혈당·나트륨 체크에서 고른 메뉴, 직장인 점심의 출근일수·점심 유형·평균 점심값·지참 횟수·예산 등)은
-        계산을 위해서만 쓰고 브라우저에 저장하지 않으며 서버로도 보내지 않습니다.
+        계산을 위해서만 쓰고 서버로도 보내지 않습니다(‘저장·비교’ 버튼을 직접 누르기 전까지는 브라우저에 저장하지 않음).
         다만 집밥 vs 외식 탭의 ‘식비 절약 시뮬레이터’ 버튼을 직접 누르면 위 <code>menuPicker.savings.v1</code> 값이 계산에 맞춰 채워지고,
         밀프렙 탭의 ‘🛒 장보기 담기’ 버튼을 누르면 고른 테마의 재료 목록이 위 <code>menuPicker.shopping.v1</code>의 직접 추가 재료로 담깁니다(그 전까지는 저장하지 않음).
+        또 결과 카드·계산기 결과에서 ‘저장·비교’ 버튼을 직접 누르면 그 결과 요약이 위 <code>foodpick_saved_results_v1</code>에 담깁니다(그 전까지는 저장하지 않음).
       </p>
       <p>
         <strong>기록 내보내기·불러오기·공유 링크</strong>: 내 식사 기록과 장보기 체크리스트는 사용자가 직접 누를 때만 JSON 파일로 내려받거나
@@ -124,7 +126,7 @@
         링크에 담긴 내용은 서버에 저장되지 않습니다.
       </p>
       <p>
-        이 정보는 ‘기록 지우기’·‘찜 비우기’ 버튼을 누르거나 브라우저의 사이트 데이터를 삭제하면 즉시 사라집니다.
+        이 정보는 ‘기록 지우기’·‘찜 비우기’ 버튼, 비교함의 ‘삭제’·‘전체 비우기’ 버튼을 누르거나 브라우저의 사이트 데이터를 삭제하면 즉시 사라집니다.
         ?vote= 링크에 담긴 후보 목록은 주소(URL)에만 들어 있을 뿐 서버에 저장되지 않으며, 투표 결과는 서버로 전송되지 않습니다.
         시크릿(비공개) 창에서는 창을 닫을 때 함께 삭제됩니다.
       </p>
@@ -196,7 +198,7 @@
       <h2>8. 이용자의 권리</h2>
       <ul>
         <li>브라우저 설정을 통해 쿠키 저장을 거부하거나 삭제할 수 있습니다.</li>
-        <li>사이트의 ‘기록 지우기’ 버튼으로 저장된 기록을 직접 삭제할 수 있습니다.</li>
+        <li>사이트의 ‘기록 지우기’ 버튼과 비교함의 ‘삭제’·‘전체 비우기’ 버튼으로 저장된 기록을 직접 삭제할 수 있습니다.</li>
         <li>맞춤 광고를 원하지 않는 경우 위 5항의 링크에서 사용 중지할 수 있습니다.</li>
         <li>문의처를 통해 개인정보 처리와 관련한 문의를 할 수 있습니다.</li>
       </ul>

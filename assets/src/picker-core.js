@@ -10119,7 +10119,156 @@
     return lines.join("\n");
   }
 
+  /* ---------- 도구 빠른 검색·필터 (42모드 + 전용 페이지 28종) ----------
+     · 홈의 ‘모드 찾기’가 쓰는 단일 목록입니다. 한글 부분일치·초성(ㅅㅊㄹ)·키워드 동의어로 찾습니다.
+     · 갈래(group): all 전체 · pick 메뉴 뽑기 · calc 계산·예산 · diet 식단·영양 · keep 보관·조리 */
+  var TOOL_GROUPS = [
+    { id: "all", label: "전체" },
+    { id: "pick", label: "메뉴 뽑기" },
+    { id: "calc", label: "계산·예산" },
+    { id: "diet", label: "식단·영양" },
+    { id: "keep", label: "보관·조리" },
+  ];
+  var TOOL_CATALOG = [
+    { kind: "mode", ref: "menu", app: "menu", group: "pick", title: "메뉴 뽑기", desc: "점심·음료·저녁·야식 273종 랜덤 뽑기와 16강 월드컵", keywords: ["메뉴", "점심", "저녁", "야식", "랜덤", "월드컵", "뽑기", "오늘 뭐 먹지", "메뉴 추천"] },
+    { kind: "mode", ref: "brand", app: "brand", group: "pick", title: "브랜드·꿀조합", desc: "치킨·피자 브랜드 시그니처와 편의점 꿀조합 22가지", keywords: ["브랜드", "치킨", "피자", "꿀조합", "편의점", "시그니처", "커피", "메뉴"] },
+    { kind: "mode", ref: "fridge", app: "fridge", group: "pick", title: "냉장고 재료", desc: "냉장고 재료 28종으로 만들 수 있는 집밥·자취요리 45가지", keywords: ["냉장고", "재료", "자취", "집밥", "요리", "반찬"] },
+    { kind: "mode", ref: "diet", app: "diet", group: "diet", title: "다이어트·칼로리", desc: "하루 칼로리·단백질 계산과 다이어트·고단백 한 끼 35가지", keywords: ["다이어트", "칼로리", "단백질", "감량", "살빼기", "BMR", "TDEE", "한 끼"] },
+    { kind: "mode", ref: "weekly", app: "weekly", group: "diet", title: "주간 식단", desc: "월~금 5일·월~일 7일 점심·저녁 식단을 겹치지 않게", keywords: ["주간", "식단", "일주일", "5일", "식단표", "점심", "다이어트"] },
+    { kind: "mode", ref: "nutrition", app: "nutrition", group: "diet", title: "칼로리 사전", desc: "346가지 음식의 칼로리·단백질·탄수화물 검색", keywords: ["칼로리", "사전", "영양", "단백질", "탄수화물", "음식 검색", "열량", "다이어트"] },
+    { kind: "mode", ref: "situation", app: "situation", group: "pick", title: "상황별 추천", desc: "야식·해장·비 오는 날·한파·혼밥·간편식 상황 추천", keywords: ["상황", "추천", "야식", "해장", "비 오는 날", "한파", "혼밥", "간편식"] },
+    { kind: "mode", ref: "value", app: "value", group: "pick", title: "1인분 가성비", desc: "배달 최소주문금액에 맞추는 1인분 조합 32가지", keywords: ["가성비", "1인분", "배달", "최소주문", "조합", "한 끼", "혼자"] },
+    { kind: "mode", ref: "shopping", app: "shopping", group: "calc", title: "장보기 체크", desc: "뽑은 메뉴·식단의 재료를 합친 장보기 체크리스트", keywords: ["장보기", "체크리스트", "재료", "쇼핑", "마트", "목록"] },
+    { kind: "mode", ref: "saving", app: "saving", group: "calc", title: "식비 절약", desc: "배달·외식·커피를 줄여 월·연 절약액 계산", keywords: ["절약", "식비", "저축", "배달", "커피", "예산", "가계부"] },
+    { kind: "mode", ref: "meals", app: "meals", group: "diet", title: "식사 기록", desc: "오늘 먹음 기록·월간 달력·단골 메뉴 통계", keywords: ["식사", "기록", "달력", "통계", "오늘 먹음", "일기"] },
+    { kind: "mode", ref: "anju", app: "anju", group: "pick", title: "회식·안주", desc: "주종별 회식·안주 궁합 100가지", keywords: ["회식", "안주", "술", "소주", "맥주", "와인", "모임", "술자리"] },
+    { kind: "mode", ref: "cafe", app: "cafe", group: "pick", title: "카페·간식", desc: "음료 64종과 디저트·간식 50종 페어링", keywords: ["카페", "커피", "디저트", "간식", "음료", "라떼"] },
+    { kind: "mode", ref: "delivery", app: "delivery", group: "calc", title: "배달 vs 포장", desc: "배달팁·쿠폰·포장 할인을 넣은 실결제 비교", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
+    { kind: "mode", ref: "cvs", app: "cvs", group: "pick", title: "편의점 조합", desc: "편의점 메뉴 66종 대표 조합 60가지", keywords: ["편의점", "꿀조합", "GS25", "CU", "세븐일레븐", "이마트24", "한 끼", "조합"] },
+    { kind: "mode", ref: "party", app: "party", group: "calc", title: "모임 주문", desc: "모임·홈파티 주문 수량과 1인당 더치페이", keywords: ["모임", "주문", "수량", "홈파티", "회식", "더치페이", "N빵", "고기", "예산"] },
+    { kind: "mode", ref: "homevs", app: "homevs", group: "calc", title: "집밥 vs 외식", desc: "재료비·조리 시간·시급으로 집밥 손익 비교", keywords: ["집밥", "외식", "비교", "재료비", "배달", "절약", "시급"] },
+    { kind: "mode", ref: "safe", app: "safe", group: "pick", title: "안심 외식", desc: "유당·갑각류·견과·돼지고기 제외 등 제한 조건 메뉴 61종", keywords: ["알레르기", "유당", "견과", "돼지고기", "고기", "채식", "제한", "안심"] },
+    { kind: "mode", ref: "mealprep", app: "mealprep", group: "diet", title: "밀프렙", desc: "3·5일 도시락·밀프렙 단가와 장보기 계산", keywords: ["밀프렙", "도시락", "식단", "장보기", "단가", "고단백", "벌크업", "다이어트"] },
+    { kind: "mode", ref: "caffeine", app: "caffeine", group: "diet", title: "카페인·당류", desc: "마신 커피·간식의 카페인·당류 게이지와 대체 음료", keywords: ["카페인", "당류", "당분", "커피", "에너지음료", "디카페인", "당"] },
+    { kind: "mode", ref: "workout", app: "workout", group: "diet", title: "운동 환산", desc: "야식·간식 칼로리를 걷기·조깅·자전거 시간으로", keywords: ["운동", "칼로리", "걷기", "조깅", "자전거", "줄넘기", "수영", "계단"] },
+    { kind: "mode", ref: "solo", app: "solo", group: "pick", title: "혼밥 추천", desc: "혼밥 레벨·기분·예산으로 36종 추천", keywords: ["혼밥", "혼자", "1인", "식당", "점심", "자취"] },
+    { kind: "mode", ref: "leftover", app: "leftover", group: "keep", title: "냉장고 파먹기", desc: "남은 재료 27종으로 레시피 71종 매칭", keywords: ["냉장고", "파먹기", "레시피", "남은 재료", "자취", "요리", "재료"] },
+    { kind: "mode", ref: "night", app: "night", group: "pick", title: "야식·해장", desc: "야식·해장 상황과 장소·예산으로 61종 추천", keywords: ["야식", "해장", "숙취", "국물", "배달", "편의점", "집밥"] },
+    { kind: "mode", ref: "spike", app: "spike", group: "diet", title: "혈당·나트륨 체크", desc: "탄수·당류·나트륨 스파이크 위험도와 대체 메뉴", keywords: ["혈당", "나트륨", "당류", "당뇨", "스파이크", "저염", "저당", "다이어트"] },
+    { kind: "mode", ref: "office", app: "office", group: "diet", title: "직장인 점심", desc: "외식·편의점·도시락 구독·밀프렙 월 식비 비교", keywords: ["직장인", "점심", "도시락", "구독", "월 식비", "출근", "점심값"] },
+    { kind: "mode", ref: "weekplan", app: "weekplan", group: "diet", title: "7일 식단 플래너", desc: "주간 예산·스타일로 7일 식단과 장보기 목록", keywords: ["7일", "식단", "주간", "플래너", "장보기", "예산", "일주일", "다이어트"] },
+    { kind: "mode", ref: "coupon", app: "coupon", group: "calc", title: "배달 쿠폰 계산", desc: "배달앱 쿠폰 여러 장 비교와 최소주문 채우기 역산", keywords: ["배달", "쿠폰", "할인", "최소주문", "배달팁", "역산", "프로모션"] },
+    { kind: "mode", ref: "expiry", app: "expiry", group: "keep", title: "소비기한 관리", desc: "재료 30종 소비기한 D-day와 장보기 알림", keywords: ["소비기한", "유통기한", "냉장고", "재료", "보관", "디데이", "D-day"] },
+    { kind: "mode", ref: "monthbudget", app: "monthbudget", group: "calc", title: "월 식비 페이스", desc: "월 식비 목표·예산 소진율과 하루 한도", keywords: ["월 식비", "예산", "가계부", "한도", "소진율", "페이스", "생활비"] },
+    { kind: "mode", ref: "seasonal", app: "seasonal", group: "keep", title: "제철 식재료", desc: "1~12월 제철 수산물·채소·과일과 대표 메뉴", keywords: ["제철", "계절", "1월", "겨울", "수산물", "과일", "채소", "설"] },
+    { kind: "mode", ref: "alcohol", app: "alcohol", group: "calc", title: "술 깨는 시간", desc: "혈중알코올농도(BAC)와 0.00%까지 남은 시간", keywords: ["술", "음주", "알코올", "혈중알코올농도", "BAC", "해장", "운전", "회식", "술자리"] },
+    { kind: "mode", ref: "splitbill", app: "splitbill", group: "calc", title: "회식·술자리 정산", desc: "1·2·3차 차등 정산과 안 마신 사람·늦게 온 사람 계산", keywords: ["회식", "술자리", "정산", "더치페이", "N빵", "차수", "술값", "모임"] },
+    { kind: "mode", ref: "foodguide", app: "foodguide", group: "keep", title: "재료 대체·보관", desc: "없는 재료 35종 대체 비율과 38종 보관·손질", keywords: ["대체", "보관", "손질", "재료", "냉장", "냉동", "실온", "냉장 보관"] },
+    { kind: "mode", ref: "unitconv", app: "unitconv", group: "keep", title: "계량 변환", desc: "큰술·종이컵·ml·g·oz 단위 변환과 인분 배수", keywords: ["계량", "단위", "큰술", "밥숟가락", "종이컵", "ml", "g", "oz", "변환", "인분"] },
+    { kind: "mode", ref: "timer", app: "timer", group: "keep", title: "조리 타이머", desc: "라면·파스타·계란 조리 타이머와 알림음", keywords: ["타이머", "라면", "파스타", "계란", "반숙", "완숙", "조리", "알람"] },
+    { kind: "mode", ref: "seollal", app: "seollal", group: "calc", title: "설 상차림", desc: "설 명절 상차림 장보기·예산·재료 필요량", keywords: ["설", "명절", "상차림", "장보기", "차례", "떡국", "갈비찜", "예산", "설날"] },
+    { kind: "mode", ref: "meatcut", app: "meatcut", group: "keep", title: "고기·회 가이드", desc: "소·돼지·닭·회 부위 25종 굽기·손질·필요량", keywords: ["고기", "회", "부위", "삼겹살", "소고기", "돼지고기", "닭", "구이", "스테이크", "연어", "참치"] },
+    { kind: "mode", ref: "waste", app: "waste", group: "keep", title: "분리배출 가이드", desc: "음식물·배달 용기·재활용품·폐식용유 62종", keywords: ["분리배출", "쓰레기", "음식물", "재활용", "배달 용기", "폐식용유", "종량제", "환경"] },
+    { kind: "mode", ref: "protein", app: "protein", group: "diet", title: "단백질 가성비", desc: "고단백 식품 30종의 단백질 1g당 가격", keywords: ["단백질", "가성비", "고단백", "닭가슴살", "계란", "두부", "벌크업", "다이어트"] },
+    { kind: "mode", ref: "holidaykcal", app: "holidaykcal", group: "diet", title: "명절 음식 칼로리", desc: "설 명절 음식 28종 칼로리·나트륨·당류·운동 환산", keywords: ["설", "명절", "칼로리", "나트륨", "당류", "음식", "운동", "떡국", "갈비찜", "한과", "설날"] },
+    { kind: "mode", ref: "reheat", app: "reheat", group: "keep", title: "재가열 시간", desc: "남은 음식 24종 전자레인지·에어프라이어·팬 시간", keywords: ["재가열", "데우기", "전자레인지", "에어프라이어", "팬", "남은 음식", "명절", "설"] },
+    { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
+    { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
+    { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
+    { kind: "page", ref: "mealprep.html", app: "mealprep", group: "diet", title: "3·5일 치 밀프렙 단가·장보기 계산기", desc: "5가지 테마 25개 식단의 1끼당 단가와 장보기 재료비", keywords: ["밀프렙", "도시락", "식단", "장보기", "단가", "고단백", "다이어트"] },
+    { kind: "page", ref: "caffeine.html", app: "caffeine", group: "diet", title: "카페인·당류 체크 & 대체 음료", desc: "하루 카페인 400mg·당류 50g 게이지와 대체 음료", keywords: ["카페인", "당류", "커피", "에너지음료", "대체 음료", "디카페인"] },
+    { kind: "page", ref: "homevs.html", app: "homevs", group: "calc", title: "집밥 vs 외식 손익 비교기", desc: "재료비와 조리·설거지 시간을 시급으로 환산한 집밥 손익", keywords: ["집밥", "외식", "비교", "재료비", "시간", "시급", "절약"] },
+    { kind: "page", ref: "leftover.html", app: "leftover", group: "keep", title: "냉장고 파먹기 — 남은 재료 레시피", desc: "냉장고 재료 27종으로 71가지 레시피 매칭", keywords: ["냉장고", "파먹기", "레시피", "남은 재료", "자취", "요리"] },
+    { kind: "page", ref: "night.html", app: "night", group: "pick", title: "야식·해장 메뉴 추천", desc: "야식·해장 상황과 장소·예산으로 61종 추천", keywords: ["야식", "해장", "숙취", "배달", "편의점", "집밥"] },
+    { kind: "page", ref: "spike.html", app: "spike", group: "diet", title: "혈당·나트륨 스파이크 체크", desc: "탄수·당류·나트륨 위험도와 저당·저염 대체 메뉴", keywords: ["혈당", "나트륨", "당류", "저당", "저염", "스파이크", "당뇨", "다이어트"] },
+    { kind: "page", ref: "office.html", app: "office", group: "diet", title: "직장인 점심·도시락 비교기", desc: "외식·편의점·도시락 구독·밀프렙의 월·연 식비 비교", keywords: ["직장인", "점심", "도시락", "구독", "밀프렙", "출근", "점심값"] },
+    { kind: "page", ref: "solo.html", app: "solo", group: "pick", title: "혼밥 메뉴·식당 추천", desc: "혼밥 레벨·기분·예산으로 36종 추천과 식당 유형", keywords: ["혼밥", "혼자", "1인", "식당", "한산한 시간대"] },
+    { kind: "page", ref: "workout.html", app: "workout", group: "diet", title: "칼로리 운동시간 환산기", desc: "야식·간식 20종의 칼로리를 운동 시간으로 환산", keywords: ["운동", "칼로리", "걷기", "조깅", "자전거", "줄넘기", "수영", "계단"] },
+    { kind: "page", ref: "weekplan.html", app: "weekplan", group: "diet", title: "주간 7일 식단·장보기 플래너", desc: "7일 식단과 예상 식비·칼로리·장보기 목록", keywords: ["7일", "주간", "식단", "플래너", "장보기", "예산", "일주일", "다이어트"] },
+    { kind: "page", ref: "coupon.html", app: "coupon", group: "calc", title: "배달 쿠폰·배달팁 실결제 역산기", desc: "쿠폰 최대 4장 비교와 최소주문 채우기 역산", keywords: ["배달", "쿠폰", "할인", "최소주문", "배달팁", "할인율", "역산"] },
+    { kind: "page", ref: "expiry.html", app: "expiry", group: "keep", title: "냉장고 소비기한 관리·장보기 알림", desc: "재료 30종의 소비기한 D-day와 장보기 시기", keywords: ["소비기한", "유통기한", "냉장고", "D-day", "보관", "장보기"] },
+    { kind: "page", ref: "monthbudget.html", app: "monthbudget", group: "calc", title: "월 식비 페이스·예산 소진율 계산기", desc: "월말 예상 총식비·하루 권장 한도·한도 안 메뉴", keywords: ["월 식비", "예산", "가계부", "소진율", "한도", "페이스"] },
+    { kind: "page", ref: "seasonal.html", app: "seasonal", group: "keep", title: "제철 식재료·오늘의 제철 메뉴", desc: "12개월 제철 수산물 5·채소 5·과일과 대표 메뉴 5", keywords: ["제철", "계절", "수산물", "채소", "과일", "겨울", "1월", "설"] },
+    { kind: "page", ref: "alcohol.html", app: "alcohol", group: "calc", title: "술 깨는 시간·혈중알코올농도 계산기", desc: "Widmark 혈중알코올농도·0.00%까지 남은 시간·알코올 칼로리", keywords: ["술", "음주", "알코올", "혈중알코올농도", "BAC", "해장", "운전", "회식", "술자리"] },
+    { kind: "page", ref: "splitbill.html", app: "splitbill", group: "calc", title: "회식·술자리 차등 정산 계산기", desc: "1·2·3차 금액과 술 마심·참석 차수로 차등 정산", keywords: ["회식", "술자리", "정산", "더치페이", "N빵", "술값", "모임"] },
+    { kind: "page", ref: "foodguide.html", app: "foodguide", group: "keep", title: "재료 대체·보관·손질 사전", desc: "없는 재료 35종의 대체 비율과 38종 보관법 검색", keywords: ["대체", "보관", "손질", "재료", "냉장", "냉동", "실온"] },
+    { kind: "page", ref: "unitconv.html", app: "unitconv", group: "keep", title: "요리 계량 단위 변환기", desc: "큰술·밥숟가락·종이컵·ml·g·oz 변환과 인분 배수", keywords: ["계량", "단위", "큰술", "종이컵", "ml", "g", "oz", "변환", "인분"] },
+    { kind: "page", ref: "timer.html", app: "timer", group: "keep", title: "라면·파스타·계란 조리 타이머", desc: "프리셋 14종·익힘 3단계·가스·인덕션 조리 타이머", keywords: ["타이머", "라면", "파스타", "계란", "반숙", "완숙", "조리", "알람"] },
+    { kind: "page", ref: "seollal.html", app: "seollal", group: "calc", title: "설 명절 상차림 장보기·예산 계산기", desc: "인원과 차릴 음식으로 재료 필요량·예상 예산·장보기", keywords: ["설", "명절", "상차림", "장보기", "차례", "떡국", "갈비찜", "예산", "설날"] },
+    { kind: "page", ref: "meatcut.html", app: "meatcut", group: "keep", title: "고기·회 부위별 구이·손질 가이드", desc: "부위 25종의 1인분 양·굽기·고르는 법·총 필요량", keywords: ["고기", "회", "부위", "삼겹살", "소고기", "돼지고기", "닭", "구이", "스테이크"] },
+    { kind: "page", ref: "waste.html", app: "waste", group: "keep", title: "음식물·배달 용기 분리배출 가이드", desc: "62종의 목적지 5갈래와 버리는 법·이유", keywords: ["분리배출", "쓰레기", "음식물", "재활용", "배달 용기", "폐식용유", "종량제"] },
+    { kind: "page", ref: "protein.html", app: "protein", group: "diet", title: "단백질 1g당 가성비 계산기", desc: "고단백 식품 30종의 1g당 가격과 하루 목표 단백질", keywords: ["단백질", "가성비", "고단백", "닭가슴살", "계란", "두부", "다이어트"] },
+    { kind: "page", ref: "holiday-kcal.html", app: "holidaykcal", group: "diet", title: "설 명절 음식 칼로리·나트륨·운동 환산기", desc: "설 명절 음식 28종의 칼로리·나트륨·당류·운동 시간", keywords: ["설", "명절", "칼로리", "나트륨", "당류", "음식", "운동", "떡국", "한과", "설날"] },
+    { kind: "page", ref: "reheat.html", app: "reheat", group: "keep", title: "전자레인지·에어프라이어 재가열 시간 계산기", desc: "남은 음식 24종의 기기별 재가열 시간", keywords: ["재가열", "데우기", "전자레인지", "에어프라이어", "팬", "남은 음식", "명절", "설"] },
+  ];
+
+  var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+  var HANGUL_CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ".split("");
+  function toolGroups() { return TOOL_GROUPS; }
+  function toolGroupById(id) {
+    for (var i = 0; i < TOOL_GROUPS.length; i++) if (TOOL_GROUPS[i].id === id) return TOOL_GROUPS[i];
+    return TOOL_GROUPS[0];
+  }
+  function toolGroupLabel(id) { return toolGroupById(id).label; }
+  function toolCatalog() { return TOOL_CATALOG; }
+  function toolChosung(text) {
+    var out = "";
+    var s = String(text == null ? "" : text);
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xAC00 && c <= 0xD7A3) out += HANGUL_CHO[Math.floor((c - 0xAC00) / 588)];
+      else out += s.charAt(i);
+    }
+    return out;
+  }
+  function toolNorm(text) {
+    return String(text == null ? "" : text).toLowerCase().replace(/\s+/g, "");
+  }
+  function isChosungQuery(q) {
+    if (!q) return false;
+    for (var i = 0; i < q.length; i++) {
+      var ch = q.charAt(i), c = q.charCodeAt(i);
+      var isJamo = CHOSUNG_LIST.indexOf(ch) > -1;
+      if (!isJamo) return false;
+    }
+    return true;
+  }
+  /* 한 글자 검색(예: "설")은 낱말 첫머리만 맞춥니다 — "설거지" 같은 무관한 부분일치를 줄이기 위함 */
+  function toolWordHit(e, q) {
+    var parts = String(e.title || "").split(/\s+/).concat(e.keywords || []);
+    for (var i = 0; i < parts.length; i++) {
+      if (toolNorm(parts[i]).indexOf(q) === 0) return true;
+    }
+    return false;
+  }
+  /* 검색: 부분일치(이름·설명·키워드) + 초성(자음만 입력했을 때 이름·키워드의 초성) + 갈래 필터 */
+  function toolSearch(query, groupId) {
+    var g = groupId || "all";
+    var q = toolNorm(query);
+    var cho = isChosungQuery(q);
+    var out = [];
+    for (var i = 0; i < TOOL_CATALOG.length; i++) {
+      var e = TOOL_CATALOG[i];
+      if (g !== "all" && e.group !== g) continue;
+      if (!q) { out.push(e); continue; }
+      var hay = toolNorm(e.title + " " + e.desc + " " + (e.keywords || []).join(" "));
+      var hit = cho ? false : (q.length === 1 ? toolWordHit(e, q) : hay.indexOf(q) > -1);
+      if (!hit && cho) {
+        var target = e.title + " " + (e.keywords || []).join(" ");
+        hit = toolNorm(toolChosung(target)).indexOf(q) > -1;
+      }
+      if (hit) out.push(e);
+    }
+    return out;
+  }
   global.MenuPickerCore = {
+    toolGroups: toolGroups,
+    toolGroupById: toolGroupById,
+    toolGroupLabel: toolGroupLabel,
+    toolCatalog: toolCatalog,
+    toolChosung: toolChosung,
+    isChosungQuery: isChosungQuery,
+    toolSearch: toolSearch,
     cvsBrands: cvsBrands,
     cvsPurposes: cvsPurposes,
     cvsBudgets: cvsBudgets,

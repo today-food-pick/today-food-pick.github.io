@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=62">
+<link rel="stylesheet" href="assets/style.css?v=63">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -1069,6 +1069,24 @@
       <!-- 결과 카드: 뽑기 버튼(또는 월드컵 결승) 바로 아래에 뜹니다 -->
       <div class="result-slot" id="result-slot" aria-live="polite"></div>
 
+      <!-- 도구 빠른 검색·필터: 42모드 + 전용 페이지 28종 (접힌 상태가 기본 · 뽑기 시작 버튼 아래라 첫 화면 좌표에 영향 없음) -->
+      <section class="finder" id="tool-finder" aria-labelledby="finder-title">
+        <div class="finder__bar">
+          <p class="finder__title" id="finder-title"><span aria-hidden="true">🔎</span> 모드·도구 찾기 <small>42가지 도구 + 전용 28종</small></p>
+          <button type="button" class="finder__toggle" id="finder-toggle" data-act="finder-toggle" aria-expanded="false" aria-controls="finder-body">모드 찾기 ▾</button>
+        </div>
+        <div class="finder__body" id="finder-body" hidden>
+          <label class="sr-only" for="finder-q">도구 이름·키워드 검색</label>
+          <div class="finder__search">
+            <input type="search" class="finder__input" id="finder-q" data-act="finder-q" placeholder="예: 설, 칼로리, 회식, 분리배출, ㅅㅊㄹ" autocomplete="off" enterkeyhint="search">
+            <button type="button" class="linkbtn" id="finder-clear" data-act="finder-clear">지우기</button>
+          </div>
+          <div class="finder__chips" id="finder-chips" role="group" aria-label="도구 갈래"><!-- 갈래 칩은 app.js가 그립니다 --></div>
+          <p class="finder__count" id="finder-count" role="status" aria-live="polite">전체 70건</p>
+          <ul class="finder__list" id="finder-list"><!-- 검색 결과는 app.js가 그립니다 --></ul>
+        </div>
+      </section>
+
       <div class="creco" id="creco-menu" data-creco="menu" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
 
       <!-- 월~금 5일 점심 식단 뽑기 (점심 탭에서만 보임) -->
@@ -1827,6 +1845,7 @@
           <div class="dv-links">
             <button type="button" class="btn btn--primary btn--sm" id="dv-copy" data-act="dv-copy">카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="dv-image" data-act="share-image" data-share-mode="delivery" data-share-preview="dv-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="dv-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
             <button type="button" class="btn btn--ghost btn--sm" id="dv-go-value" data-act="dv-go-value">1인분 가성비 보기 →</button>
             <button type="button" class="btn btn--ghost btn--sm" id="dv-go-saving" data-act="dv-go-saving">식비 절약 시뮬레이터 →</button>
           </div>
@@ -1919,6 +1938,7 @@
           <div class="party-links">
             <button type="button" class="btn btn--primary btn--sm" id="party-copy" data-act="party-copy">📋 단톡방 공유 문구 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="party-image" data-act="share-image" data-share-mode="party" data-share-preview="party-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="party-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
             <button type="button" class="btn btn--ghost btn--sm" id="party-settle" data-act="party-settle">🧾 N빵 정산 도우미로 →</button>
           </div>
         </section>
@@ -1985,6 +2005,7 @@
           <div class="hm-actions">
             <button type="button" class="btn btn--primary btn--sm" id="hm-copy" data-act="hm-copy">📋 카톡 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="hm-image" data-act="share-image" data-share-mode="homevs" data-share-preview="hm-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="hm-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
             <button type="button" class="btn btn--ghost btn--sm" id="hm-shop" data-act="hm-shop">🛒 장보기 담기</button>
             <button type="button" class="btn btn--ghost btn--sm" id="hm-saving" data-act="hm-saving">🍚 식비 절약 시뮬레이터로 →</button>
           </div>
@@ -2046,6 +2067,7 @@
           <div class="mp-actions">
             <button type="button" class="btn btn--primary btn--sm" id="mp-copy" data-act="mp-copy">📋 카톡 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="mp-image" data-act="share-image" data-share-mode="mealprep" data-share-preview="mp-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="mp-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
             <button type="button" class="btn btn--ghost btn--sm" id="mp-shop" data-act="mp-shop">🛒 장보기 담기</button>
           </div>
         </section>
@@ -2080,6 +2102,7 @@
           <div class="cf-actions">
             <button type="button" class="btn btn--primary btn--sm" id="cf-copy" data-act="cf-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="cf-image" data-act="share-image" data-share-mode="caffeine" data-share-preview="cf-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="cf-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
             <button type="button" class="btn btn--ghost btn--sm" id="cf-reset" data-act="cf-reset">🔄 초기화</button>
           </div>
         </section>
@@ -2234,6 +2257,7 @@
           <div class="sp-actions">
             <button type="button" class="btn btn--primary btn--sm" id="sp-copy" data-act="sp-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="sp-image" data-act="share-image" data-share-mode="spike" data-share-preview="sp-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="sp-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
           </div>
         </section>
         <div class="creco" id="creco-spike" data-creco="spike" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
@@ -2293,6 +2317,7 @@
           <div class="of-actions">
             <button type="button" class="btn btn--primary btn--sm" id="of-copy" data-act="of-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="of-image" data-act="share-image" data-share-mode="office" data-share-preview="of-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="of-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
           </div>
         </section>
         <div class="creco" id="creco-office" data-creco="office" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
@@ -2387,6 +2412,7 @@
           <div class="cp-actions">
             <button type="button" class="btn btn--primary btn--sm" id="cp-copy" data-act="cp-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="cp-image" data-act="share-image" data-share-mode="coupon" data-share-preview="cp-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="cp-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
           </div>
         </section>
         <div class="creco" id="creco-coupon" data-creco="coupon" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
@@ -2426,6 +2452,7 @@
             <div class="ex-list-actions">
               <button type="button" class="btn btn--ghost btn--sm" id="ex-copy" data-act="ex-copy">📋 목록·알림 복사</button>
               <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="ex-image" data-act="share-image" data-share-mode="expiry" data-share-preview="ex-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+              <button type="button" class="btn btn--ghost btn--sm btn--compare" id="ex-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
               <button type="button" class="btn btn--ghost btn--sm" id="ex-backup" data-act="ex-backup">🗂 백업 JSON 복사</button>
             </div>
           </div>
@@ -2505,6 +2532,7 @@
           <div class="mb-actions mb-actions--copy">
             <button type="button" class="btn btn--primary btn--sm" id="mb-copy" data-act="mb-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="mb-image" data-act="share-image" data-share-mode="monthbudget" data-share-preview="mb-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="mb-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
           </div>
         </section>
         <div class="creco" id="creco-monthbudget" data-creco="monthbudget" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
@@ -2528,6 +2556,7 @@
           <div class="se-actions">
             <button type="button" class="btn btn--primary btn--sm" id="se-copy" data-act="se-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="se-image" data-act="share-image" data-share-mode="seasonal" data-share-preview="se-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="se-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
             <button type="button" class="btn btn--ghost btn--sm" id="se-shop" data-act="se-shop">🛒 이달 제철 재료 장보기 담기</button>
           </div>
         </section>
@@ -2572,6 +2601,7 @@
           <div class="al-actions">
             <button type="button" class="btn btn--primary btn--sm" id="al-copy" data-act="al-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="al-image" data-act="share-image" data-share-mode="alcohol" data-share-preview="al-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="al-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
             <button type="button" class="btn btn--ghost btn--sm" id="al-to-anju" data-act="al-to-anju">🍻 안주 궁합 보기</button>
             <button type="button" class="btn btn--ghost btn--sm" id="al-to-night" data-act="al-to-night">🥣 해장 메뉴 보기</button>
           </div>
@@ -2613,6 +2643,7 @@
           <div class="dp-actions">
             <button type="button" class="btn btn--primary btn--sm" id="dp-copy" data-act="dp-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="dp-image" data-act="share-image" data-share-mode="splitbill" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="dp-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
             <button type="button" class="btn btn--ghost btn--sm" id="dp-reset" data-act="dp-reset">🔄 예시로 되돌리기</button>
           </div>
         </section>
@@ -2643,6 +2674,7 @@
           <div class="fg-actions">
             <button type="button" class="btn btn--primary btn--sm" id="fg-copy" data-act="fg-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="fg-image" data-act="share-image" data-share-mode="foodguide" data-share-preview="fg-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="fg-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
           </div>
         </section>
         <div class="creco" id="creco-foodguide" data-creco="foodguide" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
@@ -2688,6 +2720,7 @@
           <div class="uc-actions">
             <button type="button" class="btn btn--primary btn--sm" id="uc-copy" data-act="uc-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="uc-image" data-act="share-image" data-share-mode="unitconv" data-share-preview="uc-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="uc-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
           </div>
         </section>
         <div class="creco" id="creco-unitconv" data-creco="unitconv" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
@@ -2735,6 +2768,7 @@
         <div class="tm-actions tm-actions--copy">
           <button type="button" class="btn btn--primary btn--sm" id="tm-copy" data-act="tm-copy">📋 카톡·클립보드 복사</button>
           <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="tm-image" data-act="share-image" data-share-mode="timer" data-share-preview="tm-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+          <button type="button" class="btn btn--ghost btn--sm btn--compare" id="tm-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
         </div>
         <div class="creco" id="creco-timer" data-creco="timer" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="tm-foot">조리 시간은 면·계란을 넣은 뒤 끓는 물 기준의 대략값이에요. 면 굵기·양·냄비·화력, 계란 크기·냉장 여부에 따라 달라지니 한 번씩 확인해 보세요. 물 끓이기 시간은 물 1L 기준으로 가스 약 5분·인덕션 약 3분을 참고값으로만 보여 줘요. 타이머가 끝나면 브라우저가 소리를 허용한 경우에만 알림음이 울리고, 소리가 막히면 화면과 진동으로 알려 드려요.</p>
@@ -2773,6 +2807,7 @@
           <div class="sl-actions">
             <button type="button" class="btn btn--primary btn--sm" id="sl-copy" data-act="sl-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="sl-image" data-act="share-image" data-share-mode="seollal" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="sl-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
             <button type="button" class="btn btn--ghost btn--sm" id="sl-reset" data-act="sl-reset">↺ 기본 구성으로</button>
           </div>
         </section>
@@ -2812,6 +2847,7 @@
           <div class="mc-actions">
             <button type="button" class="btn btn--primary btn--sm" id="mc-copy" data-act="mc-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="mc-image" data-act="share-image" data-share-mode="meatcut" data-share-preview="mc-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="mc-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
           </div>
         </section>
         <div class="creco" id="creco-meatcut" data-creco="meatcut" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
@@ -2841,6 +2877,7 @@
           <div class="ws-actions">
             <button type="button" class="btn btn--primary btn--sm" id="ws-copy" data-act="ws-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="ws-image" data-act="share-image" data-share-mode="waste" data-share-preview="ws-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="ws-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
             <button type="button" class="btn btn--ghost btn--sm" id="ws-reset" data-act="ws-reset">↺ 전체로</button>
           </div>
         </section>
@@ -2883,6 +2920,7 @@
           <div class="pt-actions">
             <button type="button" class="btn btn--primary btn--sm" id="pt-copy" data-act="pt-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="pt-image" data-act="share-image" data-share-mode="protein" data-share-preview="pt-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="pt-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
             <button type="button" class="btn btn--ghost btn--sm" id="pt-reset" data-act="pt-reset">↺ 기본값으로</button>
           </div>
         </section>
@@ -2927,6 +2965,7 @@
           <div class="hk-actions">
             <button type="button" class="btn btn--primary btn--sm" id="hk-copy" data-act="hk-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="hk-image" data-act="share-image" data-share-mode="holidaykcal" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="hk-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
             <button type="button" class="btn btn--ghost btn--sm" id="hk-reset" data-act="hk-reset">↺ 기본값으로</button>
           </div>
         </section>
@@ -2963,6 +3002,7 @@
           <div class="rh-actions">
             <button type="button" class="btn btn--primary btn--sm" id="rh-copy" data-act="rh-copy">📋 카톡·클립보드 복사</button>
             <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="rh-image" data-act="share-image" data-share-mode="reheat" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="rh-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
             <button type="button" class="btn btn--ghost btn--sm" id="rh-reset" data-act="rh-reset">↺ 기본값으로</button>
           </div>
           <ul class="rh-notes" id="rh-notes" aria-label="재가열 안전 수칙"><!-- 안전 수칙은 app.js가 그립니다 --></ul>
@@ -3774,10 +3814,11 @@
 <script src="assets/nutrition-data.js?v=3" defer></script>
 <script src="assets/shopping-data.js?v=2" defer></script>
 <script src="assets/course-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=10" defer></script>
-<script src="assets/picker-core.js?v=51" defer></script>
+<script src="assets/data-manifest.js?v=11" defer></script>
+<script src="assets/picker-core.js?v=52" defer></script>
 <script src="assets/share-card.js?v=1" defer></script>
-<script src="assets/app.js?v=61" defer></script>
+<script src="assets/compare-box.js?v=1" defer></script>
+<script src="assets/app.js?v=62" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
