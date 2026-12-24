@@ -1005,6 +1005,8 @@
           '<button type="button" class="btn btn--ghost btn--share" data-act="share">단톡방 공유하기</button>' +
           '<button type="button" class="btn btn--ghost btn--shareimg" data-act="share-image" data-share-mode="pick" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>' +
           '<button type="button" class="btn btn--ghost btn--compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>' +
+          '<button type="button" class="btn btn--ghost btn--print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>' +
+          '<button type="button" class="btn btn--ghost btn--qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>' +
         "</div>" +
         (confirmed
           ? '<p class="result-card__savednote">최근 기록에 저장했어요. ‘최근 먹은 메뉴 빼기’가 켜져 있으면 ' + esc(recentWindowLabel()) + " 동안 뽑기에서 빠져요.</p>"

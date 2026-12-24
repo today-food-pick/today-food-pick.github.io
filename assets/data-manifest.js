@@ -45,8 +45,10 @@ window.FOODPICK_DATA_MANIFEST = {
     "picker-core.js": 52,
     "share-card.js": 1,
     "compare-box.js": 1,
-    "app.js": 62,
-    "data-manifest.js": 11
+    "qr-share.js": 1,
+    "print-report.js": 1,
+    "app.js": 63,
+    "data-manifest.js": 12
   },
   "globals": {
     "menu-data.js": "MENU_DATA",

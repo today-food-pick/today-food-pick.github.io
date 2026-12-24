@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=63">
+<link rel="stylesheet" href="assets/style.css?v=64">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -230,6 +230,10 @@
           <div class="lf-results" id="lf-results" aria-live="polite"></div>
           <button type="button" class="btn btn--ghost btn--sm lf-more" id="lf-more" data-act="lf-more" aria-expanded="false" hidden>더 보기</button>
         </section>
+        <div class="tool-actions" role="group" aria-label="결과 인쇄·공유">
+          <button type="button" class="btn btn--ghost btn--sm btn--print" id="lf-print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+          <button type="button" class="btn btn--ghost btn--sm btn--qr" id="lf-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+        </div>
         <div class="creco" id="creco-leftover" data-creco="leftover" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="lf-foot">조리법은 자취·1인 가구 기준의 간단한 방법이고, 칼로리는 1인분 대략값입니다. 양념은 집에 있는 것으로 바꿔도 됩니다. 고른 재료는 이 화면에서만 쓰이고 저장되지 않습니다.</p>
       </div>
@@ -519,11 +523,13 @@
 
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/leftover-data.js?v=2" defer></script>
-<script src="assets/data-manifest.js?v=11" defer></script>
+<script src="assets/data-manifest.js?v=12" defer></script>
 <script src="assets/picker-core.js?v=52" defer></script>
 <script src="assets/share-card.js?v=1" defer></script>
 <script src="assets/compare-box.js?v=1" defer></script>
-<script src="assets/app.js?v=62" defer></script>
+<script src="assets/qr-share.js?v=1" defer></script>
+<script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/app.js?v=63" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
