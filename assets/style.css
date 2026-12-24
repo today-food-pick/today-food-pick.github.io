@@ -2996,6 +2996,10 @@ button { font: inherit; color: inherit; }
   text-align: center;
 }
 
+.picks__note--cross { margin-top: 6px; }
+.picks__note--cross a { color: var(--ink-2); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.picks__note--cross a:hover { color: var(--accent); }
+
 /* ---------- FAQ ---------- */
 .faq { display: grid; gap: 8px; }
 
@@ -3390,6 +3394,18 @@ button { font: inherit; color: inherit; }
 }
 
 .footer__links a:hover { color: var(--accent); text-decoration: underline; }
+
+/* 자매 사이트(머니랩·에어픽) 한 줄 안내 — 바닥글 링크 아래, 구분선 위 */
+.footer__sites {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: .8rem;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+.footer__sites a { color: var(--ink-2); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.footer__sites a:hover { color: var(--accent); }
 
 .footer__note {
   grid-column: 1 / -1;
