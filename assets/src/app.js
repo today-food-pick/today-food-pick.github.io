@@ -364,6 +364,14 @@
     });
   }
   function hasTimeout() { return typeof window.setTimeout === "function"; }
+  /* 21차 접근성: prefers-reduced-motion: reduce 이면 부드러운 스크롤 대신 바로 이동합니다. */
+  function motionOK() {
+    try { return !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return true; }
+  }
+  function scrollToEl(el, block) {
+    if (!el || !el.scrollIntoView) return;
+    try { el.scrollIntoView({ behavior: motionOK() ? "smooth" : "auto", block: block || "center" }); } catch (e) { /* 무시 */ }
+  }
 
   function lsGet(key) {
     try { return window.localStorage.getItem(key); } catch (e) { return null; }
@@ -1033,7 +1041,7 @@
     syncCoupangReco();
     recordToolUse("menu");
     if (opts.scroll && $("result-slot") && $("result-slot").scrollIntoView) {
-      try { $("result-slot").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { /* 무시 */ }
+      try { scrollToEl($("result-slot"), "center"); } catch (e) { /* 무시 */ }
     }
   }
 
@@ -1680,7 +1688,7 @@
     state.courseOpen = true;
     renderCourse();
     if ($("course-slot") && $("course-slot").scrollIntoView) {
-      try { $("course-slot").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* 무시 */ }
+      try { scrollToEl($("course-slot"), "nearest"); } catch (e) { /* 무시 */ }
     }
   }
 
@@ -1828,7 +1836,7 @@
     state.voteLinkOpen = true;
     renderVoteLink();
     if ($("vote-link-slot") && $("vote-link-slot").scrollIntoView) {
-      try { $("vote-link-slot").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* 무시 */ }
+      try { scrollToEl($("vote-link-slot"), "nearest"); } catch (e) { /* 무시 */ }
     }
   }
 
@@ -3572,7 +3580,7 @@
     if (!state.settleResult) computeSettle();
     renderSettle();
     if ($("settle-slot") && $("settle-slot").scrollIntoView) {
-      try { $("settle-slot").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* 무시 */ }
+      try { scrollToEl($("settle-slot"), "nearest"); } catch (e) { /* 무시 */ }
     }
   }
 
@@ -9874,7 +9882,7 @@
   function jumpToSection(id) {
     var target = id ? $(id) : null;
     if (!target || typeof target.scrollIntoView !== "function") return;
-    try { target.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { /* 무시 */ }
+    try { scrollToEl(target, "center"); } catch (e) { /* 무시 */ }
   }
 
   /* 빠른 바로가기로 모드를 바꿨을 때, 뽑기 화면이 화면 밖이면 그쪽으로 시선을 보내 준다 */
@@ -10100,7 +10108,7 @@
     if (state.appMode === "brand") {
       renderBrand();
       if (state.brandResult && $("brand-result") && $("brand-result").scrollIntoView) {
-        try { $("brand-result").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { /* 무시 */ }
+        try { scrollToEl($("brand-result"), "center"); } catch (e) { /* 무시 */ }
       }
     } else if (state.appMode === "fridge") {
       renderFridge();
@@ -10471,7 +10479,7 @@
     state.fridgePick = recipe;
     renderFridge();
     if ($("fridge-slot") && $("fridge-slot").scrollIntoView) {
-      try { $("fridge-slot").scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { /* 무시 */ }
+      try { scrollToEl($("fridge-slot"), "center"); } catch (e) { /* 무시 */ }
     }
     return recipe;
   }
@@ -10679,7 +10687,7 @@
     renderDiet();
     var card = $("diet-pick");
     if (card && card.scrollIntoView) {
-      try { card.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* 무시 */ }
+      try { scrollToEl(card, "nearest"); } catch (e) { /* 무시 */ }
     }
     return meal;
   }
@@ -11397,7 +11405,7 @@
     positionCompareBox();
     var box = compareBoxEl;
     if (box && typeof box.scrollIntoView === "function") {
-      try { box.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* 무시 */ }
+      try { scrollToEl(box, "nearest"); } catch (e) { /* 무시 */ }
     }
     toast("비교함에 저장했어요 (" + state.compare.length + "/" + C.MAX_ITEMS + ")" +
       (state.compare.length < 2 ? " · 하나 더 저장하면 나란히 비교해요" : ""));
@@ -12614,7 +12622,7 @@
       var settleRes = computeSettle();
       renderSettle();
       if ($("settle-slot") && $("settle-slot").scrollIntoView) {
-        try { $("settle-slot").scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) { /* 무시 */ }
+        try { scrollToEl($("settle-slot"), "nearest"); } catch (e) { /* 무시 */ }
       }
       if (settleRes) {
         toast("총 " + Core.comma(state.settleTotal) + "원 · " + state.settlePeople + "명 1인 N빵으로 정산 도우미를 채웠어요");

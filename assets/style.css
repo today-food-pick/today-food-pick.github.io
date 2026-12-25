@@ -24,8 +24,8 @@
 
   /* 딸기 코랄(주 색) */
   --accent: #ff6b8b;
-  --accent-dark: #c3385a;
-  --accent-deep: #d9365e;
+  --accent-dark: #b32a4e;   /* 21차: 흰 바탕 대비 6.25:1 · 파스텔 칩 바탕 5.4:1 (WCAG AA) */
+  --accent-deep: #c0264a;   /* 21차: 흰 바탕 5.81:1 · accent-soft 칩 바탕 5.02:1 (WCAG AA) */
   --accent-strong: #c92f54;
   --accent-soft: #ffe9ee;
   --accent-line: #ffc6d3;
@@ -12251,4 +12251,114 @@ html.qr-open { overflow: hidden; }
     break-inside: avoid; page-break-inside: avoid;
   }
   .print-report, .print-report__foot { break-inside: avoid; page-break-inside: avoid; }
+}
+
+/* =========================================================
+   ROUND 21차 — 접근성(A11y) · 터치 타깃 · 가독성 광택
+   ---------------------------------------------------------
+   · 크리스마스 시즌 블록(XMAS SEASON 2026) 바깥·파일 끝에 둬서 12/27 원복 뒤에도 남습니다.
+   · 1) 키보드 포커스 링: 흰 바탕 대비 5.2:1의 accent-strong 3px. 스크롤·클립 상자 안 칩은 안쪽 링(outline-offset -3px).
+   · 2) 흰 글자 위 accent(#ff6b8b) 배경(대비 2.6:1) → accent-strong(5.2:1)으로. 본문 회색·코랄 글자는 :root 토큰을 어둡게 보정.
+   · 3) 모바일(≤560px) 터치 타깃: 칩·버튼·바닥글 링크 최소 34~36px.
+        첫 화면 ‘뽑기 시작’ ≤844px을 지키려고 히어로·슬롯·카테고리 탭 여백을 같은 만큼 덜어 냅니다.
+   · 4) 모바일 보조 라벨 9.9~10.9px → 11px 이상.
+   ========================================================= */
+
+/* ---------- 1) 키보드 포커스 링 (모든 버튼·칩·입력·모달 닫기) ---------- */
+:focus-visible { outline: 3px solid var(--accent-strong) !important; outline-offset: 3px; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 2px; }
+.ladder-input:focus-visible, .diet-input input:focus-visible, .nut-input:focus-visible,
+.val-input:focus-visible, .shop-select:focus-visible, .shop-input:focus-visible,
+.sav-input:focus-visible, .dv-input:focus-visible, .party-input:focus-visible, .hm-input:focus-visible,
+.dp-name:focus-visible, .dp-input:focus-visible, .fg-input:focus-visible, .uc-input:focus-visible,
+.sl-people-input:focus-visible, .mc-people-input:focus-visible, .mc-input:focus-visible,
+.ws-input:focus-visible, .pt-weight-input:focus-visible, .hk-weight-input:focus-visible,
+.wo-input:focus-visible { outline: 3px solid var(--accent-strong) !important; outline-offset: 2px; }
+/* 넘침·스크롤 상자 안의 칩은 링이 잘리지 않게 안쪽으로 */
+.quick-chip:focus-visible, .recent-chip:focus-visible, .recent-chip__x:focus-visible,
+.dfilter-chip:focus-visible, .finder__chip:focus-visible, .season-hub__item:focus-visible,
+.cat-tab:focus-visible, .mode-btn:focus-visible, .app-switch__btn:focus-visible,
+.hk-chip:focus-visible, .rh-chip:focus-visible, .hk-picked__chip:focus-visible,
+.dp-preset:focus-visible, .dp-att-chip:focus-visible, .dp-drink-chip:focus-visible,
+.compare-item__x:focus-visible { outline-offset: -3px; }
+/* 링크·버튼 안쪽 여백이 좁아 링이 이웃과 겹치는 곳은 모서리만 살짝 */
+.btn--draw:focus-visible { outline-offset: 4px; }
+
+/* ---------- 2) 대비 보정: 흰 글자 위 accent 배경 ---------- */
+.theme-chip.is-active, .brand-tab.is-active, .fridge-chip.is-on, .lf-chip.is-on,
+.al-chip.is-active, .se-month.is-active, .cf-item__qty, .compare-table__tag,
+.qr-modal__btn--primary, .mb-verdict--over .mb-verdict__badge { background: var(--accent-strong); }
+.qr-modal__btn--primary { border-color: var(--accent-strong); }
+.qr-modal__btn--primary:hover { background: #b3264a; border-color: #b3264a; }
+.ws-chip.is-active, .pt-chip.is-active { color: var(--accent-dark); } /* accent-soft 위 숫자 칩 4.83:1 */
+/* 링크 호버 색을 글자 대비가 확보된 accent-deep으로 */
+a:hover, .linkbtn:hover, .picks__note--cross a:hover, .breadcrumb a:hover,
+.footer__links a:hover, .footer__sites a:hover, .footer__copy a:hover { color: var(--accent-deep); }
+
+/* ---------- 3) 모바일 터치 타깃 & 첫 화면 높이 보정 ---------- */
+@media (max-width: 560px) {
+  /* 첫 화면 높이 확보: 히어로·슬롯·카테고리 탭 여백을 조금 덜어 터치 타깃 자리를 만듭니다. */
+  .page { padding-top: 2px; }
+  .hero { margin-bottom: 6px; padding: 4px 12px 5px; }
+  .eyebrow { margin-bottom: 1px; font-size: .7rem; }
+  .hero h1 { margin-bottom: 1px; }
+  .app { padding-top: 8px; }
+  .app-switch { padding: 3px; }
+  .app-switch__btn { min-height: 40px; padding: .32rem .12rem; font-size: clamp(.7rem, 2.6vw, .84rem); }
+  .app-switch-bar { margin-bottom: 6px; }
+  .cat-tab { min-height: 64px; padding: .26rem .3rem .28rem; gap: 1px; }
+  .cat-tab__emoji { font-size: 1.1rem; }
+  .cat-tab__label { line-height: 1.2; }
+  .cat-tab__count { line-height: 1.35; }
+  .slot { padding: 6px; }
+  .slot__window { min-height: 84px; padding: 6px; }
+  .slot__emoji { font-size: 1.7rem; }
+  .slot__name { font-size: 1.24rem; }
+  .slot__sub { margin-top: 1px; font-size: .76rem; line-height: 1.4; }
+
+  /* 터치 타깃 34~36px */
+  .quick-bar__row { gap: 4px; padding: 2px 12px 2px 2px; }
+  .quick-chip { min-height: 34px; padding: .3rem .64rem; font-size: .8rem; }
+  .season-hub { margin-top: 1px; }
+  .season-hub__row { gap: 4px; }
+  .season-hub__item { display: inline-flex; align-items: center; min-height: 34px; padding: .26rem .5rem; font-size: .74rem; }
+  .app-switch-more { min-height: 34px; padding: .24rem .6rem; }
+  .app-switch-bar .tool-star { min-height: 34px; padding: .2rem .6rem; }
+  .tool-bar .tool-star { min-height: 34px; padding: .2rem .6rem; }
+  .dfilter { margin: 4px 0 6px; padding: 6px 9px; }
+  .dfilter-chip { min-height: 36px; padding: .24rem .56rem; font-size: .78rem; }
+  .linkbtn { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: .1rem .35rem; }
+  .recent-chip { min-height: 34px; padding: .18rem .55rem; font-size: .74rem; }
+  .recent-chip__x { min-height: 34px; padding: 0 .5rem 0 .3rem; font-size: .68rem; }
+  .recent-window select { height: 34px; }
+  .finder__toggle { min-height: 36px; }
+  .finder__chip { min-height: 34px; }
+  .compare-item__x { min-height: 34px; padding: .2rem .4rem; }
+  .compare-item__link { display: inline-flex; align-items: center; min-height: 34px; padding: 0 2px; }
+  .compare-item__check { min-width: 20px; min-height: 20px; width: 1.3em; height: 1.3em; }
+  /* 전용 페이지 칩·작은 버튼 */
+  .weekly-chip, .nut-chip, .sit-chip, .val-chip { min-height: 36px; padding: .24rem .54rem; }
+  .hk-chip, .rh-chip { min-height: 36px; padding: .2rem .56rem; }
+  .hk-picked__chip { min-height: 36px; padding: .22rem .5rem; }
+  .dp-att-chip, .dp-drink-chip, .dp-preset { min-height: 36px; }
+  .cf-step { min-width: 34px; min-height: 34px; }
+  .ws-pop, .mc-pop { min-height: 34px; }
+  .cp-chip--sm, .ex-chip--sm { min-height: 34px; }
+  .meal-dayitem__remove, .sit-cand, .sf-safe__item, .mp-shopitem, .wp-day__again, .cp-coupon__remove { min-height: 34px; }
+}
+
+/* ---------- 3b) 모바일 바닥글 링크 터치 타깃 (≤700px) ---------- */
+@media (max-width: 700px) {
+  .footer__links { gap: 0 16px; }
+  .footer__links a { display: inline-flex; align-items: center; min-height: 36px; padding: 2px 0; }
+  .footer__sites a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 2px; }
+  .footer__copy a { display: inline-flex; align-items: center; min-height: 34px; }
+}
+
+/* ---------- 4) 모바일 보조 라벨 가독성 (11px 이상) ---------- */
+@media (max-width: 560px) {
+  details > summary { min-height: 34px; }
+  .rh-card__kicker, .hk-metric__label, .hk-metric__pct, .pt-chip__n, .pt-chip__per { font-size: .72rem; }
+  .rh-card__serving, .party-metric__label, .party-note, .party-people__hint, .dp-compare__cell small { font-size: .72rem; }
+  .party-metric__hint, .party-row__hint, .party-person__label, .dp-preset small, .dp-field__label small { font-size: .7rem; }
 }
