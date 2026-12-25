@@ -80,14 +80,19 @@ menu-picker-site/
 ├── protein.html               # 검색용 전용(9차): 단백질 1g당 가성비 계산기 30종(protein 모드)
 ├── holiday-kcal.html          # 검색용 전용(17차): 설 명절 음식 칼로리·나트륨·운동 환산기 28종(holidaykcal 모드)
 ├── reheat.html                # 검색용 전용(17차): 전자레인지·에어프라이어 재가열 시간 계산기 24종(reheat 모드)
+├── giftset.html               # 검색용 전용(22차): 설 선물세트 실속(100g당) 비교 계산기 — 선물세트 26종 참고가(giftset 모드)
+├── sober.html                 # 검색용 전용(22차): 한 달 금주·절주 절약 계산기 — 술값·칼로리·표준잔(sober 모드)
 ├── guide.html                 # 오늘 뭐 먹지? 상황·예산별 메뉴 선택 가이드(결정 기준·상황별 추천·카페 페어링·5일 순환표·냉장고 재료·모임 회식 2차·3차 풀코스·정산·투표 링크)
 ├── about.html                 # 사이트 소개·푸드픽 운영·수익 구조·데이터 기준·운영자
 ├── privacy.html               # 개인정보처리방침(localStorage·AdSense 맞춤형 광고·쿠팡 파트너스)
 ├── 404.html                   # 오류 페이지(noindex)
 ├── ads.txt                    # Google AdSense 게시자 확인 파일(pub-2802554156227715)
 ├── robots.txt                 # 사이트맵 안내
-├── sitemap.xml                # 배포 URL 기준 32개 페이지(홈·전용 28종·가이드·소개·방침)
-├── site.webmanifest           # 홈 화면 추가용 매니페스트
+├── sitemap.xml                # 배포 URL 기준 34개 페이지(홈·전용 30종·가이드·소개·방침)
+├── manifest.webmanifest       # PWA 매니페스트(name 푸드픽·standalone·start_url ./·아이콘 192/512/maskable 512·바로가기 giftset/sober)
+├── site.webmanifest           # 옛 매니페스트 경로 호환용(같은 아이콘)
+├── sw.js                      # 서비스워커(22차): HTML network-first → 캐시 → offline.html · 같은 출처 정적 SWR · 외부 광고·쿠팡 캐시 0 · CACHE_VERSION
+├── offline.html               # 오프라인 안내(noindex, 외부 요청 0)
 ├── assets/
 │   ├── style.css              # 전체 스타일(파스텔 테마 고정, 다크 모드 미지원, 모바일 우선)
 │   ├── data-manifest.js       # 데이터 지연 로드 매니페스트 — 파일별 ?v= 버전·전역 이름(FOODPICK_DATA_MANIFEST)·모드별 필요 데이터 목록
@@ -120,25 +125,29 @@ menu-picker-site/
 │   ├── waste-data.js          # 분리배출 가이드 데이터(음식물·배달·재활용 62종: 음식물 OK 16·NO 17·배달 용기 13·재활용 13·기름 3, 목적지 5갈래·갈래 6개·인기 검색어 8개) — 사진 없음
 │   ├── protein-data.js        # 단백질 가성비 데이터(고단백 식품 30종: 육류·달걀 9·두부·콩·견과 9·유제품 4·수산·통조림 5·간편·보충제 3, 판매 단위 가격·단백질g·kcal, 목표 3종 1.2/1.6/2.0g/kg) — 사진 없음
 │   ├── holidaykcal-data.js    # 설 명절 음식 칼로리 데이터(28종: 국·탕 2·주찬 5·전·부침 6·나물·무침 4·김치 3·후식·한과 8 — 1인분 kcal·나트륨mg·당류g, 하루 기준 kcal 2,000·나트륨 2,000mg·당류 50g, 운동 6종 MET, 예시 3종) — 사진 없음
+│   ├── giftset-data.js        # 설 선물세트 실데이터 26종(한우·육류 9·굴비·수산 6·과일 7·견과·건과 3·김·통조림 1 — 가격·중량·출처·갈래, 빠른 예시 3조합, 기본값 예산 200,000원) — 2026~2027 설 판매가 참고값
+│   ├── sober-data.js          # 금주·절주 데이터(주종 7종 1잔 용량·도수, 성별 고위험 음주 기준 남 7잔·여 5잔, 목표 4종, 실천 팁 6, 출처) — 의학적 진단 아님
 │   ├── reheat-data.js         # 재가열 시간 데이터(24종: 국·찌개·죽 4·찜·반찬 5·밥·면 5·전·만두 2·빵·간식 3·고기·튀김 5 — 700W·1000W 초, 에어프라이어 온도·분, 팬 분, 상태 보정·안전 수칙 5) — 사진 없음
 │   ├── picker-core.js         # 필터(포함·제외·식단/알레르기)·랜덤·토너먼트·기록·최근 3일/7일/5회 제외·찜·페어링·투표 문구·5일 식단·주간 식단·사다리·룰렛·브랜드·냉장고 재료·코스 뽑기·정산 도우미·투표 링크(?vote=)·다이어트 칼로리 계산·칼로리 사전 검색·당류/카페인/나트륨 뱃지·상황별 추천·1인분 가성비 계산·장보기 재료 합산·식비 절약 시뮬레이터·식사 달력/통계·안주 궁합·카페 간식 궁합 뽑기·배달 vs 포장 실결제 비교·편의점 꿀조합 뽑기·모임 주문량 계산·집밥 vs 외식 손익 계산·안심 외식 추천·밀프렙 3·5일 단가 계산·카페인·당류 권장량 계산·운동 환산(MET) 계산·혼밥 추천 뽑기·냉장고 파먹기 재료 조합 매칭·야식·해장 추천·7일 식단 플래너(주간 예산·스타일·점심+저녁)·배달 쿠폰 실결제 역산기(정액/정률·최대 한도·최소주문 채우기·포장 비교)·소비기한 D-day·장보기 주기·바로 되는 레시피 추천·월 식비 페이스/예산 소진율·하루 한도 메뉴 추천·제철 식재료·술 깨는 시간(Widmark)·회식·술자리 차등 정산(차수별 음식·술 나누기·1원 배분)·재료 대체·보관 사전 검색·요리 계량 단위 변환(재료 14종 밀도·인분 배수)·라면·파스타·계란 조리 타이머(프리셋·익힘·열원)·기록 백업/공유 링크(meals·shopping) 순수 로직
 │   ├── compare-box.js         # (경량화 산출물) 비교함 — 저장한 결과 최대 20건(foodpick_saved_results_v1)·최대 3개 A vs B 비교표 HTML
-│   ├── qr-share.js            # (경량화 산출물) 순수 JS QR 인코더(Reed–Solomon·버전 1~9·오류정정 M·quiet zone 4모듈) + QR·링크 공유 모달(SVG/Canvas PNG·링크 복사·Web Share)
+│   ├── qr-share.js            # (경량화 산출물) 순수 JS QR 인코더(Reed–Solomon·버전 1~20·오류정정 M·quiet zone 4모듈) + QR·링크 공유 모달(SVG/Canvas PNG·링크 복사·Web Share)
 │   ├── print-report.js        # (경량화 산출물) 인쇄 리포트 헤더(푸드픽·페이지명·출력 날짜·현재 URL)·하단 출처/안내 생성 + beforeprint·window.print 연결
 │   ├── app.js                 # (경량화 산출물) 화면 렌더링·이벤트·localStorage·기록 백업/공유 링크 연결 + 모드 데이터 지연 로더
 │   ├── og.png                 # 공유 이미지 1200×630(홈·소개·방침·404)
-│   ├── og-party.png 외 28장   # 전용 페이지 28종·가이드 공유 이미지 1200×630(make_images.py가 생성)
+│   ├── og-party.png 외 30장   # 전용 페이지 30종·가이드 공유 이미지 1200×630(make_images.py가 생성)
 │   ├── icon-180.png           # iOS 홈 화면 아이콘
-│   └── icon-512.png           # 매니페스트 아이콘
+│   ├── icon-192.png           # PWA 아이콘 192×192(any)
+│   ├── icon-512.png           # PWA 아이콘 512×512(any)
+│   └── icon-maskable-512.png  # PWA 마스커블 아이콘 512×512(꽉 찬 배경)
 ├── tests/
 │   ├── verify_site.py         # 전체 검증(HTTP·HTML·CSS·JS·DOM 통합)
-│   ├── picker.test.js         # 로직 단위 테스트 352건
+│   ├── picker.test.js         # 로직 단위 테스트 371건
 │   ├── smoke.js               # 실제 app.js DOM 스모크 시나리오
 │   ├── smoke_backup.js        # 기록 백업·공유 링크(?app=…&backup=…) DOM 스모크 시나리오
 │   └── dom-stub.js            # quickjs용 최소 DOM 스텁
 └── tools/
     ├── minify.py              # assets/src/*.js → assets/*.js 경량화 빌드(rjsmin 공백·주석 제거, 원본 배너 부착)
-    ├── build_seo_pages.py     # 검색용 전용 페이지 28종 생성기(index.html 패널 + data-manifest.js의 모드별 데이터 스크립트만 동기화)
+    ├── build_seo_pages.py     # 검색용 전용 페이지 30종 생성기(index.html 패널 + data-manifest.js의 모드별 데이터 스크립트만 동기화)
     ├── sync_faq_jsonld.py     # index·guide·about의 화면 FAQ와 FAQPage JSON-LD(질문·답변) 동기화
     ├── make_images.py         # og.png·전용 페이지 OG 이미지·아이콘 재생성
     ├── fill_menu_meta.py      # menu_meta.tsv → 메뉴별 제외 재료·칼로리·식사 형태 채우기
@@ -156,7 +165,7 @@ python3 -m http.server 8000
 
 `index.html`을 파일로 직접 열어도 동작하지만, 지도 링크·클립보드 등은 HTTP 환경에서 더 자연스럽습니다.
 
-검색 유입용 전용 페이지 28종(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`,
+검색 유입용 전용 페이지 30종(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`,
 `leftover.html`·`night.html`·`spike.html`·`office.html`·`solo.html`·`workout.html`, `weekplan.html`·`coupon.html`, `expiry.html`·`monthbudget.html`, `seasonal.html`·`alcohol.html`, `splitbill.html`·`foodguide.html`, `unitconv.html`·`timer.html`, `seollal.html`·`meatcut.html`, `waste.html`·`protein.html`, `holiday-kcal.html`·`reheat.html`)은
 `index.html`의 해당 모드 패널과 같은 스크립트·스타일을 그대로 쓰며, `<body data-initial-app="모드">`로 그 모드만 첫 화면에 바로 띄웁니다.
 상단 한 줄 바로가기 바는 1차 6종·2차 6종·3차 2종·4차 2종·5차 2종·6차 2종·7차 2종·8차 2종·9차 2종·17차 2종이 각각 9개 링크 줄을 쓰고, 모든 전용 페이지의 바닥글·본문 카드는 28종 전체와 연결됩니다.
@@ -237,6 +246,7 @@ pip install quickjs
 
 ## 최근 추가 기능
 
+- **🎁 설 선물세트 가성비 · 🍶 한 달 금주·절주 절약 + 공유 링크 입력값 복원 · PWA (22차 · 총 44개 모드·전용 30종)**: ① 1월·설 검색 수요를 겨냥한 신규 전용 2종 — **`giftset.html`** 설 선물세트 3종을 실결제(가격+배송비) 기준 100g당·1만원당 g·1개당 가격으로 비교하고 예산으로 살 수 있는 세트 수를 계산(실데이터 26종 참고가·갈래별 100g당 중간값·빠른 예시 3조합), **`sober.html`** 성별·주종 7종·주 횟수·1회 잔 수·1회 술값·목표 4종으로 한 달·1년 절약 술값·표준잔·알코올 g·칼로리(쌀밥·체중)·고위험 음주 기준을 계산(기본값 한 달 391,050원·3,063kcal). ② **공유·QR 링크 입력값 복원**: 모든 모드(44)·전용 페이지(30)에서 `?s=`(base64url JSON, 최대 4000자)로 현재 입력값을 담아 새 브라우저에서도 같은 결과를 복원(공유 링크 제외 대상은 개인 목록 2모드 `shopping`·`meals` — 기존 `?backup=` 사용), QR 최대 버전 9→20 확장, 복원 중 발견한 첫 화면 미렌더(`diet`·`fridge`)·`foodguide` 검색어 초기화·`menu` 딥링크 덮어쓰기 버그 수정. ③ **PWA**: `manifest.webmanifest`·`sw.js`(HTML network-first→캐시→`offline.html`, 같은 출처 정적 자산 SWR, 외부 광고·쿠팡 요청은 캐시 0)·`offline.html`·`icon-192/512/maskable-512` 실제 생성, 모든 HTML head에 manifest 링크와 load 뒤 SW 등록(렌더 차단 없음). ④ 21차 옥에 티: `holiday-kcal.html` 모바일 운동 환산(`.hk-ex`)을 390px 2줄 그리드(이모지·이름 / 시간 오른쪽 정렬)로 고쳐 `빠르게 걷기 6시간 5분`처럼 붙던 간격 수정.
 - **♿ 접근성·터치 타깃·모바일 가독성 광택 (21차)**: 32개 HTML을 전수 감사해 ① **색 대비**: `--accent-deep` #d9365e(흰 바탕 4.53·accent-soft 3.91) → #c0264a(5.02~5.81:1), `--accent-dark` #c3385a → #b32a4e(5.4~6.25:1), 흰 글자 위 accent(#ff6b8b, 2.6:1) 배경 10종(활성 테마·브랜드·냉장고·파티·제철·월별·알코올 칩·비교표 A/B/C 태그·QR 복사 버튼 등) → accent-strong(5.23:1), 링크 호버 accent-deep ② **키보드**: `:focus-visible` 3px accent-strong 링(흰 바탕 5.23:1)을 모든 버튼·칩·입력·모달 닫기에, 스크롤 상자 안 칩(빠른 칩·최근 칩·시즌 허브·전용 칩)은 안쪽 링(outline-offset -3px), 스킵 링크 대상 `#app`/`#main`에 `tabindex="-1"`(Enter 뒤 포커스 이동 확인), QR 모달 `trapTab` 포커스 트랩(Tab/Shift+Tab이 모달 안에서 순환, Escape 닫기·열었던 버튼으로 복귀) ③ **모션 최소화**: `prefers-reduced-motion: reduce`면 `scrollToEl`이 `behavior:"auto"`(10곳) ④ **모바일 터치 타깃(390px 실측)**: 빠른 칩 28→34 · 시즌 허브 25→34 · 식단 필터 칩 32→36 · 즐겨찾기 ✕ 24→34 · 최근 칩 24→34 · 전체 모드/즐겨찾기 버튼 26→34 · 모드 찾기 칩 30→34 · 비교함 삭제/도구 열기 24.9/19→34 · 전용 페이지 칩(명절·재가열·정산·담은 음식·분리배출·단백질) 26~32→36 · 바닥글 링크 22→36 · 자매 사이트 링크 16→34. 첫 화면 ‘뽑기 시작’ bottom은 히어로·슬롯(100→84)·카테고리 탭(64·여백 축소) 여백을 덜어 **824→800px(재방문 841→827px)**로 ≤844 유지 ⑤ **가독성**: 모바일 9.9~10.2px 보조 라벨(모드 탭 9.9·정산 프리셋 10·명절/재가열/모임 지표 10.2~10.9) → 11.2~11.5px. `style.css?v=65`·`app.js?v=64`·`qr-share.js?v=2`·`data-manifest.js?v=13`. `tests/verify_site.py` 1033 통과(21차 검증 13항 추가) · 로컬 Playwright 1280·390 가로 넘침 0·콘솔 오류 0·등록/이름 누락 0·중복 id 0·제목 단계 건너뜀 0 · CLS 390 0.0000 / 1280 ≤0.0020.
 
 - **🖨️ 인쇄·PDF 리포트 + 순수 클라이언트 QR·링크 공유 (20차)**: `@media print` A4 세로 리포트 양식을 넣어 홈과 전용 페이지 28종(총 32 URL)에서 상단 내비·빠른 바로가기·크리스마스 장식·쿠팡/애드센스 배너·푸터 자매 링크·검색/필터 바·비교함 목록·모달을 숨기고, **리포트 헤더(푸드픽 · 페이지명 · 출력 날짜 · 현재 URL)** + 현재 뽑기 결과(또는 계산 결과) + 실용 표(`#table`, `break-inside: avoid`로 행 잘림 방지) + 하단 출처·안내만 깔끔하게 인쇄합니다. 홈 결과 카드와 전용 페이지 28종 결과 액션 줄(또는 `tool-actions`)에 **‘인쇄·PDF’** 버튼(`data-print-report`)을, **‘QR · 공유’** 버튼(`data-qr-share`)은 외부 QR API 없이 이 파일 안에서 Reed–Solomon·마스크 8종·quiet zone 4모듈로 QR을 직접 그리는 새 모듈 `assets/qr-share.js`(오류정정 M·버전 1~9·SVG/Canvas PNG)로 모달을 엽니다 — 조건 포함 공유 링크(홈 `?menu=`·`?app=`), `링크 복사`, 스캔 가능한 QR, `QR 이미지 저장(PNG)`, Web Share API 지원 시 `공유하기`. 리포트 헤더·하단 생성과 `beforeprint` 갱신은 `assets/print-report.js`가 맡습니다. `style.css?v=64`·`app.js?v=63`·`qr-share.js?v=1`·`print-report.js?v=1`·`data-manifest.js?v=12`. `tests/verify_site.py` 1020 통과(단위 352 — 신규 20건, QR 3종 실제 디코딩 일치) · 로컬 Playwright 1280·390 가로 넘침 0·콘솔 오류 0·390×844 `뽑기 시작` bottom 824px(≤844) · CLS 0.0003(1280)/0.0005(390) · 인쇄 미디어 PDF(명절 칼로리 3쪽·정산 2쪽).

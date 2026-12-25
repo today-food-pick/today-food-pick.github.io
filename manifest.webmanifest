@@ -1,0 +1,49 @@
+{
+  "id": "./",
+  "name": "푸드픽",
+  "short_name": "푸드픽",
+  "description": "점심·명절·설 선물·야식 메뉴와 식비를 계산해 주는 무료 도구 모음. 오늘 뭐 먹지? — 푸드픽",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF9F5",
+  "theme_color": "#FF6B8B",
+  "categories": ["food", "lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "설 선물세트 가성비",
+      "short_name": "선물세트",
+      "url": "./giftset.html",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "한 달 금주 절약",
+      "short_name": "금주 절약",
+      "url": "./sober.html",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

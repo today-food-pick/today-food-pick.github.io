@@ -42,13 +42,15 @@ window.FOODPICK_DATA_MANIFEST = {
     "protein-data.js": 1,
     "holidaykcal-data.js": 1,
     "reheat-data.js": 1,
-    "picker-core.js": 52,
-    "share-card.js": 1,
-    "compare-box.js": 1,
-    "qr-share.js": 2,
+    "giftset-data.js": 1,
+    "sober-data.js": 1,
+    "picker-core.js": 53,
+    "share-card.js": 2,
+    "compare-box.js": 2,
+    "qr-share.js": 3,
     "print-report.js": 1,
-    "app.js": 64,
-    "data-manifest.js": 13
+    "app.js": 65,
+    "data-manifest.js": 14
   },
   "globals": {
     "menu-data.js": "MENU_DATA",
@@ -79,7 +81,9 @@ window.FOODPICK_DATA_MANIFEST = {
     "waste-data.js": "WASTE_DATA",
     "protein-data.js": "PROTEIN_DATA",
     "holidaykcal-data.js": "HOLIDAYKCAL_DATA",
-    "reheat-data.js": "REHEAT_DATA"
+    "reheat-data.js": "REHEAT_DATA",
+    "giftset-data.js": "GIFTSET_DATA",
+    "sober-data.js": "SOBER_DATA"
   },
   "modes": {
     "menu": ["nutrition-data.js", "shopping-data.js", "course-data.js"],
@@ -123,6 +127,8 @@ window.FOODPICK_DATA_MANIFEST = {
     "waste": ["waste-data.js"],
     "protein": ["protein-data.js"],
     "holidaykcal": ["holidaykcal-data.js"],
-    "reheat": ["reheat-data.js"]
+    "reheat": ["reheat-data.js"],
+    "giftset": ["giftset-data.js"],
+    "sober": ["sober-data.js"]
   }
 };

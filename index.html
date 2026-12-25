@@ -27,11 +27,12 @@
 <meta name="twitter:image" content="https://today-food-pick.github.io/assets/og.png">
 <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="manifest" href="site.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=65">
+<link rel="stylesheet" href="assets/style.css?v=66">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -749,6 +750,8 @@
           <button type="button" class="quick-chip" id="quick-protein" data-act="quick-mode" data-app="protein" aria-pressed="false">단백질 가성비</button>
           <button type="button" class="quick-chip" id="quick-holidaykcal" data-act="quick-mode" data-app="holidaykcal" aria-pressed="false">명절 음식 칼로리</button>
           <button type="button" class="quick-chip" id="quick-reheat" data-act="quick-mode" data-app="reheat" aria-pressed="false">재가열 시간</button>
+          <button type="button" class="quick-chip" id="quick-giftset" data-act="quick-mode" data-app="giftset" aria-pressed="false">설 선물세트</button>
+          <button type="button" class="quick-chip" id="quick-sober" data-act="quick-mode" data-app="sober" aria-pressed="false">한 달 금주 절약</button>
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
@@ -784,6 +787,8 @@
           <a class="season-hub__item" href="seasonal.html">제철 식재료</a>
           <a class="season-hub__item" href="unitconv.html">계량 변환</a>
           <a class="season-hub__item" href="timer.html">조리 타이머</a>
+          <a class="season-hub__item" href="giftset.html">설 선물세트 비교</a>
+          <a class="season-hub__item" href="sober.html">한 달 금주 절약</a>
           <a class="season-hub__item" href="weekplan.html">7일 식단</a>
           <a class="season-hub__item" href="coupon.html">배달 쿠폰</a>
         </div>
@@ -965,9 +970,13 @@
                   aria-selected="false" data-act="app-mode" data-app="holidaykcal">명절 음식 칼로리</button>
           <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-reheat" role="tab"
                   aria-selected="false" data-act="app-mode" data-app="reheat">재가열 시간</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-giftset" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="giftset">설 선물세트</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-sober" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="sober">한 달 금주 절약</button>
         </div>
         <button type="button" class="app-switch-more" id="app-switch-more" data-act="app-more" aria-expanded="false" aria-controls="app-switch">
-          <span id="app-switch-more-label">전체 모드 42개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
+          <span id="app-switch-more-label">전체 모드 44개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
         </button>
         <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
       </div>
@@ -1069,10 +1078,10 @@
       <!-- 결과 카드: 뽑기 버튼(또는 월드컵 결승) 바로 아래에 뜹니다 -->
       <div class="result-slot" id="result-slot" aria-live="polite"></div>
 
-      <!-- 도구 빠른 검색·필터: 42모드 + 전용 페이지 28종 (접힌 상태가 기본 · 뽑기 시작 버튼 아래라 첫 화면 좌표에 영향 없음) -->
+      <!-- 도구 빠른 검색·필터: 44모드 + 전용 페이지 30종 (접힌 상태가 기본 · 뽑기 시작 버튼 아래라 첫 화면 좌표에 영향 없음) -->
       <section class="finder" id="tool-finder" aria-labelledby="finder-title">
         <div class="finder__bar">
-          <p class="finder__title" id="finder-title"><span aria-hidden="true">🔎</span> 모드·도구 찾기 <small>42가지 도구 + 전용 28종</small></p>
+          <p class="finder__title" id="finder-title"><span aria-hidden="true">🔎</span> 모드·도구 찾기 <small>44가지 도구 + 전용 30종</small></p>
           <button type="button" class="finder__toggle" id="finder-toggle" data-act="finder-toggle" aria-expanded="false" aria-controls="finder-body">모드 찾기 ▾</button>
         </div>
         <div class="finder__body" id="finder-body" hidden>
@@ -3078,6 +3087,117 @@
         <div class="creco" id="creco-reheat" data-creco="reheat" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
         <p class="rh-foot">시간은 일반 가정용 기기·1인분 기준 어림값이에요. 음식 양·초기 온도·기기 출력에 따라 달라지니 속까지 뜨거운지 꼭 확인하세요. 조리 타이머(라면·파스타·계란)와 달리 이미 익힌 음식을 데우는 용도예요. 입력값은 이 브라우저에 저장됩니다.</p>
       </div>
+      <!-- 설 선물세트 실속(100g당) 비교 계산기 (마흔세 번째 모드) -->
+      <div class="giftset-pane" id="giftset-pane" hidden>
+        <p class="brand-pane__lead">설 선물세트 <strong>3종</strong>을 <strong>100g당 가격</strong>으로 비교해요. 가격·내용량·배송비를 넣으면 <strong>1만원당 g</strong>과 예산으로 살 수 있는 세트 수까지 계산해 드려요.</p>
+
+        <section class="gs-setup" aria-labelledby="gs-setup-title">
+          <h3 class="gs-setup__title" id="gs-setup-title">예산과 빠른 예시를 골라 주세요</h3>
+          <div class="gs-budget">
+            <span class="gs-budget__label">선물 예산</span>
+            <div class="gs-budget__ctrl" role="group" aria-label="선물 예산 바꾸기">
+              <button type="button" class="gs-step" id="gs-budget-minus" data-act="gs-budget-minus" aria-label="1만원 빼기">−</button>
+              <input class="gs-budget-input" id="gs-budget" type="number" inputmode="numeric" min="0" max="10000000" step="10000" value="200000" data-act="gs-budget" aria-label="선물 예산(원)" enterkeyhint="done">
+              <span class="gs-budget-unit">원</span>
+              <button type="button" class="gs-step" id="gs-budget-plus" data-act="gs-budget-plus" aria-label="1만원 더하기">+</button>
+            </div>
+            <span class="gs-budget__note" id="gs-budget-note"></span>
+          </div>
+          <div class="gs-opt">
+            <span class="gs-opt__label" id="gs-preset-label">빠른 예시</span>
+            <div class="gs-chips" id="gs-presets" role="group" aria-labelledby="gs-preset-label"><!-- 예시 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="gs-hint" id="gs-hint"></p>
+        </section>
+
+        <section class="gs-result" aria-labelledby="gs-count">
+          <h3 class="gs-count" id="gs-count">세트 3종 비교</h3>
+          <div class="gs-summary" id="gs-summary" role="status" aria-live="polite"><!-- 1위 요약은 app.js가 그립니다 --></div>
+          <div class="gs-list" id="gs-list"><!-- 순위 카드는 app.js가 그립니다 --></div>
+          <div class="gs-editor" id="gs-editor"><!-- 세트 입력 칸은 app.js가 그립니다 --></div>
+          <pre class="gs-preview" id="gs-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="gs-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="gs-copy" data-act="gs-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="gs-image" data-act="share-image" data-share-mode="giftset" data-share-preview="gs-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="gs-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" id="gs-print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--qr" id="gs-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="gs-reset" data-act="gs-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-giftset" data-creco="giftset" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="gs-foot">가격·중량은 2026~2027년 설 선물세트 보도·판매 페이지를 참고한 대략값이에요. 브랜드·등급·카드 할인·배송비에 따라 달라지니 실제 판매 조건을 확인하세요. 계산은 이 브라우저에서만 하고 입력값은 이 기기에 저장됩니다.</p>
+      </div>
+
+      <!-- 한 달 금주·절주 절약 계산기 (마흔네 번째 모드) -->
+      <div class="sober-pane" id="sober-pane" hidden>
+        <p class="brand-pane__lead">지금 마시는 술을 <strong>한 달 금주·절주</strong>하면 줄어드는 <strong>술값·칼로리·표준잔</strong>을 계산하고 <strong>고위험 음주</strong> 기준에도 해당하는지 알려 드려요.</p>
+
+        <section class="dr-setup" aria-labelledby="dr-setup-title">
+          <h3 class="dr-setup__title" id="dr-setup-title">지금의 음주 습관을 알려 주세요</h3>
+          <div class="dr-opt">
+            <span class="dr-opt__label" id="dr-sex-label">성별</span>
+            <div class="dr-chips" id="dr-sexes" role="group" aria-labelledby="dr-sex-label"><!-- 성별 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="dr-opt">
+            <span class="dr-opt__label" id="dr-drink-label">주로 마시는 술</span>
+            <div class="dr-chips" id="dr-drinks" role="group" aria-labelledby="dr-drink-label"><!-- 주종 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="dr-fields">
+            <div class="dr-field">
+              <span class="dr-field__label" id="dr-week-label">1주 음주 횟수</span>
+              <div class="dr-step-field" role="group" aria-labelledby="dr-week-label">
+                <button type="button" class="dr-step" id="dr-week-minus" data-act="dr-week-minus" aria-label="1주 음주 횟수 1회 빼기">−</button>
+                <input class="dr-field__input" id="dr-week" type="number" inputmode="numeric" min="0" max="7" step="1" value="3" data-act="dr-week" aria-label="1주 음주 횟수(회)" enterkeyhint="done">
+                <span class="dr-field__unit">회</span>
+                <button type="button" class="dr-step" id="dr-week-plus" data-act="dr-week-plus" aria-label="1주 음주 횟수 1회 더하기">+</button>
+              </div>
+            </div>
+            <div class="dr-field">
+              <span class="dr-field__label" id="dr-session-label">1회 평균 잔 수</span>
+              <div class="dr-step-field" role="group" aria-labelledby="dr-session-label">
+                <button type="button" class="dr-step" id="dr-session-minus" data-act="dr-session-minus" aria-label="1회 평균 잔 수 1잔 빼기">−</button>
+                <input class="dr-field__input" id="dr-session" type="number" inputmode="numeric" min="1" max="20" step="1" value="5" data-act="dr-session" aria-label="1회 평균 잔 수" enterkeyhint="done">
+                <span class="dr-field__unit" id="dr-session-unit">잔</span>
+                <button type="button" class="dr-step" id="dr-session-plus" data-act="dr-session-plus" aria-label="1회 평균 잔 수 1잔 더하기">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="dr-price">
+            <span class="dr-price__label">1회 평균 술값</span>
+            <div class="dr-price__ctrl">
+              <input class="dr-price__input" id="dr-price" type="number" inputmode="numeric" min="0" max="2000000" step="1000" value="30000" data-act="dr-price" aria-label="1회 평균 술값(원)" enterkeyhint="done">
+              <span class="dr-price__unit">원</span>
+            </div>
+            <div class="dr-chips" id="dr-price-chips" role="group" aria-label="1회 술값 빠른 선택"><!-- 술값 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="dr-opt">
+            <span class="dr-opt__label" id="dr-goal-label">한 달 목표</span>
+            <div class="dr-chips" id="dr-goals" role="group" aria-labelledby="dr-goal-label"><!-- 목표 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="dr-hint" id="dr-hint"></p>
+        </section>
+
+        <section class="dr-result" aria-labelledby="dr-count">
+          <h3 class="dr-count" id="dr-count">한 달 절약 계산</h3>
+          <div class="dr-summary" id="dr-summary" role="status" aria-live="polite"><!-- 요약은 app.js가 그립니다 --></div>
+          <div class="dr-risk" id="dr-risk"><!-- 고위험 음주 체크는 app.js가 그립니다 --></div>
+          <div class="dr-scenarios" id="dr-scenarios" role="group" aria-label="목표별 한 달·1년 절약 비교"><!-- 목표별 비교는 app.js가 그립니다 --></div>
+          <pre class="dr-preview" id="dr-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="dr-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="dr-copy" data-act="dr-copy">📋 카톡·클립보드 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="dr-image" data-act="share-image" data-share-mode="sober" data-share-preview="dr-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="dr-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" id="dr-print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--qr" id="dr-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="dr-reset" data-act="dr-reset">↺ 기본값으로</button>
+          </div>
+          <ul class="dr-tips" id="dr-tips" aria-label="금주·절주 실천 팁"><!-- 실천 팁은 app.js가 그립니다 --></ul>
+        </section>
+        <div class="creco" id="creco-sober" data-creco="sober" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="dr-foot">주종별 1잔 용량·도수는 시판 대표값이고, 알코올 g = 용량(ml) × 도수 ÷ 100 × 0.789, 칼로리 = 알코올 g × 7kcal로 계산해요. 고위험 음주 기준은 보건복지부·질병관리청 기준(1회 남성 7잔·여성 5잔 이상, 주 2회 이상)이에요. 의학적 진단이 아니며 입력값은 이 기기에만 저장됩니다.</p>
+      </div>
+
     </section>
 
     <!-- ===================== 사용법 ===================== -->
@@ -3530,6 +3650,16 @@
           <p>남은 전·갈비찜·떡국·만두·치킨 등 24종을 전자레인지 700W·1000W, 에어프라이어, 팬으로 데우는 시간을 냉장·냉동·실온에 맞춰 알려 줍니다.</p>
           <p class="pick__menu">음식 24종 · 기기 4종 · 냉장·냉동·실온</p>
         </article>
+        <article class="pick">
+          <h3><a href="giftset.html">설 선물세트 100g당 가성비 비교 계산기</a></h3>
+          <p>한우·굴비·과일·견과 선물세트 3종을 100g당·1만원당 가격으로 비교하고 예산으로 살 수 있는 세트 수를 계산합니다.</p>
+          <p class="pick__menu">100g당 2,079원 · 예산 20만원이면 4세트</p>
+        </article>
+        <article class="pick">
+          <h3><a href="sober.html">한 달 금주·절주 절약 계산기</a></h3>
+          <p>주 3회 소주 5잔이면 한 달 금주 시 술값 391,050원·3,063kcal·표준잔 65잔을 줄입니다. 고위험 음주 기준도 확인해요.</p>
+          <p class="pick__menu">한 달 391,050원 · 3,063kcal · 표준잔 65잔</p>
+        </article>
       </div>
     </section>
 
@@ -3861,6 +3991,8 @@
       <a href="protein.html">단백질 1g당 가성비</a>
       <a href="holiday-kcal.html">설 명절 음식 칼로리</a>
       <a href="reheat.html">재가열 시간 계산</a>
+      <a href="giftset.html">설 선물세트 가성비</a>
+      <a href="sober.html">한 달 금주·절주 절약</a>
     </nav>
     <p class="footer__sites">
       같이 쓰는 계산기:
@@ -3882,13 +4014,13 @@
 <script src="assets/nutrition-data.js?v=3" defer></script>
 <script src="assets/shopping-data.js?v=2" defer></script>
 <script src="assets/course-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=13" defer></script>
-<script src="assets/picker-core.js?v=52" defer></script>
-<script src="assets/share-card.js?v=1" defer></script>
-<script src="assets/compare-box.js?v=1" defer></script>
-<script src="assets/qr-share.js?v=2" defer></script>
+<script src="assets/data-manifest.js?v=14" defer></script>
+<script src="assets/picker-core.js?v=53" defer></script>
+<script src="assets/share-card.js?v=2" defer></script>
+<script src="assets/compare-box.js?v=2" defer></script>
+<script src="assets/qr-share.js?v=3" defer></script>
 <script src="assets/print-report.js?v=1" defer></script>
-<script src="assets/app.js?v=64" defer></script>
+<script src="assets/app.js?v=65" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

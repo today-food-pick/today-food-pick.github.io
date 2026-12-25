@@ -88,6 +88,8 @@
     else if (mode === "foodguide") fgLoad();
     else if (mode === "holidaykcal") hkLoad();
     else if (mode === "reheat") rhLoad();
+    else if (mode === "giftset") gsLoad();
+    else if (mode === "sober") drLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -102,7 +104,9 @@
     waste: SITE_URL + "waste.html",
     protein: SITE_URL + "protein.html",
     holidaykcal: SITE_URL + "holiday-kcal.html",
-    reheat: SITE_URL + "reheat.html"
+    reheat: SITE_URL + "reheat.html",
+    giftset: SITE_URL + "giftset.html",
+    sober: SITE_URL + "sober.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -124,6 +128,8 @@
   var LS_PROTEIN = "menuPicker.protein.v1";
   var LS_HOLIDAYKCAL = "menuPicker.holidaykcal.v1";
   var LS_REHEAT = "menuPicker.reheat.v1";
+  var LS_GIFTSET = "menuPicker.giftset.v1";
+  var LS_SOBER = "menuPicker.sober.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 6 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
   var RECENT_TOOLS_MAX = 6;
@@ -317,6 +323,10 @@
     hkText: "",
     rh: Core.rhNormalize(null),      /* 재가열 시간: 기기·상태·갈래·음식 */
     rhText: "",
+    gs: Core.gsNormalize(null),      /* 설 선물세트 실속 비교: 예산·세트 3종 */
+    gsText: "",
+    dr: Core.drNormalize(null),      /* 한 달 금주·절주 절약: 성별·주종·횟수·잔·술값·목표 */
+    drText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -9704,6 +9714,8 @@
     var isProtein = state.appMode === "protein";
     var isHolidaykcal = state.appMode === "holidaykcal";
     var isReheat = state.appMode === "reheat";
+    var isGiftset = state.appMode === "giftset";
+    var isSober = state.appMode === "sober";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -9746,6 +9758,8 @@
     show($("protein-pane"), isProtein);
     show($("holidaykcal-pane"), isHolidaykcal);
     show($("reheat-pane"), isReheat);
+    show($("giftset-pane"), isGiftset);
+    show($("sober-pane"), isSober);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -9791,6 +9805,8 @@
       { el: $("app-switch-protein"), on: isProtein },
       { el: $("app-switch-holidaykcal"), on: isHolidaykcal },
       { el: $("app-switch-reheat"), on: isReheat },
+      { el: $("app-switch-giftset"), on: isGiftset },
+      { el: $("app-switch-sober"), on: isSober },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -9832,7 +9848,9 @@
       { el: $("quick-waste"), on: isWaste },
       { el: $("quick-protein"), on: isProtein },
       { el: $("quick-holidaykcal"), on: isHolidaykcal },
-      { el: $("quick-reheat"), on: isReheat }
+      { el: $("quick-reheat"), on: isReheat },
+      { el: $("quick-giftset"), on: isGiftset },
+      { el: $("quick-sober"), on: isSober }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -9866,7 +9884,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 42개";
+      else label.textContent = "전체 모드 44개";
     }
   }
 
@@ -9910,7 +9928,8 @@
     unitconv: "unitconv-pane", timer: "timer-pane",
     seollal: "seollal-pane", meatcut: "meatcut-pane",
     waste: "waste-pane", protein: "protein-pane",
-    holidaykcal: "holidaykcal-pane", reheat: "reheat-pane"
+    holidaykcal: "holidaykcal-pane", reheat: "reheat-pane",
+    giftset: "giftset-pane", sober: "sober-pane"
   };
 
   function validAppMode(mode) {
@@ -9963,7 +9982,9 @@
     waste: function () { return true; },
     protein: function () { return true; },
     holidaykcal: function () { return true; },
-    reheat: function () { return true; }
+    reheat: function () { return true; },
+    giftset: function () { return true; },
+    sober: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -9995,6 +10016,8 @@
     if (mode === "protein") return { group: state.pt && state.pt.group !== "all" ? state.pt.group : "" };
     if (mode === "holidaykcal") return { group: state.hk && state.hk.group !== "all" ? state.hk.group : "" };
     if (mode === "reheat") return { group: state.rh && state.rh.group !== "all" ? state.rh.group : "" };
+    if (mode === "giftset") { try { var g = Core.gsCalc(state.gs); return { group: g.best ? g.best.cat : "" }; } catch (e) { return {}; } }
+    if (mode === "sober") return { group: state.dr && state.dr.drink ? state.dr.drink : "" };
     return {};
   }
 
@@ -10190,6 +10213,10 @@
       renderHolidayKcal();
     } else if (state.appMode === "reheat") {
       renderReheat();
+    } else if (state.appMode === "giftset") {
+      renderGiftset();
+    } else if (state.appMode === "sober") {
+      renderSober();
     }
   }
 
@@ -10406,6 +10433,8 @@
   }
 
   function renderFridge() {
+    if (!modeDataReady("fridge")) return;
+    if (typeof window.FRIDGE_DATA === "undefined") return;
     var groups = $("fridge-ingredients");
     if (groups) html(groups, fridgeGroupMarkup());
 
@@ -10602,6 +10631,8 @@
   }
 
   function renderDiet() {
+    if (!modeDataReady("diet")) return;
+    if (typeof window.DIET_DATA === "undefined") return;
     var calc = Core.dietCalc(state.diet);
     var activity = $("diet-activity");
     if (activity) {
@@ -11192,6 +11223,7 @@
     renderMode();
     renderAppMode();
     renderBrand();
+    renderFridge();
     renderFavorites();
     renderPanel();
     renderHistory();
@@ -11234,12 +11266,15 @@
     renderProtein();
     renderHolidayKcal();
     renderReheat();
+    renderGiftset();
+    renderSober();
     renderRecentBar();
     renderLadder();
     renderRoulette();
     renderCourse();
     renderVoteLink();
     renderVoteEntry();
+    renderDiet();
     var toggle = $("exclude-recent");
     if (toggle) toggle.checked = state.excludeRecent;
     var favToggle = $("fav-only");
@@ -11294,6 +11329,444 @@
     startRandom();
   }
 
+
+  /* ---------- 설 선물세트 실속(100g당) 비교 계산기 (giftset 모드) ----------
+     GIFTSET_DATA의 실데이터 26종으로 갈래 중간값을 계산하고, 사용자가 넣은
+     3세트의 100g당·1만원당 g·1개당·예산 세트 수를 비교합니다.
+     입력은 menuPicker.giftset.v1 에 저장. */
+  var GS_SLOT_LABELS = ["A", "B", "C"];
+  function gsLoad() {
+    var raw = lsGet(LS_GIFTSET);
+    if (raw != null) {
+      try { state.gs = Core.gsNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.gs = Core.gsNormalize(null);
+  }
+  function gsSave() { lsSet(LS_GIFTSET, JSON.stringify(state.gs)); }
+  function gsNow() { return Core.gsCalc(state.gs); }
+  function gsPresetsMarkup() {
+    return Core.gsPresets().map(function (p) {
+      var on = state.gs.preset === p.id;
+      return '<button type="button" class="gs-chip' + (on ? " is-active" : "") + '" data-act="gs-preset" data-value="' + esc(p.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(p.label) + "</button>";
+    }).join("");
+  }
+  function gsSummaryMarkup(calc) {
+    if (!calc.best) {
+      return '<div class="gs-verdict gs-verdict--empty"><p class="gs-verdict__kicker">비교할 세트가 없어요</p>' +
+        '<p class="gs-verdict__msg">아래 ‘세트 정보 고치기’에서 가격과 내용량(g)을 넣어 주세요.</p></div>';
+    }
+    var b = calc.best;
+    var msg = [];
+    if (calc.second) msg.push("2위(" + calc.second.label + ")보다 100g당 " + calc.gapPct + "% 저렴");
+    if (calc.worst && calc.worst !== b) msg.push("가장 비싼 세트(세트 " + calc.worst.label + ")는 1위의 " + calc.worstRatio + "배");
+    msg.push("예산 " + Core.comma(calc.budget) + "원이면 " + calc.affordable + "세트(" + Core.comma(calc.affordableCost) + "원) · 잔액 " + Core.comma(calc.affordableLeft) + "원");
+    return '<div class="gs-verdict">' +
+      '<p class="gs-verdict__kicker">100g당 가장 실속 · ' + esc(calc.presetLabel) + '</p>' +
+      '<p class="gs-verdict__main"><span class="gs-verdict__badge">세트 ' + esc(b.label) + '</span>' + esc(b.name) + '</p>' +
+      '<p class="gs-verdict__sub">100g당 <b>' + Core.comma(Math.round(b.per100)) + '원</b> · 실결제 ' + Core.comma(b.total) + '원 · ' + Core.comma(b.grams) + 'g</p>' +
+      '<p class="gs-verdict__msg">' + esc(msg.join(" · ")) + '</p>' +
+    '</div>';
+  }
+  function gsCardMarkup(row) {
+    var valid = row.valid;
+    var hero = valid ? '<p class="gs-card__hero"><span>100g당</span> <b>' + Core.comma(Math.round(row.per100)) + '원</b></p>' : "";
+    var metrics = valid
+      ? '<p class="gs-card__metrics"><span>실결제 <b>' + Core.comma(row.total) + '원</b>' + (row.ship > 0 ? " (배송비 " + Core.comma(row.ship) + "원 포함)" : "") + '</span>' +
+        '<span>1만원당 <b>' + Core.comma(Math.round(row.per10k)) + 'g</b></span>' +
+        (row.perCount != null ? '<span>1개당 <b>' + Core.comma(Math.round(row.perCount)) + '원</b></span>' : "") + '</p>'
+      : '<p class="gs-card__metrics"><span>가격과 내용량(g)을 넣으면 계산돼요</span></p>';
+    var note = "";
+    if (valid) {
+      var parts = [];
+      if (row.vsCat != null) parts.push("갈래(" + row.catLabel + ") 중간값 " + Core.comma(Math.round(row.median)) + "원 대비 " + (row.vsCat > 0 ? "+" : "") + row.vsCat + "%");
+      parts.push("예산 " + Core.comma(state.gs.budget) + "원으로 " + row.canBuy + "세트");
+      note = '<p class="gs-card__note">' + esc(parts.join(" · ")) + '</p>';
+    }
+    return '<article class="gs-card' + (row.rank === 1 ? " gs-card--best" : "") + (valid ? "" : " gs-card--off") + '" data-slot="' + row.index + '">' +
+      '<div class="gs-card__head"><span class="gs-card__badge">세트 ' + esc(row.label) + '</span>' +
+        '<span class="gs-card__rank">' + (valid ? row.rank + "위" : "입력 필요") + '</span></div>' +
+      '<p class="gs-card__name">' + esc(row.name) + '</p>' +
+      '<p class="gs-card__cat">' + esc(row.catLabel) + ' · ' + Core.comma(row.grams) + 'g · ' + Core.comma(row.price) + '원</p>' +
+      hero + metrics + note +
+    '</article>';
+  }
+  function gsEditorMarkup() {
+    var groups = Core.gsGroups();
+    var slots = state.gs.slots.map(function (slot, i) {
+      var opts = groups.map(function (g) {
+        return '<option value="' + esc(g.id) + '"' + (slot.cat === g.id ? " selected" : "") + '>' + esc(g.emoji + " " + g.label) + '</option>';
+      }).join("");
+      var L = GS_SLOT_LABELS[i];
+      return '<div class="gs-slot" data-slot="' + i + '">' +
+        '<div class="gs-slot__head"><span class="gs-slot__badge">세트 ' + L + '</span>' +
+          '<input class="gs-slot__name" id="gs-name-' + i + '" type="text" maxlength="28" value="' + esc(slot.name) + '" data-act="gs-name" data-slot="' + i + '" aria-label="세트 ' + L + ' 이름" enterkeyhint="done"></div>' +
+        '<div class="gs-slot__fields">' +
+          '<label class="gs-field"><span>갈래</span><select class="gs-field__select" id="gs-cat-' + i + '" data-act="gs-cat" data-slot="' + i + '" aria-label="세트 ' + L + ' 갈래">' + opts + '</select></label>' +
+          '<label class="gs-field"><span>가격</span><span class="gs-field__box"><input id="gs-price-' + i + '" type="number" inputmode="numeric" min="0" step="100" value="' + slot.price + '" data-act="gs-price" data-slot="' + i + '" aria-label="세트 ' + L + ' 가격(원)"><span>원</span></span></label>' +
+          '<label class="gs-field"><span>내용량</span><span class="gs-field__box"><input id="gs-grams-' + i + '" type="number" inputmode="numeric" min="0" step="10" value="' + slot.grams + '" data-act="gs-grams" data-slot="' + i + '" aria-label="세트 ' + L + ' 내용량(g)"><span>g</span></span></label>' +
+          '<label class="gs-field"><span>배송비</span><span class="gs-field__box"><input id="gs-ship-' + i + '" type="number" inputmode="numeric" min="0" step="500" value="' + slot.ship + '" data-act="gs-ship" data-slot="' + i + '" aria-label="세트 ' + L + ' 배송비(원)"><span>원</span></span></label>' +
+          '<label class="gs-field"><span>개수(선택)</span><span class="gs-field__box"><input id="gs-count-' + i + '" type="number" inputmode="numeric" min="0" step="1" value="' + slot.count + '" data-act="gs-count" data-slot="' + i + '" aria-label="세트 ' + L + ' 개수"><span>개</span></span></label>' +
+        '</div></div>';
+    }).join("");
+    return '<h4 class="gs-editor__title">세트 정보 고치기 <small>가격·내용량(g)·배송비를 바꾸면 바로 다시 계산해요</small></h4>' +
+      '<div class="gs-editor__grid">' + slots + '</div>';
+  }
+  function renderGiftset() {
+    if (!modeDataReady("giftset")) return;
+    if (typeof window.GIFTSET_DATA === "undefined") return;
+    if (!$("giftset-pane")) return null;
+    if ($("gs-presets")) html($("gs-presets"), gsPresetsMarkup());
+    var bEl = $("gs-budget");
+    if (bEl && document.activeElement !== bEl && String(bEl.value) !== String(state.gs.budget)) bEl.value = String(state.gs.budget);
+    var calc = gsNow();
+    txt($("gs-budget-note"), "예산 " + Core.comma(calc.budget) + "원");
+    txt($("gs-count"), "세트 3종 중 " + calc.validCount + "종 비교 · " + calc.presetLabel);
+    txt($("gs-hint"), calc.best
+      ? ("1위 " + calc.best.name + " · 100g당 " + Core.comma(Math.round(calc.best.per100)) + "원 · 예산 " + Core.comma(calc.budget) + "원이면 " + calc.affordable + "세트")
+      : "가격과 내용량(g)을 넣으면 100g당 가격을 계산해요");
+    if ($("gs-summary")) html($("gs-summary"), gsSummaryMarkup(calc));
+    if ($("gs-list")) {
+      var ordered = calc.ranked.concat(calc.rows.filter(function (r) { return !r.valid; }));
+      html($("gs-list"), ordered.map(gsCardMarkup).join(""));
+    }
+    var ed = $("gs-editor");
+    if (ed) {
+      var a = document.activeElement;
+      var inEditor = !!(a && ed.contains && ed.contains(a) && a.getAttribute && a.getAttribute("data-act") && a.getAttribute("data-act").indexOf("gs-") === 0);
+      if (!inEditor && ed.getAttribute("data-rendered") !== "1") { html(ed, gsEditorMarkup()); ed.setAttribute("data-rendered", "1"); }
+      else if (!inEditor && ed.innerHTML.indexOf("gs-slot") === -1) { html(ed, gsEditorMarkup()); }
+    }
+    state.gsText = Core.gsText(calc, MODE_PAGE_URL.giftset);
+    var prev = $("gs-preview");
+    if (prev) { html(prev, state.gsText ? esc(state.gsText) : ""); show(prev, !!state.gsText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function setGsBudget(raw) {
+    var n = Math.round(Number(String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n) || n < 0) n = 0;
+    if (n > 10000000) n = 10000000;
+    if (n === state.gs.budget) return false;
+    state.gs = Core.gsNormalize({ budget: n, slots: state.gs.slots });
+    gsSave(); renderGiftset(); return true;
+  }
+  function stepGsBudget(delta) { return setGsBudget(state.gs.budget + delta); }
+  function setGsPreset(id) {
+    var p = Core.gsPresetById(id);
+    if (!p) return false;
+    state.gs = Core.gsNormalize({ budget: state.gs.budget, slots: p.slots });
+    gsSave(); renderGiftset(); syncCoupangReco(); return true;
+  }
+  function gsEditSlot(idx, key, raw) {
+    idx = parseInt(idx, 10);
+    if (!(idx >= 0 && idx < 3) || !state.gs.slots[idx]) return false;
+    var slots = state.gs.slots.map(function (s, i) {
+      return i === idx ? { name: s.name, cat: s.cat, price: s.price, grams: s.grams, ship: s.ship, count: s.count } : s;
+    });
+    if (key === "name") slots[idx].name = raw;
+    else if (key === "cat") slots[idx].cat = raw;
+    else {
+      var n = Math.round(Number(String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "")));
+      slots[idx][key] = isFinite(n) ? n : 0;
+    }
+    state.gs = Core.gsNormalize({ budget: state.gs.budget, slots: slots });
+    gsSave(); renderGiftset(); return true;
+  }
+  function resetGiftset() {
+    state.gs = Core.gsNormalize(null);
+    gsSave(); renderGiftset(); return true;
+  }
+  function copyGiftset() {
+    var text = state.gsText || Core.gsText(gsNow(), MODE_PAGE_URL.giftset);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
+  /* ---------- 한 달 금주·절주 절약 계산기 (sober 모드) ----------
+     SOBER_DATA의 주종 7종·성별 기준으로 한 달/1년 절약 술값·표준잔·칼로리를
+     계산하고 고위험 음주 기준에 해당하는지 알려 줍니다.
+     입력은 menuPicker.sober.v1 에 저장. */
+  function drLoad() {
+    var raw = lsGet(LS_SOBER);
+    if (raw != null) {
+      try { state.dr = Core.drNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.dr = Core.drNormalize(null);
+  }
+  function drSave() { lsSet(LS_SOBER, JSON.stringify(state.dr)); }
+  function drNow() { return Core.drCalc(state.dr); }
+  function drSexesMarkup() {
+    return Core.drSexes().map(function (s) {
+      var on = state.dr.sex === s.id;
+      return '<button type="button" class="dr-chip' + (on ? " is-active" : "") + '" data-act="dr-sex" data-value="' + esc(s.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(s.emoji) + "</span>" + esc(s.label) + "</button>";
+    }).join("");
+  }
+  function drDrinksMarkup() {
+    return Core.drDrinks().map(function (d) {
+      var on = state.dr.drink === d.id;
+      return '<button type="button" class="dr-chip' + (on ? " is-active" : "") + '" data-act="dr-drink" data-value="' + esc(d.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(d.emoji) + "</span>" + esc(d.name) + "</button>";
+    }).join("");
+  }
+  function drGoalsMarkup() {
+    return Core.drGoals().map(function (g) {
+      var on = state.dr.goal === g.id;
+      return '<button type="button" class="dr-chip' + (on ? " is-active" : "") + '" data-act="dr-goal" data-value="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(g.emoji) + "</span>" + esc(g.label) + "</button>";
+    }).join("");
+  }
+  function drPriceChipsMarkup() {
+    var chips = (Core.drData().priceChips || []);
+    return chips.map(function (v) {
+      var on = state.dr.pricePerSession === v;
+      return '<button type="button" class="dr-chip dr-chip--sm' + (on ? " is-active" : "") + '" data-act="dr-price-preset" data-value="' + esc(v) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(v / 10000) + "만원</button>";
+    }).join("");
+  }
+  function drSummaryMarkup(calc) {
+    if (calc.reducedWeek <= 0) {
+      return '<div class="dr-verdict dr-verdict--ok"><p class="dr-verdict__kicker">' + esc(calc.sexLabel + " · " + calc.drinkLabel + " 주 " + calc.perWeek + "회 → " + calc.goalLabel) + '</p>' +
+        '<p class="dr-verdict__main">이미 목표만큼 줄였어요</p>' +
+        '<p class="dr-verdict__sub">다른 목표를 골라 보거나 주 횟수를 늘려 지금 모습을 넣어 보세요.</p></div>';
+    }
+    return '<div class="dr-verdict">' +
+      '<p class="dr-verdict__kicker">' + esc(calc.sexLabel + " · " + calc.drinkLabel + " 1회 " + calc.perSession + calc.drinkUnit + " × 주 " + calc.perWeek + "회 → " + calc.goalLabel) + '</p>' +
+      '<p class="dr-verdict__main">한 달 <b>' + Core.comma(calc.monthSave) + '원</b> 절약</p>' +
+      '<p class="dr-verdict__sub">1년 ' + Core.comma(calc.yearSave) + '원 · 한 달 술자리 ' + calc.sessionsSaved + '번 덜 마시기</p>' +
+      '<div class="dr-metrics">' +
+        '<span class="dr-metric"><span class="dr-metric__label">한 달 절약</span><b>' + Core.comma(calc.monthSave) + '원</b><span class="dr-metric__sub">지금 한 달 ' + Core.comma(calc.monthNowCost) + '원</span></span>' +
+        '<span class="dr-metric"><span class="dr-metric__label">1년 절약</span><b>' + Core.comma(calc.yearSave) + '원</b><span class="dr-metric__sub">주 ' + calc.reducedWeek + '회 × 52주</span></span>' +
+        '<span class="dr-metric"><span class="dr-metric__label">덜 마시는 양</span><b>' + Core.comma(calc.monthGlassesSaved) + calc.drinkUnit + '</b><span class="dr-metric__sub">알코올 ' + Core.comma(calc.monthAlcoholSaved) + 'g</span></span>' +
+        '<span class="dr-metric"><span class="dr-metric__label">한 달 칼로리</span><b>' + Core.comma(calc.monthKcalSaved) + 'kcal</b><span class="dr-metric__sub">쌀밥 ' + calc.riceBowls + '공기 · 약 ' + calc.kgSaved + 'kg</span></span>' +
+      '</div>' +
+      '<p class="dr-verdict__msg">' + esc("1잔 기준: " + calc.drinkNote + " → 알코올 " + calc.perGlassG + "g · " + calc.perGlassKcal + "kcal") + '</p>' +
+    '</div>';
+  }
+  function drRiskMarkup(calc) {
+    var out = "";
+    var maleRef = Core.drSexById("male") || { highDrinks: 7, highBeerCans: 5 };
+    var femaleRef = Core.drSexById("female") || { highDrinks: 5, highBeerCans: 3 };
+    if (calc.riskyNow) {
+      out += '<div class="dr-risk__box dr-risk__box--danger"><p class="dr-risk__title"><span aria-hidden="true">⚠️</span> 지금 패턴은 고위험 음주 기준에 해당해요</p>' +
+        '<p class="dr-risk__text">' + esc("1회 " + calc.highDrinks + calc.drinkUnit + " 이상(맥주 " + calc.highBeerCans + "캔)을 주 2회 이상 마시는 경우가 보건복지부·질병관리청의 고위험 음주 기준이에요. 지금은 주 " + calc.perWeek + "회 · 1회 " + calc.perSession + calc.drinkUnit + "이에요.") + '</p></div>';
+    } else {
+      out += '<div class="dr-risk__box dr-risk__box--ok"><p class="dr-risk__title"><span aria-hidden="true">✓</span> 고위험 음주 기준에는 해당하지 않아요</p>' +
+        '<p class="dr-risk__text">' + esc("고위험 음주 기준은 1회 남성 " + maleRef.highDrinks + "잔(맥주 " + maleRef.highBeerCans + "캔)·여성 " + femaleRef.highDrinks + "잔(맥주 " + femaleRef.highBeerCans + "캔) 이상을 주 2회 이상 마시는 경우예요. 다만 WHO는 건강을 위해 안전한 음주량은 없다고 권고해요.") + '</p></div>';
+    }
+    if (calc.riskyGoal) {
+      out += '<p class="dr-risk__note">' + esc("목표(" + calc.goalLabel + ")를 지켜도 1회 " + calc.perSession + calc.drinkUnit + "은 기준(" + calc.highDrinks + calc.drinkUnit + ") 이상이에요 — 1회 잔 수부터 줄여 보세요.") + '</p>';
+    }
+    return out;
+  }
+  function drScenariosMarkup(calc) {
+    return calc.scenarios.map(function (s) {
+      var on = state.dr.goal === s.id;
+      return '<div class="dr-scn' + (on ? " is-active" : "") + '">' +
+        '<p class="dr-scn__label">' + esc(s.emoji + " " + s.label) + '</p>' +
+        '<p class="dr-scn__save">한 달 <b>' + Core.comma(s.monthSave) + '원</b></p>' +
+        '<p class="dr-scn__sub">1년 ' + Core.comma(s.yearSave) + '원 · ' + Core.comma(s.glasses) + calc.drinkUnit + ' · ' + Core.comma(s.kcal) + 'kcal</p>' +
+      '</div>';
+    }).join("");
+  }
+  function drTipsMarkup(calc) {
+    return calc.tips.map(function (t) {
+      return '<li class="dr-tip"><span class="dr-tip__emoji" aria-hidden="true">' + esc(t.emoji) + '</span><span class="dr-tip__body"><b>' + esc(t.title) + '</b> ' + esc(t.text) + '</span></li>';
+    }).join("");
+  }
+  function renderSober() {
+    if (!modeDataReady("sober")) return;
+    if (typeof window.SOBER_DATA === "undefined") return;
+    if (!$("sober-pane")) return null;
+    if ($("dr-sexes")) html($("dr-sexes"), drSexesMarkup());
+    if ($("dr-drinks")) html($("dr-drinks"), drDrinksMarkup());
+    if ($("dr-goals")) html($("dr-goals"), drGoalsMarkup());
+    if ($("dr-price-chips")) html($("dr-price-chips"), drPriceChipsMarkup());
+    var fields = [["dr-week", state.dr.perWeek], ["dr-session", state.dr.perSession], ["dr-price", state.dr.pricePerSession]];
+    fields.forEach(function (f) {
+      var el = $(f[0]);
+      if (el && document.activeElement !== el && String(el.value) !== String(f[1])) el.value = String(f[1]);
+    });
+    var calc = drNow();
+    txt($("dr-session-unit"), calc.drinkUnit);
+    txt($("dr-count"), "고위험 음주 기준: 남 " + (Core.drSexById("male") || { highDrinks: 7 }).highDrinks + "잔 · 여 " + (Core.drSexById("female") || { highDrinks: 5 }).highDrinks + "잔(1회) / 주 2회 이상");
+    txt($("dr-hint"), calc.drinkNote + " = 알코올 " + calc.perGlassG + "g · " + calc.perGlassKcal + "kcal · 지금 한 달 알코올 " + Core.comma(calc.monthAlcoholNow) + "g · " + Core.comma(calc.monthKcalNow) + "kcal");
+    if ($("dr-summary")) html($("dr-summary"), drSummaryMarkup(calc));
+    if ($("dr-risk")) html($("dr-risk"), drRiskMarkup(calc));
+    if ($("dr-scenarios")) html($("dr-scenarios"), drScenariosMarkup(calc));
+    if ($("dr-tips")) html($("dr-tips"), drTipsMarkup(calc));
+    state.drText = Core.drText(calc, MODE_PAGE_URL.sober);
+    var prev = $("dr-preview");
+    if (prev) { html(prev, state.drText ? esc(state.drText) : ""); show(prev, !!state.drText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function drInt(raw, min, max) {
+    var n = Math.round(Number(String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n)) n = min;
+    if (n < min) n = min;
+    if (n > max) n = max;
+    return n;
+  }
+  function drSet(field, raw) {
+    var next = { sex: state.dr.sex, drink: state.dr.drink, perWeek: state.dr.perWeek, perSession: state.dr.perSession, pricePerSession: state.dr.pricePerSession, goal: state.dr.goal };
+    if (field === "sex") { if (!Core.drSexById(raw)) return false; next.sex = raw; }
+    else if (field === "drink") { if (!Core.drDrinkById(raw)) return false; next.drink = raw; }
+    else if (field === "goal") { if (!Core.drGoalById(raw)) return false; next.goal = raw; }
+    else if (field === "perWeek") next.perWeek = drInt(raw, 0, 7);
+    else if (field === "perSession") next.perSession = drInt(raw, 1, 20);
+    else if (field === "pricePerSession") next.pricePerSession = drInt(raw, 0, 2000000);
+    else return false;
+    state.dr = Core.drNormalize(next);
+    drSave(); renderSober(); return true;
+  }
+  function stepDr(field, delta) {
+    if (field === "perWeek") return drSet("perWeek", state.dr.perWeek + delta);
+    if (field === "perSession") return drSet("perSession", state.dr.perSession + delta);
+    return false;
+  }
+  function resetSober() {
+    state.dr = Core.drNormalize(null);
+    drSave(); renderSober(); return true;
+  }
+  function copySober() {
+    var text = state.drText || Core.drText(drNow(), MODE_PAGE_URL.sober);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
+  /* ---------- 공유 링크(?s=)로 입력값 복원 (22차) ----------
+     · 모드별 ‘의미 있는 입력’ 상태 키를 JSON→base64url로 담아 QR·링크에 붙입니다.
+     · 새 브라우저에서 그 URL을 열면 같은 조건으로 다시 계산됩니다.
+     · 뽑기 결과(랜덤)는 복원하지 않고 조건만 복원합니다(단순 랜덤 모드). */
+  var SHARE_STATE_KEYS = {
+    menu: ["categoryId", "filters", "excludeRecent", "recentWindow", "favOnly", "mode", "dietFilters"],
+    brand: ["brandGroup"], fridge: ["fridgeSelected"], diet: ["diet"], weekly: ["weekly"],
+    nutrition: ["nutQuery", "nutSource", "nutKcal", "nutProtein", "nutSort"], situation: ["sit"], value: ["val"],
+    saving: ["sav"], anju: ["anjuAlcohol", "anjuPeople", "anjuMood"],
+    cafe: ["cafeSit", "cafeCaffeine", "cafeBudget"], delivery: ["dv"],
+    cvs: ["cvsBrand", "cvsPurpose", "cvsBudget"], party: ["pa"], homevs: ["hm"], safe: ["sf"],
+    mealprep: ["mp"], caffeine: ["cf"], workout: ["wo"], solo: ["sb"], leftover: ["lf"], night: ["ng"],
+    spike: ["sp"], office: ["of"], weekplan: ["wp"], coupon: ["cp"],
+    expiry: ["exItems", "exCustom"], monthbudget: ["mb", "mbExclude"], seasonal: ["se"], alcohol: ["al"],
+    splitbill: ["dp"], foodguide: ["fg"], unitconv: ["uc"], timer: ["tm"], seollal: ["sl"], meatcut: ["mc"],
+    waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"]
+  };
+  function shareCloneValue(v, depth) {
+    depth = depth || 0;
+    if (v === null || v === undefined) return null;
+    if (typeof v === "string") return v.length > 400 ? v.slice(0, 400) : v;
+    if (typeof v === "number") return isFinite(v) ? v : 0;
+    if (typeof v === "boolean") return v;
+    if (typeof v !== "object") return undefined;
+    if (depth > 5) return undefined;
+    if (Array.isArray(v)) {
+      if (v.length > 300) return undefined;
+      var arr = [];
+      for (var i = 0; i < v.length; i++) {
+        var c = shareCloneValue(v[i], depth + 1);
+        if (c !== undefined) arr.push(c);
+      }
+      return arr;
+    }
+    var keys = Object.keys(v), out = {};
+    if (keys.length > 200) return undefined;
+    for (var k = 0; k < keys.length; k++) {
+      var key = keys[k];
+      if (key === "__proto__" || key === "constructor" || key === "prototype") continue;
+      var cv = shareCloneValue(v[key], depth + 1);
+      if (cv !== undefined) out[key] = cv;
+    }
+    return out;
+  }
+  function shareMergeValue(base, incoming) {
+    var inc = shareCloneValue(incoming, 0);
+    if (inc === undefined) return base;
+    if (base && typeof base === "object" && !Array.isArray(base) && inc && typeof inc === "object" && !Array.isArray(inc)) {
+      var out = {};
+      Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+      Object.keys(inc).forEach(function (k) {
+        if (base[k] && typeof base[k] === "object" && !Array.isArray(base[k]) && inc[k] && typeof inc[k] === "object" && !Array.isArray(inc[k])) out[k] = shareMergeValue(base[k], inc[k]);
+        else out[k] = inc[k];
+      });
+      return out;
+    }
+    return inc;
+  }
+  function sharePayload() {
+    var keys = SHARE_STATE_KEYS[state.appMode];
+    if (!keys) return null;
+    var v = {};
+    keys.forEach(function (k) { if (state[k] !== undefined) v[k] = state[k]; });
+    return { m: state.appMode, v: v };
+  }
+  /* qr-share.js가 공유 URL에 붙일 ?s= 값 (없으면 "") */
+  function shareQuery() {
+    var payload = sharePayload();
+    if (!payload) return "";
+    return Core.shareStateEncode(payload);
+  }
+  /* 공유 링크(?s=) 상태가 적용됐는지 — 적용되면 ?menu= 딥링크 기본값이 덮어쓰지 않게 합니다. */
+  var shareStateApplied = false;
+  /* URL의 ?s= 를 읽어 그 모드의 상태에 반영하고 저장합니다. */
+  function applyShareQuery(mode) {
+    if (!window.location) return false;
+    var q = Core.parseQuery(location.search || "");
+    if (!q.s) return false;
+    var payload = Core.shareStateDecode(q.s);
+    if (!payload || typeof payload !== "object") return false;
+    var target = payload.m && SHARE_STATE_KEYS[payload.m] ? payload.m : mode;
+    if (target !== mode) return false;
+    var keys = SHARE_STATE_KEYS[target] || [];
+    var vals = payload.v && typeof payload.v === "object" ? payload.v : {};
+    keys.forEach(function (k) {
+      if (!Object.prototype.hasOwnProperty.call(vals, k)) return;
+      state[k] = shareMergeValue(state[k], vals[k]);
+    });
+    if (SHARE_POST[target]) SHARE_POST[target]();
+    shareStateApplied = true;
+    return true;
+  }
+  var SHARE_POST = {
+    menu: function () {
+      if (!Core.categoryById(state.categoryId)) state.categoryId = "lunch";
+      DATA.categories.forEach(function (c) { state.filters[c.id] = sanitizeFilters(c, state.filters[c.id]); });
+      state.dietFilters = Core.normalizeDietFilters(state.dietFilters);
+      if (state.mode !== "cup") state.mode = "random";
+      savePrefs();
+    },
+    saving: function () { state.sav = Core.savingsNormalize(state.sav); saveSavings(); },
+    expiry: function () { state.exItems = Core.expiryNormalize(state.exItems, new Date()); saveExpiry(); },
+    monthbudget: function () {
+      var n = Core.monthBudgetNormalize(state.mb, new Date());
+      state.mb.budget = n.budget; state.mb.spent = n.spent;
+      state.mb.day = (state.mb.day === "" || state.mb.day == null) ? "" : n.day;
+      saveMonthBudget();
+    },
+    seasonal: function () {
+      var m = parseInt(state.se.month, 10);
+      state.se.month = (isFinite(m) && m >= 1 && m <= 12) ? m : "";
+      saveSeasonal();
+    },
+    splitbill: function () { dpStateClean(); dpSave(); },
+    foodguide: function () {
+      if (state.fg.tab !== "subs" && state.fg.tab !== "storage") state.fg.tab = "subs";
+      var ok = state.fg.cat === "all" || fgCatsFor(state.fg.tab).some(function (c) { return c.id === state.fg.cat; });
+      if (!ok) state.fg.cat = "all";
+      state.fg.query = Core.foodguideNormalizeQuery(state.fg.query);
+      fgSave();
+    },
+    unitconv: function () { state.uc = Core.unitconvNormalize(state.uc); ucSave(); },
+    seollal: function () { state.sl = Core.seollalNormalize(state.sl); slSave(); },
+    meatcut: function () { state.mc = Core.meatcutNormalize(state.mc); mcSave(); },
+    waste: function () { state.ws = Core.wasteNormalize(state.ws); wsSave(); },
+    protein: function () { state.pt = Core.proteinNormalize(state.pt); ptSave(); },
+    holidaykcal: function () { state.hk = Core.hkNormalize(state.hk); hkSave(); },
+    reheat: function () { state.rh = Core.rhNormalize(state.rh); rhSave(); },
+    giftset: function () { state.gs = Core.gsNormalize(state.gs); gsSave(); },
+    sober: function () { state.dr = Core.drNormalize(state.dr); drSave(); }
+  };
+
   /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
      assets/compare-box.js(FoodPickCompare)가 저장·목록·비교표·HTML을 담당하고,
      여기서는 현재 모드의 결과를 스냅샷으로 만들어 저장하고 화면에 붙입니다.
@@ -11306,7 +11779,8 @@
     office: { preview: "of-preview" }, coupon: { preview: "cp-preview" }, expiry: { preview: "ex-preview" },
     monthbudget: { preview: "mb-preview" }, seasonal: { preview: "se-preview" }, alcohol: { preview: "al-preview" },
     foodguide: { preview: "fg-preview" }, unitconv: { preview: "uc-preview" }, timer: { preview: "tm-preview" },
-    meatcut: { preview: "mc-preview" }, waste: { preview: "ws-preview" }, protein: { preview: "pt-preview" }
+    meatcut: { preview: "mc-preview" }, waste: { preview: "ws-preview" }, protein: { preview: "pt-preview" },
+    giftset: { preview: "gs-preview" }, sober: { preview: "dr-preview" }
   };
 
   function compareApi() {
@@ -12145,6 +12619,36 @@
       resetReheat();
     } else if (act === "rh-copy") {
       copyReheat();
+    } else if (act === "gs-budget-minus") {
+      stepGsBudget(-10000);
+    } else if (act === "gs-budget-plus") {
+      stepGsBudget(10000);
+    } else if (act === "gs-preset") {
+      setGsPreset(el.getAttribute("data-value"));
+    } else if (act === "gs-reset") {
+      resetGiftset();
+    } else if (act === "gs-copy") {
+      copyGiftset();
+    } else if (act === "dr-sex") {
+      drSet("sex", el.getAttribute("data-value"));
+    } else if (act === "dr-drink") {
+      drSet("drink", el.getAttribute("data-value"));
+    } else if (act === "dr-goal") {
+      drSet("goal", el.getAttribute("data-value"));
+    } else if (act === "dr-week-minus") {
+      stepDr("perWeek", -1);
+    } else if (act === "dr-week-plus") {
+      stepDr("perWeek", 1);
+    } else if (act === "dr-session-minus") {
+      stepDr("perSession", -1);
+    } else if (act === "dr-session-plus") {
+      stepDr("perSession", 1);
+    } else if (act === "dr-price-preset") {
+      drSet("pricePerSession", el.getAttribute("data-value"));
+    } else if (act === "dr-reset") {
+      resetSober();
+    } else if (act === "dr-copy") {
+      copySober();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -12293,6 +12797,11 @@
     else if (act === "ws-query") setWsQuery(el.value);
     else if (act === "pt-weight") { if (!setPtWeight(el.value)) el.value = state.pt.weight; }
     else if (act === "hk-weight") { if (!setHkWeight(el.value)) el.value = state.hk.weight; }
+    else if (act === "gs-cat") gsEditSlot(el.getAttribute("data-slot"), "cat", el.value);
+    else if (act === "gs-budget") { if (!setGsBudget(el.value)) el.value = state.gs.budget; }
+    else if (act === "dr-week") { if (!drSet("perWeek", el.value)) el.value = state.dr.perWeek; }
+    else if (act === "dr-session") { if (!drSet("perSession", el.value)) el.value = state.dr.perSession; }
+    else if (act === "dr-price") { if (!drSet("pricePerSession", el.value)) el.value = state.dr.pricePerSession; }
     syncCoupangReco();
   }
 
@@ -12336,6 +12845,15 @@
     else if (act === "ws-query") setWsQuery(event.target.value);
     else if (act === "pt-weight") setPtWeight(event.target.value);
     else if (act === "hk-weight") setHkWeight(event.target.value);
+    else if (act === "gs-budget") setGsBudget(event.target.value);
+    else if (act === "gs-name") gsEditSlot(event.target.getAttribute("data-slot"), "name", event.target.value);
+    else if (act === "gs-price") gsEditSlot(event.target.getAttribute("data-slot"), "price", event.target.value);
+    else if (act === "gs-grams") gsEditSlot(event.target.getAttribute("data-slot"), "grams", event.target.value);
+    else if (act === "gs-ship") gsEditSlot(event.target.getAttribute("data-slot"), "ship", event.target.value);
+    else if (act === "gs-count") gsEditSlot(event.target.getAttribute("data-slot"), "count", event.target.value);
+    else if (act === "dr-week") drSet("perWeek", event.target.value);
+    else if (act === "dr-session") drSet("perSession", event.target.value);
+    else if (act === "dr-price") drSet("pricePerSession", event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -12486,6 +13004,8 @@
     ptLoad();
     hkLoad();
     rhLoad();
+    gsLoad();
+    drLoad();
     compareInit();
     syncDietInputs();
 
@@ -12531,6 +13051,7 @@
         state.appMode = "menu";
         toast("화면을 불러오지 못했어요. 새로고침해 주세요");
       } else {
+        applyShareQuery(state.appMode);
         restoreModeState(state.appMode);
       }
       finishInit(initialApp);
@@ -12630,9 +13151,12 @@
     }
 
     if (deepItem) {
-      state.categoryId = deepItem.category.id;
-      state.mode = "random";
-      state.confirmedKey = null;
+      /* 공유 링크(?s=)로 들어온 경우에는 복원한 입력값(모드·필터)을 딥링크 기본값이 덮어쓰지 않습니다. */
+      if (!shareStateApplied) {
+        state.categoryId = deepItem.category.id;
+        state.mode = "random";
+        state.confirmedKey = null;
+      }
       renderAll();
       showResult(deepItem.item, { category: deepItem.category, scroll: true });
     }
@@ -13161,6 +13685,35 @@
     rhVerdictMarkup: rhVerdictMarkup,
     rhCardMarkup: rhCardMarkup,
     renderReheat: renderReheat,
+    gsNow: gsNow,
+    gsPresetsMarkup: gsPresetsMarkup,
+    gsSummaryMarkup: gsSummaryMarkup,
+    gsCardMarkup: gsCardMarkup,
+    gsEditorMarkup: gsEditorMarkup,
+    renderGiftset: renderGiftset,
+    setGsBudget: setGsBudget,
+    stepGsBudget: stepGsBudget,
+    setGsPreset: setGsPreset,
+    gsEditSlot: gsEditSlot,
+    resetGiftset: resetGiftset,
+    copyGiftset: copyGiftset,
+    drNow: drNow,
+    drSexesMarkup: drSexesMarkup,
+    drDrinksMarkup: drDrinksMarkup,
+    drGoalsMarkup: drGoalsMarkup,
+    drPriceChipsMarkup: drPriceChipsMarkup,
+    drSummaryMarkup: drSummaryMarkup,
+    drRiskMarkup: drRiskMarkup,
+    drScenariosMarkup: drScenariosMarkup,
+    drTipsMarkup: drTipsMarkup,
+    renderSober: renderSober,
+    drSet: drSet,
+    stepDr: stepDr,
+    resetSober: resetSober,
+    copySober: copySober,
+    shareQuery: shareQuery,
+    applyShareQuery: applyShareQuery,
+    SHARE_STATE_KEYS: SHARE_STATE_KEYS,
     setRhAppliance: setRhAppliance,
     setRhState: setRhState,
     setRhGroup: setRhGroup,

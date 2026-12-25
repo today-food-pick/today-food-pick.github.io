@@ -88,7 +88,8 @@
       caffeine: "caffeine.html", spike: "spike.html", office: "office.html", coupon: "coupon.html",
       expiry: "expiry.html", monthbudget: "monthbudget.html", seasonal: "seasonal.html", alcohol: "alcohol.html",
       foodguide: "foodguide.html", unitconv: "unitconv.html", timer: "timer.html", meatcut: "meatcut.html",
-      waste: "waste.html", protein: "protein.html"
+      waste: "waste.html", protein: "protein.html",
+      giftset: "giftset.html", sober: "sober.html"
     };
     return BASE + (map[mode] || "");
   }

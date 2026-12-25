@@ -8523,6 +8523,45 @@
         fried: { kicker: "고기·튀김", title: "치킨·튀김 바삭하게",
           lead: "치킨·튀김을 바삭하게 데울 때 같이 있으면 좋은 것들.",
           queries: ["에어프라이어 종이호일", "에어프라이어", "기름종이"] }
+      } },
+    giftset: {
+      base: { kicker: "설 선물세트", title: "설 선물 포장·이동 용품",
+        lead: "선물세트를 담아 가거나 나눠 줄 때 같이 있으면 좋은 것들.",
+        queries: ["선물 보자기", "보냉백", "선물 포장지"] },
+      variants: {
+        beef: { kicker: "한우·육류 세트", title: "한우 선물 보관·구이 용품",
+          lead: "한우 선물세트를 받았거나 보낼 때 같이 찾기 좋은 것들.",
+          queries: ["보냉백", "고기 보관 용기", "스테이크 팬"] },
+        seafood: { kicker: "굴비·수산 세트", title: "굴비 선물 조리·보관",
+          lead: "굴비를 부드럽게 굽거나 남은 것을 보관할 때.",
+          queries: ["에어프라이어 종이호일", "밀폐용기", "굴비"] },
+        fruit: { kicker: "과일 세트", title: "과일 선물 보관·포장",
+          lead: "제철 과일 선물세트를 신선하게 들고 다닐 때.",
+          queries: ["보냉 쇼핑백", "과일 보관 용기", "선물 포장지"] },
+        nut: { kicker: "견과 세트", title: "견과·건과 보관 용품",
+          lead: "견과 선물세트를 오래 바삭하게 보관할 때.",
+          queries: ["견과 보관 용기", "지퍼백", "견과"] },
+        canned: { kicker: "김·통조림 세트", title: "김·참치 선물 보관",
+          lead: "김·통조림 선물세트를 챙길 때 같이 찾기 좋은 것들.",
+          queries: ["김 보관 용기", "참치", "들기름"] }
+      } },
+    sober: {
+      base: { kicker: "금주·절주", title: "무알콜 음료·수분 보충",
+        lead: "술 대신 마실 무알콜 음료와 수분·전해질을 챙겨 보세요.",
+        queries: ["무알콜 맥주", "탄산수", "제로 음료"] },
+      variants: {
+        soju: { kicker: "소주 대신", title: "무알콜 소주·안주 대체",
+          lead: "소주가 생각날 때 대신할 무알콜 음료와 안주.",
+          queries: ["무알콜 소주", "탄산수", "마른안주"] },
+        beer: { kicker: "맥주 대신", title: "무알콜 맥주·탄산수",
+          lead: "맥주 대신 마실 무알콜 맥주와 탄산수.",
+          queries: ["무알콜 맥주", "탄산수", "제로 맥주"] },
+        wine: { kicker: "와인·하이볼 대신", title: "무알콜 스파클링·토닉",
+          lead: "와인·하이볼 대신 마실 스파클링·토닉.",
+          queries: ["무알콜 스파클링", "토닉워터", "제로 와인"] },
+        makgeolli: { kicker: "막걸리 대신", title: "막걸리 대체 음료",
+          lead: "막걸리 대신 마실 곡물 음료와 간식.",
+          queries: ["식혜", "곡물 라떼", "무알콜 막걸리"] }
       } }
   };
 
@@ -8531,7 +8570,7 @@
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat"];
+    "holidaykcal", "reheat", "giftset", "sober"];
 
   function coupangRecoContextKey(mode, ctx) {
     var node = COUPANG_RECO_SETS[mode];
@@ -10119,7 +10158,358 @@
     return lines.join("\n");
   }
 
-  /* ---------- 도구 빠른 검색·필터 (42모드 + 전용 페이지 28종) ----------
+  /* =========================================================
+     22차 신규 — ① 설 선물세트 실속(100g당) 비교 계산기 (giftset)
+                   ② 한 달 금주·절주 절약 계산기 (sober)
+     ========================================================= */
+
+  /* ---------- 설 선물세트 실속 비교 (giftset) ---------- */
+  function gsData() { return (typeof window !== "undefined" && window.GIFTSET_DATA) || {}; }
+  function gsGroups() { return gsData().groups || []; }
+  function gsGroupById(id) {
+    var gs = gsGroups();
+    for (var i = 0; i < gs.length; i++) if (gs[i].id === id) return gs[i];
+    return null;
+  }
+  function gsGroupLabel(id) { var g = gsGroupById(id); return g ? g.label : ""; }
+  function gsSets() { return gsData().sets || []; }
+  function gsPresets() { return gsData().presets || []; }
+  function gsPresetById(id) {
+    var ps = gsPresets();
+    for (var i = 0; i < ps.length; i++) if (ps[i].id === id) return ps[i];
+    return null;
+  }
+  function gsDefaults() { return gsData().defaults || { budget: 200000, preset: "value", slots: [] }; }
+  function gsLimits() { return gsData().limits || {}; }
+  function gsInt(v, min, max) {
+    var str = String(v == null ? "" : v).replace(/[^0-9.-]/g, "");
+    if (str === "" || str === "-" || str === ".") return null;
+    var n = Number(str);
+    if (!isFinite(n)) return null;
+    n = Math.round(n);
+    if (min != null && n < min) n = min;
+    if (max != null && n > max) n = max;
+    return n;
+  }
+  function gsSlotName(raw, idx) {
+    var max = gsLimits().nameMax || 28;
+    var s = String(raw == null ? "" : raw).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    if (s.length > max) s = s.slice(0, max);
+    return s || ("세트 " + GS_LABELS[idx]);
+  }
+  var GS_LABELS = ["A", "B", "C"];
+  var gsMedianCache = {};
+  /* 갈래별 100g당 중간값 — GIFTSET_DATA.sets(실데이터)에서 계산 */
+  function gsCategoryMedian(catId) {
+    if (gsMedianCache[catId] !== undefined) return gsMedianCache[catId];
+    var vals = gsSets().filter(function (s) { return s.cat === catId && s.grams > 0 && s.price > 0; })
+      .map(function (s) { return s.price / (s.grams / 100); })
+      .sort(function (a, b) { return a - b; });
+    var m = 0;
+    if (vals.length) m = vals.length % 2 ? vals[(vals.length - 1) / 2] : (vals[vals.length / 2 - 1] + vals[vals.length / 2]) / 2;
+    gsMedianCache[catId] = m;
+    return m;
+  }
+  function gsNormalize(raw) {
+    var d = gsDefaults();
+    var s = raw || {};
+    var inSlots = Array.isArray(s.slots) ? s.slots : d.slots;
+    var slots = [];
+    for (var i = 0; i < 3; i++) {
+      var src = (inSlots && inSlots[i]) || (d.slots && d.slots[i]) || {};
+      var cat = gsGroupById(src.cat) ? src.cat : ((d.slots[i] && d.slots[i].cat) || gsGroups()[0] && gsGroups()[0].id || "beef");
+      slots.push({
+        name: gsSlotName(src.name, i),
+        cat: cat,
+        price: gsInt(src.price, 0, (gsLimits().price || {}).max || 10000000) || 0,
+        grams: gsInt(src.grams, 0, (gsLimits().grams || {}).max || 100000) || 0,
+        ship: gsInt(src.ship, 0, (gsLimits().ship || {}).max || 200000) || 0,
+        count: gsInt(src.count, 0, (gsLimits().count || {}).max || 1000) || 0
+      });
+    }
+    var budget = gsInt(s.budget, 0, (gsLimits().budget || {}).max || 10000000);
+    if (budget == null) budget = d.budget;
+    var st = { budget: budget, preset: "custom", slots: slots };
+    var ps = gsPresets();
+    for (var p = 0; p < ps.length; p++) {
+      if (gsSlotsKey(ps[p].slots) === gsSlotsKey(normalizeSlotsLoose(slots))) { st.preset = ps[p].id; break; }
+    }
+    return st;
+  }
+  function normalizeSlotsLoose(slots) {
+    return slots.map(function (x) { return { cat: x.cat, price: x.price, grams: x.grams }; });
+  }
+  function gsSlotsKey(list) {
+    return (list || []).map(function (x) { return [x.cat, x.price, x.grams].join(":"); }).join("|");
+  }
+
+  /* 계산: 실결제·100g당·1만원당 g·1개당·갈래 대비·예산으로 산 세트 수 */
+  function gsCalc(raw) {
+    var st = gsNormalize(raw);
+    var rows = st.slots.map(function (slot, i) {
+      var valid = slot.price > 0 && slot.grams > 0;
+      var total = slot.price + slot.ship;
+      var per100 = valid ? total / (slot.grams / 100) : 0;
+      var per10k = valid ? slot.grams / (total / 10000) : 0;
+      var perCount = (valid && slot.count > 0) ? total / slot.count : null;
+      var median = gsCategoryMedian(slot.cat);
+      var vsCat = (valid && median > 0) ? Math.round((per100 / median - 1) * 100) : null;
+      var canBuy = (valid && total > 0) ? Math.floor(st.budget / total) : 0;
+      return {
+        index: i, label: GS_LABELS[i], name: slot.name, cat: slot.cat, catLabel: gsGroupLabel(slot.cat),
+        price: slot.price, grams: slot.grams, ship: slot.ship, count: slot.count,
+        valid: valid, total: total, per100: per100, per10k: per10k, perCount: perCount,
+        median: median, vsCat: vsCat, canBuy: canBuy, canBuyCost: canBuy * total, canBuyLeft: st.budget - canBuy * total,
+        rank: 0
+      };
+    });
+    var ranked = rows.filter(function (r) { return r.valid; }).slice().sort(function (a, b) { return a.per100 - b.per100; });
+    ranked.forEach(function (r, i) { r.rank = i + 1; });
+    var best = ranked[0] || null;
+    var second = ranked[1] || null;
+    var worst = ranked.length ? ranked[ranked.length - 1] : null;
+    var gapPct = (best && second && second.per100 > 0) ? Math.round((1 - best.per100 / second.per100) * 100) : 0;
+    var spreadPct = (best && worst && worst.per100 > 0) ? Math.round((worst.per100 / best.per100 - 1) * 100) : 0;
+    var worstRatio = (best && worst && best.per100 > 0) ? Math.round(worst.per100 / best.per100 * 10) / 10 : 0;
+    var affordable = best ? best.canBuy : 0;
+    return {
+      state: st, budget: st.budget, preset: st.preset,
+      presetLabel: (gsPresetById(st.preset) || {}).label || "직접 입력",
+      rows: rows, ranked: ranked, validCount: ranked.length,
+      best: best, second: second, worst: worst, gapPct: gapPct, spreadPct: spreadPct, worstRatio: worstRatio,
+      affordable: affordable, affordableCost: best ? best.canBuyCost : 0, affordableLeft: best ? best.canBuyLeft : st.budget
+    };
+  }
+  function gsWon(n) { return comma(Math.round(n)) + "원"; }
+  function gsText(result, url) {
+    if (!result) return "";
+    var lines = ["🎁 푸드픽 설 선물세트 실속 비교 — 예산 " + gsWon(result.budget) + " · " + result.presetLabel];
+    if (!result.validCount) {
+      lines.push("", "- 입력된 선물세트가 없어요. 가격과 내용량(g)을 넣어 보세요.");
+      lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+      return lines.join("\n");
+    }
+    result.ranked.forEach(function (r) {
+      lines.push("• " + r.rank + "위 · 세트 " + r.label + " " + r.name + " — 100g당 " + gsWon(r.per100) + " (실결제 " + gsWon(r.total) + " · " + comma(r.grams) + "g · 1만원당 " + Math.round(r.per10k) + "g" +
+        (r.perCount != null ? " · 1개당 " + gsWon(r.perCount) : "") + ")");
+    });
+    if (result.gapPct > 0) lines.push("• 1·2위 차이: 100g당 " + result.gapPct + "% 저렴" + (result.worst && result.worst !== result.best ? " · 가장 비싼 세트는 1위의 " + result.worstRatio + "배" : ""));
+    result.ranked.forEach(function (r) {
+      if (r.vsCat == null) return;
+      lines.push("• 세트 " + r.label + " 갈래(" + r.catLabel + ") 중간값 " + gsWon(r.median) + " 대비 " + (r.vsCat > 0 ? "+" : "") + r.vsCat + "%");
+    });
+    if (result.best) lines.push("• 예산 " + gsWon(result.budget) + "이면 1위 세트 " + result.affordable + "세트(" + gsWon(result.affordableCost) + ") 가능 · 잔액 " + gsWon(result.affordableLeft));
+    lines.push("• 100g당 = (가격+배송비) ÷ (내용량 g ÷ 100) · 2026~2027 설 판매가 참고값");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* ---------- 한 달 금주·절주 절약 계산기 (sober) ---------- */
+  function drData() { return (typeof window !== "undefined" && window.SOBER_DATA) || {}; }
+  function drSexes() { return drData().sexes || []; }
+  function drSexById(id) {
+    var xs = drSexes();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function drDrinks() { return drData().drinks || []; }
+  function drDrinkById(id) {
+    var xs = drDrinks();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function drGoals() { return drData().goals || []; }
+  function drGoalById(id) {
+    var xs = drGoals();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function drTips() { return drData().tips || []; }
+  function drDefaults() { return drData().defaults || { sex: "male", drink: "soju", perWeek: 3, perSession: 5, pricePerSession: 30000, goal: "zero" }; }
+  function drLimits() { return drData().limits || {}; }
+  function drDrinkInfo(drink) {
+    var density = drData().density || 0.789, kpg = drData().kcalPerGram || 7;
+    var g = drink ? (drink.ml * drink.abv / 100 * density) : 0;
+    return { ml: drink ? drink.ml : 0, abv: drink ? drink.abv : 0, grams: round1(g), kcal: Math.round(g * kpg) };
+  }
+  function drNormalize(raw) {
+    var d = drDefaults();
+    var lim = drLimits();
+    var s = raw || {};
+    var sex = drSexById(s.sex) ? s.sex : d.sex;
+    var drink = drDrinkById(s.drink) ? s.drink : d.drink;
+    var goal = drGoalById(s.goal) ? s.goal : d.goal;
+    var perWeek = gsInt(s.perWeek === undefined || s.perWeek === "" ? d.perWeek : s.perWeek, (lim.perWeek || {}).min != null ? lim.perWeek.min : 0, (lim.perWeek || {}).max || 7);
+    if (perWeek == null) perWeek = d.perWeek;
+    var perSession = gsInt(s.perSession === undefined || s.perSession === "" ? d.perSession : s.perSession, (lim.perSession || {}).min || 1, (lim.perSession || {}).max || 20);
+    if (perSession == null) perSession = d.perSession;
+    var price = gsInt(s.pricePerSession === undefined || s.pricePerSession === "" ? d.pricePerSession : s.pricePerSession, (lim.price || {}).min != null ? lim.price.min : 0, (lim.price || {}).max || 2000000);
+    if (price == null) price = d.pricePerSession;
+    return { sex: sex, drink: drink, perWeek: perWeek, perSession: perSession, pricePerSession: price, goal: goal };
+  }
+  function drGoalPerWeek(state) {
+    var g = drGoalById(state.goal);
+    if (!g) return 0;
+    if (g.perWeek != null) return Math.min(state.perWeek, g.perWeek);
+    return Math.round((state.perWeek / 2) * 10) / 10;
+  }
+  function drCalc(raw) {
+    var st = drNormalize(raw);
+    var data = drData();
+    var wpm = data.weeksPerMonth || 4.345, wpy = data.weeksPerYear || 52;
+    var kpk = data.kcalPerKg || 7700, rice = data.riceKcal || 300;
+    var sex = drSexById(st.sex), goal = drGoalById(st.goal), drink = drDrinkById(st.drink);
+    var info = drDrinkInfo(drink);
+    var goalWeek = drGoalPerWeek(st);
+    var reducedWeek = Math.max(0, Math.round((st.perWeek - goalWeek) * 10) / 10);
+    var monthNowSessions = st.perWeek * wpm;
+    var monthGoalSessions = goalWeek * wpm;
+    var monthNowCost = Math.round(st.pricePerSession * monthNowSessions);
+    var monthGoalCost = Math.round(st.pricePerSession * monthGoalSessions);
+    var monthSave = monthNowCost - monthGoalCost;
+    var yearSave = Math.round(st.pricePerSession * reducedWeek * wpy);
+    var monthGlassesNow = st.perSession * monthNowSessions;
+    var monthGlassesSaved = st.perSession * reducedWeek * wpm;
+    var monthAlcoholNow = monthGlassesNow * info.grams;
+    var monthAlcoholSaved = monthGlassesSaved * info.grams;
+    var monthKcalNow = monthGlassesNow * info.kcal;
+    var monthKcalSaved = monthGlassesSaved * info.kcal;
+    var kgSaved = monthKcalSaved / kpk;
+    var riceBowls = monthKcalSaved / rice;
+    var riskyNow = st.perWeek >= 2 && st.perSession >= sex.highDrinks;
+    var riskyGoal = goalWeek >= 2 && st.perSession >= sex.highDrinks;
+    var scenarios = drGoals().map(function (g) {
+      var gw = g.perWeek != null ? Math.min(st.perWeek, g.perWeek) : Math.round((st.perWeek / 2) * 10) / 10;
+      var rw = Math.max(0, st.perWeek - gw);
+      var glasses = st.perSession * rw * wpm;
+      return {
+        id: g.id, label: g.label, emoji: g.emoji, goalWeek: gw,
+        monthSave: Math.round(st.pricePerSession * rw * wpm), yearSave: Math.round(st.pricePerSession * rw * wpy),
+        glasses: Math.round(glasses * 10) / 10, kcal: Math.round(glasses * info.kcal),
+        kg: Math.round(glasses * info.kcal / kpk * 10) / 10
+      };
+    });
+    return {
+      state: st, sex: sex, sexLabel: sex.label, goal: goal, goalLabel: goal.label, goalNote: goal.note || "",
+      drink: drink, drinkLabel: drink.name, drinkEmoji: drink.emoji, drinkUnit: drink.unit, drinkNote: drink.note || "",
+      perGlassG: info.grams, perGlassKcal: info.kcal, perGlassMl: info.ml, perGlassAbv: info.abv,
+      perWeek: st.perWeek, perSession: st.perSession, pricePerSession: st.pricePerSession,
+      goalWeek: goalWeek, reducedWeek: reducedWeek, sessionsSaved: Math.round(reducedWeek * wpm * 10) / 10,
+      monthNowSessions: Math.round(monthNowSessions * 10) / 10, monthGoalSessions: Math.round(monthGoalSessions * 10) / 10,
+      monthNowCost: monthNowCost, monthGoalCost: monthGoalCost, monthSave: monthSave, yearSave: yearSave,
+      monthGlassesNow: Math.round(monthGlassesNow), monthGlassesSaved: Math.round(monthGlassesSaved),
+      monthAlcoholNow: Math.round(monthAlcoholNow), monthAlcoholSaved: Math.round(monthAlcoholSaved),
+      monthKcalNow: Math.round(monthKcalNow), monthKcalSaved: Math.round(monthKcalSaved),
+      kgSaved: Math.round(kgSaved * 100) / 100, riceBowls: Math.round(riceBowls * 10) / 10,
+      riskyNow: riskyNow, riskyGoal: riskyGoal, highDrinks: sex.highDrinks, highBeerCans: sex.highBeerCans,
+      scenarios: scenarios,
+      tips: drTips(), sources: data.sources || []
+    };
+  }
+  function drText(result, url) {
+    if (!result) return "";
+    var lines = ["🍶 푸드픽 한 달 금주·절주 절약 — " + result.sexLabel + " · " + result.drinkLabel + " 1회 " + result.perSession + result.drinkUnit + " × 주 " + result.perWeek + "회 → " + result.goalLabel];
+    if (result.reducedWeek <= 0) {
+      lines.push("• 이미 목표만큼 줄였어요 (" + result.goalLabel + " · 주 " + result.goalWeek + "회).");
+      lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+      return lines.join("\n");
+    }
+    lines.push("• 한 달 절약: 술값 " + comma(result.monthSave) + "원 · 1년 " + comma(result.yearSave) + "원 · 술자리 " + result.sessionsSaved + "번 덜 마시기");
+    lines.push("• 한 달 덜 마시는 양: " + result.drinkLabel + " " + comma(result.monthGlassesSaved) + result.drinkUnit + " · 알코올 " + comma(result.monthAlcoholSaved) + "g · " + comma(result.monthKcalSaved) + "kcal (쌀밥 " + result.riceBowls + "공기 · 체중 약 " + result.kgSaved + "kg)");
+    lines.push("• 지금 패턴: " + (result.riskyNow ? ("고위험 음주 기준(1회 " + result.highDrinks + result.drinkUnit + " 이상 · 주 2회 이상)에 해당해요") : "고위험 음주 기준에는 해당하지 않아요"));
+    lines.push("• 1잔 기준: " + result.drinkNote + " → 알코올 " + result.perGlassG + "g · " + result.perGlassKcal + "kcal");
+    lines.push("• 금주·절주는 WHO가 권하는 방향이에요. 어렵면 보건소 절주 상담을 받아 보세요.");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
+     · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
+       새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
+     · 순수 함수 — quickjs 단위 테스트로 검증합니다. */
+  function shareUtf8Bytes(text) {
+    var s = String(text == null ? "" : text), out = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 0xD800 && c <= 0xDBFF && i + 1 < s.length) {
+        var c2 = s.charCodeAt(i + 1);
+        if (c2 >= 0xDC00 && c2 <= 0xDFFF) { c = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00); i++; }
+      }
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+      else if (c < 0x10000) out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else out.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return out;
+  }
+  function shareUtf8String(bytes) {
+    var out = "", i = 0;
+    while (i < bytes.length) {
+      var b = bytes[i++];
+      if (b < 0x80) out += String.fromCharCode(b);
+      else if (b >= 0xC0 && b < 0xE0 && i < bytes.length) {
+        out += String.fromCharCode(((b & 31) << 6) | (bytes[i++] & 63));
+      } else if (b >= 0xE0 && b < 0xF0 && i + 1 < bytes.length) {
+        out += String.fromCharCode(((b & 15) << 12) | ((bytes[i++] & 63) << 6) | (bytes[i++] & 63));
+      } else if (b >= 0xF0 && i + 2 < bytes.length) {
+        var cp = ((b & 7) << 18) | ((bytes[i++] & 63) << 12) | ((bytes[i++] & 63) << 6) | (bytes[i++] & 63);
+        cp -= 0x10000;
+        out += String.fromCharCode(0xD800 + (cp >> 10), 0xDC00 + (cp & 1023));
+      } else return null;
+    }
+    return out;
+  }
+  var SHARE_B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  function shareB64Encode(bytes) {
+    var out = "", i = 0;
+    while (i < bytes.length) {
+      var b0 = bytes[i++], b1 = i < bytes.length ? bytes[i++] : -1, b2 = i < bytes.length ? bytes[i++] : -1;
+      out += SHARE_B64.charAt(b0 >> 2);
+      out += SHARE_B64.charAt(((b0 & 3) << 4) | (b1 >= 0 ? (b1 >> 4) : 0));
+      if (b1 >= 0) out += SHARE_B64.charAt(((b1 & 15) << 2) | (b2 >= 0 ? (b2 >> 6) : 0));
+      if (b2 >= 0) out += SHARE_B64.charAt(b2 & 63);
+    }
+    return out;
+  }
+  function shareB64Decode(str) {
+    var map = {};
+    for (var m = 0; m < SHARE_B64.length; m++) map[SHARE_B64.charAt(m)] = m;
+    var clean = String(str == null ? "" : str).replace(/=+$/, "");
+    var out = [], i = 0;
+    while (i < clean.length) {
+      var c0 = map[clean.charAt(i++)], c1 = map[clean.charAt(i++)], c2 = map[clean.charAt(i++)], c3 = map[clean.charAt(i++)];
+      if (c0 === undefined || c1 === undefined) return null;
+      out.push((c0 << 2) | (c1 >> 4));
+      if (c2 !== undefined) {
+        out.push(((c1 & 15) << 4) | (c2 >> 2));
+        if (c3 !== undefined) out.push(((c2 & 3) << 6) | c3);
+      }
+    }
+    return out;
+  }
+  var SHARE_STATE_MAX_CHARS = 4000;
+  function shareStateEncode(obj) {
+    if (!obj || typeof obj !== "object") return "";
+    try {
+      var json = JSON.stringify(obj);
+      if (!json || json.length > SHARE_STATE_MAX_CHARS) return "";
+      return shareB64Encode(shareUtf8Bytes(json));
+    } catch (e) { return ""; }
+  }
+  function shareStateDecode(str) {
+    var s = String(str == null ? "" : str);
+    if (!s || s.length > SHARE_STATE_MAX_CHARS * 2) return null;
+    try {
+      var bytes = shareB64Decode(s);
+      if (!bytes) return null;
+      var json = shareUtf8String(bytes);
+      if (!json) return null;
+      var obj = JSON.parse(json);
+      return (obj && typeof obj === "object") ? obj : null;
+    } catch (e) { return null; }
+  }
+
+  /* ---------- 도구 빠른 검색·필터 (44모드 + 전용 페이지 30종) ----------
      · 홈의 ‘모드 찾기’가 쓰는 단일 목록입니다. 한글 부분일치·초성(ㅅㅊㄹ)·키워드 동의어로 찾습니다.
      · 갈래(group): all 전체 · pick 메뉴 뽑기 · calc 계산·예산 · diet 식단·영양 · keep 보관·조리 */
   var TOOL_GROUPS = [
@@ -10172,6 +10562,8 @@
     { kind: "mode", ref: "protein", app: "protein", group: "diet", title: "단백질 가성비", desc: "고단백 식품 30종의 단백질 1g당 가격", keywords: ["단백질", "가성비", "고단백", "닭가슴살", "계란", "두부", "벌크업", "다이어트"] },
     { kind: "mode", ref: "holidaykcal", app: "holidaykcal", group: "diet", title: "명절 음식 칼로리", desc: "설 명절 음식 28종 칼로리·나트륨·당류·운동 환산", keywords: ["설", "명절", "칼로리", "나트륨", "당류", "음식", "운동", "떡국", "갈비찜", "한과", "설날"] },
     { kind: "mode", ref: "reheat", app: "reheat", group: "keep", title: "재가열 시간", desc: "남은 음식 24종 전자레인지·에어프라이어·팬 시간", keywords: ["재가열", "데우기", "전자레인지", "에어프라이어", "팬", "남은 음식", "명절", "설"] },
+    { kind: "mode", ref: "giftset", app: "giftset", group: "calc", title: "설 선물세트 가성비", desc: "선물세트 3종을 100g당·1만원당으로 비교하고 예산 세트 수 계산", keywords: ["설", "선물", "선물세트", "가성비", "명절", "한우", "굴비", "견과", "과일", "예산", "100g당", "설날"] },
+    { kind: "mode", ref: "sober", app: "sober", group: "calc", title: "한 달 금주 절약", desc: "술값·칼로리·표준잔을 얼마나 줄이는지와 고위험 음주 체크", keywords: ["금주", "절주", "술", "술값", "절약", "한 달", "1월", "새해", "칼로리", "건강", "음주", "금주일"] },
     { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
     { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
     { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
@@ -10200,6 +10592,8 @@
     { kind: "page", ref: "protein.html", app: "protein", group: "diet", title: "단백질 1g당 가성비 계산기", desc: "고단백 식품 30종의 1g당 가격과 하루 목표 단백질", keywords: ["단백질", "가성비", "고단백", "닭가슴살", "계란", "두부", "다이어트"] },
     { kind: "page", ref: "holiday-kcal.html", app: "holidaykcal", group: "diet", title: "설 명절 음식 칼로리·나트륨·운동 환산기", desc: "설 명절 음식 28종의 칼로리·나트륨·당류·운동 시간", keywords: ["설", "명절", "칼로리", "나트륨", "당류", "음식", "운동", "떡국", "한과", "설날"] },
     { kind: "page", ref: "reheat.html", app: "reheat", group: "keep", title: "전자레인지·에어프라이어 재가열 시간 계산기", desc: "남은 음식 24종의 기기별 재가열 시간", keywords: ["재가열", "데우기", "전자레인지", "에어프라이어", "팬", "남은 음식", "명절", "설"] },
+    { kind: "page", ref: "giftset.html", app: "giftset", group: "calc", title: "설 선물세트 100g당 가성비 비교 계산기", desc: "한우·굴비·과일·견과 선물세트 26종의 100g당 가격과 예산별 세트 수", keywords: ["설", "선물", "선물세트", "가성비", "명절", "한우", "굴비", "견과", "과일", "100g당", "설날"] },
+    { kind: "page", ref: "sober.html", app: "sober", group: "calc", title: "한 달 금주·절주 절약 계산기", desc: "술값·칼로리·표준잔 절약과 고위험 음주 기준 체크", keywords: ["금주", "절주", "술", "술값", "절약", "한 달", "1월", "새해", "칼로리", "음주"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -10666,6 +11060,37 @@
     rhMinutesText: rhMinutesText,
     rhCalc: rhCalc,
     rhText: rhText,
+    gsData: gsData,
+    gsGroups: gsGroups,
+    gsGroupById: gsGroupById,
+    gsGroupLabel: gsGroupLabel,
+    gsSets: gsSets,
+    gsPresets: gsPresets,
+    gsPresetById: gsPresetById,
+    gsDefaults: gsDefaults,
+    gsCategoryMedian: gsCategoryMedian,
+    gsNormalize: gsNormalize,
+    gsCalc: gsCalc,
+    gsText: gsText,
+    drData: drData,
+    drSexes: drSexes,
+    drSexById: drSexById,
+    drDrinks: drDrinks,
+    drDrinkById: drDrinkById,
+    drGoals: drGoals,
+    drGoalById: drGoalById,
+    drTips: drTips,
+    drDrinkInfo: drDrinkInfo,
+    drNormalize: drNormalize,
+    drCalc: drCalc,
+    drText: drText,
+    drGoalPerWeek: drGoalPerWeek,
+    drDefaults: drDefaults,
+    shareStateEncode: shareStateEncode,
+    shareStateDecode: shareStateDecode,
+    shareUtf8Bytes: shareUtf8Bytes,
+    shareUtf8String: shareUtf8String,
+    SHARE_STATE_MAX_CHARS: SHARE_STATE_MAX_CHARS,
     cafeSituations: cafeSituations,
     cafeCaffeines: cafeCaffeines,
     cafeBudgets: cafeBudgets,

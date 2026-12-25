@@ -16,7 +16,7 @@
   'use strict';
 
   var QUIET = 4;
-  var MAX_VERSION = 9;
+  var MAX_VERSION = 20;   /* 22차: ?s= 상태 링크(최대 약 666바이트)까지 담도록 버전 10~20 추가 */
   var BTN_ATTR = 'data-qr-share';
   var BRAND = '푸드픽';
 
@@ -31,7 +31,18 @@
     [108, 16, [[4, 27]]],
     [124, 18, [[4, 31]]],
     [154, 22, [[2, 38], [2, 39]]],
-    [182, 22, [[3, 36], [2, 37]]]
+    [182, 22, [[3, 36], [2, 37]]],
+    [216, 26, [[4, 43], [1, 44]]],
+    [254, 30, [[1, 50], [4, 51]]],
+    [290, 22, [[6, 36], [2, 37]]],
+    [334, 22, [[8, 37], [1, 38]]],
+    [365, 24, [[4, 40], [5, 41]]],
+    [415, 24, [[5, 41], [5, 42]]],
+    [453, 28, [[7, 45], [3, 46]]],
+    [507, 28, [[10, 46], [1, 47]]],
+    [563, 26, [[9, 43], [4, 44]]],
+    [627, 26, [[3, 44], [11, 45]]],
+    [669, 26, [[3, 41], [13, 42]]]
   ];
 
   /* 정렬 패턴 중심 좌표 (버전 1~9) */
@@ -45,11 +56,22 @@
     [6, 34],
     [6, 22, 38],
     [6, 24, 42],
-    [6, 26, 46]
+    [6, 26, 46],
+    [6, 28, 50],
+    [6, 30, 54],
+    [6, 32, 58],
+    [6, 34, 62],
+    [6, 26, 46, 66],
+    [6, 26, 48, 70],
+    [6, 26, 50, 74],
+    [6, 30, 54, 78],
+    [6, 30, 56, 82],
+    [6, 30, 58, 86],
+    [6, 34, 62, 90]
   ];
 
   /* 버전 정보 18비트 (버전 7~9) */
-  var VERSION_INFO = [0, 0, 0, 0, 0, 0, 0, 0x07C94, 0x085BC, 0x09A99];
+  var VERSION_INFO = [0, 0, 0, 0, 0, 0, 0, 0x07C94, 0x085BC, 0x09A99, 0x0A4D3, 0x0BBF6, 0x0C762, 0x0D847, 0x0E60D, 0x0F928, 0x10B78, 0x1145D, 0x12A17, 0x13532, 0x149A6];
 
   /* ---------- GF(256) · Reed–Solomon ---------- */
   var GF_EXP = [];
@@ -122,10 +144,12 @@
     return out;
   }
 
+  function countBitsFor(version) { return version <= 9 ? 8 : 16; }
   function pickVersion(byteLen) {
     for (var v = 1; v <= MAX_VERSION; v++) {
       var capBits = VERSIONS_M[v][0] * 8;
-      if (4 + 8 + byteLen * 8 <= capBits) return v;
+      if (byteLen > 65535) return 0;
+      if (4 + countBitsFor(v) + byteLen * 8 <= capBits) return v;
     }
     return 0;
   }
@@ -137,7 +161,7 @@
       for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
     }
     push(4, 4);                 /* 바이트 모드 0100 */
-    push(bytes.length, 8);      /* 버전 1~9는 8비트 길이 */
+    push(bytes.length, countBitsFor(version)); /* 버전 1~9는 8비트, 10~40은 16비트 길이 */
     for (var b = 0; b < bytes.length; b++) push(bytes[b], 8);
     var term = Math.min(4, capBits - bits.length);
     for (var t = 0; t < term; t++) bits.push(0);
@@ -478,6 +502,19 @@
     return 'foodpick-qr-' + pageSlug(url) + '.png';
   }
 
+  /* 22차: 앱이 지금 화면의 입력값을 ?s= 로 돌려주면(shareQuery) 링크 뒤에 붙입니다. */
+  function attachStateParam(url) {
+    var u = String(url || '');
+    if (!u || /[?&]s=/.test(u)) return u;
+    var sq = '';
+    try {
+      var api = g.MenuPickerApp;
+      if (api && typeof api.shareQuery === 'function') sq = String(api.shareQuery() || '');
+    } catch (e) { sq = ''; }
+    if (!sq) return u;
+    return u + (u.indexOf('?') > -1 ? '&' : '?') + 's=' + sq;
+  }
+
   /* 공유 링크 — 지금 보고 있는 화면의 주소.
      · 전용 페이지: 현재 주소 그대로(해시만 제거).
      · 홈(index.html): 메뉴 뽑기 결과가 있으면 ?menu=…&tab=… 주소를 그대로 쓰고,
@@ -492,18 +529,18 @@
     var doc = (btn && btn.ownerDocument) || (typeof document !== 'undefined' ? document : null);
     var body = doc && doc.body ? doc.body : null;
     var initial = body && body.getAttribute ? body.getAttribute('data-initial-app') : '';
-    if (initial) return h;
+    if (initial) return attachStateParam(h);
     var isHome = /\/$/.test(base) || /\/index\.html$/i.test(base) || !/\.html$/i.test(base);
-    if (!isHome) return h;
+    if (!isHome) return attachStateParam(h);
     var active = doc && doc.querySelector ? doc.querySelector('.app-switch__btn.is-active') : null;
     var app = active && active.getAttribute ? active.getAttribute('data-app') : '';
-    if (app && app !== 'menu') return base + '?app=' + encodeURIComponent(app);
+    if (app && app !== 'menu') return attachStateParam(base + '?app=' + encodeURIComponent(app));
     /* 홈 메뉴 뽑기: 지금 뽑아 둔 결과가 있으면 ?menu=<id> 조건을 담은 링크로 */
     try {
       var st = g.MenuPickerApp && g.MenuPickerApp.state;
-      if (st && st.lastResult && st.lastResult.id) return base + '?menu=' + encodeURIComponent(st.lastResult.id);
+      if (st && st.lastResult && st.lastResult.id) return attachStateParam(base + '?menu=' + encodeURIComponent(st.lastResult.id));
     } catch (e) { /* 무시 */ }
-    return h;
+    return attachStateParam(h);
   }
 
   /* ---------- 모달 UI ---------- */
@@ -640,7 +677,7 @@
       if (canShare) shareBtn.removeAttribute('hidden');
       else shareBtn.setAttribute('hidden', 'hidden');
     }
-    setStatus('');
+    setStatus(matrix ? '' : '링크가 길어 QR 코드로 담기지 않아요. 아래 링크 복사를 써 주세요.');
     lastFocus = document.activeElement || null;
     modal.hidden = false;
     if (document.documentElement && document.documentElement.classList) document.documentElement.classList.add('qr-open');
@@ -731,6 +768,7 @@
     pageSlug: pageSlug,
     qrFilename: qrFilename,
     currentShareUrl: currentShareUrl,
+    attachStateParam: attachStateParam,
     openModal: openModal,
     closeModal: closeModal,
     trapTab: trapTab,
