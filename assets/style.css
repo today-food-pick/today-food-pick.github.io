@@ -12347,6 +12347,9 @@ a:hover, .linkbtn:hover, .picks__note--cross a:hover, .breadcrumb a:hover,
   .al-step { width: auto; height: auto; min-width: 36px; min-height: 36px; padding: 0; }
   .uc-chip, .lf-filter-chip, .cp-coupon__remove { min-height: 36px; }
   .fg-pop, .fg-cat { min-height: 34px; }
+  .vote-pick-item__remove, .meal-dayitem__remove, .shop-menu-chip__remove, .shop-item__remove,
+  .cp-coupon__remove, .ex-item__remove, .recent-chip__x, .compare-item__x,
+  .uc-chip, .lf-filter-chip { min-width: 34px; }
   .meal-dayitem__remove, .sit-cand, .sf-safe__item, .mp-shopitem, .wp-day__again, .cp-coupon__remove { min-height: 34px; }
 }
 
