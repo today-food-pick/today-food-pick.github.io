@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
 <title>사이트 소개 — 운영 목적·데이터 기준·문의 | 오늘 뭐 먹지</title>
 <meta name="description" content="푸드픽(오늘 뭐 먹지)이 무엇을 어떻게 고르는지 정리한 사이트 소개입니다. 운영 목적, 메뉴·가격·칼로리 데이터 기준, 문의처를 안내합니다.">
 <link rel="canonical" href="https://today-food-pick.github.io/about.html">
@@ -31,7 +32,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=66">
+<link rel="stylesheet" href="assets/style.css?v=67">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -111,6 +112,10 @@
       <a href="index.html#faq">자주 묻는 질문</a>
       <a href="about.html" aria-current="page">사이트 소개</a>
     </nav>
+    <div class="prefs" role="group" aria-label="화면 설정">
+      <button type="button" class="pref-btn" id="pref-theme" aria-pressed="false" aria-label="다크 모드 켜기 (지금 라이트)" title="다크 모드 켜기"><span class="pref-btn__ico" id="pref-theme-ico" aria-hidden="true">🌙</span></button>
+      <button type="button" class="pref-btn" id="pref-font" data-size="normal" aria-label="글자 크기: 보통 (100%) — 누르면 크게" title="글자 크기 100% · 누르면 크게"><span class="pref-btn__aa" aria-hidden="true">가</span></button>
+    </div>
   </div>
 </header>
 
@@ -557,6 +562,7 @@
 </footer>
 <script src="assets/qr-share.js?v=3" defer></script>
 <script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/theme.js?v=1" defer></script>
 <script>(function(){function r(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")}function g(){if(document.fonts&&document.fonts.ready&&document.fonts.ready.then){document.fonts.ready.then(function(){requestAnimationFrame(function(){requestAnimationFrame(r)})},r)}else r()}if(document.readyState==="complete")g();else window.addEventListener("load",g)})();</script>
 </body>
 </html>

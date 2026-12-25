@@ -8,13 +8,14 @@
      가로채지도, 캐시하지도 않습니다(return; → 브라우저 기본 처리).
    · CACHE_VERSION을 올리면 activate에서 이전 foodpick-* 캐시를 삭제합니다.
    ========================================================= */
-var CACHE_VERSION = "foodpick-pwa-v1-2026-12-25";
+var CACHE_VERSION = "foodpick-pwa-v2-2026-12-25";
 var CACHE_PREFIX = "foodpick-";
 var OFFLINE_URL = "offline.html";
 var PRECACHE = [
   "offline.html",
   "manifest.webmanifest",
   "assets/style.css",
+  "assets/theme.js",
   "assets/icon-180.png",
   "assets/icon-192.png",
   "assets/icon-512.png",

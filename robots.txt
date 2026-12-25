@@ -3,3 +3,7 @@ Allow: /
 
 # 검색엔진에 알려 줄 사이트맵
 Sitemap: https://today-food-pick.github.io/sitemap.xml
+
+# AI 검색·요약 도구용 안내 문서 (llmstxt.org 규격)
+# 크롤러 차단 규칙 없음 — 일반 검색·AI 검색 모두 허용합니다.
+# LLMs: https://today-food-pick.github.io/llms.txt

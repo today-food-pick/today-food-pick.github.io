@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
 <title>설 선물세트 가성비 계산기 — 한우·굴비 100g당 비교 | 푸드픽</title>
 <meta name="description" content="설 선물세트 3종을 100g당·1만원당 가격으로 비교하고 예산으로 살 수 있는 세트 수를 계산합니다. 한우·굴비·과일·견과 26종 참고가.">
 <link rel="canonical" href="https://today-food-pick.github.io/giftset.html">
@@ -32,7 +33,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=66">
+<link rel="stylesheet" href="assets/style.css?v=67">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -168,6 +169,10 @@
       <a href="guide.html">메뉴 가이드</a>
       <a href="about.html">소개</a>
     </nav>
+    <div class="prefs" role="group" aria-label="화면 설정">
+      <button type="button" class="pref-btn" id="pref-theme" aria-pressed="false" aria-label="다크 모드 켜기 (지금 라이트)" title="다크 모드 켜기"><span class="pref-btn__ico" id="pref-theme-ico" aria-hidden="true">🌙</span></button>
+      <button type="button" class="pref-btn" id="pref-font" data-size="normal" aria-label="글자 크기: 보통 (100%) — 누르면 크게" title="글자 크기 100% · 누르면 크게"><span class="pref-btn__aa" aria-hidden="true">가</span></button>
+    </div>
   </div>
 </header>
 
@@ -324,6 +329,13 @@
           결과 아래 쿠팡 추천 상자는 1위 세트의 갈래에 따라 한우·육류, 굴비·수산, 과일, 견과·건과, 김·통조림으로 바뀌고
           (<strong>subId=foodpick_giftset</strong> — _beef · _seafood · _fruit · _nut · _canned), 아래 쿠팡 배너는 <strong>foodpick_giftset</strong>로 구분돼요.
           가격·중량은 보도·판매 페이지를 참고한 대략값이라 실제 판매 조건과 다를 수 있어요.
+        </p>
+        <p class="picks__note">
+          포장재나 지금 고르는 중인 선물세트를 쿠팡에서 바로 찾아본다면 —
+          <a href="https://www.coupang.com/np/search?q=%EC%84%A4%20%EC%84%A0%EB%AC%BC%EC%84%B8%ED%8A%B8" target="_blank" rel="noopener noreferrer">쿠팡에서 ‘설 선물세트’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EC%84%A0%EB%AC%BC%20%ED%8F%AC%EC%9E%A5%EC%A7%80" target="_blank" rel="noopener noreferrer">‘선물 포장지’ 검색 ↗</a>.
+          결과가 나오면 위 추천 상자(쿠팡 배너)가 1위 갈래에 맞춰 바뀌고, 가격·배송은 쿠팡에서 확인하세요.
+          이 페이지의 쿠팡 배너·추천은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
         </p>
       </div>
     </section>
@@ -559,12 +571,13 @@
 
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/giftset-data.js?v=1" defer></script>
-<script src="assets/data-manifest.js?v=14" defer></script>
-<script src="assets/picker-core.js?v=53" defer></script>
+<script src="assets/data-manifest.js?v=15" defer></script>
+<script src="assets/picker-core.js?v=54" defer></script>
 <script src="assets/share-card.js?v=2" defer></script>
 <script src="assets/compare-box.js?v=2" defer></script>
 <script src="assets/qr-share.js?v=3" defer></script>
 <script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/theme.js?v=1" defer></script>
 <script src="assets/app.js?v=65" defer></script>
 <script>
 (function () {

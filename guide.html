@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
 <title>오늘 뭐 먹지? 상황·예산별 메뉴 선택 가이드 | 오늘 뭐 먹지</title>
 <meta name="description" content="상황별·예산별 메뉴 기준, 카페 페어링, 영양 표와 주간 식단·배달 쿠폰·소비기한·월 식비·회식 정산·술 깨는 시간·제철 식재료 실전 계산을 정리했습니다.">
 <link rel="canonical" href="https://today-food-pick.github.io/guide.html">
@@ -31,7 +32,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=66">
+<link rel="stylesheet" href="assets/style.css?v=67">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -331,6 +332,10 @@
       <a href="index.html#faq">자주 묻는 질문</a>
       <a href="about.html">사이트 소개</a>
     </nav>
+    <div class="prefs" role="group" aria-label="화면 설정">
+      <button type="button" class="pref-btn" id="pref-theme" aria-pressed="false" aria-label="다크 모드 켜기 (지금 라이트)" title="다크 모드 켜기"><span class="pref-btn__ico" id="pref-theme-ico" aria-hidden="true">🌙</span></button>
+      <button type="button" class="pref-btn" id="pref-font" data-size="normal" aria-label="글자 크기: 보통 (100%) — 누르면 크게" title="글자 크기 100% · 누르면 크게"><span class="pref-btn__aa" aria-hidden="true">가</span></button>
+    </div>
   </div>
 </header>
 
@@ -380,6 +385,7 @@
         <li><a href="#guide-seasonal">제철 식재료·장보기</a></li>
         <li><a href="#guide-holidaykcal">설 명절 음식 칼로리</a></li>
         <li><a href="#guide-reheat">재가열 시간</a></li>
+        <li><a href="#guide-more">재료·명절·금주 전용 계산기</a></li>
       </ul>
     </nav>
 
@@ -1247,6 +1253,7 @@
           <li><strong>혼밥 팁</strong> — 1인석 유무, 주문 방식(키오스크·카운터·태블릿·셀프 계산), 눈치 안 보는 시간대와 한 줄 팁을 함께 챙깁니다.</li>
           <li><strong>이어서 쓰기</strong> — ‘🔄 다시 뽑기’는 직전 메뉴를 피해 다시 뽑고, ‘📋 카톡 복사’는 결과 문구를 복사하며, ‘🍚 오늘 먹음’은 추천 메뉴와 연결된 기존 메뉴를 식사 기록 달력에 남깁니다.</li>
         </ul>
+        <p class="picks__note">전용 페이지에서 바로 뽑기 — <a href="solo.html">혼밥 메뉴·식당 추천</a>, <a href="workout.html">칼로리 운동시간 환산기</a>.</p>
       </div>
     </section>
 
@@ -1273,6 +1280,7 @@
           <li><strong>결과 카드</strong> — 상황·장소·가격·칼로리·한 줄 이유·팁과 ‘🔄 다시 뽑기’·‘📋 카톡 복사’·‘🍚 오늘 먹음’(식사 기록 달력 연동)을 제공합니다.</li>
           <li><strong>가격·칼로리</strong> — 1인분 기준의 대략값이라 배달비·매장·양에 따라 달라지며, 해장 메뉴는 의학적 조언이 아닙니다.</li>
         </ul>
+        <p class="picks__note">전용 페이지에서 바로 보기 — <a href="leftover.html">냉장고 파먹기 · 남은 재료 레시피 추천</a>, <a href="night.html">야식·해장 메뉴 추천</a>.</p>
       </div>
     </section>
 
@@ -1301,6 +1309,7 @@
           <li><strong>가성비 점심 메뉴</strong> — 예산(6,000원·8,000원·1만 원·1.2만 원 이하) 안의 점심 메뉴 92종을 1,000원당 칼로리와 단백질로 줄 세워 상위 5개와 ‘오늘의 가성비 점심 뽑기’를 제공합니다.</li>
           <li><strong>복사</strong> — ‘📋 카톡·클립보드 복사’로 세 방식의 월·연간 식비와 손익, 뽑은 가성비 점심을 옮깁니다.</li>
         </ul>
+        <p class="picks__note">전용 페이지에서 바로 체크 — <a href="spike.html">혈당·나트륨 스파이크 체크</a>, <a href="office.html">직장인 가성비 점심 · 도시락 비교기</a>.</p>
       </div>
     </section>
 
@@ -2238,6 +2247,24 @@
       </div>
     </section>
 
+    <!-- ===================== 34. 재료 준비·분리배출·설 명절·선물세트·금주 전용 계산기 ===================== -->
+    <section class="section" id="guide-more" aria-labelledby="guide-more-title">
+      <div class="card prose">
+        <h2 id="guide-more-title">34. 재료 준비·분리배출·설 명절·선물세트·금주 전용 계산기</h2>
+        <p>
+          요리 준비와 설 명절·연말처럼 한 번에 많은 준비가 필요한 날에는 아래 전용 페이지가 편해요.
+          각 페이지는 도구 하나만 따로 꺼내 둔 주소라 검색·즐겨찾기·공유에 좋습니다.
+        </p>
+        <ul>
+          <li><strong>요리 준비</strong> — <a href="unitconv.html">요리 계량 단위 변환기</a>(큰술·종이컵·ml·g), <a href="timer.html">라면·파스타·계란 조리 타이머</a>, <a href="foodguide.html">재료 대체·보관·손질 사전</a>, <a href="reheat.html">전자레인지·에어프라이어 재가열 시간 계산기</a>.</li>
+          <li><strong>설 명절·선물</strong> — <a href="seollal.html">설 명절 상차림 장보기·예산 계산기</a>, <a href="meatcut.html">고기·회 부위별 구이·손질 가이드</a>, <a href="holiday-kcal.html">설 명절 음식 칼로리·운동 환산기</a>, <a href="giftset.html">설 선물세트 실속(100g당) 비교 계산기</a>.</li>
+          <li><strong>건강·정리</strong> — <a href="protein.html">단백질 1g당 가성비 계산기</a>, <a href="spike.html">혈당·나트륨 스파이크 체크</a>, <a href="waste.html">음식물·배달 용기 분리배출 가이드</a>, <a href="alcohol.html">술 깨는 시간·혈중알코올농도 계산기</a>.</li>
+          <li><strong>금주·절주</strong> — <a href="sober.html">한 달 금주·절주 절약 계산기</a>(줄어드는 술값·칼로리·표준잔), <a href="alcohol.html">술 깨는 시간</a>, <a href="splitbill.html">회식·술자리 차등 정산 계산기</a>.</li>
+        </ul>
+        <p class="picks__note">전용 페이지 30종을 한눈에 모은 목록은 <a href="llms.txt">llms.txt</a>에서도 볼 수 있어요.</p>
+      </div>
+    </section>
+
     <div class="guide-cta">
       <p><strong>기준을 정했으면 이제 뽑을 차례예요.</strong> 점심·음료·저녁·야식 273종 메뉴를 조건으로 좁히고, 랜덤 뽑기나 16강 월드컵으로 3초 만에 정해 보세요. 점심은 월~금 5일치를 한 번에 뽑아 둘 수도 있습니다.</p>
       <a class="btn btn--primary" href="index.html#app">오늘의 메뉴 뽑으러 가기</a>
@@ -2280,6 +2307,7 @@
 </footer>
 <script src="assets/qr-share.js?v=3" defer></script>
 <script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/theme.js?v=1" defer></script>
 <script>(function(){function r(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")}function g(){if(document.fonts&&document.fonts.ready&&document.fonts.ready.then){document.fonts.ready.then(function(){requestAnimationFrame(function(){requestAnimationFrame(r)})},r)}else r()}if(document.readyState==="complete")g();else window.addEventListener("load",g)})();</script>
 </body>
 </html>
