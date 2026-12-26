@@ -25,7 +25,7 @@ window.FOODPICK_DATA_MANIFEST = {
     "anju-data.js": 2,
     "cafe-data.js": 2,
     "cvs-data.js": 2,
-    "home-data.js": 2,
+    "home-data.js": 3,
     "safe-data.js": 2,
     "mealprep-data.js": 2,
     "caffeine-data.js": 2,
@@ -44,14 +44,14 @@ window.FOODPICK_DATA_MANIFEST = {
     "reheat-data.js": 1,
     "giftset-data.js": 1,
     "sober-data.js": 1,
-    "picker-core.js": 55,
+    "picker-core.js": 56,
     "share-card.js": 2,
     "compare-box.js": 2,
     "qr-share.js": 3,
     "print-report.js": 1,
     "theme.js": 1,
-    "app.js": 66,
-    "data-manifest.js": 16
+    "app.js": 67,
+    "data-manifest.js": 17
   },
   "globals": {
     "menu-data.js": "MENU_DATA",

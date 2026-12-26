@@ -28,7 +28,7 @@
 - [재료 대체·보관·손질 사전](https://today-food-pick.github.io/foodguide.html): 없는 재료 대체 비율과 재료 38종의 냉장·냉동·실온 보관법을 검색해요.
 - [요리 계량 단위 변환기](https://today-food-pick.github.io/unitconv.html): 큰술·종이컵·ml·g·oz를 재료별로 바꾸고 인분도 자동으로 맞춰요.
 - [라면·파스타·계란 조리 타이머](https://today-food-pick.github.io/timer.html): 면 굵기·익힘 정도·열원만 고르면 조리 시간을 재고 알림음으로 알려 드려요.
-- [설 명절 상차림 장보기·예산 계산기](https://today-food-pick.github.io/seollal.html): 인원과 차릴 음식을 고르면 재료량·장보기 목록·예상 예산을 계산해요.
+- [설 명절 상차림 장보기·예산 계산기](https://today-food-pick.github.io/seollal.html): 2027년 설날(2월 7일) 연휴, 인원과 차릴 음식을 고르면 재료량·장보기 목록·예상 예산을 계산해요.
 - [고기·회 부위별 구이·손질 가이드](https://today-food-pick.github.io/meatcut.html): 부위 25종의 1인분 양·굽기·고르는 법을 찾고, 인원별 총 필요량을 계산해요.
 - [음식물·배달 용기 분리배출 가이드](https://today-food-pick.github.io/waste.html): 음식물 쓰레기·배달 용기를 어디에 어떻게 버리는지 62가지로 찾아요.
 - [단백질 1g당 가성비 계산기](https://today-food-pick.github.io/protein.html): 고단백 30종의 단백질 1g당 가격과 하루 목표 충족 비용을 계산해요.

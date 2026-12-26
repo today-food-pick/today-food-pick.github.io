@@ -5309,7 +5309,7 @@
     var preset = homeMenu(menuId);
     var custom = homeData().custom || { out: 15000, grocery: 6000, minutes: 40 };
     var wage = homeData().minWage;
-    if (!(typeof wage === "number" && isFinite(wage))) wage = 10320;
+    if (!(typeof wage === "number" && isFinite(wage))) wage = 10700;
     if (!preset) {
       return {
         menu: "custom", customName: "", people: n,
@@ -6311,7 +6311,7 @@
     mixCvsDays: 3,     /* 주 5일 중 편의점 3일 */
     mixSubDays: 2,     /* 주 5일 중 구독 도시락 2일 */
     prepMeal: 3600,    /* 밀프렙 재료비 1끼(가성비 한식 기준) */
-    hourly: 10320      /* 2026 최저시급 */
+    hourly: 10700      /* 2027 최저시급(고용노동부고시 제2026-60호) */
   };
   var OFFICE_LIMITS = { days: { min: 1, max: 31 }, avg: { min: 1000, max: 50000 } };
   var OFFICE_DEFAULTS = { days: 20, type: "eatout", avg: 13000, prep: 2, budget: "10000" };

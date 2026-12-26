@@ -31,9 +31,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=69">
+<link rel="stylesheet" href="assets/style.css?v=70">
+<link rel="preload" as="script" href="assets/menu-data.js?v=24">
+<link rel="preload" as="script" href="assets/picker-core.js?v=56">
+<link rel="preload" as="script" href="assets/app.js?v=67">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -62,7 +66,7 @@
         "name": "푸드픽(FoodPick)",
         "url": "https://today-food-pick.github.io/about.html"
       },
-      "description": "설 명절 상차림 장보기·예산 계산기는 인원(1~30명)과 상차림 규모(간단 4가지·기본 6가지·푸짐 8가지) 또는 차릴 음식 8종(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과)을 고르면, 음식별 1인분 기준량 × 인원으로 재료 필요량을 계산하고 같은 재료(예: 계란)를 합산한 뒤 판·봉지 단위로 올림해 구매 수량·예상 금액·1인당 금액·장보기 목록·남은 음식 활용 팁을 보여 주는 무료 도구입니다. 기본값은 6명·기본 6가지로 장보기 14품목·총 196,900원·1인당 약 32,817원이고, 간단 4가지 92,200원·푸짐 8가지 213,000원입니다. 가격은 2026년 설 시장·마트 기준의 대략값이고 양념은 집에 있는 것을 쓰는 기준으로 예산에서 제외합니다. 입력은 브라우저 저장소(menuPicker.seollal.v1)에만 저장되고, 카톡·클립보드 복사를 지원합니다.",
+      "description": "설 명절 상차림 장보기·예산 계산기는 인원(1~30명)과 상차림 규모(간단 4가지·기본 6가지·푸짐 8가지) 또는 차릴 음식 8종(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과)을 고르면, 음식별 1인분 기준량 × 인원으로 재료 필요량을 계산하고 같은 재료(예: 계란)를 합산한 뒤 판·봉지 단위로 올림해 구매 수량·예상 금액·1인당 금액·장보기 목록·남은 음식 활용 팁을 보여 주는 무료 도구입니다. 기본값은 6명·기본 6가지로 장보기 14품목·총 196,900원·1인당 약 32,817원이고, 간단 4가지 92,200원·푸짐 8가지 213,000원입니다. 가격은 2026년 설 시장·마트 조사 기준의 대략값이고(2027년 설 시세는 달라질 수 있음) 양념은 집에 있는 것을 쓰는 기준으로 예산에서 제외합니다. 입력은 브라우저 저장소(menuPicker.seollal.v1)에만 저장되고, 카톡·클립보드 복사를 지원합니다.",
       "featureList": [
         "인원 1~30명 · 상차림 규모 3종(간단 4가지·기본 6가지·푸짐 8가지)과 음식 8종(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과) 개별 선택",
         "음식별 1인분 기준량 × 인원으로 필요량 계산 — 떡국떡 200g·소갈비 250g·과일 모둠 200g 등",
@@ -139,7 +143,7 @@
           "name": "가격은 얼마나 정확한가요? 양념·상차림 비용도 포함되나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "가격은 2026년 설 시기 시장·마트 기준의 대략값이고, 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐습니다. 지역·마트·시기·등급에 따라 실제 가격이 달라질 수 있어요. 그래서 표의 금액은 ‘예상 예산’으로만 보고, 판·봉지 단위로 올림하니 필요한 양보다 여유가 생길 수 있습니다. 남은 재료는 떡볶이·떡만둣국·잡채밥·나물전 등에 쓰면 돼요."
+            "text": "가격은 2026년 설 시기 시장·마트 조사 기준의 대략값이라 2027년 설 시세는 달라질 수 있고, 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐습니다. 지역·마트·시기·등급에 따라 실제 가격이 달라질 수 있어요. 그래서 표의 금액은 ‘예상 예산’으로만 보고, 판·봉지 단위로 올림하니 필요한 양보다 여유가 생길 수 있습니다. 남은 재료는 떡볶이·떡만둣국·잡채밥·나물전 등에 쓰면 돼요."
           }
         }
       ]
@@ -184,7 +188,7 @@
         <li>설 명절 상차림 장보기·예산 계산기</li>
       </ol>
       <h1>설 명절 상차림 장보기·예산 계산기</h1>
-      <p>인원과 차릴 음식을 고르면 재료량·장보기 목록·예상 예산을 계산해요.</p>
+      <p>2027년 설날(2월 7일) 연휴, 인원과 차릴 음식을 고르면 재료량·장보기 목록·예상 예산을 계산해요.</p>
     </div>
 
     <!-- ===================== 설 명절 상차림 장보기·예산 계산기 — index.html의 seollal 모드 패널과 같은 UI ===================== -->
@@ -232,7 +236,7 @@
           </div>
         </section>
         <div class="creco" id="creco-seollal" data-creco="seollal" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
-        <p class="sl-foot">가격은 2026년 설 시장·마트 기준의 대략값이고, 판·봉지 단위로 사니 필요한 양보다 여유가 생길 수 있어요. 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐어요. 입력값은 이 브라우저에 저장됩니다.</p>
+        <p class="sl-foot">가격은 2026년 설 시장·마트 조사 기준의 대략값이고(2027년 설 시세는 달라질 수 있어요), 판·봉지 단위로 사니 필요한 양보다 여유가 생길 수 있어요. 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐어요. 입력값은 이 브라우저에 저장됩니다.</p>
       </div>
     </section>
 
@@ -240,6 +244,9 @@
     <section class="section" id="how" aria-labelledby="how-title">
       <div class="card prose">
         <h2 id="how-title">설 상차림 장보기·예산, 이렇게 계산합니다</h2>
+        <p>
+          <strong>2027년 설날은 2월 7일(일)</strong>이고, 설 연휴는 <strong>2월 6일(토)~2월 9일(화) 4일</strong>이에요(2월 8일 월요일까지가 설 연휴 공휴일, 2월 9일은 설날이 일요일과 겹쳐 생긴 대체공휴일). 연휴 전에 미리 장을 보려면 인원과 차릴 음식부터 정해 예산을 잡아 두세요.
+        </p>
         <p>
           맨 위에서 <strong>몇 명이서 차리나요?</strong> 칸에 인원(1~30명)을 넣고, 상차림 규모 칩(간단 4가지·기본 6가지·푸짐 8가지)을 누르거나
           차릴 음식 칩 8종을 직접 켜고 꺼요. 음식 칩은 여러 개를 동시에 고를 수 있고, 규모 3종과 똑같이 맞추면 규모 칩이 활성화돼요.
@@ -289,7 +296,7 @@
           남는 재료는 다음 요리(떡볶이·떡만둣국·잡채밥·나물전 등)에 쓰면 돼요.
         </p>
         <p>
-          가격은 2026년 설 시장·마트 기준의 대략값이고, 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐어요.
+          가격은 2026년 설 시장·마트 조사 기준의 대략값이고(2027년 설 시세는 마트·시기에 따라 달라질 수 있어요), 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐어요.
           같은 상차림이라도 지역·마트·시기에 따라 가격이 달라질 수 있어요.
         </p>
       </div>
@@ -420,7 +427,7 @@
         </details>
         <details>
           <summary>가격은 얼마나 정확한가요? 양념·상차림 비용도 포함되나요?</summary>
-          <p class="faq-a">가격은 2026년 설 시기 시장·마트 기준의 대략값이고, 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐습니다. 지역·마트·시기·등급에 따라 실제 가격이 달라질 수 있어요. 그래서 표의 금액은 ‘예상 예산’으로만 보고, 판·봉지 단위로 올림하니 필요한 양보다 여유가 생길 수 있습니다. 남은 재료는 떡볶이·떡만둣국·잡채밥·나물전 등에 쓰면 돼요.</p>
+          <p class="faq-a">가격은 2026년 설 시기 시장·마트 조사 기준의 대략값이라 2027년 설 시세는 달라질 수 있고, 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐습니다. 지역·마트·시기·등급에 따라 실제 가격이 달라질 수 있어요. 그래서 표의 금액은 ‘예상 예산’으로만 보고, 판·봉지 단위로 올림하니 필요한 양보다 여유가 생길 수 있습니다. 남은 재료는 떡볶이·떡만둣국·잡채밥·나물전 등에 쓰면 돼요.</p>
         </details>
       </div>
     </section>
@@ -546,21 +553,21 @@
       계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       입력값과 기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/menu-data.js?v=24" defer></script>
-<script src="assets/data-manifest.js?v=16" defer></script>
-<script src="assets/picker-core.js?v=55" defer></script>
+<script src="assets/data-manifest.js?v=17" defer></script>
+<script src="assets/picker-core.js?v=56" defer></script>
 <script src="assets/share-card.js?v=2" defer></script>
 <script src="assets/compare-box.js?v=2" defer></script>
 <script src="assets/qr-share.js?v=3" defer></script>
 <script src="assets/print-report.js?v=1" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=66" defer></script>
+<script src="assets/app.js?v=67" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

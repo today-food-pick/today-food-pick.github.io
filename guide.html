@@ -30,9 +30,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=69">
+<link rel="stylesheet" href="assets/style.css?v=70">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -45,7 +46,7 @@
       "description": "점심 메뉴 결정 피로를 줄이는 4가지 실전 기준과 상황별 추천, 카페 페어링, 메뉴별 영양 비교표, 주간 식단·배달 쿠폰·소비기한·월 식비·회식 정산·술 깨는 시간·제철 식재료 실전 계산 가이드",
       "inLanguage": "ko-KR",
       "mainEntityOfPage": "https://today-food-pick.github.io/guide.html",
-      "dateModified": "2026-12-22",
+      "dateModified": "2026-12-27",
       "author": {
         "@type": "Organization",
         "name": "푸드픽(FoodPick)"
@@ -147,7 +148,7 @@
           "name": "집밥 vs 외식의 체감 손익은 어떻게 계산하나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "순수 금액 차이는 ‘외식·배달 예상 총액 − 집밥 장보기 재료비’이고, 시간 가치는 ‘조리·설거지 분 × 시급 ÷ 60’입니다. 체감 손익은 순수 금액 차이에서 시간 가치를 뺀 값으로, 양수면 ‘오늘은 집밥 추천’, 0 이하이면 ‘오늘은 시켜 먹는 게 이득’으로 안내합니다. 시급 기본값은 2026년 최저시급 10,320원이며 직접 바꿀 수 있어요."
+            "text": "순수 금액 차이는 ‘외식·배달 예상 총액 − 집밥 장보기 재료비’이고, 시간 가치는 ‘조리·설거지 분 × 시급 ÷ 60’입니다. 체감 손익은 순수 금액 차이에서 시간 가치를 뺀 값으로, 양수면 ‘오늘은 집밥 추천’, 0 이하이면 ‘오늘은 시켜 먹는 게 이득’으로 안내합니다. 시급 기본값은 2027년 최저시급 10,700원이며 직접 바꿀 수 있어요."
           }
         },
         {
@@ -1175,7 +1176,7 @@
         </p>
         <ul>
           <li><strong>순수 금액 차이</strong> — 외식·배달 예상 총액에서 집밥 재료비를 뺀 금액입니다. 양수면 집밥이 그만큼 저렴해요.</li>
-          <li><strong>시간 가치와 체감 손익</strong> — 조리·설거지 시간(분) × 시급 ÷ 60을 시간 가치로 환산해, 순수 금액 차이에서 빼고 <strong>‘오늘은 집밥 추천’ / ‘오늘은 시켜 먹는 게 이득’</strong>을 판정합니다. 시급 기본값은 2026년 최저시급 <strong>10,320원</strong>이고 직접 바꿀 수 있어요.</li>
+          <li><strong>시간 가치와 체감 손익</strong> — 조리·설거지 시간(분) × 시급 ÷ 60을 시간 가치로 환산해, 순수 금액 차이에서 빼고 <strong>‘오늘은 집밥 추천’ / ‘오늘은 시켜 먹는 게 이득’</strong>을 판정합니다. 시급 기본값은 2027년 최저시급 <strong>10,700원</strong>이고 직접 바꿀 수 있어요.</li>
           <li><strong>월 8회 집밥 전환</strong> — 주 2회(월 8회·연 96회) 기준으로 바꿨을 때의 월·연 절약액을 보여 줍니다. 시간 가치까지 반영한 체감 절약액도 함께 계산해요.</li>
           <li><strong>이어서 쓰기</strong> — ‘카톡 복사’로 결과를 공유하고, ‘장보기 담기’는 프리셋 메뉴의 핵심 재료를 장보기 체크리스트에 합산(직접 입력 메뉴는 직접 추가 재료로), ‘식비 절약 시뮬레이터’는 주 2회·1회 비용·집밥 1끼 재료비를 채워 월·연 절약 목표로 이어 줍니다.</li>
         </ul>
@@ -1305,7 +1306,7 @@
           <strong>③ 도시락·밀프렙 지참</strong>(주 2회 또는 3회, 밀프렙 1끼 3,600원 + 나머지 날은 현재 평균값)의 월·연간 식비와 절약액(손익)을 계산합니다.
         </p>
         <ul>
-          <li><strong>손익 요약</strong> — 가장 많이 아끼는 방식과 월·연간 절약액, 최저시급(10,320원) 기준 연 몇 시간어치인지 보여 줍니다.</li>
+          <li><strong>손익 요약</strong> — 가장 많이 아끼는 방식과 월·연간 절약액, 최저시급(10,700원) 기준 연 몇 시간어치인지 보여 줍니다.</li>
           <li><strong>가성비 점심 메뉴</strong> — 예산(6,000원·8,000원·1만 원·1.2만 원 이하) 안의 점심 메뉴 92종을 1,000원당 칼로리와 단백질로 줄 세워 상위 5개와 ‘오늘의 가성비 점심 뽑기’를 제공합니다.</li>
           <li><strong>복사</strong> — ‘📋 카톡·클립보드 복사’로 세 방식의 월·연간 식비와 손익, 뽑은 가성비 점심을 옮깁니다.</li>
         </ul>
@@ -1499,7 +1500,7 @@
           </details>
           <details>
             <summary>집밥 vs 외식의 체감 손익은 어떻게 계산하나요?</summary>
-            <p class="faq-a">순수 금액 차이는 ‘외식·배달 예상 총액 − 집밥 장보기 재료비’이고, 시간 가치는 ‘조리·설거지 분 × 시급 ÷ 60’입니다. 체감 손익은 순수 금액 차이에서 시간 가치를 뺀 값으로, 양수면 ‘오늘은 집밥 추천’, 0 이하이면 ‘오늘은 시켜 먹는 게 이득’으로 안내합니다. 시급 기본값은 2026년 최저시급 10,320원이며 직접 바꿀 수 있어요.</p>
+            <p class="faq-a">순수 금액 차이는 ‘외식·배달 예상 총액 − 집밥 장보기 재료비’이고, 시간 가치는 ‘조리·설거지 분 × 시급 ÷ 60’입니다. 체감 손익은 순수 금액 차이에서 시간 가치를 뺀 값으로, 양수면 ‘오늘은 집밥 추천’, 0 이하이면 ‘오늘은 시켜 먹는 게 이득’으로 안내합니다. 시급 기본값은 2027년 최저시급 10,700원이며 직접 바꿀 수 있어요.</p>
           </details>
           <details>
             <summary>안심 외식 추천은 어떤 기준으로 안전을 판단하나요?</summary>
@@ -2302,7 +2303,7 @@
       메뉴 추천은 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 <script src="assets/qr-share.js?v=3" defer></script>

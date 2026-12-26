@@ -31,9 +31,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=69">
+<link rel="stylesheet" href="assets/style.css?v=70">
+<link rel="preload" as="script" href="assets/menu-data.js?v=24">
+<link rel="preload" as="script" href="assets/picker-core.js?v=56">
+<link rel="preload" as="script" href="assets/app.js?v=67">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -62,11 +66,11 @@
         "name": "푸드픽(FoodPick)",
         "url": "https://today-food-pick.github.io/about.html"
       },
-      "description": "대표 메뉴 14종 또는 직접 입력 메뉴, 인원(1~6명), 외식·배달 예상 총액, 집밥 장보기 재료비, 조리·설거지 소요 시간, 시간 가치(시급, 기본 2026년 최저시급 10,320원)를 입력하면 순수 금액 차이, 시간 가치, 체감 손익 판정(오늘은 집밥 추천·오늘은 시켜 먹는 게 이득), 주 2회(월 8회·연 96회) 집밥 전환 시 월·연 절약액을 계산합니다.",
+      "description": "대표 메뉴 14종 또는 직접 입력 메뉴, 인원(1~6명), 외식·배달 예상 총액, 집밥 장보기 재료비, 조리·설거지 소요 시간, 시간 가치(시급, 기본 2027년 최저시급 10,700원)를 입력하면 순수 금액 차이, 시간 가치, 체감 손익 판정(오늘은 집밥 추천·오늘은 시켜 먹는 게 이득), 주 2회(월 8회·연 96회) 집밥 전환 시 월·연 절약액을 계산합니다.",
       "featureList": [
         "대표 메뉴 14종 프리셋과 직접 입력 메뉴",
         "순수 금액 차이 = 외식·배달 예상 총액 − 집밥 장보기 재료비",
-        "시간 가치 = 조리·설거지 시간 × 시급 ÷ 60 (기본 최저시급 10,320원)",
+        "시간 가치 = 조리·설거지 시간 × 시급 ÷ 60 (기본 최저시급 10,700원)",
         "체감 손익 판정(오늘은 집밥 추천 / 오늘은 시켜 먹는 게 이득)",
         "주 2회(월 8회·연 96회) 집밥 전환 월·연 절약액과 장보기 담기"
       ]
@@ -98,7 +102,7 @@
           "name": "시간 가치는 어떻게 계산하나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "조리·설거지 시간(분)을 60으로 나눠 시간으로 바꾼 뒤 내 시급을 곱해요. 예를 들어 40분이면 40 ÷ 60 × 10,320원 = 6,880원이에요. 시급 기본값은 2026년 최저시급 10,320원이고, 화면에서 내 시급으로 바꿀 수 있습니다."
+            "text": "조리·설거지 시간(분)을 60으로 나눠 시간으로 바꾼 뒤 내 시급을 곱해요. 예를 들어 40분이면 40 ÷ 60 × 10,700원 = 7,133원이에요. 시급 기본값은 2027년 최저시급 10,700원이고, 화면에서 내 시급으로 바꿀 수 있습니다."
           }
         },
         {
@@ -130,7 +134,7 @@
           "name": "혼자 살면 집밥이랑 외식 중 뭐가 더 싼가요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "1인 기준으로는 조리·설거지 시간이 그대로 들어가서 메뉴에 따라 답이 갈려요. 김치찌개(−1,080원), 된장찌개(−520원), 제육볶음(−1,940원), 떡볶이(−500원)는 최저시급 10,320원으로 시간 값을 쳤을 때 외식이 더 싸다고 나와요. 반대로 파스타(+4,040원), 삼겹살(+2,980원), 오므라이스(+2,340원), 샐러드(+1,920원)는 1인도 집밥이 이득이에요. 같은 김치찌개도 2인이면 +4,720원으로 집밥이 유리해집니다."
+            "text": "1인 기준으로는 조리·설거지 시간이 그대로 들어가서 메뉴에 따라 답이 갈려요. 김치찌개(−1,333원), 된장찌개(−742원), 제육볶음(−2,225원), 떡볶이(−658원)는 최저시급 10,700원으로 시간 값을 쳤을 때 외식이 더 싸다고 나와요. 반대로 파스타(+3,850원), 삼겹살(+2,758원), 오므라이스(+2,150원), 샐러드(+1,825원)는 1인도 집밥이 이득이에요. 같은 김치찌개도 2인이면 +4,467원으로 집밥이 유리해집니다."
           }
         }
       ]
@@ -229,8 +233,8 @@
           <div class="hm-row">
             <label class="hm-row__label" for="hm-hourly">내 시간 가치<br>(시급)</label>
             <div class="hm-row__ctrl">
-              <span class="hm-money"><input class="hm-input" id="hm-hourly" type="number" inputmode="numeric" min="0" max="200000" step="100" value="10320" data-act="hm-input" data-field="hourly" enterkeyhint="done"><em>원</em></span>
-              <small class="hm-row__hint">기본은 2026년 최저시급 10,320원 — 내 시급으로 바꿔 보세요</small>
+              <span class="hm-money"><input class="hm-input" id="hm-hourly" type="number" inputmode="numeric" min="0" max="200000" step="100" value="10700" data-act="hm-input" data-field="hourly" enterkeyhint="done"><em>원</em></span>
+              <small class="hm-row__hint">기본은 2027년 최저시급 10,700원 — 내 시급으로 바꿔 보세요</small>
             </div>
           </div>
         </section>
@@ -263,7 +267,7 @@
           여기에 <strong>시간 가치</strong>를 더해요. 조리·설거지 시간(분) ÷ 60 × 시급으로 계산하고,
           순수 금액 차이에서 이 시간 가치를 빼면 <strong>체감 손익</strong>이 나옵니다.
           결과가 양수면 ‘오늘은 집밥 추천’, 0이나 음수면 ‘오늘은 시켜 먹는 게 이득’이에요.
-          기본 시급은 2026년 최저시급 10,320원이고 내 시급으로 바꿀 수 있어요.
+          기본 시급은 2027년 최저시급 10,700원이고 내 시급으로 바꿀 수 있어요.
         </p>
       </div>
     </section>
@@ -273,10 +277,10 @@
       <div class="card prose">
         <h2 id="example-title">기본값으로 한 번 계산해 보면</h2>
         <p>
-          대표 메뉴 김치찌개, 2명, 외식·배달 20,000원, 집밥 재료비 8,400원, 조리·설거지 40분, 시급 10,320원이라면
-          순수 금액 차이는 11,600원이에요. 40분을 시급으로 환산하면 6,880원이라 체감 손익은 +4,720원, 시간을 돈으로 쳐도 집밥이 이득입니다.
+          대표 메뉴 김치찌개, 2명, 외식·배달 20,000원, 집밥 재료비 8,400원, 조리·설거지 40분, 시급 10,700원이라면
+          순수 금액 차이는 11,600원이에요. 40분을 시급으로 환산하면 7,133원이라 체감 손익은 +4,467원, 시간을 돈으로 쳐도 집밥이 이득입니다.
           주 2회(월 8회)로 바꾸면 순수 금액 기준 월 92,800원·연 1,113,600원,
-          시간 가치까지 넣으면 월 37,760원·연 453,120원을 아끼는 셈이에요.
+          시간 가치까지 넣으면 월 35,736원·연 428,832원을 아끼는 셈이에요.
         </p>
       </div>
     </section>
@@ -313,7 +317,7 @@
         <p>
           조리·설거지 시간은 재료 손질부터 설거지까지 합쳐서 재 보세요. 같은 김치찌개라도 재료를 다듬어 두었으면 15분,
           아니면 40분이 걸리죠. 시간을 정확히 넣을수록 체감 손익 판정이 현실에 가까워집니다.
-          시급은 내 시급으로 바꿔 주세요. 월급제라면 월급을 209시간으로 나눈 값이 시급이고, 기본값 10,320원은 2026년 최저시급입니다.
+          시급은 내 시급으로 바꿔 주세요. 월급제라면 월급을 209시간으로 나눈 값이 시급이고, 기본값 10,700원은 2027년 최저시급입니다.
           시급이 높을수록 ‘오늘은 시켜 먹는 게 이득’이 나오기 쉬워요.
         </p>
         <p>
@@ -330,7 +334,7 @@
       <div class="card prose">
         <h2 id="table-title">대표 메뉴 14종, 2인 기준 체감 손익</h2>
         <p>
-          대표 메뉴 14종을 2인 기준 기본값으로 계산한 표예요. 시급은 2026년 최저시급 10,320원이고, 체감 손익이 +면 집밥이 유리해요.
+          대표 메뉴 14종을 2인 기준 기본값으로 계산한 표예요. 시급은 2027년 최저시급 10,700원이고, 체감 손익이 +면 집밥이 유리해요.
         </p>
         <div class="table-scroll">
           <table class="guide-table">
@@ -339,30 +343,30 @@
               <tr><th scope="col">메뉴</th><th scope="col">외식·배달(2인)</th><th scope="col">집밥 재료비(2인)</th><th scope="col">조리·설거지</th><th scope="col">체감 손익</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">김치찌개</th><td>20,000원</td><td>8,400원</td><td>40분</td><td>+4,720원</td></tr>
-              <tr><th scope="row">된장찌개</th><td>18,000원</td><td>7,000원</td><td>35분</td><td>+4,980원</td></tr>
-              <tr><th scope="row">제육볶음</th><td>22,000원</td><td>10,400원</td><td>45분</td><td>+3,860원</td></tr>
-              <tr><th scope="row">파스타</th><td>30,000원</td><td>11,600원</td><td>30분</td><td>+13,240원</td></tr>
-              <tr><th scope="row">카레라이스</th><td>20,000원</td><td>7,600원</td><td>35분</td><td>+6,380원</td></tr>
-              <tr><th scope="row">비빔밥</th><td>20,000원</td><td>8,400원</td><td>30분</td><td>+6,440원</td></tr>
-              <tr><th scope="row">삼겹살</th><td>36,000원</td><td>18,000원</td><td>35분</td><td>+11,980원</td></tr>
-              <tr><th scope="row">샐러드</th><td>19,000원</td><td>10,000원</td><td>15분</td><td>+6,420원</td></tr>
-              <tr><th scope="row">떡볶이</th><td>14,000원</td><td>6,400원</td><td>25분</td><td>+3,300원</td></tr>
-              <tr><th scope="row">부대찌개</th><td>28,000원</td><td>12,400원</td><td>45분</td><td>+7,860원</td></tr>
-              <tr><th scope="row">오므라이스</th><td>22,000원</td><td>7,000원</td><td>30분</td><td>+9,840원</td></tr>
-              <tr><th scope="row">스테이크덮밥</th><td>30,000원</td><td>15,000원</td><td>40분</td><td>+8,120원</td></tr>
-              <tr><th scope="row">닭가슴살 샐러드</th><td>22,000원</td><td>12,000원</td><td>20분</td><td>+6,560원</td></tr>
-              <tr><th scope="row">우동</th><td>19,000원</td><td>7,200원</td><td>25분</td><td>+7,500원</td></tr>
+              <tr><th scope="row">김치찌개</th><td>20,000원</td><td>8,400원</td><td>40분</td><td>+4,467원</td></tr>
+              <tr><th scope="row">된장찌개</th><td>18,000원</td><td>7,000원</td><td>35분</td><td>+4,758원</td></tr>
+              <tr><th scope="row">제육볶음</th><td>22,000원</td><td>10,400원</td><td>45분</td><td>+3,575원</td></tr>
+              <tr><th scope="row">파스타</th><td>30,000원</td><td>11,600원</td><td>30분</td><td>+13,050원</td></tr>
+              <tr><th scope="row">카레라이스</th><td>20,000원</td><td>7,600원</td><td>35분</td><td>+6,158원</td></tr>
+              <tr><th scope="row">비빔밥</th><td>20,000원</td><td>8,400원</td><td>30분</td><td>+6,250원</td></tr>
+              <tr><th scope="row">삼겹살</th><td>36,000원</td><td>18,000원</td><td>35분</td><td>+11,758원</td></tr>
+              <tr><th scope="row">샐러드</th><td>19,000원</td><td>10,000원</td><td>15분</td><td>+6,325원</td></tr>
+              <tr><th scope="row">떡볶이</th><td>14,000원</td><td>6,400원</td><td>25분</td><td>+3,142원</td></tr>
+              <tr><th scope="row">부대찌개</th><td>28,000원</td><td>12,400원</td><td>45분</td><td>+7,575원</td></tr>
+              <tr><th scope="row">오므라이스</th><td>22,000원</td><td>7,000원</td><td>30분</td><td>+9,650원</td></tr>
+              <tr><th scope="row">스테이크덮밥</th><td>30,000원</td><td>15,000원</td><td>40분</td><td>+7,867원</td></tr>
+              <tr><th scope="row">닭가슴살 샐러드</th><td>22,000원</td><td>12,000원</td><td>20분</td><td>+6,433원</td></tr>
+              <tr><th scope="row">우동</th><td>19,000원</td><td>7,200원</td><td>25분</td><td>+7,342원</td></tr>
             </tbody>
           </table>
         </div>
         <p>
-          2인 기준으로는 14종 모두 집밥이 이득이에요. 가장 차이가 큰 건 파스타(+13,240원), 삼겹살(+11,980원), 오므라이스(+9,840원)이고,
-          떡볶이(+3,300원)·제육볶음(+3,860원)·김치찌개(+4,720원)는 시간 가치를 넣으면 이득이 확 줄어요. 조리 시간이 짧은 샐러드(15분)와 우동(25분)은 금액 차이는 작아도 체감 이득은 괜찮은 편이에요.
+          2인 기준으로는 14종 모두 집밥이 이득이에요. 가장 차이가 큰 건 파스타(+13,050원), 삼겹살(+11,758원), 오므라이스(+9,650원)이고,
+          떡볶이(+3,142원)·제육볶음(+3,575원)·김치찌개(+4,467원)는 시간 가치를 넣으면 이득이 확 줄어요. 조리 시간이 짧은 샐러드(15분)와 우동(25분)은 금액 차이는 작아도 체감 이득은 괜찮은 편이에요.
         </p>
         <p>
-          혼자 먹는다면 얘기가 달라요. 1인 기준으로는 같은 조리·설거지 시간이 그대로 들어가서 김치찌개(−1,080원), 된장찌개(−520원), 제육볶음(−1,940원), 떡볶이(−500원)가
-          ‘오늘은 시켜 먹는 게 이득’으로 나와요. 같은 메뉴라도 2명이면 +4,720원·+4,980원·+3,860원·+3,300원으로 뒤집혀요.
+          혼자 먹는다면 얘기가 달라요. 1인 기준으로는 같은 조리·설거지 시간이 그대로 들어가서 김치찌개(−1,333원), 된장찌개(−742원), 제육볶음(−2,225원), 떡볶이(−658원)가
+          ‘오늘은 시켜 먹는 게 이득’으로 나와요. 같은 메뉴라도 2명이면 +4,467원·+4,758원·+3,575원·+3,142원으로 뒤집혀요.
           혼자 살면서 국물 요리를 해 먹는다면 한 번에 2끼 분량을 끓여 나눠 먹는 게 시간을 아끼는 방법이에요.
         </p>
       </div>
@@ -377,7 +381,7 @@
       <div class="faq">
         <details>
           <summary>시간 가치는 어떻게 계산하나요?</summary>
-          <p class="faq-a">조리·설거지 시간(분)을 60으로 나눠 시간으로 바꾼 뒤 내 시급을 곱해요. 예를 들어 40분이면 40 ÷ 60 × 10,320원 = 6,880원이에요. 시급 기본값은 2026년 최저시급 10,320원이고, 화면에서 내 시급으로 바꿀 수 있습니다.</p>
+          <p class="faq-a">조리·설거지 시간(분)을 60으로 나눠 시간으로 바꾼 뒤 내 시급을 곱해요. 예를 들어 40분이면 40 ÷ 60 × 10,700원 = 7,133원이에요. 시급 기본값은 2027년 최저시급 10,700원이고, 화면에서 내 시급으로 바꿀 수 있습니다.</p>
         </details>
         <details>
           <summary>집밥이 더 이득이라고 나오는 기준은 뭔가요?</summary>
@@ -393,7 +397,7 @@
         </details>
         <details>
           <summary>혼자 살면 집밥이랑 외식 중 뭐가 더 싼가요?</summary>
-          <p class="faq-a">1인 기준으로는 조리·설거지 시간이 그대로 들어가서 메뉴에 따라 답이 갈려요. 김치찌개(−1,080원), 된장찌개(−520원), 제육볶음(−1,940원), 떡볶이(−500원)는 최저시급 10,320원으로 시간 값을 쳤을 때 외식이 더 싸다고 나와요. 반대로 파스타(+4,040원), 삼겹살(+2,980원), 오므라이스(+2,340원), 샐러드(+1,920원)는 1인도 집밥이 이득이에요. 같은 김치찌개도 2인이면 +4,720원으로 집밥이 유리해집니다.</p>
+          <p class="faq-a">1인 기준으로는 조리·설거지 시간이 그대로 들어가서 메뉴에 따라 답이 갈려요. 김치찌개(−1,333원), 된장찌개(−742원), 제육볶음(−2,225원), 떡볶이(−658원)는 최저시급 10,700원으로 시간 값을 쳤을 때 외식이 더 싸다고 나와요. 반대로 파스타(+3,850원), 삼겹살(+2,758원), 오므라이스(+2,150원), 샐러드(+1,825원)는 1인도 집밥이 이득이에요. 같은 김치찌개도 2인이면 +4,467원으로 집밥이 유리해집니다.</p>
         </details>
       </div>
     </section>
@@ -519,22 +523,22 @@
       계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       입력값과 기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/menu-data.js?v=24" defer></script>
-<script src="assets/home-data.js?v=2" defer></script>
-<script src="assets/data-manifest.js?v=16" defer></script>
-<script src="assets/picker-core.js?v=55" defer></script>
+<script src="assets/home-data.js?v=3" defer></script>
+<script src="assets/data-manifest.js?v=17" defer></script>
+<script src="assets/picker-core.js?v=56" defer></script>
 <script src="assets/share-card.js?v=2" defer></script>
 <script src="assets/compare-box.js?v=2" defer></script>
 <script src="assets/qr-share.js?v=3" defer></script>
 <script src="assets/print-report.js?v=1" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=66" defer></script>
+<script src="assets/app.js?v=67" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

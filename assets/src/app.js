@@ -258,7 +258,7 @@
     cvsText: "",
     pa: { food: "chicken", big: 2, normal: 2, small: 0, mode: "meal", price: 23000, budget: 30000 }, /* 모임 주문 */
     paText: "",
-    hm: { menu: "kimchi-jjigae", customName: "", people: 2, out: 20000, grocery: 8400, minutes: 40, hourly: 10320 }, /* 집밥 vs 외식 */
+    hm: { menu: "kimchi-jjigae", customName: "", people: 2, out: 20000, grocery: 8400, minutes: 40, hourly: 10700 }, /* 집밥 vs 외식 (2027 최저시급) */
     hmText: "",
     sf: { situation: "lunch", restr: [] }, /* 안심 외식: 식사 상황·동행인 제한 조건 */
     sfResult: null,

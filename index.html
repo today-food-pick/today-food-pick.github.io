@@ -31,9 +31,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=69">
+<link rel="stylesheet" href="assets/style.css?v=70">
+<link rel="preload" as="script" href="assets/menu-data.js?v=24">
+<link rel="preload" as="script" href="assets/picker-core.js?v=56">
+<link rel="preload" as="script" href="assets/app.js?v=67">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -100,7 +104,7 @@
         "쿠팡에서 밀키트·재료 검색",
         "최근 결정 기록 저장"
       ],
-      "dateModified": "2026-12-22"
+      "dateModified": "2026-12-27"
     },
     {
       "@type": "WebSite",
@@ -586,7 +590,7 @@
           "name": "설 명절 상차림 장보기·예산은 어떻게 계산하나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "‘설 상차림’ 탭에서 인원(1~30명)을 넣고 상차림 규모(간단 4가지·기본 6가지·푸짐 8가지)나 차릴 음식 칩(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과)를 고르면 음식별 1인분 기준량에 인원을 곱해 필요량을 계산해요. 같은 재료(예: 계란)는 음식 여러 개에 들어가도 합쳐서 계산하고, 판·봉지 단위(떡국떡 1kg·계란 30구·소갈비 1kg 등)로 올림해 사야 할 수량과 예상 금액을 매겨요. 예를 들어 6명·기본 6가지면 총 약 196,900원·1인당 약 32,817원, 장보기 14품목이에요. 각 음식의 남은 음식 활용 팁도 함께 보여 주고, ‘📋 카톡·클립보드 복사’로 장보기 목록을 옮길 수 있으며 인원·음식 선택은 이 브라우저(localStorage)에 저장돼요. 가격은 2026년 설 시장·마트 기준 대략값이고 양념은 집에 있는 것을 쓰는 기준이에요."
+            "text": "‘설 상차림’ 탭에서 인원(1~30명)을 넣고 상차림 규모(간단 4가지·기본 6가지·푸짐 8가지)나 차릴 음식 칩(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과)를 고르면 음식별 1인분 기준량에 인원을 곱해 필요량을 계산해요. 같은 재료(예: 계란)는 음식 여러 개에 들어가도 합쳐서 계산하고, 판·봉지 단위(떡국떡 1kg·계란 30구·소갈비 1kg 등)로 올림해 사야 할 수량과 예상 금액을 매겨요. 예를 들어 6명·기본 6가지면 총 약 196,900원·1인당 약 32,817원, 장보기 14품목이에요. 각 음식의 남은 음식 활용 팁도 함께 보여 주고, ‘📋 카톡·클립보드 복사’로 장보기 목록을 옮길 수 있으며 인원·음식 선택은 이 브라우저(localStorage)에 저장돼요. 가격은 2026년 설 시장·마트 조사 기준 대략값(2027년 설 시세는 달라질 수 있음)이고 양념은 집에 있는 것을 쓰는 기준이에요."
           }
         },
         {
@@ -738,7 +742,7 @@
 
       <!-- 연말·신년·설 모임 허브 (상시 노출 · 크리스마스 장식과 별개라 12/27 원복 뒤에도 남습니다) -->
       <nav class="season-hub" id="season-hub" aria-label="연말·신년·설 모임 도구 바로가기">
-        <span class="season-hub__lead"><span aria-hidden="true">🎉</span> 연말·신년·설 모임</span>
+        <span class="season-hub__lead"><span aria-hidden="true">🎉</span> 연말·신년·설 모임<span class="season-hub__date">2027 설 2/7(일)</span></span>
         <div class="season-hub__row">
           <a class="season-hub__item" href="splitbill.html">술자리 정산</a>
           <a class="season-hub__item" href="alcohol.html">술 깨는 시간</a>
@@ -1884,8 +1888,8 @@
           <div class="hm-row">
             <label class="hm-row__label" for="hm-hourly">내 시간 가치<br>(시급)</label>
             <div class="hm-row__ctrl">
-              <span class="hm-money"><input class="hm-input" id="hm-hourly" type="number" inputmode="numeric" min="0" max="200000" step="100" value="10320" data-act="hm-input" data-field="hourly" enterkeyhint="done"><em>원</em></span>
-              <small class="hm-row__hint">기본은 2026년 최저시급 10,320원 — 내 시급으로 바꿔 보세요</small>
+              <span class="hm-money"><input class="hm-input" id="hm-hourly" type="number" inputmode="numeric" min="0" max="200000" step="100" value="10700" data-act="hm-input" data-field="hourly" enterkeyhint="done"><em>원</em></span>
+              <small class="hm-row__hint">기본은 2027년 최저시급 10,700원 — 내 시급으로 바꿔 보세요</small>
             </div>
           </div>
         </section>
@@ -2754,7 +2758,7 @@
           </div>
         </section>
         <div class="creco" id="creco-seollal" data-creco="seollal" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
-        <p class="sl-foot">가격은 2026년 설 시장·마트 기준의 대략값이고, 판·봉지 단위로 사니 필요한 양보다 여유가 생길 수 있어요. 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐어요. 입력값은 이 브라우저에 저장됩니다.</p>
+        <p class="sl-foot">가격은 2026년 설 시장·마트 조사 기준의 대략값이고(2027년 설 시세는 달라질 수 있어요), 판·봉지 단위로 사니 필요한 양보다 여유가 생길 수 있어요. 양념(간장·참기름·소금 등)은 집에 있는 것을 쓰는 기준으로 예산에서 뺐어요. 입력값은 이 브라우저에 저장됩니다.</p>
       </div>
 
       <!-- 고기·회 부위별 구이·손질 가이드 (서른여덟 번째 모드) -->
@@ -3413,7 +3417,7 @@
         <article class="pick">
           <h3><a href="homevs.html">집밥 vs 외식 손익 비교기</a></h3>
           <p>재료비와 조리·설거지 시간을 시급으로 환산한 체감 손익과 주 2회 집밥 전환 절약액을 계산합니다.</p>
-          <p class="pick__menu">시간 가치 · 최저시급 10,320원</p>
+          <p class="pick__menu">시간 가치 · 최저시급 10,700원</p>
         </article>
         <article class="pick">
           <h3><a href="leftover.html">냉장고 파먹기 — 남은 재료 레시피</a></h3>
@@ -3779,7 +3783,7 @@
         </details>
         <details>
           <summary>설 명절 상차림 장보기·예산은 어떻게 계산하나요?</summary>
-          <p class="faq-a">‘설 상차림’ 탭에서 인원(1~30명)을 넣고 상차림 규모(간단 4가지·기본 6가지·푸짐 8가지)나 차릴 음식 칩(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과)를 고르면 음식별 1인분 기준량에 인원을 곱해 필요량을 계산해요. 같은 재료(예: 계란)는 음식 여러 개에 들어가도 합쳐서 계산하고, 판·봉지 단위(떡국떡 1kg·계란 30구·소갈비 1kg 등)로 올림해 사야 할 수량과 예상 금액을 매겨요. 예를 들어 6명·기본 6가지면 총 약 196,900원·1인당 약 32,817원, 장보기 14품목이에요. 각 음식의 남은 음식 활용 팁도 함께 보여 주고, ‘📋 카톡·클립보드 복사’로 장보기 목록을 옮길 수 있으며 인원·음식 선택은 이 브라우저(localStorage)에 저장돼요. 가격은 2026년 설 시장·마트 기준 대략값이고 양념은 집에 있는 것을 쓰는 기준이에요.</p>
+          <p class="faq-a">‘설 상차림’ 탭에서 인원(1~30명)을 넣고 상차림 규모(간단 4가지·기본 6가지·푸짐 8가지)나 차릴 음식 칩(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과)를 고르면 음식별 1인분 기준량에 인원을 곱해 필요량을 계산해요. 같은 재료(예: 계란)는 음식 여러 개에 들어가도 합쳐서 계산하고, 판·봉지 단위(떡국떡 1kg·계란 30구·소갈비 1kg 등)로 올림해 사야 할 수량과 예상 금액을 매겨요. 예를 들어 6명·기본 6가지면 총 약 196,900원·1인당 약 32,817원, 장보기 14품목이에요. 각 음식의 남은 음식 활용 팁도 함께 보여 주고, ‘📋 카톡·클립보드 복사’로 장보기 목록을 옮길 수 있으며 인원·음식 선택은 이 브라우저(localStorage)에 저장돼요. 가격은 2026년 설 시장·마트 조사 기준 대략값(2027년 설 시세는 달라질 수 있음)이고 양념은 집에 있는 것을 쓰는 기준이에요.</p>
         </details>
         <details>
           <summary>고기·회 부위별 1인분 양과 굽기·고르는 법은 어떻게 보나요?</summary>
@@ -3879,7 +3883,7 @@
       메뉴 추천은 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
@@ -3889,14 +3893,14 @@
 <script src="assets/nutrition-data.js?v=3" defer></script>
 <script src="assets/shopping-data.js?v=2" defer></script>
 <script src="assets/course-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=16" defer></script>
-<script src="assets/picker-core.js?v=55" defer></script>
+<script src="assets/data-manifest.js?v=17" defer></script>
+<script src="assets/picker-core.js?v=56" defer></script>
 <script src="assets/share-card.js?v=2" defer></script>
 <script src="assets/compare-box.js?v=2" defer></script>
 <script src="assets/qr-share.js?v=3" defer></script>
 <script src="assets/print-report.js?v=1" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=66" defer></script>
+<script src="assets/app.js?v=67" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
