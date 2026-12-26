@@ -130,9 +130,10 @@
   var LS_REHEAT = "menuPicker.reheat.v1";
   var LS_GIFTSET = "menuPicker.giftset.v1";
   var LS_SOBER = "menuPicker.sober.v1";
-  var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 6 */
+  var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
+  var LS_RESUME = "menuPicker.resume.v1";                /* 도구별 마지막 상태(?s= 링크용) — 최근 도구만, 최대 5 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
-  var RECENT_TOOLS_MAX = 6;
+  var RECENT_TOOLS_MAX = 5;
   var FAV_TOOLS_MAX = 12;
   var SS_LF_HANDOFF = "menuPicker.lfHandoff.v1";
   var MAX_HISTORY = 12;
@@ -207,8 +208,9 @@
     settleResult: null,
     settleText: "",
     appMode: "menu",       /* menu | brand | fridge | diet | weekly | nutrition */
-    recentTools: [],       /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 6 */
-    favTools: [],          /* 즐겨찾기한 도구(모드) id — 최대 8 */
+    recentTools: [],       /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
+    resume: {},            /* 이어하기: { 모드: { s: ?s= 코드, h: 상태 요약, t: 시각 } } */
+    favTools: [],          /* 즐겨찾기한 도구(모드) id — 최대 12 */
     modeLoadPending: "",    /* 지연 데이터를 불러오는 중인 모드 */
     weekly: { days: 5, meal: "lunch", budget: "normal", style: "balanced" },
     weeklyPlan: null,
@@ -518,10 +520,147 @@
     if (!mode || !Object.prototype.hasOwnProperty.call(APP_PANE_IDS, mode)) return false;
     var prev = state.recentTools || [];
     var next = Core.recentToolPush(prev, mode, RECENT_TOOLS_MAX);
-    if (next.join("|") === prev.join("|")) return false;
+    if (next.join("|") === prev.join("|")) {
+      /* 이미 맨 앞이어도 그 도구의 마지막 상태는 새로 담아 둡니다. */
+      if (snapshotResume(mode)) renderRecentBar();
+      return false;
+    }
     state.recentTools = next;
     saveRecentTools();
+    snapshotResume(mode);
     renderRecentBar();
+    return true;
+  }
+
+  /* ---------- 이어하기(마지막 상태 링크) — 24차 ----------
+     · 최근 쓴 도구마다 마지막 입력 상태를 shareStateEncode(?s=) 로 담아 menuPicker.resume.v1 에 둡니다.
+     · 홈 스트립의 '이어하기' 칩은 index.html?app=<모드>&s=<상태> 링크로 그 상태를 그대로 복원합니다.
+     · 소비기한·냉장고 재료·냉장고 파먹기·장보기·식사 기록처럼 개인 목록이 담기는 도구는
+       URL에 목록을 싣지 않습니다(개인 목록은 안전하게) — 평소처럼 도구만 엽니다. */
+  var RESUME_MAX_CHARS = 1400;
+  var RESUME_NO_STATE = { fridge: 1, leftover: 1, expiry: 1, shopping: 1, meals: 1 };
+
+  function loadResume(allowed) {
+    var raw = lsGet(LS_RESUME);
+    if (!raw) return {};
+    try { return Core.resumeMapClean(JSON.parse(raw), allowed || null, RECENT_TOOLS_MAX); } catch (e) { return {}; }
+  }
+  function saveResume() { lsSet(LS_RESUME, JSON.stringify(state.resume || {})); }
+
+  function shortWon(n) {
+    n = Math.round(Number(n) || 0);
+    if (n >= 10000) return (Math.round(n / 1000) / 10) + "만원";
+    return Core.comma(n) + "원";
+  }
+
+  /* 마지막 상태를 한눈에 — 이어하기 칩에 곁들이는 짧은 요약 */
+  function resumeSummary(mode) {
+    try {
+      var n;
+      if (mode === "menu") {
+        var c = Core.categoryById(state.categoryId);
+        n = 0;
+        var f = state.filters[state.categoryId] || {};
+        Object.keys(f).forEach(function (k) { var v = f[k]; n += Array.isArray(v) ? v.length : (v ? 1 : 0); });
+        return (c ? c.short : "메뉴") + (n ? " · 조건 " + n : "");
+      }
+      if (mode === "brand") { var bg = state.brandGroup !== "all" ? Core.brandGroupById(state.brandGroup) : null; return bg ? bg.label : ""; }
+      if (mode === "diet") { var dc = Core.dietCalc(state.diet); return dc && dc.ok !== false ? ((dc.goalLabel || "") + " " + Core.comma(dc.targetKcal) + "kcal") : ""; }
+      if (mode === "weekly") return state.weekly.days === 7 ? "7일 식단" : "5일 식단";
+      if (mode === "nutrition") return state.nutQuery ? "‘" + String(state.nutQuery).slice(0, 10) + "’" : "";
+      if (mode === "situation") return state.sitPick ? state.sitPick.name : "";
+      if (mode === "value") return "최소 " + shortWon(state.val.min);
+      if (mode === "saving") return "월 " + shortWon(Core.savingsCalc(state.sav).monthlySaved) + " 절약";
+      if (mode === "delivery") { var dvc = Core.deliveryCalc(state.dv); return dvc.cheaper === "pickup" ? "포장이 저렴" : (dvc.cheaper === "delivery" ? "배달이 저렴" : ""); }
+      if (mode === "cvs") return ({ meal: "든든한 한 끼", value: "가성비 5천원", protein: "단백질", night: "야식·해장", sweet: "달달한 간식" })[state.cvsPurpose] || "";
+      if (mode === "party") return Core.partyCalc(state.pa).people + "명 모임";
+      if (mode === "homevs") { var hvc = Core.homeCalc(state.hm); return hvc.cheaper === "home" ? "집밥이 저렴" : (hvc.cheaper === "out" ? "외식이 저렴" : ""); }
+      if (mode === "mealprep") { var mpc = Core.mealprepCalc(state.mp); return (mpc.themeName ? mpc.themeName.split(" ")[0] : "") + " · " + mpc.periodLabel; }
+      if (mode === "caffeine") return "카페인 " + Core.caffeineCalc(state.cf).totalCaffeine + "mg";
+      if (mode === "solo") return state.sbResult ? state.sbResult.name : "";
+      if (mode === "night") return state.ngResult ? state.ngResult.name : "";
+      if (mode === "spike") { var spc = Core.spikeCheck(state.sp.menuId); return spc ? spc.name : ""; }
+      if (mode === "office") return "예산 " + shortWon(state.of.budget);
+      if (mode === "weekplan") return "주 " + shortWon(state.wp.budget);
+      if (mode === "coupon") { var cpc = Core.couponCalc(state.cp); return cpc.bestSaving > 0 ? "최대 " + shortWon(cpc.bestSaving) + " 할인" : ""; }
+      if (mode === "monthbudget") return "월 " + shortWon(state.mb.budget);
+      if (mode === "seasonal") { var mm = state.se && state.se.month ? parseInt(state.se.month, 10) : (new Date()).getMonth() + 1; return (mm || 0) + "월 제철"; }
+      if (mode === "alcohol") {
+        var d = (state.al && state.al.drinks) || {};
+        var ids = Object.keys(d).filter(function (id) { return (d[id] || 0) > 0; });
+        if (!ids.length) return "";
+        var dr = Core.alcoholDrinkById(ids[0]);
+        return (dr ? dr.name.replace(/\s*\d+.*$/, "") : "") + " " + Core.alcoholCalc(state.al).totalCount + "잔";
+      }
+      if (mode === "splitbill") return Core.splitbillCalc(state.dp).people + "명 정산";
+      if (mode === "foodguide") return state.fg.query ? "‘" + String(state.fg.query).slice(0, 10) + "’" : (state.fg.tab === "storage" ? "보관·손질" : "대체 재료");
+      if (mode === "seollal") return state.sl.people + "명 상차림";
+      if (mode === "protein") { var ptc = Core.proteinCalc(state.pt); return "목표 " + Core.comma(ptc.target) + "g"; }
+      if (mode === "holidaykcal") return Core.comma(Core.hkCalc(state.hk).kcal) + "kcal";
+      if (mode === "reheat") { var rhc = Core.rhCalc(state.rh); return rhc && rhc.food && rhc.food.name ? rhc.food.name : ""; }
+      if (mode === "giftset") return "예산 " + shortWon(Core.gsCalc(state.gs).budget);
+      if (mode === "sober") { var drc = Core.drCalc(state.dr); return drc.drinkLabel + " " + drc.perSession + drc.drinkUnit; }
+      return "";
+    } catch (e) { return ""; }
+  }
+
+  /* 지금 모드의 마지막 상태를 ?s= 코드로 만듭니다(개인 목록 모드·너무 긴 상태는 빈 문자열). */
+  function resumeStateCode(mode) {
+    if (!mode || RESUME_NO_STATE[mode]) return "";
+    var keys = SHARE_STATE_KEYS[mode];
+    if (!keys) return "";
+    var v = {};
+    keys.forEach(function (k) { if (state[k] !== undefined) v[k] = state[k]; });
+    var code = Core.shareStateEncode({ m: mode, v: v });
+    if (!code || code.length > RESUME_MAX_CHARS) return "";
+    return code;
+  }
+
+  /* 최근 기록에 있는 도구만 저장합니다 — 첫 방문·기록 지우기 뒤에는 아무것도 남기지 않습니다. */
+  function snapshotResume(mode) {
+    mode = mode || state.appMode;
+    if (!mode || !Object.prototype.hasOwnProperty.call(APP_PANE_IDS, mode)) return false;
+    if ((state.recentTools || []).indexOf(mode) === -1) return false;
+    var code = resumeStateCode(mode);
+    if (!code) return false;
+    var h = String(resumeSummary(mode) || "").slice(0, 18);
+    var prev = state.resume && state.resume[mode];
+    if (prev && prev.s === code && prev.h === h) return false;
+    var t = (typeof Date !== "undefined" && Date.now) ? Date.now() : 0;
+    state.resume = Core.resumeEntry(state.resume || {}, mode, code, h, state.recentTools || [], RECENT_TOOLS_MAX, t);
+    saveResume();
+    return true;
+  }
+
+  /* 입력·클릭 뒤 마지막 상태 갱신 — 바뀌었으면 홈 스트립의 이어하기 칩도 다시 그립니다. */
+  function syncResumeAfterAction() {
+    var changed = snapshotResume(state.appMode);
+    if (changed && $("recent-bar-row")) renderRecentBar();
+    return changed;
+  }
+
+  function removeRecentTool(mode) {
+    var m = validAppMode(mode);
+    state.recentTools = (state.recentTools || []).filter(function (x) { return x !== m; });
+    if (state.resume && Object.prototype.hasOwnProperty.call(state.resume, m)) {
+      var next = {};
+      Object.keys(state.resume).forEach(function (k) { if (k !== m) next[k] = state.resume[k]; });
+      state.resume = next;
+    }
+    saveRecentTools();
+    saveResume();
+    renderRecentBar();
+    toast("최근 기록에서 뺐어요");
+    return true;
+  }
+
+  function clearRecentTools() {
+    state.recentTools = [];
+    state.resume = {};
+    saveRecentTools();
+    saveResume();
+    renderRecentBar();
+    toast("최근·이어하기 기록을 지웠어요");
     return true;
   }
 
@@ -569,9 +708,27 @@
       '<button type="button" class="recent-chip__x" data-act="tool-fav-remove" data-app="' + esc(mode) + '" aria-label="' + esc(modeLabel(mode) + " 즐겨찾기에서 빼기") + '" title="즐겨찾기에서 빼기">✕</button></span>';
   }
 
+  /* 최근 칩 — 마지막 상태(?s=)가 있으면 그 상태를 복원하는 이어하기 링크, 없으면 도구만 여는 버튼.
+     오른쪽 ✕(tool-recent-remove)는 그 도구를 최근 기록에서 뺍니다. */
+  function recentChipMarkup(mode) {
+    var label = modeLabel(mode);
+    var rec = state.resume && state.resume[mode];
+    var inner;
+    if (rec && rec.s) {
+      var href = Core.resumeLink(mode, rec.s);
+      var full = label + (rec.h ? " · " + rec.h : "");
+      inner = '<a class="recent-chip recent-chip--resume" href="' + esc(href) + '" data-app="' + esc(mode) + '" data-resume="' + esc(mode) + '" aria-label="' + esc(full + " 이어하기") + '" title="' + esc("마지막 상태로 이어하기 · " + full) + '"><span class="recent-chip__go" aria-hidden="true">↻</span>' + esc(label) + (rec.h ? '<span class="recent-chip__h">' + esc(rec.h) + '</span>' : '') + "</a>";
+    } else {
+      inner = '<button type="button" class="recent-chip" data-act="quick-mode" data-app="' + esc(mode) + '">' + esc(label) + "</button>";
+    }
+    return '<span class="recent-chip-wrap recent-chip-wrap--plain">' + inner +
+      '<button type="button" class="recent-chip__rm" data-act="tool-recent-remove" data-app="' + esc(mode) + '" aria-label="' + esc(label + " 최근 기록에서 빼기") + '" title="최근 기록에서 빼기">✕</button></span>';
+  }
+
   /* 홈 히어로의 1줄 스트립 — 기록이 하나도 없으면 통째로 숨겨 높이 0을 유지합니다.
-     ★ 즐겨찾기 묶음을 앞에 두고(모바일에서 스크롤 없이 바로 보이게) 이어서 최근 묶음.
-     즐겨찾기한 도구는 '즐겨찾기' 묶음에만 한 번 보입니다(중복 없음). */
+     ★ 즐겨찾기 묶음을 앞에 두고(모바일에서 스크롤 없이 바로 보이게) 이어서 최근·이어하기 묶음.
+     즐겨찾기한 도구는 '즐겨찾기' 묶음에만 한 번 보입니다(중복 없음).
+     최근 칩은 마지막 상태로 이어서 열 수 있고, 개별 ✕ 또는 끝의 '기록 지우기'로 지웁니다. */
   function renderRecentBar() {
     var bar = $("recent-bar");
     var row = $("recent-bar-row");
@@ -595,7 +752,8 @@
     }
     if (recents.length) {
       if (parts.length) parts.push('<span class="recent-bar__sep" aria-hidden="true"></span>');
-      parts.push('<span class="recent-bar__label">최근</span>' + recents.map(function (m) { return recentToolChipMarkup(m, false); }).join(""));
+      parts.push('<span class="recent-bar__label">최근 · 이어하기</span>' + recents.map(recentChipMarkup).join("") +
+        '<button type="button" class="recent-chip recent-chip--clear" data-act="recent-clear" aria-label="최근 도구와 이어하기 기록 모두 지우기">기록 지우기</button>');
     }
     html(row, parts.join(""));
     show(bar, true);
@@ -1006,7 +1164,7 @@
             '<a class="btn btn--map btn--kakao" href="' + esc(urls.kakao) + '" target="_blank" rel="noopener noreferrer">카카오맵 근처 검색</a>' +
           "</div>" +
           '<p class="result-card__mapnote">한 번 누르면 내 위치 기준으로 근처 ' + esc(cat.placeWord || (cat.id === "drinks" ? "카페" : "식당")) + "을 바로 찾아줘요.</p>" +
-          '<a class="btn btn--coupang" data-coupang="1" href="' + esc(coupang) + '" target="_blank" rel="noopener noreferrer sponsored">' +
+          '<a class="btn btn--coupang" data-coupang="1" href="' + esc(coupang) + '" target="_blank" rel="noopener sponsored nofollow">' +
             '집에서 밀키트·재료 보기</a>' +
           '<p class="result-card__coupangnote">집에서 해먹고 싶은 날, 쿠팡에서 재료를 찾아보세요.</p>' +
         "</div>" +
@@ -3748,7 +3906,7 @@
             : '<span class="shop-item__menus">직접 추가한 재료</span>') +
         "</div>" +
         '<div class="shop-item__side">' +
-          '<a class="shop-item__coupang" data-coupang="1" href="' + esc(Core.shoppingCoupangUrl(e.label)) + '" target="_blank" rel="noopener noreferrer sponsored">쿠팡 검색</a>' +
+          '<a class="shop-item__coupang" data-coupang="1" href="' + esc(Core.shoppingCoupangUrl(e.label)) + '" target="_blank" rel="noopener sponsored nofollow">쿠팡 검색</a>' +
           (e.custom
             ? '<button type="button" class="shop-item__remove" data-act="shop-remove-custom" data-label="' + esc(e.label) + '" aria-label="' + esc(e.label + " 삭제") + '">×</button>'
             : "") +
@@ -9997,34 +10155,125 @@
     return "";
   }
 
+  /* 결과값 기반 쿠팡 추천 맥락 (24차) — variant(갈래·상황) + tier(결과 구간) + vars(문구 채우기).
+     · menu: 뽑은 메뉴 이름·스타일(국물·면·밥·매운맛·가벼움·커피·티·주스)
+     · giftset: 선물 갈래 + 예산대 / holidaykcal: 칼로리 구간 / alcohol: 잔 수 구간 / sober: 주종 + 목표
+     · diet·protein: 식단 목표 / party·splitbill·seollal: 인원 구간 / caffeine·spike: 기준 초과 여부
+     · reheat: 기기 / cvs: 목적 / homevs·delivery: 더 싼 쪽 / value·weekplan·office·saving·monthbudget: 금액 구간 */
   function coupangRecoContext(mode) {
-    if (mode === "menu") return { category: state.lastResultCategory || state.categoryId };
-    if (mode === "brand") {
-      var g = "";
-      if (state.brandResult) g = state.brandResult.kind === "combo" ? "cvs" : (state.brandResult.group || "");
-      if (!g && state.brandGroup && state.brandGroup !== "all") g = state.brandGroup;
-      return { group: g };
-    }
-    if (mode === "situation") return { situation: state.sit && state.sit.id };
-    if (mode === "night") return { situation: state.ng && state.ng.situation };
-    if (mode === "seasonal") return { situation: Core.seasonalSeasonOf(state.se.month) };
-    if (mode === "alcohol") return { situation: alcoholRecoVariant() };
-    if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
-    if (mode === "timer") return { group: state.tm && state.tm.group };
-    if (mode === "meatcut") return { group: state.mc && state.mc.group !== "all" ? state.mc.group : "" };
-    if (mode === "waste") return { group: state.ws && state.ws.group !== "all" ? state.ws.group : "" };
-    if (mode === "protein") return { group: state.pt && state.pt.group !== "all" ? state.pt.group : "" };
-    if (mode === "holidaykcal") return { group: state.hk && state.hk.group !== "all" ? state.hk.group : "" };
-    if (mode === "reheat") return { group: state.rh && state.rh.group !== "all" ? state.rh.group : "" };
-    if (mode === "giftset") { try { var g = Core.gsCalc(state.gs); return { group: g.best ? g.best.cat : "" }; } catch (e) { return {}; } }
-    if (mode === "sober") return { group: state.dr && state.dr.drink ? state.dr.drink : "" };
+    try {
+      if (mode === "menu") {
+        var catId = state.lastResultCategory || state.categoryId;
+        var item = state.lastResult && (state.lastResultCategory || state.categoryId) === catId ? state.lastResult : null;
+        var dish = item ? String(item.name || "") : "";
+        var tags = (item && item.tags) || [];
+        var tier = "";
+        if (dish) {
+          if (catId === "drinks") {
+            var grp = item.group || "";
+            tier = (grp === "커피" || grp === "라떼" || grp === "디카페인") ? "coffee" : (grp === "티·에이드" ? "tea" : (grp === "스무디·주스" ? "juice" : ""));
+          } else {
+            var hasTag = function (t) { return tags.indexOf(t) > -1; };
+            if (hasTag("면")) tier = "noodle";
+            else if (hasTag("국물")) tier = "soup";
+            else if (hasTag("밥")) tier = "rice";
+            else if (hasTag("매운맛") || hasTag("매운 거")) tier = "spicy";
+            else if (hasTag("가벼움") || hasTag("다이어트/가벼운") || hasTag("저칼로리")) tier = "light";
+            else tier = "pick";
+          }
+        }
+        return { category: catId, tier: tier, dish: dish };
+      }
+      if (mode === "brand") {
+        var g = "";
+        if (state.brandResult) g = state.brandResult.kind === "combo" ? "cvs" : (state.brandResult.group || "");
+        if (!g && state.brandGroup && state.brandGroup !== "all") g = state.brandGroup;
+        return { group: g };
+      }
+      if (mode === "diet") {
+        var dm = state.diet.pickId ? Core.dietMealById(state.diet.pickId) : null;
+        return { group: state.diet.goal, tier: state.diet.goal, dish: dm ? dm.name : "" };
+      }
+      if (mode === "situation") return { situation: state.sit && state.sit.id };
+      if (mode === "value") {
+        var vmin = Number(state.val.min) || 0;
+        return { tier: vmin <= 15000 ? "m15" : (vmin <= 20000 ? "m20" : "m25") };
+      }
+      if (mode === "saving") {
+        var ms = Core.savingsCalc(state.sav).monthlySaved || 0;
+        return { tier: ms >= 100000 ? "sbig" : (ms >= 30000 ? "s10" : "s3"), vars: { save: Core.comma(ms) } };
+      }
+      if (mode === "delivery") {
+        var dvc = Core.deliveryCalc(state.dv);
+        return { tier: dvc.cheaper === "pickup" ? "pickup" : (dvc.cheaper === "delivery" ? "delivery" : "") };
+      }
+      if (mode === "cvs") return { tier: state.cvsPurpose };
+      if (mode === "party") {
+        var pc = Core.partyCalc(state.pa);
+        var pn = pc.people || 0;
+        return { tier: pn <= 3 ? "p3" : (pn <= 5 ? "p5" : "p6"), vars: { people: pn } };
+      }
+      if (mode === "homevs") {
+        var hvc = Core.homeCalc(state.hm);
+        return { tier: hvc.cheaper === "home" ? "home" : (hvc.cheaper === "out" ? "out" : "") };
+      }
+      if (mode === "mealprep") return { tier: state.mp.period === "d5" ? "d5" : "d3", vars: { people: state.mp.people } };
+      if (mode === "caffeine") {
+        var cfc = Core.caffeineCalc(state.cf);
+        var pct = cfc.pct && cfc.pct.caffeine ? cfc.pct.caffeine : 0;
+        return { tier: pct >= 100 ? "over" : (pct >= 50 ? "half" : "ok"), vars: { caffeine: cfc.totalCaffeine } };
+      }
+      if (mode === "spike") { var spc = Core.spikeCheck(state.sp.menuId); return { tier: spc && spc.level ? spc.level : "" }; }
+      if (mode === "office") return { tier: "b" + String(state.of.budget == null ? "" : state.of.budget).replace(/[^0-9]/g, "") };
+      if (mode === "weekplan") return { tier: ({ "50000": "w50", "80000": "w80", "120000": "w120", "150000": "w150" })[String(state.wp.budget)] || "" };
+      if (mode === "monthbudget") { var mbc = Core.monthBudgetCalc(state.mb, new Date()); return { tier: mbc.withinBudget ? "ok" : "over" }; }
+      if (mode === "alcohol") {
+        var n = Core.alcoholCalc(state.al).totalCount || 0;
+        return { situation: alcoholRecoVariant(), tier: n <= 0 ? "" : (n <= 2 ? "few" : (n <= 5 ? "mid" : "many")) };
+      }
+      if (mode === "splitbill") {
+        var pn2 = Core.splitbillCalc(state.dp).people || 0;
+        return { tier: pn2 <= 3 ? "p3" : (pn2 <= 5 ? "p5" : "p6") };
+      }
+      if (mode === "seollal") {
+        var slp = state.sl.people || 0;
+        return { tier: slp <= 4 ? "p4" : (slp <= 6 ? "p6" : "p7") };
+      }
+      if (mode === "protein") {
+        var ptc = Core.proteinCalc(state.pt);
+        return { group: state.pt.group !== "all" ? state.pt.group : "", tier: state.pt.goal, vars: { goal: Math.round(ptc.target) + "g" } };
+      }
+      if (mode === "holidaykcal") {
+        var hc = Core.hkCalc(state.hk);
+        var k = hc.kcal || 0;
+        return { group: state.hk.group !== "all" ? state.hk.group : "", tier: k < 1200 ? "light" : (k < 2000 ? "mid" : "heavy"), vars: { kcal: Core.comma(k) } };
+      }
+      if (mode === "reheat") {
+        var ap = state.rh.appliance || "";
+        return { group: state.rh.group !== "all" ? state.rh.group : "", tier: ap === "airfryer" ? "airfryer" : (ap === "pan" ? "pan" : (ap ? "mw" : "")) };
+      }
+      if (mode === "giftset") {
+        var gc = Core.gsCalc(state.gs);
+        var b = gc.budget || 0;
+        var catWords = { beef: "한우", seafood: "굴비·수산", fruit: "과일", nut: "견과", canned: "김·통조림" };
+        var cat = gc.best ? gc.best.cat : "";
+        return { group: cat, tier: b <= 50000 ? "under5" : (b <= 100000 ? "5to10" : (b <= 200000 ? "10to20" : "over20")), vars: { budget: Core.comma(b) + "원", cat: catWords[cat] || "" } };
+      }
+      if (mode === "sober") return { group: state.dr && state.dr.drink ? state.dr.drink : "", tier: state.dr && state.dr.goal ? state.dr.goal : "" };
+      if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
+      if (mode === "timer") return { group: state.tm && state.tm.group };
+      if (mode === "meatcut") return { group: state.mc && state.mc.group !== "all" ? state.mc.group : "" };
+      if (mode === "waste") return { group: state.ws && state.ws.group !== "all" ? state.ws.group : "" };
+      if (mode === "seasonal") return { situation: Core.seasonalSeasonOf(state.se.month) };
+      if (mode === "night") return { situation: state.ng && state.ng.situation };
+    } catch (e) { /* 계산이 안 되면 기본 추천으로 */ }
     return {};
   }
 
   function coupangRecoMarkup(rec) {
     if (!rec) return "";
     var chips = (rec.items || []).map(function (it) {
-      return '<li><a class="creco__chip" data-coupang="1" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer sponsored">' +
+      return '<li><a class="creco__chip" data-coupang="1" href="' + esc(it.url) + '" target="_blank" rel="noopener sponsored nofollow">' +
         esc(it.label) + '<span class="creco__chip-arrow" aria-hidden="true">↗</span></a></li>';
     }).join("");
     return '<section class="creco__box" aria-label="' + esc(rec.title) + '">' +
@@ -12589,6 +12838,10 @@
       copyProtein();
     } else if (act === "tool-fav-remove") {
       removeToolFav(el.getAttribute("data-app"));
+    } else if (act === "tool-recent-remove") {
+      removeRecentTool(el.getAttribute("data-app"));
+    } else if (act === "recent-clear") {
+      clearRecentTools();
     } else if (act === "hk-group") {
       setHkGroup(el.getAttribute("data-value"));
     } else if (act === "hk-preset") {
@@ -12743,6 +12996,7 @@
       updateUrl(itemId);
     }
     syncCoupangReco();
+    syncResumeAfterAction();
   }
 
   /* 출발 칸 이름·도착 메뉴를 직접 고쳤을 때 (칸을 벗어나면 적용) */
@@ -12803,6 +13057,7 @@
     else if (act === "dr-session") { if (!drSet("perSession", el.value)) el.value = state.dr.perSession; }
     else if (act === "dr-price") { if (!drSet("pricePerSession", el.value)) el.value = state.dr.pricePerSession; }
     syncCoupangReco();
+    syncResumeAfterAction();
   }
 
   /* 숫자를 입력하는 동안에도 계산 결과가 바로 바뀌도록 */
@@ -12860,6 +13115,7 @@
     else if (act === "dp-name") setDpName(el.getAttribute("data-person"), event.target.value);
     else if (act === "finder-q") finderSetQuery(event.target.value);
     syncCoupangReco();
+    syncResumeAfterAction();
   }
 
   /* 사다리 출발 칸은 Enter·스페이스로도 태울 수 있게 */
@@ -12987,6 +13243,7 @@
     state.history = loadHistory();
     state.favorites = loadFavorites();
     state.recentTools = loadRecentTools();
+    state.resume = loadResume(state.recentTools);
     state.favTools = loadFavTools();
     loadDiet();
     loadShopping();
@@ -13721,6 +13978,11 @@
     resetReheat: resetReheat,
     copyReheat: copyReheat,
     removeToolFav: removeToolFav,
+    removeRecentTool: removeRecentTool,
+    clearRecentTools: clearRecentTools,
+    snapshotResume: snapshotResume,
+    resumeSummary: resumeSummary,
+    recentChipMarkup: recentChipMarkup,
     drawLadder: drawLadder,
     setLadderSize: setLadderSize,
     playLadder: playLadder,

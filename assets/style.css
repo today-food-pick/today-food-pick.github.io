@@ -7945,7 +7945,7 @@ button { font: inherit; color: inherit; }
   .cafe-drink__photo { width: 68px; }
   .cafe-drink__body b { font-size: 1rem; }
   .dv-metric { padding: 8px 6px; }
-  .dv-input { width: 6.8rem; }
+  .dv-input { width: 7.3rem; }
   .cafe-preview, .dv-preview { font-size: .68rem; }
 }
 
@@ -8108,7 +8108,7 @@ button { font: inherit; color: inherit; }
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
-.party-input--num { width: 100%; }
+.party-input--num { width: 100%; padding-left: .35rem; padding-right: .35rem; }
 .party-input:focus { outline: none; border-color: var(--accent); }
 .party-money em { color: var(--ink-2); font-size: .78rem; font-style: normal; font-weight: 800; }
 .party-people__hint { margin: 7px 0 0; color: var(--muted); font-size: .68rem; font-weight: 700; line-height: 1.45; word-break: keep-all; }
@@ -8209,7 +8209,7 @@ button { font: inherit; color: inherit; }
   .cvs-preview, .party-preview { font-size: .68rem; }
   .party-row { grid-template-columns: 78px minmax(0, 1fr); gap: 6px; }
   .party-row__label { font-size: .72rem; }
-  .party-input { width: 6.8rem; }
+  .party-input { width: 7.3rem; }
   .party-person { padding: 7px 6px 8px; }
   .party-person__label { font-size: .66rem; }
   .party-metric { padding: 8px 6px; }
@@ -8427,7 +8427,7 @@ button { font: inherit; color: inherit; }
   .hm-preview, .sf-preview { font-size: .68rem; }
   .hm-row { grid-template-columns: 78px minmax(0, 1fr); gap: 6px; }
   .hm-row__label { font-size: .72rem; }
-  .hm-input { width: 6.8rem; }
+  .hm-input { width: 7.3rem; }
   .hm-metric { padding: 8px 6px; }
 }
 
@@ -11166,6 +11166,35 @@ button { font: inherit; color: inherit; }
 .recent-chip__x:hover { color: #fff; background: var(--butter-ink); }
 .recent-chip__x:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
+/* 24차: 최근·이어하기 칩 — [↻ 도구명 · 상태 요약][✕] 묶음과 '기록 지우기' 버튼.
+   즐겨찾기(노란 배경)와 구분되도록 최근 묶음은 표면색 바탕에 테두리만 둡니다. */
+.recent-chip-wrap--plain { border-color: var(--line); background: var(--surface); }
+.recent-chip-wrap--plain .recent-chip { color: var(--ink-2); }
+.recent-chip-wrap--plain .recent-chip:hover { color: var(--accent-deep); }
+.recent-chip--resume { text-decoration: none; }
+.recent-chip__go { margin-right: 3px; color: var(--accent-deep); font-size: .82em; font-weight: 900; }
+.recent-chip__h { margin-left: 4px; color: var(--muted); font-size: .9em; font-weight: 750; }
+.recent-chip__rm {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 .45rem 0 .25rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: .62rem;
+  font-weight: 850;
+  line-height: 1;
+  cursor: pointer;
+}
+.recent-chip__rm:hover { color: #fff; background: var(--accent-strong); }
+.recent-chip__rm:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.recent-chip--clear { border-style: dashed; color: var(--muted); font-weight: 750; }
+.recent-chip--clear:hover { color: var(--accent-deep); border-color: var(--accent); }
+
 .tool-star {
   flex: 0 0 auto;
   display: inline-flex;
@@ -12364,6 +12393,7 @@ a:hover, .linkbtn:hover, .picks__note--cross a:hover, .breadcrumb a:hover,
   .linkbtn { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: .1rem .35rem; }
   .recent-chip { min-height: 34px; padding: .18rem .55rem; font-size: .74rem; }
   .recent-chip__x { min-height: 34px; padding: 0 .5rem 0 .3rem; font-size: .68rem; }
+  .recent-chip__rm { min-height: 34px; min-width: 30px; padding: 0 .45rem 0 .25rem; font-size: .66rem; }
   .recent-window select { height: 34px; }
   .finder__toggle { min-height: 36px; }
   .finder__chip { min-height: 34px; }
@@ -12466,11 +12496,13 @@ a:hover, .linkbtn:hover, .picks__note--cross a:hover, .breadcrumb a:hover,
   cursor: pointer;
 }
 .gs-step:hover, .dr-step:hover { border-color: var(--accent); color: var(--accent-deep); }
+/* 24차: 예산·가격 숫자 입력 잘림 수정 — 6자리(200000)~8자리(10000000)까지 여유 있게 보이도록
+   폭을 118px로 넓히고, 옆에 ± 버튼이 이미 있어 겹치던 브라우저 기본 스피너를 숨깁니다. */
 .gs-budget-input, .dr-field__input, .dr-price__input {
-  flex: 0 1 96px;
+  flex: 0 1 118px;
   min-width: 64px;
   height: 40px;
-  padding: 0 8px;
+  padding: 0 10px;
   border: 1.5px solid var(--line-strong);
   border-radius: 10px;
   background: var(--surface);
@@ -12480,6 +12512,14 @@ a:hover, .linkbtn:hover, .picks__note--cross a:hover, .breadcrumb a:hover,
   font-weight: 850;
   text-align: right;
   font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.gs-budget-input::-webkit-outer-spin-button, .gs-budget-input::-webkit-inner-spin-button,
+.dr-field__input::-webkit-outer-spin-button, .dr-field__input::-webkit-inner-spin-button,
+.dr-price__input::-webkit-outer-spin-button, .dr-price__input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 .gs-budget-unit, .dr-field__unit, .dr-price__unit { color: var(--ink-2); font-size: .82rem; font-weight: 800; }
 .gs-budget__note { color: var(--muted); font-size: .74rem; font-weight: 750; }
@@ -12582,7 +12622,7 @@ a:hover, .linkbtn:hover, .picks__note--cross a:hover, .breadcrumb a:hover,
 .dr-price { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; margin-bottom: 10px; }
 .dr-price__label { color: var(--ink-2); font-size: .78rem; font-weight: 800; }
 .dr-price__ctrl { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.dr-price__input { flex: 0 1 96px; }
+.dr-price__input { flex: 0 1 118px; }
 .dr-price .dr-chips { flex: 1 1 auto; }
 
 .dr-summary { min-width: 0; margin-bottom: 10px; }

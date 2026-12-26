@@ -2021,7 +2021,7 @@
      로그인 없이 브라우저 localStorage에만 저장하는 모드(도구) 목록의 순수 함수입니다.
      도구는 화면 모드 id 문자열(menu·splitbill 등)이고, 최근 목록은 가장 최근 것이 앞이며
      같은 도구를 다시 쓰면 맨 앞으로 옮겨 한 번만 남깁니다(최대 6개). */
-  var RECENT_TOOLS_MAX = 6;
+  var RECENT_TOOLS_MAX = 5;
   var FAV_TOOLS_MAX = 12;
 
   function toolListClean(list, max) {
@@ -2036,6 +2036,54 @@
       if (max && out.length >= max) break;
     }
     return out;
+  }
+
+  /* ---------- 이어하기(마지막 상태 링크) 정리 (24차) ----------
+     · localStorage menuPicker.resume.v1 = { mode: {s, h, t} } 모양을 정리합니다.
+       s = shareStateEncode({m, v}) 결과(개인 목록 모드 제외), h = 짧은 상태 요약, t = 저장 시각.
+     · allowed(최근 도구 목록) 안의 모드만 남기고 최신순으로 max개까지 자릅니다. */
+  function resumeMapClean(obj, allowed, max) {
+    var limit = max || RECENT_TOOLS_MAX;
+    var out = {};
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return out;
+    var keys = Object.keys(obj).filter(function (m) {
+      return (!allowed || allowed.indexOf(m) > -1) && obj[m] && typeof obj[m] === "object";
+    }).sort(function (a, b) { return (Number(obj[b].t) || 0) - (Number(obj[a].t) || 0); }).slice(0, limit);
+    keys.forEach(function (m) {
+      var e = obj[m];
+      var code = typeof e.s === "string" ? e.s.replace(/[^A-Za-z0-9_-]/g, "") : "";
+      if (!code || code.length > 1600) return;
+      out[m] = { s: code, h: typeof e.h === "string" ? e.h.slice(0, 20) : "", t: Number(e.t) || 0 };
+    });
+    return out;
+  }
+
+  /* 한 모드의 마지막 상태를 기록한 새 map을 돌려줍니다(최근 도구 순서 안에서 최신순 max개). */
+  function resumeEntry(prevMap, mode, s, h, recentList, max, now) {
+    var limit = max || RECENT_TOOLS_MAX;
+    var map = (prevMap && typeof prevMap === "object" && !Array.isArray(prevMap)) ? prevMap : {};
+    var m = mode == null ? "" : String(mode);
+    var code = typeof s === "string" ? s.replace(/[^A-Za-z0-9_-]/g, "") : "";
+    var merged = {};
+    Object.keys(map).forEach(function (x) { if (map[x] && typeof map[x].s === "string" && map[x].s) merged[x] = map[x]; });
+    if (m && code && code.length <= 1600) {
+      merged[m] = { s: code, h: String(h == null ? "" : h).slice(0, 20), t: Number(now) || 0 };
+    }
+    var keep = (recentList && recentList.length) ? recentList : Object.keys(merged);
+    var ordered = keep.filter(function (x) { return !!merged[x]; }).sort(function (a, b) {
+      return (Number(merged[b].t) || 0) - (Number(merged[a].t) || 0);
+    }).slice(0, limit);
+    var out = {};
+    ordered.forEach(function (x) { out[x] = merged[x]; });
+    return out;
+  }
+
+  /* 이어하기 링크 — ?s= 가 있으면 붙이고 없으면 모드만 엽니다. */
+  function resumeLink(mode, s) {
+    var m = String(mode == null ? "" : mode);
+    var base = "index.html?app=" + encodeURIComponent(m);
+    var code = typeof s === "string" ? s.replace(/[^A-Za-z0-9_-]/g, "") : "";
+    return code ? (base + "&s=" + code) : base;
   }
 
   function recentToolPush(list, mode, max) {
@@ -8581,6 +8629,155 @@
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
     "holidaykcal", "reheat", "giftset", "sober"];
 
+  /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
+     · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
+       (queries 가 없으면 extra 를 앞에 붙여 기본 검색어와 합치고(skip 은 빼고), 겹치는 검색어는 한 번만 — 칩은 최대 3개)
+     · 문구·검색어의 {dish}·{cat}·{budget}·{people}·{kcal}·{caffeine} 자리에는 ctx.vars 값이 들어갑니다.
+     · subId 는 foodpick_<mode>[_<variant>][_<tier>] 로 결과 구분이 쿠팡 파트너스 리포트에 남습니다.
+     · 개인 목록이 아니라 '결과값'만 담으므로 URL·쿠키에는 아무것도 싣지 않습니다. */
+  var COUPANG_RECO_TIERS = {
+    menu: {
+      soup: { kicker: "국물 메뉴", title: "‘{dish}’ 국물 재료", lead: "뽑은 ‘{dish}’, 집에서 끓여 먹을 때 같이 찾기 좋은 재료예요.", queries: ["{dish} 밀키트", "즉석국·사골육수", "다진 마늘"] },
+      noodle: { kicker: "면 메뉴", title: "‘{dish}’ 면 재료", lead: "뽑은 ‘{dish}’, 집에서 끓여 먹을 때 같이 찾기 좋은 재료예요.", queries: ["{dish} 밀키트", "면사리·우동면", "간편 소스"] },
+      rice: { kicker: "밥 메뉴", title: "‘{dish}’ 밥·반찬 준비", lead: "뽑은 ‘{dish}’에 곁들일 즉석밥과 간편 반찬을 같이 찾아보세요.", queries: ["{dish} 밀키트", "즉석밥", "간편 반찬"] },
+      spicy: { kicker: "매운 메뉴", title: "‘{dish}’ 매운맛 곁들임", lead: "뽑은 ‘{dish}’가 매운 편이라면 같이 찾기 좋은 것들이에요.", queries: ["{dish} 밀키트", "모짜렐라 치즈", "우유·음료"] },
+      light: { kicker: "가벼운 메뉴", title: "‘{dish}’ 가벼운 한 끼", lead: "뽑은 ‘{dish}’, 가볍게 챙겨 먹을 때 같이 찾기 좋은 것들이에요.", queries: ["{dish} 밀키트", "닭가슴살", "저칼로리 소스"] },
+      coffee: { kicker: "커피", title: "‘{dish}’ 홈카페 재료", lead: "뽑은 ‘{dish}’, 집에서 내려 마실 때 같이 찾기 좋은 것들이에요.", queries: ["{dish} 원두·캡슐", "우유·두유", "커피 시럽"] },
+      tea: { kicker: "티·에이드", title: "‘{dish}’ 홈카페 재료", lead: "뽑은 ‘{dish}’, 집에서 만들어 마실 때 같이 찾기 좋은 것들이에요.", queries: ["{dish} 티백·원액", "꿀·시럽", "탄산수"] },
+      juice: { kicker: "스무디·주스", title: "‘{dish}’ 홈카페 재료", lead: "뽑은 ‘{dish}’, 집에서 만들어 마실 때 같이 찾기 좋은 것들이에요.", queries: ["{dish} 원액·시럽", "우유·요거트", "냉동 과일"] },
+      pick: { title: "‘{dish}’ 장보기", lead: "뽑은 ‘{dish}’, 집에서 챙겨 먹을 때 같이 찾기 좋은 것들이에요.", extra: ["{dish} 밀키트"], skip: ["밀키트"] }
+    },
+    giftset: {
+      under5: { kicker: "예산 5만원 이하", lead: "예산 {budget} 기준, 5만원 이하 실속 선물세트를 찾아볼 때 같이 보면 좋은 것들이에요.", extra: ["5만원 이하 {cat} 선물세트"] },
+      "5to10": { kicker: "예산 5~10만원", lead: "예산 {budget} 기준, 5~10만원대 선물세트와 포장재를 함께 찾아보세요.", extra: ["5~10만원대 {cat} 선물세트"] },
+      "10to20": { kicker: "예산 10~20만원", lead: "예산 {budget} 기준, 10~20만원대 선물세트와 보관·구이 용품을 함께 찾아보세요.", extra: ["10~20만원대 {cat} 선물세트"] },
+      over20: { kicker: "예산 20만원 이상", lead: "예산 {budget} 기준, 20만원 이상 프리미엄 선물세트를 찾아볼 때 같이 보면 좋은 것들이에요.", extra: ["20만원 이상 {cat} 선물세트"] }
+    },
+    holidaykcal: {
+      light: { kicker: "가벼운 명절 한 끼", lead: "명절 음식 {kcal}kcal, 부담 없는 한 끼로 골랐어요. 상차림·보관 용품을 함께 찾아보세요." },
+      mid: { kicker: "명절 한 끼", lead: "명절 음식 {kcal}kcal 구성이에요. 상차림·소분 용품을 함께 찾아보세요." },
+      heavy: { kicker: "넉넉한 명절 한 끼", lead: "명절 음식 {kcal}kcal로 넉넉한 한 끼예요. 남은 음식 소분·보관 용품도 함께 챙겨 보세요." }
+    },
+    alcohol: {
+      few: { lead: "한두 잔 마신 날이에요. 물·이온음료로 수분을 채우고 해장 준비도 함께 챙겨 보세요.", extra: ["이온음료"] },
+      mid: { lead: "3~5잔 마신 날이에요. 다음 날 해장국과 수분 보충을 함께 챙겨 보세요.", extra: ["이온음료"] },
+      many: { lead: "6잔 이상 마신 날이에요. 숙취해소제·이온음료·해장국을 미리 챙겨 두세요.", extra: ["숙취해소제"] }
+    },
+    sober: {
+      zero: { kicker: "완전 금주 목표", lead: "한 달 내내 0회 목표예요. 술 대신 마실 무알콜 음료와 간식을 준비해 보세요." },
+      once: { kicker: "주 1회 이하 목표", lead: "주 1회 이하로 줄이는 목표예요. 마시는 날을 대신할 무알콜 음료를 준비해 보세요." },
+      twice: { kicker: "주 2회 이하 목표", lead: "주 2회 이하 목표예요. 마시는 날과 안 마시는 날 모두에 둘 무알콜 음료를 챙겨 보세요." },
+      half: { kicker: "지금의 절반 목표", lead: "횟수를 절반으로 줄이는 목표예요. 술 대신 천천히 마실 무알콜 음료를 챙겨 보세요." }
+    },
+    diet: {
+      lose: { kicker: "체중 감량", title: "감량 식단 재료", lead: "감량 목표예요. 포만감 있는 고단백·저칼로리 재료를 함께 찾아보세요.", dishLead: "감량 목표예요. 뽑은 ‘{dish}’처럼 포만감 있는 고단백·저칼로리 재료를 함께 찾아보세요.", queries: ["닭가슴살", "두부", "저칼로리 소스"] },
+      keep: { kicker: "체중 유지", title: "유지 식단 재료", lead: "유지 목표예요. 한 끼 균형을 맞출 단백질·채소 재료를 함께 찾아보세요.", dishLead: "유지 목표예요. 뽑은 ‘{dish}’처럼 균형 잡힌 단백질·채소 재료를 함께 찾아보세요.", queries: ["닭가슴살", "현미밥", "샐러드 채소"] },
+      bulk: { kicker: "근성장·벌크업", title: "벌크업 식단 재료", lead: "벌크업 목표예요. 단백질과 탄수화물을 넉넉히 채울 재료를 함께 찾아보세요.", dishLead: "벌크업 목표예요. 뽑은 ‘{dish}’처럼 단백질과 탄수화물을 넉넉히 채울 재료를 함께 찾아보세요.", queries: ["닭가슴살", "프로틴", "현미밥"] }
+    },
+    protein: {
+      maintain: { kicker: "건강 유지", lead: "건강 유지 목표({goal})예요. 체중 1kg당 1.2g 기준으로 고단백 식품을 골라 보세요.", extra: ["닭가슴살 대용량"] },
+      active: { kicker: "운동·근성장", lead: "운동·근성장 목표({goal})예요. 체중 1kg당 1.6g 기준으로 고단백 식품을 골라 보세요.", extra: ["프로틴 파우더"] },
+      high: { kicker: "감량·고강도", lead: "감량·고강도 목표({goal})예요. 체중 1kg당 2g 기준으로 고단백 식품을 골라 보세요.", extra: ["닭가슴살 대용량"] }
+    },
+    party: {
+      p3: { kicker: "2~3명 모임", lead: "2~3명이 나눠 먹을 양이에요. 1회용 식기와 음료, 남기면 포장 용기를 함께 챙겨 보세요.", queries: ["1회용 식기 세트", "탄산음료", "포장 용기"] },
+      p5: { kicker: "4~5명 모임", lead: "4~5명 모임이에요. 1회용 식기와 음료, 다음 날 해장까지 함께 챙겨 보세요.", queries: ["종이컵·1회용 식기", "탄산음료", "숙취해소제"] },
+      p6: { kicker: "6명 이상 모임", lead: "6명 이상 여럿이 모이는 자리예요. 대용량 식기·음료와 해장 준비를 함께 챙겨 보세요.", queries: ["1회용 식기 대용량", "탄산음료 대용량", "숙취해소제"] }
+    },
+    splitbill: {
+      p3: { kicker: "2~3명 술자리 정산", lead: "2~3명 술자리 정산이에요. 가볍게 곁들일 안주와 수분 보충을 함께 챙겨 보세요.", queries: ["마른안주", "이온음료", "숙취해소제"] },
+      p5: { kicker: "4~5명 술자리 정산", lead: "4~5명 술자리 정산이에요. 2차 안주와 다음 날 해장 준비를 함께 챙겨 보세요.", queries: ["마른안주", "육포", "숙취해소제"] },
+      p6: { kicker: "6명 이상 술자리 정산", lead: "6명 이상 단체 술자리예요. 대용량 안주와 해장 준비를 함께 챙겨 보세요.", queries: ["마른안주 대용량", "육포", "숙취해소제"] }
+    },
+    seollal: {
+      p4: { kicker: "4명 이하 설 상차림", lead: "4명 이하 상차림이에요. 남는 명절 음식은 소분 용기에 담아 두세요.", extra: ["지퍼백·소분 용기"] },
+      p6: { kicker: "5~6명 설 상차림", lead: "5~6명 상차림이에요. 떡국·갈비찜 재료에 설 선물까지 함께 챙겨 보세요." },
+      p7: { kicker: "7명 이상 대가족 상차림", lead: "7명 이상 대가족 상차림이에요. 떡국떡·갈비 재료를 넉넉히 준비해 보세요.", queries: ["떡국떡 대용량", "소갈비 대용량", "설 선물세트"] }
+    },
+    mealprep: {
+      d3: { kicker: "3일 치 밀프렙", lead: "3일 치 밀프렙이에요. 유리용기 3일 분과 소분 용기·종이호일을 함께 챙겨 보세요." },
+      d5: { kicker: "5일 치 밀프렙", lead: "5일 치 밀프렙이에요. 유리용기 5일 분과 소분 용기·용기 라벨을 함께 챙겨 보세요.", extra: ["용기 라벨"] }
+    },
+    caffeine: {
+      ok: { kicker: "카페인 여유", lead: "오늘 카페인 {caffeine}mg, 기준(400mg) 안이에요. 커피 대신 마실 디카페인·제로 음료를 함께 찾아보세요." },
+      half: { kicker: "카페인 절반 넘음", lead: "오늘 카페인 {caffeine}mg으로 기준의 절반을 넘었어요. 남은 시간은 디카페인·제로로 바꿔 보세요." },
+      over: { kicker: "카페인 기준 초과", lead: "오늘 카페인 {caffeine}mg으로 기준을 넘었어요. 디카페인·제로 음료로 바꿔 보세요." }
+    },
+    spike: {
+      low: { kicker: "혈당·나트륨 낮음", lead: "혈당·나트륨 부담이 낮은 메뉴예요. 저당·저염 대체 식품을 함께 찾아보세요." },
+      mid: { kicker: "혈당·나트륨 주의", lead: "혈당·나트륨 부담이 중간이에요. 저당·저염 대체 식품을 함께 찾아보세요." },
+      high: { kicker: "혈당·나트륨 높음", lead: "혈당·나트륨 부담이 높은 메뉴예요. 곤약밥·저염 간장·저당 소스로 바꿔 보세요." }
+    },
+    homevs: {
+      home: { kicker: "집밥이 더 저렴", lead: "집밥이 더 저렴해요. 집밥 재료와 보관·조리 용품을 함께 찾아보세요.", queries: ["밀키트", "유리 밀폐용기", "소분 용기"] },
+      out: { kicker: "외식이 더 저렴", lead: "외식이 더 저렴해요. 외식에 곁들일 간편 반찬과 음료를 함께 찾아보세요.", queries: ["간편 반찬", "즉석국", "탄산음료"] }
+    },
+    delivery: {
+      pickup: { kicker: "포장이 더 저렴", lead: "포장이 더 저렴해요. 데려올 때 챙길 보냉가방·용기와 다음 날 해장 준비를 함께 보세요.", queries: ["보냉가방", "유리 밀폐용기", "숙취해소제"] },
+      delivery: { kicker: "배달이 더 저렴", lead: "배달이 더 저렴해요. 배달 음식과 함께 찾기 좋은 1회용 식기·음료를 함께 보세요.", queries: ["종이컵·1회용 식기", "탄산음료", "물티슈"] }
+    },
+    cvs: {
+      meal: { kicker: "든든한 한 끼", lead: "든든한 한 끼로 골랐어요. 편의점 인기 한 끼 조합을 함께 찾아보세요.", queries: ["삼각김밥", "컵라면", "즉석밥"] },
+      value: { kicker: "가성비 5천 원 이하", lead: "가성비 5천 원 이하 조합이에요. 편의점 인기 간식을 함께 찾아보세요.", queries: ["5천원 이하 간식", "컵라면", "즉석밥"] },
+      protein: { kicker: "다이어트·단백질", lead: "다이어트·단백질 조합이에요. 고단백 편의점 식품을 함께 찾아보세요.", queries: ["닭가슴살", "그릭요거트", "삶은 계란"] },
+      night: { kicker: "야식·해장", lead: "야식·해장 조합이에요. 다음 날 해장까지 함께 챙겨 보세요.", queries: ["컵라면", "안주·마른안주", "숙취해소제"] },
+      sweet: { kicker: "달달한 간식", lead: "달달한 간식 조합이에요. 카페 대신 집에서 즐길 간식을 함께 찾아보세요.", queries: ["초콜릿·과자", "아이스크림", "제로음료"] }
+    },
+    reheat: {
+      mw: { kicker: "전자레인지로 데우기", lead: "전자레인지로 데울 때 같이 있으면 좋은 용기와 덮개예요.", extra: ["전자레인지 덮개"] },
+      airfryer: { kicker: "에어프라이어로 데우기", lead: "에어프라이어로 데울 때 종이호일과 키친타월을 함께 챙겨 보세요.", extra: ["에어프라이어 종이호일"] },
+      pan: { kicker: "팬·냄비로 데우기", lead: "팬·냄비로 데울 때 같이 있으면 좋은 것들이에요.", extra: ["키친타월"] }
+    },
+    weekplan: {
+      w50: { kicker: "주 5만원 식단", lead: "일주일 5만원 예산이에요. 알뜰한 재료로 7일 치를 나눠 담을 용기를 함께 보세요." },
+      w80: { kicker: "주 8만원 식단", lead: "일주일 8만원 예산이에요. 7일 치 식단 재료를 나눠 담을 용기를 함께 보세요." },
+      w120: { kicker: "주 12만원 식단", lead: "일주일 12만원 예산이에요. 7일 치 식단 재료를 나눠 담을 용기를 함께 보세요." },
+      w150: { kicker: "주 15만원 식단", lead: "일주일 15만원 예산이에요. 7일 치 식단 재료를 나눠 담을 용기를 함께 보세요." }
+    },
+    value: {
+      m15: { kicker: "최소주문 1.5만원", lead: "최소주문금액 15,000원 기준이에요. 1인분 간편식과 보관 용기를 함께 찾아보세요." },
+      m20: { kicker: "최소주문 2만원", lead: "최소주문금액 20,000원 기준이에요. 1인분 간편식과 보관 용기를 함께 찾아보세요." },
+      m25: { kicker: "최소주문 2.5만원 이상", lead: "최소주문금액 25,000원 이상이에요. 양을 나눠 담을 보관 용기까지 함께 보세요." }
+    },
+    monthbudget: {
+      ok: { kicker: "예산 안 페이스", lead: "이번 달 예산 페이스 안이에요. 한 달 장보기 대용량 품목을 함께 보세요." },
+      over: { kicker: "예산 초과 페이스", lead: "예산을 넘기고 있어요. 남은 날 알뜰하게 채울 대용량 품목을 함께 보세요." }
+    },
+    saving: {
+      s3: { kicker: "월 3만원 미만 절약", lead: "한 달 {save}원 아껴요. 바꿔 먹을 집밥·집 커피 재료를 함께 보세요." },
+      s10: { kicker: "월 3~10만원 절약", lead: "한 달 {save}원 아껴요. 바꿔 먹을 집밥·집 커피 재료를 함께 보세요." },
+      sbig: { kicker: "월 10만원 이상 절약", lead: "한 달 {save}원 아껴요. 바꿔 먹을 집밥·집 커피 재료를 함께 보세요." }
+    },
+    office: {
+      b6000: { kicker: "도시락 예산 6,000원", lead: "한 끼 6,000원 예산이에요. 반찬과 밥을 나눠 담을 소용량 용기를 함께 찾아보세요." },
+      b8000: { kicker: "도시락 예산 8,000원", lead: "한 끼 8,000원 예산이에요. 반찬과 밥을 나눠 담을 소용량 용기를 함께 찾아보세요." },
+      b10000: { kicker: "도시락 예산 1만원", lead: "한 끼 1만원 예산이에요. 도시락 가방과 나눠 담을 용기를 함께 찾아보세요." },
+      b12000: { kicker: "도시락 예산 1.2만원", lead: "한 끼 1만 2천원 예산이에요. 도시락 가방과 나눠 담을 용기를 함께 찾아보세요." }
+    }
+  };
+
+  function coupangRecoVars(ctx) {
+    var c = ctx || {};
+    var src = (c.vars && typeof c.vars === "object") ? c.vars : {};
+    var out = {};
+    Object.keys(src).forEach(function (k) { out[k] = String(src[k] == null ? "" : src[k]).slice(0, 24); });
+    if (c.dish != null && out.dish == null) out.dish = String(c.dish).slice(0, 20);
+    return out;
+  }
+
+  function coupangRecoFill(text, vars) {
+    return String(text == null ? "" : text).replace(/\{([a-zA-Z]+)\}/g, function (m, k) {
+      return Object.prototype.hasOwnProperty.call(vars, k) ? vars[k] : "";
+    }).replace(/\s+/g, " ").trim();
+  }
+
+  function coupangRecoTier(mode, tier) {
+    var node = COUPANG_RECO_TIERS[mode];
+    var key = String(tier == null ? "" : tier).replace(/[^a-zA-Z0-9]/g, "");
+    if (!node || !key || !Object.prototype.hasOwnProperty.call(node, key)) return { key: "", set: null };
+    return { key: key, set: node[key] };
+  }
+
   function coupangRecoContextKey(mode, ctx) {
     var node = COUPANG_RECO_SETS[mode];
     if (!node || !node.variants) return "";
@@ -8597,14 +8794,31 @@
     if (!Object.prototype.hasOwnProperty.call(COUPANG_RECO_SETS, m)) return null;
     var node = COUPANG_RECO_SETS[m];
     var hasVariants = !!(node.variants && typeof node.variants === "object");
-    var vkey = hasVariants ? coupangRecoContextKey(m, ctx) : "";
+    var c = ctx || {};
+    var vkey = hasVariants ? coupangRecoContextKey(m, c) : "";
     var set = (hasVariants && vkey) ? node.variants[vkey] : (hasVariants ? (node.base || node) : node);
-    var subId = ("foodpick_" + m + (vkey ? "_" + vkey : "")).replace(/[^a-zA-Z0-9_]/g, "_");
-    var items = (set.queries || []).map(function (q) {
+    var tierInfo = coupangRecoTier(m, c.tier);
+    var tset = tierInfo.set || {};
+    var vars = coupangRecoVars(c);
+    var kickerSrc = tset.kicker != null ? tset.kicker : set.kicker;
+    var titleSrc = tset.title != null ? tset.title : set.title;
+    var leadSrc = (tset.dishLead && vars.dish) ? tset.dishLead : (tset.lead != null ? tset.lead : set.lead);
+    var baseQueries = set.queries || [];
+    var queries;
+    if (tset.queries) queries = tset.queries.slice();
+    else if (tset.extra) queries = tset.extra.concat(baseQueries.filter(function (q) { return (tset.skip || []).indexOf(q) === -1; }));
+    else queries = baseQueries.slice();
+    queries = queries.map(function (q) { return coupangRecoFill(q, vars); }).filter(function (q) { return !!q; });
+    var uniq = [];
+    for (var qi = 0; qi < queries.length; qi++) if (uniq.indexOf(queries[qi]) === -1) uniq.push(queries[qi]);
+    queries = uniq.slice(0, 3);
+    var subId = ("foodpick_" + m + (vkey ? "_" + vkey : "") + (tierInfo.key ? "_" + tierInfo.key : "")).replace(/[^a-zA-Z0-9_]/g, "_");
+    var items = queries.map(function (q) {
       return { label: q, query: q, url: coupangKeywordUrl(q) };
     });
     return {
-      mode: m, variant: vkey, kicker: set.kicker, title: set.title, lead: set.lead,
+      mode: m, variant: vkey, tier: tierInfo.key,
+      kicker: coupangRecoFill(kickerSrc, vars), title: coupangRecoFill(titleSrc, vars), lead: coupangRecoFill(leadSrc, vars),
       items: items, subId: subId, bannerSrc: coupangBannerSrc(subId),
       partnerId: COUPANG_PARTNER_ID, widgetId: COUPANG_WIDGET_ID, disclosure: COUPANG_DISCLOSURE
     };
@@ -11505,9 +11719,14 @@
     COUPANG_RECO_MODES: COUPANG_RECO_MODES,
     coupangKeywordUrl: coupangKeywordUrl,
     coupangBannerSrc: coupangBannerSrc,
+    COUPANG_RECO_TIERS: COUPANG_RECO_TIERS,
     coupangRecoContextKey: coupangRecoContextKey,
+    coupangRecoTier: coupangRecoTier,
     coupangReco: coupangReco,
     coupangRecoKey: coupangRecoKey,
+    resumeMapClean: resumeMapClean,
+    resumeEntry: resumeEntry,
+    resumeLink: resumeLink,
     parseQuery: parseQuery
   };
 })(typeof window !== "undefined" ? window : globalThis);
