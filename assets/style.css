@@ -5812,211 +5812,6 @@ button { font: inherit; color: inherit; }
 }
 
 /* ============================================================
-   🎄 XMAS SEASON 2026 — 크리스마스·연말 시즌 에디션 (2026-12-26까지 한정)
-   12/27 원복: 이 블록 전체를 삭제하면 원래 파스텔 화면으로 돌아갑니다.
-   - 기존 밝은 핑크 파스텔 팔레트와 글자 대비는 그대로 유지합니다.
-   - 모바일 성능을 위해 JS 눈 내리는 애니메이션 없이 CSS 정적 포인트만 씁니다.
-   ============================================================ */
-
-/* .xmas-season 은 '시즌 한정 요소'를 표시하는 표식 클래스입니다(스타일 없음).
-   실제 배지 바 모양은 .xmas-bar 가 담당합니다. */
-.xmas-bar {
-  position: relative;
-  overflow: hidden;
-  padding: 4px 0;
-  border-top: 1px solid var(--accent-line);
-  border-bottom: 1px solid var(--accent-line);
-  background:
-    radial-gradient(120% 180% at 12% -40%, #f4fdf8 0%, transparent 60%),
-    radial-gradient(120% 180% at 88% -40%, #fff6f0 0%, transparent 60%),
-    linear-gradient(100deg, #fff4f8 0%, #fffaf2 48%, #f3fdf9 100%);
-  text-align: center;
-}
-
-.xmas-season__inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  justify-content: center;
-}
-
-.xmas-season__badge {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  margin: 0;
-  padding: .26rem .85rem;
-  border: 1.5px solid #f6c8d7;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, .88);
-  color: #b23e5b;
-  font-size: .78rem;
-  font-weight: 850;
-  letter-spacing: -0.015em;
-  line-height: 1.35;
-  word-break: keep-all;
-  box-shadow: 0 2px 0 rgba(255, 218, 229, .85);
-}
-
-.xmas-season__tree {
-  font-size: .95rem;
-  line-height: 1;
-}
-
-.xmas-season__sub {
-  color: #3f7a63;
-  font-weight: 750;
-}
-
-/* 은은한 눈송이·반짝임 포인트 (움직이지 않음) */
-.xmas-season__snow {
-  position: absolute;
-  color: #a9d3c2;
-  font-size: .78rem;
-  line-height: 1;
-  opacity: .65;
-  pointer-events: none;
-}
-.xmas-season__snow--a { left: 4%; top: 22%; }
-.xmas-season__snow--b { left: 12%; bottom: 16%; color: #f2b9c9; font-size: .62rem; }
-.xmas-season__snow--c { right: 5%; bottom: 20%; }
-.xmas-season__snow--d { right: 13%; top: 16%; color: #f2b9c9; font-size: .62rem; }
-
-/* 히어로 카드 오른쪽 위 시즌 스티커(트리). 눈송이는 리본·모임 안내 쪽에 은은하게 둡니다. */
-.hero__sticker--xmas-a {
-  top: -12px;
-  right: 30%;
-  background: #eaf8f0;
-  font-size: 1.1rem;
-  animation-delay: -0.9s;
-}
-
-/* 모임 게임 영역의 연말 모임 한 줄 안내 */
-.game-bar__season {
-  margin: 0 0 6px;
-  padding: .3rem .6rem;
-  border: 1px dashed #f2c9d6;
-  border-radius: 14px;
-  background: #fffafd;
-  color: #a8475f;
-  font-size: .74rem;
-  font-weight: 750;
-  line-height: 1.45;
-  text-align: center;
-  word-break: keep-all;
-}
-
-/* 전구 가랜드 — 전구는 CSS, 줄은 인라인 SVG (이미지·스크립트 없음) */
-.xmas-lights { position: relative; height: 52px; }
-
-/* 슬림 히어로용 얇은 가렌드 (12/27 원복 대상) */
-.hero .xmas-lights { height: 13px; margin: 0 0 2px; }.hero .xmas-lights__wire { height: 7px; }
-.hero .xmas-lights__bulb { top: 2px; width: 8px; height: 10px; }
-.hero .xmas-lights__bulb::before { top: -3px; width: 5px; height: 4px; margin-left: -2.5px; }
-.hero .xmas-lights__bulb::after { height: 4px; }
-.xmas-lights__wire { position: absolute; top: 0; left: 0; width: 100%; height: 24px; }
-.xmas-lights__bulb {
-  position: absolute;
-  top: 18px;
-  width: 14px;
-  height: 19px;
-  border-radius: 50% 50% 46% 46% / 42% 42% 58% 58%;
-  background: var(--xmas-bulb, #e0455c);
-  box-shadow: 0 0 9px 1px var(--xmas-bulb-glow, rgba(224, 69, 92, .5));
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-.xmas-lights__bulb::before {
-  content: "";
-  position: absolute;
-  top: -5px;
-  left: 50%;
-  width: 7px;
-  height: 6px;
-  margin-left: -3.5px;
-  border-radius: 2px;
-  background: #2f6b4f;
-}
-.xmas-lights__bulb::after {
-  content: "";
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  width: 1.5px;
-  height: 6px;
-  margin-left: -.75px;
-  background: rgba(47, 107, 79, .5);
-}
-.xmas-lights__bulb--1 { left: calc((0.5) / 10 * 100%); }
-.xmas-lights__bulb--2 { left: calc((1.5) / 10 * 100%); --xmas-bulb: #f6c453; --xmas-bulb-glow: rgba(246, 196, 83, .5); }
-.xmas-lights__bulb--3 { left: calc((2.5) / 10 * 100%); --xmas-bulb: #3f9d6f; --xmas-bulb-glow: rgba(63, 157, 111, .45); }
-.xmas-lights__bulb--4 { left: calc((3.5) / 10 * 100%); --xmas-bulb: #4a90c2; --xmas-bulb-glow: rgba(74, 144, 194, .45); }
-.xmas-lights__bulb--5 { left: calc((4.5) / 10 * 100%); }
-.xmas-lights__bulb--6 { left: calc((5.5) / 10 * 100%); --xmas-bulb: #f6c453; --xmas-bulb-glow: rgba(246, 196, 83, .5); }
-.xmas-lights__bulb--7 { left: calc((6.5) / 10 * 100%); --xmas-bulb: #3f9d6f; --xmas-bulb-glow: rgba(63, 157, 111, .45); }
-.xmas-lights__bulb--8 { left: calc((7.5) / 10 * 100%); --xmas-bulb: #4a90c2; --xmas-bulb-glow: rgba(74, 144, 194, .45); }
-.xmas-lights__bulb--9 { left: calc((8.5) / 10 * 100%); }
-.xmas-lights__bulb--10 { left: calc((9.5) / 10 * 100%); --xmas-bulb: #f6c453; --xmas-bulb-glow: rgba(246, 196, 83, .5); }
-@media (max-width: 560px) {
-  .xmas-lights { height: 44px; }
-  .xmas-lights__bulb { top: 16px; width: 11px; height: 15px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .xmas-lights__bulb { box-shadow: none; }
-}
-
-/* 히어로 하단 시즌 장면: 루돌프 · 산타 셰프 · 선물상자 */
-.hero__xmas-scene {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 2px;
-  margin: 2px 0 0;
-  pointer-events: none;
-}
-.hero__xmas-scene svg { display: block; height: auto; }
-.hero__xmas-rudolph { width: 32px; margin-bottom: 2px; }
-.hero__xmas-chef { width: 44px; }
-.hero__xmas-gifts {
-  display: flex;
-  align-items: flex-end;
-  gap: 1px;
-  margin-bottom: 4px;
-}
-.hero__xmas-gifts svg:first-child { width: 19px; }
-.hero__xmas-gifts svg:last-child { width: 14px; margin-bottom: -1px; }
-
-@media (max-width: 560px) {
-  .xmas-bar { padding: 4px 0; }
-  .xmas-season__badge { font-size: .72rem; padding: .22rem .65rem; }
-  .xmas-season__sub { display: none; }
-  .xmas-season__snow--a, .xmas-season__snow--d { display: none; }
-  .hero__sticker--xmas-a { right: 16%; }
-  .game-bar__season { font-size: .7rem; }
-}
-
-@media (min-width: 561px) {
-  /* 넓은 화면에서는 문장 옆 빈 자리에 작게 놓아 히어로 높이를 쓰지 않습니다. */
-  .hero__xmas-scene { position: absolute; top: 30px; right: 8px; margin: 0; }
-  .hero__xmas-rudolph { width: 30px; }
-  .hero__xmas-chef { width: 42px; }
-  .hero__xmas-gifts { margin-bottom: 6px; }
-  .hero__xmas-gifts svg:first-child { width: 18px; }
-  .hero__xmas-gifts svg:last-child { width: 13px; }
-}
-
-@media (max-width: 560px) {
-  /* 모바일에서도 시즌 장면은 제목 옆 모서리에 작게 띄워 히어로 높이를 차지하지 않습니다. */
-  .hero__xmas-scene { position: absolute; top: 16px; right: 3px; margin: 0; gap: 0; transform: scale(.86); transform-origin: top right; }
-  .hero__xmas-rudolph { width: 26px; }
-  .hero__xmas-chef { width: 36px; }
-  .hero__xmas-gifts svg:first-child { width: 15px; }
-  .hero__xmas-gifts svg:last-child { width: 11px; }
-}
-
-/* ============================================================
    ROUND 12 — 모임·회식 2차·3차 풀코스 · 밥값·커피 정산 도우미
    ------------------------------------------------------------
    · 풀코스 카드의 1·2·3차 단계와 인원 칩, 모임 총액 표시
@@ -11332,7 +11127,7 @@ button { font: inherit; color: inherit; }
    ROUND 44 — 2027 연말·신년·설 모임 허브 스트립 (#season-hub)
    ------------------------------------------------------------
    · 홈 히어로의 상시형 모임 도구 바로가기 7종(전용 페이지 링크).
-     크리스마스 시즌 장식(XMAS SEASON 블록)과 별도라 12/27 원복 뒤에도 남습니다.
+     계절 장식과 무관하게 상시 노출되는 허브입니다.
    · 데스크톱은 1~2줄로 감싸고, 560px 이하는 스트립 안에서만 가로 스크롤해
      첫 화면의 뽑기 버튼을 크게 밀지 않습니다. 고정 px 폭은 쓰지 않습니다.
    ============================================================ */
@@ -12045,7 +11840,7 @@ button.season-hub__item { cursor: pointer; font-family: var(--font); }
 }
 
 /* ROUND 49 보정 — 최근/즐겨찾기 스트립이 보이는 재방문(390×844)에서도 ‘뽑기 시작’ 버튼이 첫 화면 안(≤844px)에 들어오게
-   스트립 주변 여백을 몇 px 더 덜어 냅니다. 크리스마스 블록 밖(파일 끝)에 둡니다. */
+   스트립 주변 여백을 몇 px 더 덜어 냅니다. */
 @media (max-width: 560px) {
   body.has-recent-bar .recent-bar { margin: 0; }
   body.has-recent-bar .recent-bar__row { padding: 1px 4px; }
@@ -12072,7 +11867,7 @@ html.app-boot { background: var(--bg); }
 /* =========================================================
    ROUND 19 — 도구 빠른 검색·필터(모드 찾기) + 비교함(저장한 결과 나란히 비교)
    ---------------------------------------------------------
-   · 크리스마스 시즌 블록(XMAS SEASON 2026) 바깥·파일 끝에 둬서 12/27 원복 뒤에도 남습니다.
+   · 파일 끝 별도 블록이라 다른 섹션과 독립적으로 유지됩니다.
    · ‘모드 찾기’는 홈 뽑기 결과 카드 아래(뽑기 시작 버튼 아래)에 접힌 한 줄로 있어
      390×844 첫 화면의 ‘뽑기 시작’ 좌표를 밀지 않습니다.
    · 비교함은 저장 항목이 있을 때만 보입니다([hidden] → 높이 0).
@@ -12154,7 +11949,7 @@ html.app-boot { background: var(--bg); }
 /* =========================================================
    ROUND 20+ — 20차: 인쇄/PDF 리포트 + 순수 클라이언트 QR·링크 공유
    ---------------------------------------------------------
-   · 크리스마스 시즌 블록(XMAS SEASON 2026) 바깥·파일 끝에 둬서 12/27 원복 뒤에도 남습니다.
+   · 파일 끝 별도 블록이라 다른 섹션과 독립적으로 유지됩니다.
    · .print-report 는 화면에서 display:none(높이 0 → CLS 변화 0), @media print 에서만 보입니다.
    · .qr-overlay 모달은 버튼을 눌렀을 때만 만들어지므로 첫 화면 높이에 영향 없습니다.
    ========================================================= */
@@ -12232,11 +12027,10 @@ html.qr-open { overflow: hidden; }
   body { margin: 0 !important; padding: 0 !important; color: #111 !important; font-size: 10pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; animation: none !important; transition: none !important; }
 
-  /* 1) 인쇄에서 숨김 — 내비·빠른 바로가기·크리스마스 장식·배너·푸터·검색/필터·모달·드로어 */
+  /* 1) 인쇄에서 숨김 — 내비·빠른 바로가기·배너·푸터·검색/필터·모달·드로어 */
   .skip-link, .site-header, .nav, .site-footer,
   .quick-bar, .season-hub, .recent-bar, .vote-entry, .hero,
-  .xmas-season, .xmas-bar, .xmas-lights, .hero__xmas-scene, .hero__xmas-rudolph, .hero__xmas-chef, .hero__xmas-gifts, .game-bar__season,
-  .hero__deco, .hero__sticker--xmas-a,
+  .hero__deco,
   .app-switch-bar, .app-switch, .app-switch-more, .tool-bar, .tool-star, .dfilter,
   .cat-tabs, .mode-switch, .stage, .themes, .week-bar, .week-slot,
   .finder, .mypanel, .game-bar, .ladder-bar, .roulette-bar, .vote-bar, .course-bar, .settle-bar, .vote-link-bar,
@@ -12319,7 +12113,7 @@ html.qr-open { overflow: hidden; }
 /* =========================================================
    ROUND 21차 — 접근성(A11y) · 터치 타깃 · 가독성 광택
    ---------------------------------------------------------
-   · 크리스마스 시즌 블록(XMAS SEASON 2026) 바깥·파일 끝에 둬서 12/27 원복 뒤에도 남습니다.
+   · 파일 끝 별도 블록이라 다른 섹션과 독립적으로 유지됩니다.
    · 1) 키보드 포커스 링: 흰 바탕 대비 5.2:1의 accent-strong 3px. 스크롤·클립 상자 안 칩은 안쪽 링(outline-offset -3px).
    · 2) 흰 글자 위 accent(#ff6b8b) 배경(대비 2.6:1) → accent-strong(5.2:1)으로. 본문 회색·코랄 글자는 :root 토큰을 어둡게 보정.
    · 3) 모바일(≤560px) 터치 타깃: 칩·버튼·바닥글 링크 최소 34~36px.
@@ -12688,7 +12482,7 @@ a:hover, .linkbtn:hover, .picks__note--cross a:hover, .breadcrumb a:hover,
      화면의 글자 크기가 모두 rem이라 전체가 같은 비율로 커집니다.
    · 운영체제의 다크 모드 설정은 저장값이 없을 때만 참고합니다
      (head 인라인 스니펫이 첫 페인트 전에 html[data-theme]·html[data-font]를 붙입니다. CSS 미디어 분기는 두지 않습니다).
-   · XMAS 장식 블록(2026 시즌)과 별도 — 12/27 원복 뒤에도 남습니다.
+   · 계절 장식과 무관한 상시 기능입니다.
    ============================================================ */
 
 /* ---------- 1) 글자 크기 (기본 100% 그대로) ---------- */
@@ -12799,24 +12593,6 @@ html[data-theme="dark"] .eyebrow { box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
 html[data-theme="dark"] .qr-modal__qr { background: #ffffff; border-color: #d9c7cf; }
 html[data-theme="dark"] .qr-overlay { background: rgba(8, 5, 10, .72); }
 
-/* 크리스마스 시즌 리본(12/27 삭제 예정 블록 바깥에서 색만 다크로) */
-html[data-theme="dark"] .xmas-bar {
-  background:
-    radial-gradient(120% 180% at 12% -40%, #1d332c 0%, transparent 60%),
-    radial-gradient(120% 180% at 88% -40%, #34251d 0%, transparent 60%),
-    linear-gradient(100deg, #2f2031 0%, #2a2330 48%, #1d2c29 100%);
-}
-html[data-theme="dark"] .xmas-season__badge {
-  background: rgba(36, 28, 43, .9);
-  border-color: #6e3c50;
-  color: #ffb3c4;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, .3);
-}
-html[data-theme="dark"] .xmas-season__sub { color: #9fe0c6; }
-html[data-theme="dark"] .xmas-season__snow { color: #6f9c8d; }
-html[data-theme="dark"] .hero__sticker--xmas-a { background: #1f3a32; }
-html[data-theme="dark"] .game-bar__season { background: var(--tint-cream); border-color: var(--accent-line); color: #ffb3c4; }
-
 /* ---------- 3) 화면 설정 버튼 (헤더 오른쪽 · 34px 두 칸) ---------- */
 .prefs { display: flex; align-items: center; gap: 4px; flex: none; }
 .pref-btn {
@@ -12868,8 +12644,6 @@ html[data-theme="dark"] .wp-chip.is-active, html[data-theme="dark"] .cp-chip.is-
 html[data-theme="dark"] .mb-gauge__mark,
 html[data-theme="dark"] .fg-tab.is-active,
 html[data-theme="dark"] .finder__chip.is-active { border-color: var(--accent-strong); background: var(--accent-strong); color: #fff; }
-
-html[data-theme="dark"] .xmas-season__snow { color: #7fb3a1; }
 
 /* 민트 배지: 다크에서는 진한 민트 바탕 + 밝은 민트 글자 */
 html[data-theme="dark"] .of-card__best,
