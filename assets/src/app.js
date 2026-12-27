@@ -93,6 +93,7 @@
     else if (mode === "charye") cyLoad();
     else if (mode === "hleft") hlLoad();
     else if (mode === "soup") soupLoad();
+    else if (mode === "ramen") ramenLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -112,7 +113,8 @@
     sober: SITE_URL + "sober.html",
     charye: SITE_URL + "charye.html",
     hleft: SITE_URL + "holiday-leftover.html",
-    soup: SITE_URL + "soup-pot.html"
+    soup: SITE_URL + "soup-pot.html",
+    ramen: SITE_URL + "ramen-lab.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -139,6 +141,7 @@
   var LS_CHARYE = "menuPicker.charye.v1";
   var LS_HLEFT = "menuPicker.hleft.v1";
   var LS_SOUP = "menuPicker.soup.v1";
+  var LS_RAMEN = "menuPicker.ramen.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
   var LS_RESUME = "menuPicker.resume.v1";                /* 도구별 마지막 상태(?s= 링크용) — 최근 도구만, 최대 5 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
@@ -344,6 +347,8 @@
     hlText: "",
     su: Core.soupNormalize(null),    /* 겨울 국물·전골: 인원·맵기·육수·직접 고른 메뉴·장본 체크 */
     suText: "",
+    ra: Core.ramenNormalize(null),   /* 라면 꿀조합: 라면 종류·스프 양·국물 섭취·토핑 체크 */
+    raText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -618,6 +623,7 @@
       if (mode === "charye") { var cyc = Core.cyCalc(state.cy); return cyc.styleShort + " · " + cyc.people + "명"; }
       if (mode === "hleft") { var hlc = Core.hlCalc(state.hl); return hlc.selectedCount ? "남은 음식 " + hlc.selectedCount + "종" : ""; }
       if (mode === "soup") { var spc = Core.soupCalc(state.su); return spc.menu ? spc.menu.name + " · " + spc.people + "인분" : ""; }
+      if (mode === "ramen") { var rmc = Core.ramenCalc(state.ra); return rmc.isEmpty ? "" : rmc.baseName + " · " + Core.comma(rmc.totalKcal) + "kcal"; }
       return "";
     } catch (e) { return ""; }
   }
@@ -9895,6 +9901,7 @@
     var isCharye = state.appMode === "charye";
     var isHleft = state.appMode === "hleft";
     var isSoup = state.appMode === "soup";
+    var isRamen = state.appMode === "ramen";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -9942,6 +9949,7 @@
     show($("charye-pane"), isCharye);
     show($("hleft-pane"), isHleft);
     show($("soup-pane"), isSoup);
+    show($("ramen-pane"), isRamen);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -9992,6 +10000,7 @@
       { el: $("app-switch-charye"), on: isCharye },
       { el: $("app-switch-hleft"), on: isHleft },
       { el: $("app-switch-soup"), on: isSoup },
+      { el: $("app-switch-ramen"), on: isRamen },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -10038,7 +10047,8 @@
       { el: $("quick-sober"), on: isSober },
       { el: $("quick-charye"), on: isCharye },
       { el: $("quick-hleft"), on: isHleft },
-      { el: $("quick-soup"), on: isSoup }
+      { el: $("quick-soup"), on: isSoup },
+      { el: $("quick-ramen"), on: isRamen }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -10072,7 +10082,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 47개";
+      else label.textContent = "전체 모드 48개";
     }
   }
 
@@ -10118,7 +10128,7 @@
     waste: "waste-pane", protein: "protein-pane",
     holidaykcal: "holidaykcal-pane", reheat: "reheat-pane",
     giftset: "giftset-pane", sober: "sober-pane",
-    charye: "charye-pane", hleft: "hleft-pane", soup: "soup-pane"
+    charye: "charye-pane", hleft: "hleft-pane", soup: "soup-pane", ramen: "ramen-pane"
   };
 
   function validAppMode(mode) {
@@ -10176,7 +10186,8 @@
     sober: function () { return true; },
     charye: function () { return true; },
     hleft: function () { return true; },
-    soup: function () { return true; }
+    soup: function () { return true; },
+    ramen: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -10309,6 +10320,13 @@
         var spn = spc2.people || 0;
         return { group: spc2.brothId, tier: spn <= 2 ? "p2" : (spn <= 4 ? "p4" : "p6"), dish: spc2.menu ? spc2.menu.name : "",
           vars: { dish: spc2.menu ? spc2.menu.name : "", people: spn } };
+      }
+      if (mode === "ramen") {
+        var rmc2 = Core.ramenCalc(state.ra);
+        var rmb = Core.ramenBaseById(state.ra.base) || {};
+        var rmvars = { dish: rmc2.comboLabel || "", kcal: Core.comma(rmc2.totalKcal), sodium: Core.comma(rmc2.totalSodium), pct: rmc2.dailyPct };
+        Object.keys(rmvars).forEach(function (k) { rmvars[k] = String(rmvars[k]).slice(0, 24); });
+        return { group: rmb.family || "mild", tier: rmc2.sodiumLevel || "mid", vars: rmvars };
       }
       if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
       if (mode === "timer") return { group: state.tm && state.tm.group };
@@ -10522,6 +10540,8 @@
       renderHleft();
     } else if (state.appMode === "soup") {
       renderSoup();
+    } else if (state.appMode === "ramen") {
+      renderRamen();
     }
   }
 
@@ -11576,6 +11596,7 @@
     renderCharye();
     renderHleft();
     renderSoup();
+    renderRamen();
     renderRecentBar();
     renderLadder();
     renderRoulette();
@@ -12433,6 +12454,167 @@
     return true;
   }
 
+  /* ---------- 라면 꿀조합·토핑·칼로리·나트륨 계산기 (ramen 모드) ----------
+     RAMEN_DATA의 라면 8종 × 스프 양 3단계 × 국물 섭취 3단계 × 토핑 14종으로
+     한 그릇의 칼로리·나트륨을 나눠 보여 주고, 조리 순서 팁을 붙입니다.
+     입력은 menuPicker.ramen.v1 에 저장. */
+  function ramenLoad() {
+    var raw = lsGet(LS_RAMEN);
+    if (raw != null) {
+      try { state.ra = Core.ramenNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.ra = Core.ramenNormalize(null);
+  }
+  function ramenSave() { lsSet(LS_RAMEN, JSON.stringify(state.ra)); }
+  function ramenNow() { return Core.ramenCalc(state.ra); }
+  function ramenPresetsMarkup(calc) {
+    return (calc.presets || []).map(function (p) {
+      return '<button type="button" class="rm-preset' + (p.active ? " is-active" : "") + '" data-act="rm-preset" data-id="' + esc(p.id) + '" aria-pressed="' + (p.active ? "true" : "false") + '" title="' + esc(p.label + " 조건으로 바로 바꾸기") + '">' + esc(p.short || p.label) + '</button>';
+    }).join("");
+  }
+  function ramenBasesMarkup(calc) {
+    return Core.ramenBases().map(function (b) {
+      var on = calc.baseId === b.id;
+      return '<button type="button" class="rm-chip' + (on ? " is-active" : "") + '" data-act="rm-base" data-value="' + esc(b.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(b.desc + " · " + Core.comma(b.kcal) + "kcal · 나트륨 " + Core.comma(b.sodium) + "mg") + '"><span aria-hidden="true">' + esc(b.emoji) + '</span> ' + esc(b.name) + '</button>';
+    }).join("");
+  }
+  function ramenPowdersMarkup(calc) {
+    return Core.ramenPowders().map(function (p) {
+      var on = calc.powderId === p.id;
+      return '<button type="button" class="rm-chip' + (on ? " is-active" : "") + '" data-act="rm-powder" data-value="' + esc(p.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(p.desc) + '">' + esc(p.label) + ' <small>' + p.percent + '%</small></button>';
+    }).join("");
+  }
+  function ramenIntakesMarkup(calc) {
+    return Core.ramenIntakes().map(function (it) {
+      var on = calc.intakeId === it.id;
+      return '<button type="button" class="rm-chip' + (on ? " is-active" : "") + '" data-act="rm-intake" data-value="' + esc(it.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(it.desc) + '"><span aria-hidden="true">' + esc(it.emoji) + '</span> ' + esc(it.label) + '</button>';
+    }).join("");
+  }
+  function ramenTopsMarkup(calc) {
+    return Core.ramenToppings().map(function (t) {
+      var on = !!(state.ra.tops && state.ra.tops[t.id]);
+      return '<button type="button" class="rm-chip rm-chip--top' + (on ? " is-active" : "") + '" data-act="rm-top" data-value="' + esc(t.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(t.amount + " · " + Core.comma(t.kcal) + "kcal · 나트륨 " + Core.comma(t.sodium) + "mg") + '"><span aria-hidden="true">' + esc(t.emoji) + '</span> ' + esc(t.name) + ' <small>' + Core.comma(t.kcal) + 'kcal</small></button>';
+    }).join("");
+  }
+  function ramenSummaryMarkup(calc) {
+    return '<div class="rm-verdict">' +
+      '<p class="rm-verdict__kicker">' + esc(calc.sodiumLevelEmoji + " 나트륨 " + calc.sodiumLevelLabel + " · 하루 기준치의 " + calc.dailyPct + "%") + '</p>' +
+      '<p class="rm-verdict__main">' + esc(calc.baseEmoji + " " + calc.baseName) + (calc.topCount ? ' <small>+ ' + esc(calc.topList.map(function (t) { return t.name; }).join("·")) + '</small>' : '') + '</p>' +
+      '<p class="rm-verdict__nums"><b>' + Core.comma(calc.totalKcal) + 'kcal</b><span aria-hidden="true"> · </span><b>나트륨 ' + Core.comma(calc.totalSodium) + 'mg</b></p>' +
+      '<p class="rm-verdict__sub"><span class="nowrap">' + esc(calc.powderLabel) + '</span> · <span class="nowrap">' + esc(calc.baseSoup ? calc.intakeLabel : "국물 없는 라면") + '</span>' + (calc.sodiumSaved > 0 ? ' · <span class="nowrap">스프·국물 조절 −' + Core.comma(calc.sodiumSaved) + 'mg</span>' : '') + '</p>' +
+      '</div>';
+  }
+  function ramenGaugeMarkup(calc) {
+    var w = Math.max(2, Math.min(100, calc.dailyPct));
+    return '<div class="rm-gauge__head"><span>하루 나트륨 기준치의 <b>' + calc.dailyPct + '%</b></span><small>식품 표시 기준 하루 2,000mg</small></div>' +
+      '<div class="rm-bar" role="img" aria-label="나트륨 ' + Core.comma(calc.totalSodium) + 'mg, 하루 2,000mg 기준 ' + calc.dailyPct + '%"><span class="rm-bar__fill rm-bar__fill--' + esc(calc.sodiumLevel) + '" style="width:' + w + '%"></span></div>' +
+      (calc.intakeNote ? '<p class="rm-note">' + esc(calc.intakeNote) + '</p>' : '');
+  }
+  function ramenItemsMarkup(calc) {
+    return calc.items.map(function (it) {
+      if (it.kind === "base") {
+        return '<li class="rm-item rm-item--base">' +
+          '<span class="rm-item__emoji" aria-hidden="true">' + esc(it.emoji) + '</span>' +
+          '<span class="rm-item__body"><b>' + esc(it.name) + ' <small>' + esc(it.amount) + '</small></b>' +
+          '<small>' + esc(calc.powderLabel + " · " + (calc.baseSoup ? calc.intakeLabel : "국물 없음")) + ' 기준' + (it.sodium !== it.sodiumFull ? ' (전체 ' + Core.comma(it.sodiumFull) + 'mg → ' + Core.comma(it.sodium) + 'mg)' : '') + '</small></span>' +
+          '<span class="rm-item__vals"><b>' + Core.comma(it.kcal) + 'kcal</b><small>' + Core.comma(it.sodium) + 'mg</small></span>' +
+          '</li>';
+      }
+      return '<li class="rm-item">' +
+        '<span class="rm-item__emoji" aria-hidden="true">' + esc(it.emoji) + '</span>' +
+        '<span class="rm-item__body"><b>' + esc(it.name) + ' <small>' + esc(it.amount) + '</small></b></span>' +
+        '<span class="rm-item__vals"><b>' + Core.comma(it.kcal) + 'kcal</b><small>' + Core.comma(it.sodium) + 'mg</small></span>' +
+        '</li>';
+    }).join("");
+  }
+  function ramenTipsMarkup(calc) {
+    var all = (calc.tips || []).concat(calc.generalTips || []);
+    return all.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("");
+  }
+  function renderRamen() {
+    if (!modeDataReady("ramen")) return;
+    if (typeof window.RAMEN_DATA === "undefined") return;
+    if (!$("ramen-pane")) return null;
+    var calc = ramenNow();
+    if (calc.isEmpty) return null;
+    if ($("rm-presets")) html($("rm-presets"), ramenPresetsMarkup(calc));
+    if ($("rm-bases")) html($("rm-bases"), ramenBasesMarkup(calc));
+    if ($("rm-powders")) html($("rm-powders"), ramenPowdersMarkup(calc));
+    if ($("rm-intakes")) html($("rm-intakes"), ramenIntakesMarkup(calc));
+    if ($("rm-tops")) html($("rm-tops"), ramenTopsMarkup(calc));
+    txt($("rm-base-note"), calc.baseKcal ? Core.comma(calc.baseKcal) + "kcal · 나트륨 " + Core.comma(calc.baseSodiumFull) + "mg(1개 기준 어림값)" : "");
+    txt($("rm-tops-count"), "고른 토핑 " + calc.topCount + "가지(전체 " + Core.ramenToppings().length + "가지)");
+    txt($("rm-count"), calc.baseName + (calc.topCount ? " + " + calc.topList.map(function (t) { return t.name; }).join("·") : " 그대로") + " · " + Core.comma(calc.totalKcal) + "kcal");
+    txt($("rm-hint"), calc.presetId
+      ? "빠른 선택 ‘" + (Core.ramenPresetById(calc.presetId) || {}).short + "’ 조건이에요. 칩을 눌러 라면·스프 양·국물 섭취·토핑을 바꿔 볼 수 있어요."
+      : "라면 나트륨에는 스프 양과 국물 섭취량을 곱하고, 토핑의 칼로리·나트륨은 그대로 더했어요. 짜장·비빔면은 국물이 없어 국물 배율을 쓰지 않아요.");
+    if ($("rm-summary")) html($("rm-summary"), ramenSummaryMarkup(calc));
+    if ($("rm-gauge")) html($("rm-gauge"), ramenGaugeMarkup(calc));
+    if ($("rm-items")) html($("rm-items"), ramenItemsMarkup(calc));
+    if ($("rm-tips")) html($("rm-tips"), ramenTipsMarkup(calc));
+    var drawBtn = $("rm-draw");
+    if (drawBtn) drawBtn.textContent = "🎲 다른 꿀조합 뽑기 (" + Core.ramenPresets().length + "종)";
+    state.raText = Core.ramenText(calc, MODE_PAGE_URL.ramen);
+    var prev = $("rm-preview");
+    if (prev) { html(prev, state.raText ? esc(state.raText) : ""); show(prev, !!state.raText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function ramenSetPreset(id) {
+    var p = Core.ramenPresetById(id);
+    if (!p) return false;
+    state.ra = Core.ramenNormalize({ base: p.base, powder: p.powder, intake: p.intake, tops: Core.ramenApplyPreset(id).tops });
+    ramenSave(); renderRamen(); syncCoupangReco();
+    var c = ramenNow();
+    toast("‘" + (p.short || p.label) + "’ 조합으로 바꿨어요 — " + Core.comma(c.totalKcal) + "kcal · 나트륨 " + Core.comma(c.totalSodium) + "mg");
+    return true;
+  }
+  function ramenSetBase(id) {
+    if (!Core.ramenBaseById(id)) return false;
+    if (state.ra.base === id) return false;
+    state.ra = Core.ramenNormalize({ base: id, powder: state.ra.powder, intake: state.ra.intake, tops: state.ra.tops });
+    ramenSave(); renderRamen(); syncCoupangReco(); return true;
+  }
+  function ramenSetPowder(id) {
+    if (!Core.ramenPowderById(id)) return false;
+    if (state.ra.powder === id) return false;
+    state.ra = Core.ramenNormalize({ base: state.ra.base, powder: id, intake: state.ra.intake, tops: state.ra.tops });
+    ramenSave(); renderRamen(); syncCoupangReco(); return true;
+  }
+  function ramenSetIntake(id) {
+    if (!Core.ramenIntakeById(id)) return false;
+    if (state.ra.intake === id) return false;
+    state.ra = Core.ramenNormalize({ base: state.ra.base, powder: state.ra.powder, intake: id, tops: state.ra.tops });
+    ramenSave(); renderRamen(); syncCoupangReco(); return true;
+  }
+  function ramenToggleTop(id) {
+    var t = Core.ramenToppingById(id);
+    if (!t) return false;
+    var tops = {};
+    Object.keys(state.ra.tops || {}).forEach(function (k) { if (state.ra.tops[k]) tops[k] = true; });
+    if (tops[id]) delete tops[id]; else tops[id] = true;
+    state.ra = Core.ramenNormalize({ base: state.ra.base, powder: state.ra.powder, intake: state.ra.intake, tops: tops });
+    ramenSave(); renderRamen(); syncCoupangReco(); return true;
+  }
+  function ramenDraw() {
+    var presets = Core.ramenPresets();
+    if (!presets.length) return false;
+    var cur = ramenNow().presetId;
+    var pool = presets.filter(function (p) { return p.id !== cur; });
+    var pick = pool[Math.floor(Math.random() * pool.length)] || presets[0];
+    return ramenSetPreset(pick.id);
+  }
+  function ramenReset() {
+    state.ra = Core.ramenNormalize(null); ramenSave(); renderRamen(); syncCoupangReco(); return true;
+  }
+  function ramenCopy() {
+    var text = state.raText || Core.ramenText(ramenNow(), MODE_PAGE_URL.ramen);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 공유 링크(?s=)로 입력값 복원 (22차) ----------
      · 모드별 ‘의미 있는 입력’ 상태 키를 JSON→base64url로 담아 QR·링크에 붙입니다.
      · 새 브라우저에서 그 URL을 열면 같은 조건으로 다시 계산됩니다.
@@ -12449,7 +12631,7 @@
     expiry: ["exItems", "exCustom"], monthbudget: ["mb", "mbExclude"], seasonal: ["se"], alcohol: ["al"],
     splitbill: ["dp"], foodguide: ["fg"], unitconv: ["uc"], timer: ["tm"], seollal: ["sl"], meatcut: ["mc"],
     waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"],
-    charye: ["cy"], hleft: ["hl"], soup: ["su"]
+    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"]
   };
   function shareCloneValue(v, depth) {
     depth = depth || 0;
@@ -12566,7 +12748,8 @@
     sober: function () { state.dr = Core.drNormalize(state.dr); drSave(); },
     charye: function () { state.cy = Core.cyNormalize(state.cy); cySave(); },
     hleft: function () { state.hl = Core.hlNormalize(state.hl); hlSave(); },
-    soup: function () { state.su = Core.soupNormalize(state.su); spSave(); }
+    soup: function () { state.su = Core.soupNormalize(state.su); soupSave(); },
+    ramen: function () { state.ra = Core.ramenNormalize(state.ra); ramenSave(); }
   };
 
   /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
@@ -12584,7 +12767,8 @@
     meatcut: { preview: "mc-preview" }, waste: { preview: "ws-preview" }, protein: { preview: "pt-preview" },
     giftset: { preview: "gs-preview" }, sober: { preview: "dr-preview" },
     charye: { preview: "cy-preview" }, hleft: { preview: "hl-preview" },
-    soup: { preview: "so-preview" }
+    soup: { preview: "so-preview" },
+    ramen: { preview: "rm-preview" }
   };
 
   function compareApi() {
@@ -13503,6 +13687,22 @@
       soupReset();
     } else if (act === "so-copy") {
       soupCopy();
+    } else if (act === "rm-preset") {
+      ramenSetPreset(el.getAttribute("data-id"));
+    } else if (act === "rm-base") {
+      ramenSetBase(el.getAttribute("data-value"));
+    } else if (act === "rm-powder") {
+      ramenSetPowder(el.getAttribute("data-value"));
+    } else if (act === "rm-intake") {
+      ramenSetIntake(el.getAttribute("data-value"));
+    } else if (act === "rm-top") {
+      ramenToggleTop(el.getAttribute("data-value"));
+    } else if (act === "rm-draw") {
+      ramenDraw();
+    } else if (act === "rm-reset") {
+      ramenReset();
+    } else if (act === "rm-copy") {
+      ramenCopy();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -13871,6 +14071,7 @@
     cyLoad();
     hlLoad();
     soupLoad();
+    ramenLoad();
     compareInit();
     syncDietInputs();
 
@@ -14595,6 +14796,25 @@
     soupToggleCheck: soupToggleCheck,
     soupReset: soupReset,
     soupCopy: soupCopy,
+    ramenNow: ramenNow,
+    ramenPresetsMarkup: ramenPresetsMarkup,
+    ramenBasesMarkup: ramenBasesMarkup,
+    ramenPowdersMarkup: ramenPowdersMarkup,
+    ramenIntakesMarkup: ramenIntakesMarkup,
+    ramenTopsMarkup: ramenTopsMarkup,
+    ramenSummaryMarkup: ramenSummaryMarkup,
+    ramenGaugeMarkup: ramenGaugeMarkup,
+    ramenItemsMarkup: ramenItemsMarkup,
+    ramenTipsMarkup: ramenTipsMarkup,
+    renderRamen: renderRamen,
+    ramenSetPreset: ramenSetPreset,
+    ramenSetBase: ramenSetBase,
+    ramenSetPowder: ramenSetPowder,
+    ramenSetIntake: ramenSetIntake,
+    ramenToggleTop: ramenToggleTop,
+    ramenDraw: ramenDraw,
+    ramenReset: ramenReset,
+    ramenCopy: ramenCopy,
     shareQuery: shareQuery,
     applyShareQuery: applyShareQuery,
     SHARE_STATE_KEYS: SHARE_STATE_KEYS,

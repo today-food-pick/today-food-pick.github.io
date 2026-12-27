@@ -8673,6 +8673,24 @@
         seafood: { kicker: "해물·조개 육수", title: "해물·조개 국물 재료",
           lead: "조개·해물로 시원한 국물을 낼 때 함께 찾는 재료예요.",
           queries: ["조개·바지락", "해물 모둠", "국물용 멸치"] }
+      } },
+    ramen: {
+      base: { kicker: "라면 꿀조합", title: "라면 토핑 재료",
+        lead: "라면에 곁들일 토핑과 조리 도구를 함께 챙겨 보세요.",
+        queries: ["라면", "계란", "대파"] },
+      variants: {
+        mild: { kicker: "국물라면 토핑", title: "국물라면 토핑 재료",
+          lead: "국물라면에 넣기 좋은 계란·대파·치즈를 함께 찾아보세요.",
+          queries: ["라면", "계란", "슬라이스 치즈"] },
+        spicy: { kicker: "매운 라면 토핑", title: "매운 라면 중화 재료",
+          lead: "매운 라면의 매운맛을 누르는 치즈·우유·계란을 함께 찾아보세요.",
+          queries: ["매운 라면", "슬라이스 치즈", "우유"] },
+        cup: { kicker: "컵라면 토핑", title: "컵라면 곁들임",
+          lead: "컵라면에 곁들이기 좋은 계란·대파·참기를 함께 찾아보세요.",
+          queries: ["컵라면", "계란", "대파"] },
+        sauce: { kicker: "짜장·비빔면 토핑", title: "짜장·비빔면 재료",
+          lead: "짜장·비빔면에 곁들이기 좋은 김치·계란·참기름을 함께 찾아보세요.",
+          queries: ["짜장라면", "비빔면", "김치"] }
       } }
   };
 
@@ -8681,7 +8699,7 @@
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup"];
+    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen"];
 
   /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
      · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
@@ -8822,6 +8840,11 @@
       p2: { kicker: "1~2인분 국물", lead: "{dish} {people}인분이에요. 1~2인용 냄비와 소분 용기를 함께 챙겨 보세요." },
       p4: { kicker: "3~4인분 국물", lead: "{dish} {people}인분이에요. 4인용 냄비와 국물 육수를 넉넉히 준비해 보세요." },
       p6: { kicker: "5인분 이상 대용량", lead: "{dish} {people}인분이에요. 대용량 냄비와 지퍼백·소분 용기를 함께 챙겨 보세요." }
+    },
+    ramen: {
+      low: { kicker: "나트륨 여유", lead: "{dish} 약 {kcal}kcal·나트륨 약 {sodium}mg(하루 {pct}%)이에요. 저염 토핑과 국물용 채소를 함께 찾아보세요." },
+      mid: { kicker: "나트륨 주의", lead: "{dish} 약 {kcal}kcal·나트륨 약 {sodium}mg(하루 {pct}%)이에요. 국물을 덜 먹을 수 있게 작은 그릇을 함께 챙겨 보세요." },
+      high: { kicker: "나트륨 높음", lead: "{dish} 약 {kcal}kcal·나트륨 약 {sodium}mg(하루 {pct}%)이에요. 스프를 덜 넣거나 국물을 남기고 채소 토핑을 더해 보세요." }
     }
   };
 
@@ -11179,6 +11202,166 @@
     return lines.join("\n");
   }
 
+  /* ---------- 29차 신규 — 라면 꿀조합·토핑·칼로리·나트륨 계산기 (ramen) ----------
+     · 라면 종류 8종 × 스프 양 3단계(전부·2/3·절반) × 국물 섭취 3단계(다 마심·절반·거의 안 마심)
+       × 토핑 14종으로 한 그릇의 칼로리·나트륨을 나눠 계산합니다.
+     · 라면 나트륨에는 스프 양·국물 섭취량 배율을 곱하고, 토핑 나트륨은 그대로 더합니다.
+       국물이 없는 짜장·비빔면(soup:false)은 국물 배율을 쓰지 않습니다.
+     · 입력은 menuPicker.ramen.v1 에 저장합니다. */
+  function ramenData() { return (typeof window !== "undefined" && window.RAMEN_DATA) || {}; }
+  function ramenBases() { return ramenData().bases || []; }
+  function ramenBaseById(id) {
+    var xs = ramenBases();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function ramenPowders() { return ramenData().powders || []; }
+  function ramenPowderById(id) {
+    var xs = ramenPowders();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function ramenIntakes() { return ramenData().intakes || []; }
+  function ramenIntakeById(id) {
+    var xs = ramenIntakes();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function ramenToppings() { return ramenData().toppings || []; }
+  function ramenToppingById(id) {
+    var xs = ramenToppings();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function ramenPresets() { return ramenData().presets || []; }
+  function ramenPresetById(id) {
+    var xs = ramenPresets();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function ramenDefaults() { return ramenData().defaults || { base: "bag-mild", powder: "full", intake: "full", tops: {} }; }
+  function ramenDailySodium() { var v = Number(ramenData().dailySodium); return v > 0 ? v : 2000; }
+  function ramenKnownToppings() {
+    var known = {};
+    ramenToppings().forEach(function (t) { known[t.id] = true; });
+    return known;
+  }
+  function ramenNormalize(raw) {
+    var d = ramenDefaults();
+    var s = raw || {};
+    var base = ramenBaseById(s.base) ? s.base : d.base;
+    var powder = ramenPowderById(s.powder) ? s.powder : d.powder;
+    var intake = ramenIntakeById(s.intake) ? s.intake : d.intake;
+    var known = ramenKnownToppings();
+    var tops = {};
+    var src = (s.tops && typeof s.tops === "object") ? s.tops : {};
+    Object.keys(src).forEach(function (k) { if (src[k] === true && known[k]) tops[k] = true; });
+    return { base: base, powder: powder, intake: intake, tops: tops };
+  }
+  function ramenTopIds(st) {
+    if (!st) return [];
+    return ramenToppings().filter(function (t) { return st.tops && st.tops[t.id]; }).map(function (t) { return t.id; });
+  }
+  function ramenPresetKey(base, powder, intake, tops) {
+    return [base, powder, intake, (tops || []).slice().sort().join("+")].join("|");
+  }
+  function ramenPresetOf(st) {
+    if (!st) return "";
+    var key = ramenPresetKey(st.base, st.powder, st.intake, ramenTopIds(st));
+    var ps = ramenPresets();
+    for (var i = 0; i < ps.length; i++) {
+      if (ramenPresetKey(ps[i].base, ps[i].powder, ps[i].intake, ps[i].tops || []) === key) return ps[i].id;
+    }
+    return "";
+  }
+  function ramenPresetList(st) {
+    var active = ramenPresetOf(st);
+    return ramenPresets().map(function (p) {
+      return { id: p.id, label: p.label, short: p.short || p.label, active: p.id === active };
+    });
+  }
+  function ramenTopsObj(ids) {
+    var o = {};
+    (ids || []).forEach(function (id) { if (ramenToppingById(id)) o[id] = true; });
+    return o;
+  }
+  function ramenApplyPreset(id) {
+    var p = ramenPresetById(id);
+    if (!p) return null;
+    return ramenNormalize({ base: p.base, powder: p.powder, intake: p.intake, tops: ramenTopsObj(p.tops) });
+  }
+  function ramenSodiumLevel(pct) {
+    if (pct <= 60) return { id: "low", label: "여유", emoji: "🟢", desc: "하루 기준치의 60% 이하" };
+    if (pct <= 100) return { id: "mid", label: "주의", emoji: "🟡", desc: "하루 기준치의 60~100%" };
+    return { id: "high", label: "높음", emoji: "🔴", desc: "하루 기준치 100% 초과" };
+  }
+  function ramenCalc(raw) {
+    var st = ramenNormalize(raw);
+    var base = ramenBaseById(st.base) || ramenBases()[0];
+    var powder = ramenPowderById(st.powder) || ramenPowders()[0];
+    var intake = ramenIntakeById(st.intake) || ramenIntakes()[0];
+    if (!base) return { state: st, isEmpty: true, items: [], topList: [], tips: [], generalTips: [], presets: [], presetId: "" };
+    var topList = ramenToppings().filter(function (t) { return st.tops[t.id]; });
+    var baseKcal = base.kcal;
+    var topKcal = 0, topSodium = 0;
+    topList.forEach(function (t) { topKcal += t.kcal; topSodium += t.sodium; });
+    var intakeApplied = base.soup ? intake.factor : 1;
+    var baseSodiumFull = base.sodium;
+    var baseSodiumRaw = Math.round(base.sodium * powder.factor);
+    var baseSodium = Math.round(base.sodium * powder.factor * intakeApplied);
+    var totalKcal = baseKcal + topKcal;
+    var totalSodium = baseSodium + topSodium;
+    var limit = ramenDailySodium();
+    var pct = Math.round(totalSodium / limit * 100);
+    var level = ramenSodiumLevel(pct);
+    var items = [{
+      id: base.id, kind: "base", name: base.name, emoji: base.emoji, amount: base.amount,
+      kcal: baseKcal, sodium: baseSodium, sodiumFull: baseSodiumFull
+    }].concat(topList.map(function (t) {
+      return { id: t.id, kind: "topping", name: t.name, emoji: t.emoji, amount: t.amount, kcal: t.kcal, sodium: t.sodium };
+    }));
+    var tips = [];
+    if (base.tip) tips.push(base.tip);
+    topList.slice(0, 4).forEach(function (t) { if (t.tip) tips.push(t.tip); });
+    var intakeNote = "";
+    if (!base.soup) intakeNote = base.name + "은 국물이 없어 소스·양념을 다 먹는 기준(100%)으로 계산했어요.";
+    else if (intake.id === "half") intakeNote = "국물을 절반 남기는 기준이에요 — 라면 나트륨의 65%만 먹는 것으로 잡았어요.";
+    else if (intake.id === "less") intakeNote = "국물을 거의 안 마시는 기준이에요 — 라면 나트륨의 35%만 먹는 것으로 잡았어요.";
+    var sodiumSaved = baseSodiumFull - baseSodium;
+    var comboLabel = base.name + (topList.length ? " + " + topList.map(function (t) { return t.name; }).join("·") : " 그대로");
+    return {
+      state: st, isEmpty: false,
+      baseId: base.id, baseName: base.name, baseEmoji: base.emoji, baseAmount: base.amount, baseDesc: base.desc || "", baseKcal: baseKcal,
+      baseSodiumFull: baseSodiumFull, baseSoup: !!base.soup,
+      powderId: powder.id, powderLabel: powder.label, powderShort: powder.short || powder.label, powderPercent: powder.percent, powderFactor: powder.factor,
+      intakeId: intake.id, intakeLabel: intake.label, intakeShort: intake.short || intake.label, intakeEmoji: intake.emoji || "", intakeFactor: intake.factor, intakeApplied: intakeApplied, intakeNote: intakeNote,
+      topList: topList.map(function (t) { return { id: t.id, name: t.name, emoji: t.emoji, amount: t.amount, kcal: t.kcal, sodium: t.sodium }; }),
+      topCount: topList.length,
+      items: items,
+      topKcal: topKcal, totalKcal: totalKcal,
+      baseSodiumRaw: baseSodiumRaw, baseSodium: baseSodium, topSodium: topSodium, totalSodium: totalSodium,
+      dailyLimit: limit, dailyPct: pct,
+      sodiumLevel: level.id, sodiumLevelLabel: level.label, sodiumLevelEmoji: level.emoji, sodiumLevelDesc: level.desc,
+      sodiumSaved: sodiumSaved,
+      tips: tips, generalTips: ramenData().tips || [],
+      presets: ramenPresetList(st), presetId: ramenPresetOf(st),
+      comboLabel: comboLabel
+    };
+  }
+  function ramenText(result, url) {
+    if (!result || result.isEmpty) return "";
+    var lines = ["🍜 푸드픽 라면 꿀조합 — " + result.comboLabel];
+    lines.push("• 총 약 " + comma(result.totalKcal) + "kcal · 나트륨 약 " + comma(result.totalSodium) + "mg (하루 2,000mg의 " + result.dailyPct + "%)");
+    lines.push("• " + result.baseName + " " + result.baseAmount + " · " + result.powderLabel + " · " + (result.baseSoup ? result.intakeLabel : "국물 없음(소스 다 먹음)"));
+    lines.push("• 칼로리: " + result.baseName + " " + comma(result.baseKcal) + "kcal" + result.topList.map(function (t) { return " + " + t.name + " " + comma(t.kcal); }).join("") + " = " + comma(result.totalKcal) + "kcal");
+    lines.push("• 나트륨: 라면 " + comma(result.baseSodium) + "mg" + result.topList.map(function (t) { return " + " + t.name + " " + comma(t.sodium); }).join("") + " = " + comma(result.totalSodium) + "mg");
+    if (result.sodiumSaved > 0) lines.push("• 스프·국물 조절로 나트륨 " + comma(result.sodiumSaved) + "mg 줄였어요");
+    if (result.intakeNote) lines.push("• " + result.intakeNote);
+    if (result.tips && result.tips.length) lines.push("• 팁: " + result.tips[0]);
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
      · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
        새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
@@ -11323,6 +11506,7 @@
     { kind: "mode", ref: "charye", app: "charye", group: "calc", title: "설 차례상 진설·배치", desc: "전통 5열·간소 3열·불교식 차례상 배치도와 준비물 체크리스트", keywords: ["설", "차례", "차례상", "진설", "배치", "제사", "설날", "어동육서", "조율이시", "떡국", "명절"] },
     { kind: "mode", ref: "hleft", app: "hleft", group: "keep", title: "남은 명절 음식 레시피", desc: "남은 전·나물·떡·갈비찜·잡채로 만드는 30가지 요리 매칭", keywords: ["설", "명절", "남은 음식", "남은 전", "활용", "레시피", "나물", "떡국떡", "갈비찜", "떡볶이", "설날"] },
     { kind: "mode", ref: "soup", app: "soup", group: "calc", title: "겨울 국물·전골 인원별 추천", desc: "인원·맵기·육수로 국물·전골 20종 추천과 재료 양·장보기", keywords: ["겨울", "국물", "전골", "찌개", "탕", "냄비", "육수", "사골", "인원", "장보기", "만두전골", "부대찌개", "김치찌개"] },
+    { kind: "mode", ref: "ramen", app: "ramen", group: "calc", title: "라면 꿀조합·나트륨", desc: "라면 8종·토핑 14종으로 칼로리·나트륨 계산과 꿀조합", keywords: ["라면", "꿀조합", "토핑", "나트륨", "칼로리", "컵라면", "짜장", "비빔면", "계란", "치즈", "국물"] },
     { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
     { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
     { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
@@ -11356,6 +11540,7 @@
     { kind: "page", ref: "charye.html", app: "charye", group: "calc", title: "2027 설 차례상 진설·차례 음식 배치 가이드", desc: "전통 5열·간소 3열·불교식 배치도와 준비물 체크리스트", keywords: ["설", "차례", "차례상", "진설", "배치", "제사", "어동육서", "조율이시", "떡국"] },
     { kind: "page", ref: "holiday-leftover.html", app: "hleft", group: "keep", title: "설 연휴 남은 명절 음식 활용 레시피", desc: "남은 전·나물·떡·주찬·한과로 만드는 30가지 요리 매칭", keywords: ["설", "명절", "남은 음식", "남은 전", "활용", "레시피", "나물", "떡국떡", "갈비찜"] },
     { kind: "page", ref: "soup-pot.html", app: "soup", group: "calc", title: "겨울 국물·전골 인원별 추천·재료 계산기", desc: "인원·맵기·육수로 국물·전골 20종 추천과 인원별 재료 양·장보기", keywords: ["겨울", "국물", "전골", "찌개", "탕", "냄비", "육수", "사골", "인원", "장보기", "부대찌개", "김치찌개"] },
+    { kind: "page", ref: "ramen-lab.html", app: "ramen", group: "calc", title: "라면 꿀조합·칼로리·나트륨 계산기", desc: "라면 8종과 토핑 14종의 칼로리·나트륨 배분과 꿀조합 3종", keywords: ["라면", "꿀조합", "토핑", "나트륨", "칼로리", "컵라면", "짜장", "비빔면", "계란", "치즈"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -11892,6 +12077,23 @@
     soupNormalize: soupNormalize,
     soupCalc: soupCalc,
     soupText: soupText,
+    ramenData: ramenData,
+    ramenBases: ramenBases,
+    ramenBaseById: ramenBaseById,
+    ramenPowders: ramenPowders,
+    ramenPowderById: ramenPowderById,
+    ramenIntakes: ramenIntakes,
+    ramenIntakeById: ramenIntakeById,
+    ramenToppings: ramenToppings,
+    ramenToppingById: ramenToppingById,
+    ramenPresets: ramenPresets,
+    ramenPresetById: ramenPresetById,
+    ramenApplyPreset: ramenApplyPreset,
+    ramenDailySodium: ramenDailySodium,
+    ramenSodiumLevel: ramenSodiumLevel,
+    ramenNormalize: ramenNormalize,
+    ramenCalc: ramenCalc,
+    ramenText: ramenText,
     shareStateEncode: shareStateEncode,
     shareStateDecode: shareStateDecode,
     shareUtf8Bytes: shareUtf8Bytes,

@@ -8238,7 +8238,8 @@ button { font: inherit; color: inherit; }
   .app-switch__btn:nth-last-child(2):nth-child(3n+1) { grid-column: span 2; }
 }
 @media (min-width: 720px) {
-  /* 47개 모드(28차): 마지막 줄 3칸(45·46·47)을 45번이 2칸 span 하여 4열을 꽉 채웁니다 */
+  /* 47개 모드(28차): 마지막 줄 3칸(45·46·47)을 45번이 2칸 span 하여 4열을 꽉 채웁니다.
+     48개(29차 ramen 추가)부터는 3열·4열 모두 나누어떨어져 span 규칙이 쓰이지 않습니다. */
   .app-switch__btn:nth-last-child(3):nth-child(4n+1),
   .app-switch__btn:nth-last-child(2):nth-child(4n+1),
   .app-switch__btn:last-child:nth-child(4n+2) { grid-column: span 2; }
@@ -13294,4 +13295,150 @@ html[data-theme="dark"] .brand-tab.is-active .brand-tab__n { color: #fff; }
   .so-setup, .so-result { padding: 14px 11px 12px; }
   .so-verdict__main { font-size: 1.05rem; }
   .so-preset { min-height: 38px; }
+}
+
+/* ============================================================
+   ROUND 29차 — 라면 꿀조합·토핑·칼로리·나트륨 계산기 (ramen)
+   ------------------------------------------------------------
+   · 48개 모드 탭: 모바일 3열 16줄 · 데스크톱 4열 12줄로 딱 맞아 여분 span 규칙을 쓰지 않습니다.
+   · 390px·글자 125%에서도 넘치지 않게 minmax(0,1fr)·wrap만 쓰고 고정 px 폭을 두지 않습니다.
+   ============================================================ */
+.ramen-pane { min-width: 0; padding: 2px 0 0; }
+.rm-setup, .rm-result {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 16px 14px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.rm-result { border-color: var(--accent-line); }
+.rm-setup__title { margin: 0 0 10px; color: var(--ink); font-size: 1rem; font-weight: 850; letter-spacing: -.01em; }
+.rm-count { margin: 0 0 8px; color: var(--ink-2); font-size: .82rem; font-weight: 800; }
+
+/* ---------- 빠른 선택 3칩 ---------- */
+.rm-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; margin: 0 0 10px; }
+.rm-preset {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: .22rem .62rem;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-family: var(--font);
+  font-size: .78rem;
+  font-weight: 850;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+.rm-preset:hover { border-color: var(--accent); }
+.rm-preset.is-active { border-color: var(--accent-strong); background: var(--accent-strong); color: #fff; }
+
+/* ---------- 라면·스프·국물·토핑 입력 ---------- */
+.rm-opt { min-width: 0; margin-bottom: 10px; }
+.rm-opt__label { display: block; margin: 0 0 6px; color: var(--ink-2); font-size: .78rem; font-weight: 800; }
+.rm-opt__label small { display: block; margin-top: 2px; color: var(--muted); font-size: .7rem; font-weight: 700; }
+.rm-chips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.rm-chip {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: .24rem .64rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: .8rem;
+  font-weight: 800;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.rm-chip small { font-size: .68rem; font-weight: 700; opacity: .85; white-space: nowrap; }
+.rm-chip:hover { border-color: var(--accent); color: var(--accent-deep); }
+.rm-chip.is-active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-deep); }
+.rm-chip--top.is-active { border-color: var(--mint-ink); background: var(--tint-mint); color: var(--mint-ink); }
+.rm-hint { margin: 8px 0 0; color: var(--muted); font-size: .76rem; font-weight: 750; line-height: 1.55; word-break: keep-all; }
+.rm-preset:focus-visible, .rm-chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- 합계·나트륨 게이지 ---------- */
+.rm-summary { min-width: 0; margin-bottom: 10px; }
+.rm-verdict {
+  display: grid;
+  gap: 3px;
+  padding: 14px 13px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+  text-align: center;
+}
+.rm-verdict__kicker { margin: 0; color: var(--accent-deep); font-size: .76rem; font-weight: 800; }
+.rm-verdict__main { margin: 0; color: var(--ink); font-size: 1.12rem; font-weight: 900; letter-spacing: -.01em; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+.rm-verdict__main small { color: var(--ink-2); font-size: .82rem; font-weight: 800; }
+.rm-verdict__nums { margin: 2px 0 0; color: var(--ink); font-size: 1.02rem; font-weight: 900; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.rm-verdict__nums b { color: var(--accent-deep); }
+.rm-verdict__sub { margin: 2px 0 0; color: var(--ink-2); font-size: .78rem; font-weight: 750; line-height: 1.5; word-break: keep-all; }
+.rm-verdict__sub .nowrap { white-space: nowrap; }
+
+.rm-gauge { min-width: 0; margin: 0 0 6px; }
+.rm-gauge__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px; margin-bottom: 5px; color: var(--ink-2); font-size: .78rem; font-weight: 800; }
+.rm-gauge__head b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.rm-gauge__head small { color: var(--muted); font-size: .7rem; font-weight: 700; }
+.rm-bar { height: 12px; border-radius: 999px; background: var(--tint-card); border: 1.5px solid var(--line); overflow: hidden; }
+.rm-bar__fill { display: block; height: 100%; border-radius: 999px; transition: width .22s ease; }
+.rm-bar__fill--low { background: var(--mint-ink); }
+.rm-bar__fill--mid { background: var(--butter-ink); }
+.rm-bar__fill--high { background: var(--accent-strong); }
+.rm-note { margin: 6px 0 0; padding: 6px 8px; border: 1px dashed var(--accent-line); border-radius: 8px; background: var(--surface); color: var(--accent-deep); font-size: .74rem; font-weight: 800; line-height: 1.5; word-break: keep-all; }
+
+/* ---------- 항목별 계산 ---------- */
+.rm-subtitle { margin: 12px 0 6px; color: var(--ink); font-size: .9rem; font-weight: 850; }
+.rm-subtitle small { display: block; margin-top: 2px; color: var(--muted); font-size: .72rem; font-weight: 700; }
+.rm-items { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 5px; min-width: 0; }
+.rm-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--tint-card);
+}
+.rm-item--base { border-color: var(--accent-line); background: var(--surface); }
+.rm-item__emoji { font-size: 1.15rem; line-height: 1; }
+.rm-item__body { display: grid; gap: 1px; min-width: 0; }
+.rm-item__body b { color: var(--ink); font-size: .82rem; font-weight: 850; line-height: 1.3; overflow-wrap: anywhere; }
+.rm-item__body b small { color: var(--muted); font-size: .7rem; font-weight: 700; }
+.rm-item__body > small { color: var(--muted); font-size: .7rem; font-weight: 700; line-height: 1.4; word-break: keep-all; }
+.rm-item__vals { display: grid; gap: 1px; justify-items: end; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rm-item__vals b { color: var(--ink); font-size: .8rem; font-weight: 850; }
+.rm-item__vals small { color: var(--muted); font-size: .72rem; font-weight: 750; }
+
+/* ---------- 조리 순서 팁 ---------- */
+.rm-tips { margin: 0 0 4px; padding-left: 1.15rem; color: var(--ink-2); font-size: .78rem; font-weight: 700; line-height: 1.55; word-break: keep-all; }
+.rm-tips li + li { margin-top: 3px; }
+
+.rm-preview { margin: 10px 0 0; padding: 10px 11px; border: 1.5px dashed var(--line-strong); border-radius: 12px; background: var(--tint-card); color: var(--ink-2); font-family: var(--font); font-size: .74rem; font-weight: 700; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rm-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.rm-actions .btn { flex: 1 1 130px; }
+.rm-foot { margin: 12px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.55; word-break: keep-all; }
+
+@media (min-width: 900px) {
+  /* 넓은 화면에서는 입력(왼쪽)과 합계·내역(오른쪽)을 나란히 — 첫 화면에서 결과까지 보이게 */
+  .ramen-pane { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .ramen-pane > .brand-pane__lead, .ramen-pane > .creco, .ramen-pane > .rm-foot { grid-column: 1 / -1; }
+  .rm-setup, .rm-result { margin: 0; }
+}
+@media (max-width: 420px) {
+  .rm-setup, .rm-result { padding: 14px 11px 12px; }
+  .rm-verdict__main { font-size: 1.04rem; }
+  .rm-preset { min-height: 38px; }
 }

@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
+<title>라면 꿀조합·칼로리·나트륨 계산기 — 토핑 14종 | 푸드픽</title>
+<meta name="description" content="라면 8종과 토핑 14종을 고르면 한 그릇의 칼로리·나트륨을 나눠 계산하고, 스프 양·국물 섭취량에 따른 나트륨 절감과 꿀조합 3종을 보여 드려요.">
+<link rel="canonical" href="https://today-food-pick.github.io/ramen-lab.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="라면 꿀조합·칼로리·나트륨 계산기">
+<meta property="og:description" content="라면과 토핑을 고르면 한 그릇의 칼로리·나트륨을 나눠 보여 드려요. 스프 양과 국물 섭취량까지 반영해요.">
+<meta property="og:url" content="https://today-food-pick.github.io/ramen-lab.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-ramen.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="라면 꿀조합·칼로리·나트륨 계산기 — 라면 8종·토핑 14종으로 한 그릇의 칼로리와 나트륨 계산">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="라면 꿀조합·칼로리·나트륨 계산기">
+<meta name="twitter:description" content="라면과 토핑을 고르면 한 그릇의 칼로리·나트륨을 나눠 보여 드려요. 스프 양과 국물 섭취량까지 반영해요.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-ramen.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=74">
+<link rel="preload" as="script" href="assets/menu-data.js?v=24">
+<link rel="preload" as="script" href="assets/picker-core.js?v=60">
+<link rel="preload" as="script" href="assets/app.js?v=71">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/ramen-lab.html#app",
+      "name": "라면 꿀조합·칼로리·나트륨 계산기",
+      "url": "https://today-food-pick.github.io/ramen-lab.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "라면 꿀조합·칼로리·나트륨 계산기는 라면 종류 8종(일반 봉지라면 500kcal·나트륨 1,790mg, 매운 봉지라면 530kcal·1,800mg, 컵라면 420kcal·1,650mg, 큰컵·용기면 510kcal·1,930mg, 짜장라면 600kcal·1,350mg, 비빔면 530kcal·1,300mg, 컵우동 360kcal·1,500mg, 사골·곰탕 봉지라면 470kcal·1,620mg)과 스프 양 3단계(전부 100%·2/3 67%·절반 50%), 국물 섭취량 3단계(다 마심 100%·절반 65%·거의 안 마심 35%), 토핑 14종(계란·밥·슬라이스 치즈·대파·콩나물·김치·참치캔·스팸·햄·떡·만두·버섯·청양고추·버터·우유)을 고르면 한 그릇의 칼로리와 나트륨을 나눠 계산하는 무료 도구입니다. 예를 들어 기본값(일반 봉지라면·스프 전부·국물까지 다 마심·토핑 없음)은 500kcal·나트륨 1,790mg으로 하루 기준치(2,000mg)의 90%이고, 국물만 절반 남기면 1,164mg(58%), 스프를 절반만 넣으면 895mg(45%), 둘 다 하면 582mg(29%)이에요. 빠른 선택 3종은 해장 라면(매운 봉지 + 콩나물·대파·계란, 스프 전부·국물 절반) 625kcal·1,240mg(62%), 치즈·우유 중화(매운 봉지 + 슬라이스 치즈·우유, 스프 2/3·국물 절반) 660kcal·1,029mg(51%), 나트륨 반토막(일반 봉지 + 버섯·콩나물·청양고추, 스프 절반·국물 거의 안 마심) 535kcal·320mg(16%)입니다. 칼로리·나트륨은 시중 제품 표시값의 평균을 반올림한 어림값(제품마다 ±20% 차이)이고, 입력은 브라우저 저장소(menuPicker.ramen.v1)에만 저장되며, 쿠팡 추천은 라면 갈래(subId=foodpick_ramen·_mild·_spicy·_cup·_sauce)와 나트륨 구간(_low·_mid·_high)으로 바뀝니다.",
+      "featureList": [
+        "라면 종류 8종(일반·매운 봉지라면, 컵라면, 큰컵·용기면, 짜장라면, 비빔면, 컵우동, 사골·곰탕 봉지라면) · 1개 기준 열량·나트륨 어림값",
+        "스프 양 3단계(전부 100%·2/3 67%·절반 50%) × 국물 섭취량 3단계(다 마심 100%·절반 65%·거의 안 마심 35%) → 라면 나트륨 배율 계산",
+        "토핑 14종(계란 70kcal·65mg, 밥 1/2공기 150kcal·0mg, 슬라이스 치즈 70kcal·200mg, 대파 10kcal·2mg, 콩나물 15kcal·3mg, 김치 15kcal·400mg, 참치캔 110kcal·350mg, 스팸·햄 130kcal·600mg, 떡 130kcal·10mg, 만두 90kcal·160mg, 버섯 10kcal·2mg, 청양고추 10kcal·2mg, 버터 70kcal·80mg, 우유 60kcal·45mg) 골라 담기",
+        "빠른 선택 3종: 해장 라면 625kcal·1,240mg(62%) / 치즈·우유 중화 660kcal·1,029mg(51%) / 나트륨 반토막 535kcal·320mg(16%)",
+        "하루 나트륨 기준치 2,000mg 대비 % 게이지(60% 이하 여유·60~100% 주의·100% 초과 높음)와 항목별 칼로리·나트륨 내역",
+        "고른 토핑에 맞춘 조리 순서·넣는 타이밍 팁 7줄 · ‘📋 결과 복사’ · 입력은 이 브라우저(localStorage, menuPicker.ramen.v1)에만 저장 · 라면 갈래·나트륨 구간별 쿠팡 추천(subId=foodpick_ramen_*)"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/ramen-lab.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "라면 꿀조합·칼로리·나트륨 계산기",
+          "item": "https://today-food-pick.github.io/ramen-lab.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/ramen-lab.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "라면 칼로리·나트륨은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "라면 종류(8종)의 1개 기준 열량·나트륨에 고른 토핑(14종)의 값을 더합니다. 라면 나트륨에는 스프 양(전부 100%·2/3 67%·절반 50%)과 국물 섭취량(다 마심 100%·절반 65%·거의 안 마심 35%)을 곱해요. 예를 들어 일반 봉지라면(500kcal·1,790mg)에 계란 1개를 넣고 스프를 절반만 넣어 국물까지 마시면 570kcal·나트륨 960mg(하루 48%)이에요. 수치는 시중 제품 표시값의 평균을 반올림한 어림값이라 제품마다 ±20% 차이가 있고, 스프를 덜 넣어도 칼로리는 표시값 그대로 계산해요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "국물을 남기면 나트륨이 얼마나 줄어드나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "일반 봉지라면 1개(스프 전부) 기준으로 국물을 다 마시면 1,790mg(하루 90%), 절반만 먹으면 1,164mg(58%), 거의 안 먹으면 627mg(31%)이에요. 스프를 절반만 넣고 국물도 거의 안 먹으면 313mg(16%)까지 줄어요. 다만 토핑의 나트륨(예: 김치 50g 400mg)은 국물을 남겨도 그대로 더해집니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "스프를 덜 넣으면 싱거운데 맛을 어떻게 내나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "스프를 줄일 때는 물을 10~20% 덜 붓고, 대파·버섯·콩나물·청양고추처럼 향이 있는 채소를 넣으면 싱거운 맛이 덜해요. 계란·치즈·우유는 부드러운 감칠맛을 더해 줘요. 다만 김치(400mg)·참치캔(350mg)·스팸·햄(600mg)은 나트륨이 높으니 스프를 줄인 날에는 덜 넣는 게 좋아요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "라면에 넣으면 좋은 토핑은 어떤 게 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "칼로리와 나트륨이 낮아 부담 없는 토핑은 콩나물(15kcal·3mg), 대파(10kcal·2mg), 버섯(10kcal·2mg), 청양고추(10kcal·2mg)예요. 포만감을 더하려면 계란(70kcal·65mg), 밥 1/2공기(150kcal·0mg), 만두 2개(90kcal·160mg), 떡 3개(130kcal·10mg)가 좋아요. 나트륨이 높은 토핑은 스팸·햄(600mg), 김치(400mg), 참치캔(350mg) 순이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "라면 8종은 어떤 기준으로 골랐나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "일반 봉지라면, 매운 봉지라면, 컵라면(일반), 큰컵·용기면, 짜장라면, 비빔면, 컵우동, 사골·곰탕 봉지라면 8종이에요. 특정 브랜드를 지칭하지 않고 종류별 시중 제품 표시값의 평균을 반올림해 어림값으로 썼어요. 짜장라면·비빔면은 국물이 없어 국물 섭취량과 상관없이 소스·양념을 다 먹는 기준(100%)으로 계산합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "입력값과 결과는 저장되나요? 공유는 어떻게 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "라면 종류·스프 양·국물 섭취량·고른 토핑은 이 브라우저(localStorage, menuPicker.ramen.v1)에만 저장되고 서버로 보내지 않아요. ‘📋 결과 복사’로 단톡방·메모에 붙여넣거나, ‘이미지 저장’·‘인쇄·PDF’·‘QR · 공유’·‘저장·비교’로 링크와 함께 보낼 수 있어요. 새로고침해도 그대로 남고, ‘↺ 기본값으로’로 초기화합니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="ramen">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘라면 꿀조합·칼로리·나트륨 계산기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="ramen-lab.html" aria-current="page">라면 꿀조합</a>
+      <a href="soup-pot.html">겨울 국물·전골</a>
+      <a href="timer.html">조리 타이머</a>
+      <a href="spike.html">혈당·나트륨</a>
+      <a href="night.html">야식·해장</a>
+      <a href="cvs.html">편의점 조합</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">소개</a>
+    </nav>
+    <div class="prefs" role="group" aria-label="화면 설정">
+      <button type="button" class="pref-btn" id="pref-theme" aria-pressed="false" aria-label="다크 모드 켜기 (지금 라이트)" title="다크 모드 켜기"><span class="pref-btn__ico" id="pref-theme-ico" aria-hidden="true">🌙</span></button>
+      <button type="button" class="pref-btn" id="pref-font" data-size="normal" aria-label="글자 크기: 보통 (100%) — 누르면 크게" title="글자 크기 100% · 누르면 크게"><span class="pref-btn__aa" aria-hidden="true">가</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>라면 꿀조합·칼로리·나트륨 계산기</li>
+      </ol>
+      <h1>라면 꿀조합·칼로리·나트륨 계산기</h1>
+      <p>라면과 토핑을 고르면 한 그릇의 칼로리와 나트륨을 나눠 보여 드려요.</p>
+    </div>
+
+    <!-- ===================== 라면 꿀조합·칼로리·나트륨 계산기 — index.html의 ramen 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title" tabindex="-1">
+      <h2 class="sr-only" id="app-title">라면 꿀조합·칼로리·나트륨 계산기</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
+<div class="ramen-pane" id="ramen-pane">
+        <p class="brand-pane__lead">라면 종류와 <strong>토핑</strong>을 고르면 한 그릇의 <strong>칼로리·나트륨</strong>을 나눠 보여 드려요. 스프 양과 국물 섭취량까지 반영해요.</p>
+
+        <section class="rm-setup" aria-labelledby="rm-setup-title">
+          <h3 class="rm-setup__title" id="rm-setup-title">어떤 라면으로 끓일까요?</h3>
+          <div class="rm-presets" id="rm-presets" role="group" aria-label="빠른 선택"><!-- 빠른 선택 3칩은 app.js가 그립니다 --></div>
+          <div class="rm-opt">
+            <span class="rm-opt__label" id="rm-base-label">라면 종류 <small id="rm-base-note"></small></span>
+            <div class="rm-chips" id="rm-bases" role="group" aria-labelledby="rm-base-label"><!-- 라면 8종 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="rm-opt">
+            <span class="rm-opt__label" id="rm-powder-label">스프 양</span>
+            <div class="rm-chips" id="rm-powders" role="group" aria-labelledby="rm-powder-label"><!-- 스프 양 3칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="rm-opt">
+            <span class="rm-opt__label" id="rm-intake-label">국물 섭취량</span>
+            <div class="rm-chips" id="rm-intakes" role="group" aria-labelledby="rm-intake-label"><!-- 국물 3칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="rm-opt">
+            <span class="rm-opt__label" id="rm-tops-label">토핑 <small id="rm-tops-count"></small></span>
+            <div class="rm-chips" id="rm-tops" role="group" aria-labelledby="rm-tops-label"><!-- 토핑 14칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="rm-hint" id="rm-hint"></p>
+        </section>
+
+        <section class="rm-result" aria-labelledby="rm-count">
+          <h3 class="rm-count" id="rm-count">한 그릇 합계</h3>
+          <div class="rm-summary" id="rm-summary" role="status" aria-live="polite"><!-- 합계는 app.js가 그립니다 --></div>
+          <div class="rm-gauge" id="rm-gauge"><!-- 나트륨 게이지는 app.js가 그립니다 --></div>
+          <h4 class="rm-subtitle" id="rm-items-title">무엇이 얼마나 들어 있나요? <small>라면 + 고른 토핑의 칼로리·나트륨</small></h4>
+          <ul class="rm-items" id="rm-items" aria-labelledby="rm-items-title"><!-- 항목별 계산은 app.js가 그립니다 --></ul>
+          <h4 class="rm-subtitle" id="rm-tips-title">이 조합에 맞는 조리 순서 <small>넣는 타이밍 팁</small></h4>
+          <ol class="rm-tips" id="rm-tips"></ol>
+          <pre class="rm-preview" id="rm-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="rm-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="rm-draw" data-act="rm-draw">🎲 다른 꿀조합 뽑기</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="rm-copy" data-act="rm-copy">📋 결과 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="rm-image" data-act="share-image" data-share-mode="ramen" data-share-preview="rm-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="rm-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--qr" id="rm-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="rm-reset" data-act="rm-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-ramen" data-creco="ramen" aria-label="이 라면에 맞는 쿠팡 추천" hidden></div>
+        <p class="rm-foot">라면·토핑의 칼로리와 나트륨은 시중 제품 표시값의 평균을 반올림한 어림값이에요(제품마다 ±20% 차이). 스프 2/3·절반과 국물 섭취 배율(다 마심 100%·절반 65%·거의 안 마심 35%)은 일반적인 어림 비율이고, 스프를 덜 넣어도 칼로리는 제품 표시값 그대로 계산해요. 특정 브랜드·가격은 다루지 않습니다. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 라면 한 그릇, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">라면 한 그릇, 이렇게 계산합니다</h2>
+        <p>
+          위에서 <strong>라면 종류</strong>(8종)를 고르고, <strong>스프 양</strong>(전부·2/3·절반)과 <strong>국물 섭취량</strong>(다 마심·절반·거의 안 마심)을 정한 뒤
+          <strong>토핑 14종</strong>을 눌러 담으면 한 그릇의 칼로리와 나트륨이 바로 계산돼요.
+        </p>
+        <p>
+          계산은 두 줄이에요. <strong>칼로리 = 라면 1개 + 고른 토핑의 합</strong>,
+          <strong>나트륨 = 라면 나트륨 × 스프 양 배율 × 국물 섭취 배율 + 토핑 나트륨</strong>.
+          스프 양은 100%·67%·50%, 국물 섭취량은 100%·65%·35% 배율을 써요.
+          짜장라면·비빔면은 국물이 없어 국물 배율을 쓰지 않고 소스·양념을 다 먹는 기준(100%)으로 계산해요.
+        </p>
+        <p>
+          나트륨은 식품 표시 기준 하루 2,000mg과 견줘 %로 보여 주고, 60% 이하면 ‘여유’·60~100%는 ‘주의’·100%를 넘으면 ‘높음’으로 표시해요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 기본 예시 — 일반 봉지라면 1개 500kcal·나트륨 1,790mg(하루 90%) ===================== -->
+    <section class="section" id="one" aria-labelledby="one-title">
+      <div class="card prose">
+        <h2 id="one-title">기본 예시 — 일반 봉지라면 1개 500kcal·나트륨 1,790mg(하루 90%)</h2>
+        <p>
+          처음 열면 <strong>일반 봉지라면 · 스프 전부 · 국물까지 다 마심 · 토핑 없음</strong>이 기본이에요.
+          <strong>500kcal · 나트륨 1,790mg</strong>으로 하루 기준치(2,000mg)의 <strong>90%</strong> — ‘주의’ 단계예요.
+        </p>
+        <p>
+          같은 라면이라도 <strong>국물을 절반만</strong> 남기면 1,164mg(58%)으로 ‘여유’ 단계까지 내려가고, <strong>스프를 절반</strong>만 넣으면 895mg(45%),
+          스프 절반에 국물도 절반만 먹으면 582mg(29%)이에요. 스프 절반에 국물을 거의 안 마시면 313mg(16%)까지 줄어요.
+        </p>
+        <p>
+          빠른 선택 칩을 누르면 세 조합도 바로 계산돼요. <strong>해장 라면</strong>(매운 봉지 + 콩나물·대파·계란, 스프 전부·국물 절반)은 625kcal·1,240mg(62%),
+          <strong>치즈·우유 중화</strong>(매운 봉지 + 슬라이스 치즈·우유, 스프 2/3·국물 절반)는 660kcal·1,029mg(51%),
+          <strong>나트륨 반토막</strong>(일반 봉지 + 버섯·콩나물·청양고추, 스프 절반·국물 거의 안 마심)은 535kcal·320mg(16%)이에요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 라면 8종·토핑 14종·스프·국물 배율 한눈에 비교 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">라면 8종·토핑 14종·스프·국물 배율 한눈에 비교</h2>
+        <p>
+          추천에 쓰는 라면 8종의 1개 기준 열량·나트륨과 하루 기준치(2,000mg) 대비 %예요. 수치는 시중 주요 제품 표시값의 평균을 반올림한 어림값이에요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">라면 8종 — 1개 기준 열량·나트륨·하루 기준치 대비 %·국물 유무</caption>
+            <thead>
+              <tr><th scope="col">라면</th><th scope="col">1개 열량</th><th scope="col">나트륨(스프 100%·국물 다 먹음)</th><th scope="col">하루 기준치</th><th scope="col">국물</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🍜 일반 봉지라면</th><td>500kcal</td><td>1,790mg</td><td>90%</td><td>있음</td></tr>
+              <tr><th scope="row">🌶️ 매운 봉지라면</th><td>530kcal</td><td>1,800mg</td><td>90%</td><td>있음</td></tr>
+              <tr><th scope="row">🥡 컵라면(일반)</th><td>420kcal</td><td>1,650mg</td><td>83%</td><td>있음</td></tr>
+              <tr><th scope="row">🍲 큰컵·용기면</th><td>510kcal</td><td>1,930mg</td><td>97%</td><td>있음</td></tr>
+              <tr><th scope="row">🥢 짜장라면</th><td>600kcal</td><td>1,350mg</td><td>68%</td><td>없음(소스)</td></tr>
+              <tr><th scope="row">🥗 비빔면</th><td>530kcal</td><td>1,300mg</td><td>65%</td><td>없음(소스)</td></tr>
+              <tr><th scope="row">🍥 컵우동</th><td>360kcal</td><td>1,500mg</td><td>75%</td><td>있음</td></tr>
+              <tr><th scope="row">🍖 사골·곰탕 봉지라면</th><td>470kcal</td><td>1,620mg</td><td>81%</td><td>있음</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>토핑 14종의 1회 분량 기준 열량·나트륨이에요. 국물을 남겨도 토핑의 나트륨은 그대로 더해져요.</p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">토핑 14종 — 1회 분량·열량·나트륨</caption>
+            <thead>
+              <tr><th scope="col">토핑</th><th scope="col">1회 분량</th><th scope="col">열량</th><th scope="col">나트륨</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🥚 계란</th><td>1개</td><td>70kcal</td><td>65mg</td></tr>
+              <tr><th scope="row">🍚 밥</th><td>1/2공기(105g)</td><td>150kcal</td><td>0mg</td></tr>
+              <tr><th scope="row">🧀 슬라이스 치즈</th><td>1장</td><td>70kcal</td><td>200mg</td></tr>
+              <tr><th scope="row">🌿 대파</th><td>1대(30g)</td><td>10kcal</td><td>2mg</td></tr>
+              <tr><th scope="row">🌱 콩나물</th><td>한 줌(50g)</td><td>15kcal</td><td>3mg</td></tr>
+              <tr><th scope="row">🥬 김치</th><td>50g</td><td>15kcal</td><td>400mg</td></tr>
+              <tr><th scope="row">🐟 참치캔</th><td>1개(100g)</td><td>110kcal</td><td>350mg</td></tr>
+              <tr><th scope="row">🥓 스팸·햄</th><td>50g</td><td>130kcal</td><td>600mg</td></tr>
+              <tr><th scope="row">🍡 떡</th><td>3개(60g)</td><td>130kcal</td><td>10mg</td></tr>
+              <tr><th scope="row">🥟 만두</th><td>2개(50g)</td><td>90kcal</td><td>160mg</td></tr>
+              <tr><th scope="row">🍄 버섯</th><td>한 줌(50g)</td><td>10kcal</td><td>2mg</td></tr>
+              <tr><th scope="row">🌶️ 청양고추</th><td>2개</td><td>10kcal</td><td>2mg</td></tr>
+              <tr><th scope="row">🧈 버터</th><td>10g</td><td>70kcal</td><td>80mg</td></tr>
+              <tr><th scope="row">🥛 우유</th><td>100ml</td><td>60kcal</td><td>45mg</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>스프 양과 국물 섭취량에 따라 라면 나트륨이 얼마나 줄어드는지, 일반 봉지라면 1개(1,790mg) 기준으로 비교했어요.</p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">스프 양 × 국물 섭취량별 라면 나트륨(일반 봉지라면 1,790mg 기준)</caption>
+            <thead>
+              <tr><th scope="col">스프 양</th><th scope="col">국물 다 마심(100%)</th><th scope="col">국물 절반만(65%)</th><th scope="col">국물 거의 안 마심(35%)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">스프 전부(100%)</th><td>1,790mg · 90%</td><td>1,164mg · 58%</td><td>627mg · 31%</td></tr>
+              <tr><th scope="row">스프 2/3(67%)</th><td>1,199mg · 60%</td><td>780mg · 39%</td><td>420mg · 21%</td></tr>
+              <tr><th scope="row">스프 절반(50%)</th><td>895mg · 45%</td><td>582mg · 29%</td><td>313mg · 16%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>빠른 선택 3종의 구성과 합계예요. 눌러서 바로 계산기를 그 조건으로 바꿀 수 있어요.</p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">빠른 선택 3종 — 라면·스프·국물·토핑과 합계 칼로리·나트륨</caption>
+            <thead>
+              <tr><th scope="col">조합</th><th scope="col">라면 · 스프 · 국물</th><th scope="col">토핑</th><th scope="col">합계</th><th scope="col">나트륨(하루 기준치)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">해장 라면</th><td>매운 봉지라면 · 스프 전부 · 국물 절반</td><td>콩나물·대파·계란</td><td>625kcal</td><td>1,240mg (62%)</td></tr>
+              <tr><th scope="row">치즈·우유 중화</th><td>매운 봉지라면 · 스프 2/3 · 국물 절반</td><td>슬라이스 치즈·우유</td><td>660kcal</td><td>1,029mg (51%)</td></tr>
+              <tr><th scope="row">나트륨 반토막</th><td>일반 봉지라면 · 스프 절반 · 국물 거의 안 마심</td><td>버섯·콩나물·청양고추</td><td>535kcal</td><td>320mg (16%)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 라면 맛있게 끓이는 순서와 토핑 타이밍 ===================== -->
+    <section class="section" id="tips" aria-labelledby="tips-title">
+      <div class="card prose">
+        <h2 id="tips-title">라면 맛있게 끓이는 순서와 토핑 타이밍</h2>
+        <p>
+          스프는 <strong>면이 반쯤 익은 마지막 1분 전</strong>에 넣어요. 처음부터 넣으면 면이 빨리 불고 간도 짜져요.
+          물은 봉지라면 550ml가 기본이고, 스프를 줄일 때는 물을 10~20% 덜 부으면 싱겁지 않아요.
+        </p>
+        <p>
+          토핑은 넣는 순서가 맛을 가려요. <strong>콩나물·버섯·떡</strong>은 물과 함께 처음부터, <strong>계란·만두</strong>는 면이 풀린 뒤 2~5분,
+          <strong>대파·청양고추·치즈</strong>는 마지막 30초~1분, <strong>버터</strong>는 불을 끄고 여열에 녹여요. 밥은 면을 건진 뒤 국물에 말아 먹으면 면이 불지 않아요.
+        </p>
+        <p>
+          나트륨을 줄이는 가장 쉬운 방법은 <strong>국물을 남기는 것</strong>이에요. 국물을 절반만 먹으면 라면 나트륨의 약 35%, 거의 안 먹으면 약 65%를 줄일 수 있어요.
+          김치(400mg)·참치캔(350mg)·스팸·햄(600mg)처럼 나트륨이 높은 토핑은 스프를 줄인 날 덜 넣어요.
+          국물·찌개의 나트륨은 <a href="spike.html">혈당·나트륨 스파이크 체크</a>에서, 조리 시간은 <a href="timer.html">라면·파스타·계란 조리 타이머</a>에서,
+          양념 계량은 <a href="unitconv.html">요리 계량 단위 변환기</a>로 바꿔 쓸 수 있어요.
+        </p>
+        <p>
+          더 찬 국물이 땡기면 <a href="soup-pot.html">겨울 국물·전골 인원별 추천</a>에서 국물·전골 20종을,
+          야식·해장 메뉴는 <a href="night.html">야식·해장 메뉴 추천</a>에서, 명절 음식의 칼로리·나트륨은 <a href="holiday-kcal.html">설 명절 음식 칼로리</a>에서 이어서 확인해 보세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 복사·저장·쿠팡 추천 ===================== -->
+    <section class="section" id="save" aria-labelledby="save-title">
+      <div class="card prose">
+        <h2 id="save-title">복사·저장·쿠팡 추천</h2>
+        <p>
+          ‘📋 결과 복사’를 누르면 ‘🍜 푸드픽 라면 꿀조합 — 매운 봉지라면 + 콩나물·대파·계란’으로 시작해 조건(스프 양·국물 섭취량),
+          총 칼로리·나트륨(하루 2,000mg의 %), 칼로리·나트륨 내역, 조절로 줄인 나트륨, 조리 팁을 담아요. 맨 끝에는 https://today-food-pick.github.io/ramen-lab.html 주소가 들어가요.
+        </p>
+        <p>
+          라면 종류·스프 양·국물 섭취량·고른 토핑은 이 브라우저(localStorage, menuPicker.ramen.v1)에만 저장돼요. 서버로 보내지 않고 새로고침해도 그대로 남아요.
+          ‘↺ 기본값으로’를 누르면 일반 봉지라면 · 스프 전부 · 국물까지 다 마심 · 토핑 없음으로 돌아가요.
+        </p>
+        <p>
+          결과 아래 쿠팡 추천 상자는 라면 갈래에 따라 국물·매운·컵·짜장·비빔 재료로 바뀌고
+          (<strong>subId=foodpick_ramen</strong> — _mild · _spicy · _cup · _sauce, 나트륨 구간 _low · _mid · _high),
+          아래 쿠팡 배너는 <strong>foodpick_ramen</strong>로 구분돼요.
+        </p>
+        <p class="picks__note">
+          라면 토핑을 쿠팡에서 찾아본다면 —
+          <a href="https://www.coupang.com/np/search?q=%EA%B3%84%EB%9E%80" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘계란’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EB%8C%80%ED%8C%8C" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘대파’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EC%8A%AC%EB%9D%BC%EC%9D%B4%EC%8A%A4%20%EC%B9%98%EC%A6%88" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘슬라이스 치즈’ 검색 ↗</a>.
+          라면·스프 양·국물 섭취량을 바꾸면 위 추천 상자(쿠팡 배너)도 그 조건에 맞춰 바뀌고, 가격·배송은 쿠팡에서 확인하세요.
+          이 페이지의 쿠팡 배너·추천은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>라면 칼로리·나트륨은 어떻게 계산하나요?</summary>
+          <p class="faq-a">라면 종류(8종)의 1개 기준 열량·나트륨에 고른 토핑(14종)의 값을 더합니다. 라면 나트륨에는 스프 양(전부 100%·2/3 67%·절반 50%)과 국물 섭취량(다 마심 100%·절반 65%·거의 안 마심 35%)을 곱해요. 예를 들어 일반 봉지라면(500kcal·1,790mg)에 계란 1개를 넣고 스프를 절반만 넣어 국물까지 마시면 570kcal·나트륨 960mg(하루 48%)이에요. 수치는 시중 제품 표시값의 평균을 반올림한 어림값이라 제품마다 ±20% 차이가 있고, 스프를 덜 넣어도 칼로리는 표시값 그대로 계산해요.</p>
+        </details>
+        <details>
+          <summary>국물을 남기면 나트륨이 얼마나 줄어드나요?</summary>
+          <p class="faq-a">일반 봉지라면 1개(스프 전부) 기준으로 국물을 다 마시면 1,790mg(하루 90%), 절반만 먹으면 1,164mg(58%), 거의 안 먹으면 627mg(31%)이에요. 스프를 절반만 넣고 국물도 거의 안 먹으면 313mg(16%)까지 줄어요. 다만 토핑의 나트륨(예: 김치 50g 400mg)은 국물을 남겨도 그대로 더해집니다.</p>
+        </details>
+        <details>
+          <summary>스프를 덜 넣으면 싱거운데 맛을 어떻게 내나요?</summary>
+          <p class="faq-a">스프를 줄일 때는 물을 10~20% 덜 붓고, 대파·버섯·콩나물·청양고추처럼 향이 있는 채소를 넣으면 싱거운 맛이 덜해요. 계란·치즈·우유는 부드러운 감칠맛을 더해 줘요. 다만 김치(400mg)·참치캔(350mg)·스팸·햄(600mg)은 나트륨이 높으니 스프를 줄인 날에는 덜 넣는 게 좋아요.</p>
+        </details>
+        <details>
+          <summary>라면에 넣으면 좋은 토핑은 어떤 게 있나요?</summary>
+          <p class="faq-a">칼로리와 나트륨이 낮아 부담 없는 토핑은 콩나물(15kcal·3mg), 대파(10kcal·2mg), 버섯(10kcal·2mg), 청양고추(10kcal·2mg)예요. 포만감을 더하려면 계란(70kcal·65mg), 밥 1/2공기(150kcal·0mg), 만두 2개(90kcal·160mg), 떡 3개(130kcal·10mg)가 좋아요. 나트륨이 높은 토핑은 스팸·햄(600mg), 김치(400mg), 참치캔(350mg) 순이에요.</p>
+        </details>
+        <details>
+          <summary>라면 8종은 어떤 기준으로 골랐나요?</summary>
+          <p class="faq-a">일반 봉지라면, 매운 봉지라면, 컵라면(일반), 큰컵·용기면, 짜장라면, 비빔면, 컵우동, 사골·곰탕 봉지라면 8종이에요. 특정 브랜드를 지칭하지 않고 종류별 시중 제품 표시값의 평균을 반올림해 어림값으로 썼어요. 짜장라면·비빔면은 국물이 없어 국물 섭취량과 상관없이 소스·양념을 다 먹는 기준(100%)으로 계산합니다.</p>
+        </details>
+        <details>
+          <summary>입력값과 결과는 저장되나요? 공유는 어떻게 하나요?</summary>
+          <p class="faq-a">라면 종류·스프 양·국물 섭취량·고른 토핑은 이 브라우저(localStorage, menuPicker.ramen.v1)에만 저장되고 서버로 보내지 않아요. ‘📋 결과 복사’로 단톡방·메모에 붙여넣거나, ‘이미지 저장’·‘인쇄·PDF’·‘QR · 공유’·‘저장·비교’로 링크와 함께 보낼 수 있어요. 새로고침해도 그대로 남고, ‘↺ 기본값으로’로 초기화합니다.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 48가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="soup-pot.html">겨울 국물·전골 인원별 추천·재료 계산기</a></h3>
+          <p>인원·맵기·육수(사골·멸치·김치·해물)로 국물·전골 20종 중 어울리는 메뉴와 인원별 재료 양·국물 양·장보기 목록을 계산합니다.</p>
+          <p class="pick__menu">국물·전골 20종 · 육수 4종 · 4명 보통 김치 부대찌개</p>
+        </article>
+        <article class="pick">
+          <h3><a href="timer.html">라면·파스타·계란 조리 타이머</a></h3>
+          <p>라면 5종·파스타 면 굵기 4종·계란 5종 프리셋에 익힘 정도와 가스·인덕션 열원을 반영해 조리 시간과 완성 예상 시간을 알려 주고 알림음으로 끝나는 순간을 알려 줍니다.</p>
+          <p class="pick__menu">프리셋 14종 · 익힘 3단계 · 가스·인덕션</p>
+        </article>
+        <article class="pick">
+          <h3><a href="night.html">야식·해장 메뉴 추천</a></h3>
+          <p>야식(부담 없는·든든한)과 해장(얼큰·담백·죽) 상황, 배달·편의점·집밥, 예산으로 61종 중 하나를 뽑습니다.</p>
+          <p class="pick__menu">상황 5종 · 장소 3종 · 메뉴 61종</p>
+        </article>
+        <article class="pick">
+          <h3><a href="cvs.html">편의점 꿀조합·1만 원 한 끼 조합기</a></h3>
+          <p>브랜드·목적·예산으로 60가지 조합 중 하나를 뽑아 구성·총액·칼로리·단백질·남는 돈까지 보여 줍니다.</p>
+          <p class="pick__menu">5천 원 이하 · 단백질 25g · 1만 원 조합</p>
+        </article>
+        <article class="pick">
+          <h3><a href="leftover.html">냉장고 파먹기 — 남은 재료 레시피</a></h3>
+          <p>냉장고 재료 27종을 체크하면 71가지 레시피를 매칭률 순으로 보여 주고, 부족한 재료와 3줄 조리법을 알려 줍니다.</p>
+          <p class="pick__menu">재료 27종 · 레시피 71종 · 8~25분</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 48가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 48가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+      <p class="picks__note picks__note--cross">
+        한 달 라면·장보기 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">머니랩 연봉 실수령액 계산기</a>로, 연휴에 끼워 넣을 여행 일정은 <a href="https://airpick-kr.github.io/leave-2027.html">에어픽 2027 연차 조합 계산기</a>로 확인해 보세요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_ramen&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="unitconv.html">요리 계량 단위 변환기</a>
+      <a href="timer.html">라면·파스타·계란 타이머</a>
+      <a href="seollal.html">설 명절 상차림 장보기</a>
+      <a href="meatcut.html">고기·회 부위별 가이드</a>
+      <a href="waste.html">음식물·배달 분리배출 가이드</a>
+      <a href="protein.html">단백질 1g당 가성비</a>
+      <a href="holiday-kcal.html">설 명절 음식 칼로리</a>
+      <a href="reheat.html">남은 음식 재가열 시간</a>
+      <a href="giftset.html">설 선물세트 가성비</a>
+      <a href="sober.html">한 달 금주·절주 절약</a>
+      <a href="charye.html">설 차례상 진설·배치</a>
+      <a href="holiday-leftover.html">남은 명절 음식 레시피</a>
+      <a href="soup-pot.html">겨울 국물·전골 인원별 추천</a>
+      <a href="ramen-lab.html">라면 꿀조합·칼로리·나트륨</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__sites">
+      같이 쓰는 계산기:
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">머니랩</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">에어픽</a> (공항 운항·여행 경비 도구 52종)</span>
+    </p>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=24" defer></script>
+<script src="assets/ramen-data.js?v=1" defer></script>
+<script src="assets/data-manifest.js?v=21" defer></script>
+<script src="assets/picker-core.js?v=60" defer></script>
+<script src="assets/share-card.js?v=2" defer></script>
+<script src="assets/compare-box.js?v=2" defer></script>
+<script src="assets/qr-share.js?v=3" defer></script>
+<script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/theme.js?v=1" defer></script>
+<script src="assets/app.js?v=71" defer></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

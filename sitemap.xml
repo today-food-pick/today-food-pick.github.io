@@ -205,6 +205,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://today-food-pick.github.io/ramen-lab.html</loc>
+    <lastmod>2026-12-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://today-food-pick.github.io/guide.html</loc>
     <lastmod>2026-12-27</lastmod>
     <changefreq>weekly</changefreq>
