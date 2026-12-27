@@ -46,14 +46,15 @@ window.FOODPICK_DATA_MANIFEST = {
     "sober-data.js": 1,
     "charye-data.js": 1,
     "hleft-data.js": 2,
-    "picker-core.js": 58,
+    "soup-data.js": 1,
+    "picker-core.js": 59,
     "share-card.js": 2,
     "compare-box.js": 2,
     "qr-share.js": 3,
     "print-report.js": 1,
     "theme.js": 1,
-    "app.js": 69,
-    "data-manifest.js": 19
+    "app.js": 70,
+    "data-manifest.js": 20
   },
   "globals": {
     "menu-data.js": "MENU_DATA",
@@ -88,7 +89,8 @@ window.FOODPICK_DATA_MANIFEST = {
     "giftset-data.js": "GIFTSET_DATA",
     "sober-data.js": "SOBER_DATA",
     "charye-data.js": "CHARYE_DATA",
-    "hleft-data.js": "HLEFT_DATA"
+    "hleft-data.js": "HLEFT_DATA",
+    "soup-data.js": "SOUP_DATA"
   },
   "modes": {
     "menu": ["nutrition-data.js", "shopping-data.js", "course-data.js"],
@@ -136,6 +138,7 @@ window.FOODPICK_DATA_MANIFEST = {
     "giftset": ["giftset-data.js"],
     "sober": ["sober-data.js"],
     "charye": ["charye-data.js"],
-    "hleft": ["hleft-data.js"]
+    "hleft": ["hleft-data.js"],
+    "soup": ["soup-data.js"]
   }
 };

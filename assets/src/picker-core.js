@@ -8655,6 +8655,24 @@
         dessert: { kicker: "남은 한과·과일", title: "후식·한과 활용 재료",
           lead: "남은 약과와 배로 후식을 만들 때 함께 찾기 좋은 재료예요.",
           queries: ["그릭요거트", "견과", "밀폐용기"] }
+      } },
+    soup: {
+      base: { kicker: "겨울 국물·전골", title: "겨울 국물·전골 재료",
+        lead: "겨울 국물·전골에 들어가는 재료와 냄비·용기를 함께 챙겨 보세요.",
+        queries: ["사골 육수", "밀키트 국물", "냄비"] },
+      variants: {
+        meat: { kicker: "사골·고기 육수", title: "사골·고기 국물 재료",
+          lead: "사골·양지로 진한 고기 육수를 낼 때 함께 찾는 재료예요.",
+          queries: ["사골 육수", "소고기 국거리", "당면"] },
+        anchovy: { kicker: "멸치·다시마 육수", title: "멸치·다시마 국물 재료",
+          lead: "멸치·다시마로 맑은 육수를 낼 때 함께 찾는 재료예요.",
+          queries: ["국물용 멸치", "다시마", "어묵"] },
+        kimchi: { kicker: "김치·고추장 육수", title: "김치·고추장 국물 재료",
+          lead: "김치·고추장으로 얼큰한 국물을 낼 때 함께 찾는 재료예요.",
+          queries: ["배추김치", "고추장", "두부"] },
+        seafood: { kicker: "해물·조개 육수", title: "해물·조개 국물 재료",
+          lead: "조개·해물로 시원한 국물을 낼 때 함께 찾는 재료예요.",
+          queries: ["조개·바지락", "해물 모둠", "국물용 멸치"] }
       } }
   };
 
@@ -8663,7 +8681,7 @@
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft"];
+    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup"];
 
   /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
      · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
@@ -8799,6 +8817,11 @@
       many: { kicker: "남은 음식 3가지 이상 활용", lead: "바로 되는 요리가 3가지 이상이에요. 소분 용기와 부족한 재료를 함께 챙겨 보세요." },
       some: { kicker: "남은 음식 활용", lead: "남은 음식으로 만들 수 있는 요리를 찾았어요. 빠진 재료와 보관 용기를 함께 보세요." },
       none: { kicker: "남은 명절 음식", lead: "남은 음식을 고르면 맞는 요리와 필요한 재료를 알려 드려요." }
+    },
+    soup: {
+      p2: { kicker: "1~2인분 국물", lead: "{dish} {people}인분이에요. 1~2인용 냄비와 소분 용기를 함께 챙겨 보세요." },
+      p4: { kicker: "3~4인분 국물", lead: "{dish} {people}인분이에요. 4인용 냄비와 국물 육수를 넉넉히 준비해 보세요." },
+      p6: { kicker: "5인분 이상 대용량", lead: "{dish} {people}인분이에요. 대용량 냄비와 지퍼백·소분 용기를 함께 챙겨 보세요." }
     }
   };
 
@@ -10962,6 +10985,200 @@
     return lines.join("\n");
   }
 
+  /* ---------- 28차 신규 — 겨울 국물·전골 인원별 추천·준비 계산기 (soup) ----------
+     · 인원(1~12명) × 맵기 3단계 × 육수 4종 → 같은 육수 안에서 맵기가 가장 가까운
+       국물·전골 메뉴 20종 중 하나를 고르고, 1인분 기준 재료에 인원을 곱해
+       인분 총량·국물 양·장보기 목록을 만듭니다.
+     · 입력·장본 체크는 menuPicker.soup.v1 에 저장합니다. */
+  function soupData() { return (typeof window !== "undefined" && window.SOUP_DATA) || {}; }
+  function soupSpices() { return soupData().spices || []; }
+  function soupSpiceById(id) {
+    var xs = soupSpices();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function soupSpiceByLevel(level) {
+    var xs = soupSpices();
+    for (var i = 0; i < xs.length; i++) if (xs[i].level === level) return xs[i];
+    return null;
+  }
+  function soupBroths() { return soupData().broths || []; }
+  function soupBrothById(id) {
+    var xs = soupBroths();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function soupMenus() { return soupData().menus || []; }
+  function soupMenuById(id) {
+    var xs = soupMenus();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function soupPresets() { return soupData().presets || []; }
+  function soupPresetById(id) {
+    var xs = soupPresets();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function soupDefaults() { return soupData().defaults || { people: 2, spice: "mild", broth: "meat", pick: null, check: {} }; }
+  function soupLimits() { return soupData().limits || {}; }
+  function soupKnownIngredients() {
+    var known = {};
+    soupMenus().forEach(function (m) { (m.ingredients || []).forEach(function (it) { known[it.name] = true; }); });
+    soupBroths().forEach(function (b) { if (b.stock) known[b.stock.name] = true; });
+    return known;
+  }
+  function soupNormalize(raw) {
+    var d = soupDefaults(), lim = soupLimits();
+    var s = raw || {};
+    var people = gsInt(s.people === undefined || s.people === "" || s.people === null ? d.people : s.people,
+      (lim.people || {}).min != null ? lim.people.min : 1, (lim.people || {}).max || 12);
+    if (people == null) people = d.people;
+    var spice = soupSpiceById(s.spice) ? s.spice : d.spice;
+    var broth = soupBrothById(s.broth) ? s.broth : d.broth;
+    var pick = (s.pick && soupMenuById(s.pick)) ? s.pick : null;
+    var known = soupKnownIngredients();
+    var check = {};
+    var src = (s.check && typeof s.check === "object") ? s.check : {};
+    Object.keys(src).forEach(function (k) { if (src[k] === true && known[k]) check[k] = true; });
+    return { people: people, spice: spice, broth: broth, pick: pick, check: check };
+  }
+  function soupPresetOf(st) {
+    if (!st || st.pick) return "";
+    var ps = soupPresets();
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i];
+      if (p.people === st.people && p.spice === st.spice && p.broth === st.broth) return p.id;
+    }
+    return "";
+  }
+  function soupPresetList(st) {
+    var active = soupPresetOf(st);
+    return soupPresets().map(function (p) {
+      return { id: p.id, label: p.label, people: p.people, spice: p.spice, broth: p.broth, active: p.id === active };
+    });
+  }
+  function soupApplyPreset(id) {
+    var p = soupPresetById(id);
+    if (!p) return null;
+    return soupNormalize({ people: p.people, spice: p.spice, broth: p.broth, pick: null });
+  }
+  /* 받침에 맞춰 조사 선택: soupJosa("만두전골", "을", "를") → "을" */
+  function soupJosa(word, withB, noB) {
+    var s = String(word == null ? "" : word);
+    if (!s) return withB;
+    var c = s.charCodeAt(s.length - 1);
+    if (c < 0xAC00 || c > 0xD7A3) return noB;
+    return ((c - 0xAC00) % 28) ? withB : noB;
+  }
+  /* 재료 양 표시: g·ml은 1,000 이상이면 kg·L, 그 밖의 단위(개·큰술·캔)는 넉넉하게 올림 */
+  function soupAmountText(n, unit) {
+    var v = Number(n) || 0;
+    if (unit === "g" || unit === "ml") {
+      if (v >= 1000) return (Math.round(v / 100) / 10) + (unit === "g" ? "kg" : "L");
+      return Math.round(v) + unit;
+    }
+    var r = Math.ceil(v - 0.001);
+    if (r < 0) r = 0;
+    return r + unit;
+  }
+  /* 1인분 기준 양 표시: 셀 수 있는 단위도 0.5 단위 그대로 보여 줍니다(계산의 기준값) */
+  function soupPerText(n, unit) {
+    var v = Number(n) || 0;
+    if (unit === "g" || unit === "ml") return soupAmountText(v, unit);
+    return (Math.round(v * 10) / 10) + unit;
+  }
+  function soupCalc(raw) {
+    var st = soupNormalize(raw);
+    var people = st.people;
+    var spice = soupSpiceById(st.spice) || soupSpices()[0] || { id: st.spice, label: st.spice, short: st.spice, emoji: "", level: 0, desc: "" };
+    var broth = soupBrothById(st.broth) || soupBroths()[0] || { id: st.broth, label: st.broth, short: st.broth, emoji: "", desc: "", note: "", stock: null };
+    var pool = soupMenus().filter(function (m) { return (m.broths || []).indexOf(broth.id) > -1; });
+    var scored = pool.map(function (m, idx) {
+      return { m: m, idx: idx, diff: Math.abs((m.spice || 0) - spice.level) };
+    });
+    scored.sort(function (a, b) { return (a.diff - b.diff) || (a.idx - b.idx); });
+    var pickedMenu = st.pick ? soupMenuById(st.pick) : null;
+    var chosen = (pickedMenu && pool.indexOf(pickedMenu) > -1) ? pickedMenu : (scored.length ? scored[0].m : null);
+    if (!chosen) {
+      return { state: st, people: people, spiceId: spice.id, spiceLabel: spice.label, spiceLevel: spice.level,
+        brothId: broth.id, brothLabel: broth.label, menu: null, items: [], alts: [], presets: soupPresetList(st),
+        menuCount: 0, totalMenus: soupMenus().length, isEmpty: true };
+    }
+    var chosenSpice = soupSpiceByLevel(chosen.spice || 0) || { id: "", label: "", short: "", emoji: "", level: chosen.spice || 0 };
+    var isPicked = !!(pickedMenu && chosen.id === pickedMenu.id);
+    var menu = { id: chosen.id, name: chosen.name, emoji: chosen.emoji || "🍲", kind: chosen.kind || "탕·국",
+      spice: chosen.spice || 0, spiceId: chosenSpice.id, spiceLabel: chosenSpice.label, spiceShort: chosenSpice.short || chosenSpice.label,
+      spiceEmoji: chosenSpice.emoji || "", time: chosen.time || 0, kcal: chosen.kcal || 0, soup: chosen.soup || 0,
+      steps: chosen.steps || [], tip: chosen.tip || "", brothLabels: (chosen.broths || []).map(function (bid) { var b = soupBrothById(bid); return b ? b.label : bid; }) };
+    var order = [], map = {};
+    function addItem(name, per, unit, isStock) {
+      var key = name + "|" + unit;
+      if (!map[key]) { map[key] = { name: name, unit: unit, per: 0, isStock: !!isStock }; order.push(key); }
+      map[key].per += per;
+      if (isStock) map[key].isStock = true;
+    }
+    if (broth.stock) addItem(broth.stock.name, broth.stock.per, broth.stock.unit, true);
+    (chosen.ingredients || []).forEach(function (it) { addItem(it.name, it.per, it.unit, false); });
+    var items = order.map(function (key) {
+      var r = map[key];
+      var total = r.per * people;
+      return { name: r.name, unit: r.unit, per: r.per, total: total, perText: soupPerText(r.per, r.unit),
+        totalText: soupAmountText(total, r.unit), isStock: r.isStock, checked: !!st.check[r.name] };
+    });
+    var checkedCount = items.filter(function (it) { return it.checked; }).length;
+    var chosenDiff = (chosen.spice || 0) - spice.level;
+    var spiceNote = "";
+    if (chosenDiff < 0) {
+      spiceNote = "선택한 ‘" + spice.label + "’과 딱 맞는 메뉴가 없어 ‘" + menu.spiceLabel + " · " + menu.name + "’" + soupJosa(menu.name, "을", "를") + " 대신 골랐어요. 고춧가루·청양고추를 조금 더하면 얼큰하게 드실 수 있어요.";
+    } else if (chosenDiff > 0) {
+      spiceNote = "선택한 ‘" + spice.label + "’과 딱 맞는 메뉴가 없어 ‘" + menu.spiceLabel + " · " + menu.name + "’" + soupJosa(menu.name, "을", "를") + " 대신 골랐어요. 덜 맵게 하려면 고춧가루를 절반만 넣고 끓여요.";
+    }
+    var alts = scored.filter(function (s) { return s.m.id !== chosen.id; }).slice(0, 5).map(function (s) {
+      var sp = soupSpiceByLevel(s.m.spice || 0) || { label: "" };
+      var rel = s.diff === 0 ? "같은 맵기" : (s.m.spice > spice.level ? (s.diff === 1 ? "한 단계 매움" : "두 단계 매움") : (s.diff === 1 ? "한 단계 순함" : "두 단계 순함"));
+      return { id: s.m.id, name: s.m.name, emoji: s.m.emoji || "🍲", kind: s.m.kind || "탕·국", time: s.m.time || 0,
+        kcal: s.m.kcal || 0, spiceLabel: sp.label, spice: s.m.spice || 0, diff: s.diff, rel: rel };
+    });
+    var topDiff = scored.length ? scored[0].diff : 0;
+    var reason = isPicked
+      ? "같은 육수의 다른 후보 중에서 직접 골랐어요"
+      : (topDiff === 0
+        ? "‘" + broth.label + "’ + ‘" + spice.label + "’에 맞는 메뉴 " + pool.length + "종 중 1순위예요"
+        : "‘" + broth.label + "’ 메뉴 " + pool.length + "종 중 맵기가 가장 가까운 메뉴예요");
+    return {
+      state: st, people: people,
+      spiceId: spice.id, spiceLabel: spice.label, spiceShort: spice.short || spice.label, spiceEmoji: spice.emoji || "", spiceLevel: spice.level, spiceDesc: spice.desc || "",
+      brothId: broth.id, brothLabel: broth.label, brothShort: broth.short || broth.label, brothEmoji: broth.emoji || "", brothDesc: broth.desc || "", brothNote: broth.note || "",
+      menu: menu, menuId: menu.id, picked: isPicked, auto: !isPicked, reason: reason,
+      alts: alts, items: items, checkedCount: checkedCount, totalCount: items.length,
+      soupMl: menu.soup * people, soupText: soupAmountText(menu.soup * people, "ml"),
+      kcalPer: menu.kcal, totalKcal: menu.kcal * people, time: menu.time,
+      spiceDiff: chosenDiff, spiceNote: spiceNote,
+      menuCount: pool.length, totalMenus: soupMenus().length,
+      presets: soupPresetList(st), presetId: soupPresetOf(st), isEmpty: false
+    };
+  }
+  function soupText(result, url) {
+    if (!result || !result.menu) return "";
+    var m = result.menu;
+    var lines = ["🍲 푸드픽 겨울 국물·전골 — " + m.name + " · " + result.people + "인분"];
+    lines.push("• 조건: " + result.people + "인분 · " + result.spiceLabel + " · " + result.brothLabel);
+    lines.push("• " + m.kind + " · 조리 약 " + m.time + "분 · 국물 약 " + result.soupText + " · 1인당 약 " + comma(m.kcal) + "kcal(총 약 " + comma(result.totalKcal) + "kcal)");
+    lines.push("• 1인분 기준 → " + result.people + "인분 장보기 (" + result.items.length + "가지)");
+    result.items.forEach(function (it, i) {
+      lines.push("  " + (i + 1) + ". " + it.name + " " + it.perText + " → " + it.totalText + (it.isStock ? " (육수)" : "") + (it.checked ? " ✓" : ""));
+    });
+    if (m.steps && m.steps.length) {
+      lines.push("• 조리법");
+      m.steps.forEach(function (s, i) { lines.push("  " + (i + 1) + ") " + s); });
+    }
+    if (m.tip) lines.push("• 팁: " + m.tip);
+    if (result.spiceNote) lines.push("• " + result.spiceNote);
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
      · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
        새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
@@ -11105,6 +11322,7 @@
     { kind: "mode", ref: "sober", app: "sober", group: "calc", title: "한 달 금주 절약", desc: "술값·칼로리·표준잔을 얼마나 줄이는지와 고위험 음주 체크", keywords: ["금주", "절주", "술", "술값", "절약", "한 달", "1월", "새해", "칼로리", "건강", "음주", "금주일"] },
     { kind: "mode", ref: "charye", app: "charye", group: "calc", title: "설 차례상 진설·배치", desc: "전통 5열·간소 3열·불교식 차례상 배치도와 준비물 체크리스트", keywords: ["설", "차례", "차례상", "진설", "배치", "제사", "설날", "어동육서", "조율이시", "떡국", "명절"] },
     { kind: "mode", ref: "hleft", app: "hleft", group: "keep", title: "남은 명절 음식 레시피", desc: "남은 전·나물·떡·갈비찜·잡채로 만드는 30가지 요리 매칭", keywords: ["설", "명절", "남은 음식", "남은 전", "활용", "레시피", "나물", "떡국떡", "갈비찜", "떡볶이", "설날"] },
+    { kind: "mode", ref: "soup", app: "soup", group: "calc", title: "겨울 국물·전골 인원별 추천", desc: "인원·맵기·육수로 국물·전골 20종 추천과 재료 양·장보기", keywords: ["겨울", "국물", "전골", "찌개", "탕", "냄비", "육수", "사골", "인원", "장보기", "만두전골", "부대찌개", "김치찌개"] },
     { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
     { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
     { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
@@ -11137,6 +11355,7 @@
     { kind: "page", ref: "sober.html", app: "sober", group: "calc", title: "한 달 금주·절주 절약 계산기", desc: "술값·칼로리·표준잔 절약과 고위험 음주 기준 체크", keywords: ["금주", "절주", "술", "술값", "절약", "한 달", "1월", "새해", "칼로리", "음주"] },
     { kind: "page", ref: "charye.html", app: "charye", group: "calc", title: "2027 설 차례상 진설·차례 음식 배치 가이드", desc: "전통 5열·간소 3열·불교식 배치도와 준비물 체크리스트", keywords: ["설", "차례", "차례상", "진설", "배치", "제사", "어동육서", "조율이시", "떡국"] },
     { kind: "page", ref: "holiday-leftover.html", app: "hleft", group: "keep", title: "설 연휴 남은 명절 음식 활용 레시피", desc: "남은 전·나물·떡·주찬·한과로 만드는 30가지 요리 매칭", keywords: ["설", "명절", "남은 음식", "남은 전", "활용", "레시피", "나물", "떡국떡", "갈비찜"] },
+    { kind: "page", ref: "soup-pot.html", app: "soup", group: "calc", title: "겨울 국물·전골 인원별 추천·재료 계산기", desc: "인원·맵기·육수로 국물·전골 20종 추천과 인원별 재료 양·장보기", keywords: ["겨울", "국물", "전골", "찌개", "탕", "냄비", "육수", "사골", "인원", "장보기", "부대찌개", "김치찌개"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -11656,6 +11875,23 @@
     hlNormalize: hlNormalize,
     hlCalc: hlCalc,
     hlText: hlText,
+    soupData: soupData,
+    soupSpices: soupSpices,
+    soupSpiceById: soupSpiceById,
+    soupSpiceByLevel: soupSpiceByLevel,
+    soupBroths: soupBroths,
+    soupBrothById: soupBrothById,
+    soupMenus: soupMenus,
+    soupMenuById: soupMenuById,
+    soupPresets: soupPresets,
+    soupPresetById: soupPresetById,
+    soupApplyPreset: soupApplyPreset,
+    soupAmountText: soupAmountText,
+    soupPerText: soupPerText,
+    soupJosa: soupJosa,
+    soupNormalize: soupNormalize,
+    soupCalc: soupCalc,
+    soupText: soupText,
     shareStateEncode: shareStateEncode,
     shareStateDecode: shareStateDecode,
     shareUtf8Bytes: shareUtf8Bytes,

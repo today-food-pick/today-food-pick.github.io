@@ -34,10 +34,10 @@
 <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=72">
+<link rel="stylesheet" href="assets/style.css?v=73">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=58">
-<link rel="preload" as="script" href="assets/app.js?v=69">
+<link rel="preload" as="script" href="assets/picker-core.js?v=59">
+<link rel="preload" as="script" href="assets/app.js?v=70">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -719,6 +719,7 @@
           <button type="button" class="quick-chip" id="quick-sober" data-act="quick-mode" data-app="sober" aria-pressed="false">한 달 금주 절약</button>
           <button type="button" class="quick-chip" id="quick-charye" data-act="quick-mode" data-app="charye" aria-pressed="false">차례상 진설</button>
           <button type="button" class="quick-chip" id="quick-hleft" data-act="quick-mode" data-app="hleft" aria-pressed="false">남은 명절 음식</button>
+          <button type="button" class="quick-chip" id="quick-soup" data-act="quick-mode" data-app="soup" aria-pressed="false">겨울 국물·전골</button>
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
@@ -758,6 +759,7 @@
           <a class="season-hub__item" href="sober.html">한 달 금주 절약</a>
           <a class="season-hub__item" href="charye.html">차례상 진설</a>
           <a class="season-hub__item" href="holiday-leftover.html">남은 명절 음식</a>
+          <a class="season-hub__item" href="soup-pot.html">겨울 국물·전골</a>
           <a class="season-hub__item" href="weekplan.html">7일 식단</a>
           <a class="season-hub__item" href="coupon.html">배달 쿠폰</a>
         </div>
@@ -863,9 +865,11 @@
                   aria-selected="false" data-act="app-mode" data-app="charye">차례상 진설</button>
           <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-hleft" role="tab"
                   aria-selected="false" data-act="app-mode" data-app="hleft">남은 명절 음식</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-soup" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="soup">겨울 국물·전골</button>
         </div>
         <button type="button" class="app-switch-more" id="app-switch-more" data-act="app-more" aria-expanded="false" aria-controls="app-switch">
-          <span id="app-switch-more-label">전체 모드 46개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
+          <span id="app-switch-more-label">전체 모드 47개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
         </button>
         <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
       </div>
@@ -967,10 +971,10 @@
       <!-- 결과 카드: 뽑기 버튼(또는 월드컵 결승) 바로 아래에 뜹니다 -->
       <div class="result-slot" id="result-slot" aria-live="polite"></div>
 
-      <!-- 도구 빠른 검색·필터: 46모드 + 전용 페이지 32종 (접힌 상태가 기본 · 뽑기 시작 버튼 아래라 첫 화면 좌표에 영향 없음) -->
+      <!-- 도구 빠른 검색·필터: 47모드 + 전용 페이지 33종 (접힌 상태가 기본 · 뽑기 시작 버튼 아래라 첫 화면 좌표에 영향 없음) -->
       <section class="finder" id="tool-finder" aria-labelledby="finder-title">
         <div class="finder__bar">
-          <p class="finder__title" id="finder-title"><span aria-hidden="true">🔎</span> 모드·도구 찾기 <small>46가지 도구 + 전용 32종</small></p>
+          <p class="finder__title" id="finder-title"><span aria-hidden="true">🔎</span> 모드·도구 찾기 <small>47가지 도구 + 전용 33종</small></p>
           <button type="button" class="finder__toggle" id="finder-toggle" data-act="finder-toggle" aria-expanded="false" aria-controls="finder-body">모드 찾기 ▾</button>
         </div>
         <div class="finder__body" id="finder-body" hidden>
@@ -3162,6 +3166,56 @@
         <p class="hl-foot">조리 시간·칼로리는 일반 가정 조리 기준 어림값이에요. 남은 음식은 냄새·색·끈적임을 확인하고, 의심스러우면 버려 주세요. 데우는 시간은 ‘재가열 시간’ 계산기에서 볼 수 있어요. 입력값은 이 브라우저에 저장됩니다.</p>
       </div>
 
+      <!-- 겨울 국물·전골 인원별 추천·준비 계산기 (마흔아홉 번째 모드) -->
+      <div class="soup-pane" id="soup-pane" hidden>
+        <p class="brand-pane__lead">인원과 <strong>맵기·육수</strong>를 고르면 어울리는 <strong>겨울 국물·전골 20종</strong> 중 하나와 인원에 맞춘 <strong>재료 양·장보기 목록</strong>을 바로 보여 드려요.</p>
+
+        <section class="so-setup" aria-labelledby="so-setup-title">
+          <h3 class="so-setup__title" id="so-setup-title">누구와 무엇을 끓일까요?</h3>
+          <div class="so-presets" id="so-presets" role="group" aria-label="빠른 선택"><!-- 빠른 선택 3칩은 app.js가 그립니다 --></div>
+          <div class="so-people">
+            <span class="so-people__label">인원</span>
+            <div class="so-people__ctrl" role="group" aria-label="인원 바꾸기">
+              <button type="button" class="so-step" id="so-people-minus" data-act="so-people-minus" aria-label="한 명 빼기">−</button>
+              <input class="so-people-input" id="so-people" type="number" inputmode="numeric" min="1" max="12" step="1" value="2" data-act="so-people" aria-label="인원(명)" enterkeyhint="done">
+              <span class="so-people-unit">명</span>
+              <button type="button" class="so-step" id="so-people-plus" data-act="so-people-plus" aria-label="한 명 더하기">+</button>
+            </div>
+            <span class="so-people__note" id="so-people-note"></span>
+          </div>
+          <div class="so-opt">
+            <span class="so-opt__label" id="so-spice-label">맵기</span>
+            <div class="so-chips" id="so-spices" role="group" aria-labelledby="so-spice-label"><!-- 맵기 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="so-opt">
+            <span class="so-opt__label" id="so-broth-label">육수 베이스</span>
+            <div class="so-chips" id="so-broths" role="group" aria-labelledby="so-broth-label"><!-- 육수 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="so-hint" id="so-hint"></p>
+        </section>
+
+        <section class="so-result" aria-labelledby="so-count">
+          <h3 class="so-count" id="so-count">추천 국물·전골</h3>
+          <div class="so-summary" id="so-summary" role="status" aria-live="polite"><!-- 요약은 app.js가 그립니다 --></div>
+          <div class="so-pick" id="so-pick"><!-- 추천 메뉴 카드는 app.js가 그립니다 --></div>
+          <div class="so-alts" id="so-alts" aria-label="같은 육수 다른 후보"><!-- 다른 후보는 app.js가 그립니다 --></div>
+          <h4 class="so-subtitle" id="so-shop-title">장보기 목록 <small id="so-shop-count">1인분 기준 양 → 인원 총량 · 누르면 장본 것으로 체크</small></h4>
+          <ul class="so-shop" id="so-shop" aria-labelledby="so-shop-title"><!-- 장보기 목록은 app.js가 그립니다 --></ul>
+          <pre class="so-preview" id="so-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="so-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="so-draw" data-act="so-draw">🎲 같은 육수 다른 메뉴 뽑기</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="so-copy" data-act="so-copy">📋 장보기 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="so-image" data-act="share-image" data-share-mode="soup" data-share-preview="so-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="so-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--qr" id="so-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="so-reset" data-act="so-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-soup" data-creco="soup" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="so-foot">재료 양은 1인분 기준을 인원에 곱한 어림값이에요. 간장·소금·설탕 같은 기본 양념은 장보기 목록에서 뺐어요. 열량·조리 시간·국물 양은 일반 가정 조리 기준 대략값이고, 가격은 시세가 달라 계산하지 않아요. 입력값과 체크는 이 브라우저에 저장됩니다.</p>
+      </div>
+
     </section>
 
     <!-- ===================== 사용법 ===================== -->
@@ -3471,7 +3525,7 @@
       <div class="section-head">
         <p class="section-kicker">전용 페이지</p>
         <h2 id="tools-pages-title">계산기만 따로 꺼내 둔 페이지</h2>
-        <p>모임 주문량·편의점 조합·배달 vs 포장·밀프렙·카페인·집밥 vs 외식부터 냉장고 파먹기·야식·해장·혈당·나트륨·직장인 점심·혼밥·운동 환산, 7일 식단·배달 쿠폰·소비기한 관리·월 식비 페이스·제철 식재료·술 깨는 시간·회식·술자리 정산·재료 대체·보관·요리 계량 단위 변환·라면·파스타·계란 조리 타이머·설 명절 상차림 장보기·고기·회 부위별 가이드·음식물·배달 용기 분리배출 가이드·단백질 1g당 가성비·설 선물세트·한 달 금주 절약·설 차례상 진설·남은 명절 음식 레시피까지, 검색용 전용 페이지에서도 같은 계산기를 바로 쓸 수 있어요.</p>
+        <p>모임 주문량·편의점 조합·배달 vs 포장·밀프렙·카페인·집밥 vs 외식부터 냉장고 파먹기·야식·해장·혈당·나트륨·직장인 점심·혼밥·운동 환산, 7일 식단·배달 쿠폰·소비기한 관리·월 식비 페이스·제철 식재료·술 깨는 시간·회식·술자리 정산·재료 대체·보관·요리 계량 단위 변환·라면·파스타·계란 조리 타이머·설 명절 상차림 장보기·고기·회 부위별 가이드·음식물·배달 용기 분리배출 가이드·단백질 1g당 가성비·설 선물세트·한 달 금주 절약·설 차례상 진설·남은 명절 음식 레시피·겨울 국물·전골 인원별 추천까지, 검색용 전용 페이지에서도 같은 계산기를 바로 쓸 수 있어요.</p>
       </div>
       <div class="picks">
         <article class="pick">
@@ -3633,6 +3687,11 @@
           <h3><a href="holiday-leftover.html">설 연휴 남은 명절 음식 활용 레시피</a></h3>
           <p>남은 전·나물·떡·갈비찜·잡채·한과 16종을 체크하면 30가지 요리를 매칭률 순으로 보여 주고 하나를 뽑아 줍니다.</p>
           <p class="pick__menu">남은 음식 16종 · 레시피 30가지 · 동태전 매운 두부찌개</p>
+        </article>
+        <article class="pick">
+          <h3><a href="soup-pot.html">겨울 국물·전골 인원별 추천·재료 계산기</a></h3>
+          <p>인원과 맵기, 육수(사골·멸치·김치·해물)를 고르면 국물·전골 20종 중 맞는 메뉴와 재료 양·국물 양·장보기 목록을 계산합니다.</p>
+          <p class="pick__menu">국물·전골 20종 · 육수 4종 · 4명 보통 김치 부대찌개</p>
         </article>
       </div>
     </section>
@@ -3969,6 +4028,7 @@
       <a href="sober.html">한 달 금주·절주 절약</a>
       <a href="charye.html">설 차례상 진설·배치</a>
       <a href="holiday-leftover.html">남은 명절 음식 레시피</a>
+      <a href="soup-pot.html">겨울 국물·전골 인원별 추천</a>
     </nav>
     <p class="footer__sites">
       같이 쓰는 계산기:
@@ -3990,14 +4050,14 @@
 <script src="assets/nutrition-data.js?v=3" defer></script>
 <script src="assets/shopping-data.js?v=2" defer></script>
 <script src="assets/course-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=19" defer></script>
-<script src="assets/picker-core.js?v=58" defer></script>
+<script src="assets/data-manifest.js?v=20" defer></script>
+<script src="assets/picker-core.js?v=59" defer></script>
 <script src="assets/share-card.js?v=2" defer></script>
 <script src="assets/compare-box.js?v=2" defer></script>
 <script src="assets/qr-share.js?v=3" defer></script>
 <script src="assets/print-report.js?v=1" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=69" defer></script>
+<script src="assets/app.js?v=70" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

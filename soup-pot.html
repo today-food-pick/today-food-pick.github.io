@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
+<title>겨울 국물·전골 인원별 추천 계산기 — 20종·육수 4종 | 푸드픽</title>
+<meta name="description" content="인원과 맵기, 육수(사골·멸치·김치·해물)를 고르면 겨울 국물·전골 20종 중 딱 맞는 메뉴와 인원별 재료 양·국물 양·장보기 목록을 바로 계산합니다.">
+<link rel="canonical" href="https://today-food-pick.github.io/soup-pot.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="겨울 국물·전골 인원별 추천·재료 계산기">
+<meta property="og:description" content="인원·맵기·육수를 고르면 겨울 국물·전골 20종 중 맞는 메뉴와 재료 양·장보기 목록을 보여 줘요.">
+<meta property="og:url" content="https://today-food-pick.github.io/soup-pot.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-soup.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="겨울 국물·전골 인원별 추천·재료 계산기 — 인원·맵기·육수로 20종 추천과 인원별 재료 양">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="겨울 국물·전골 인원별 추천·재료 계산기">
+<meta name="twitter:description" content="인원·맵기·육수를 고르면 겨울 국물·전골 20종 중 맞는 메뉴와 재료 양·장보기 목록을 보여 줘요.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-soup.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=73">
+<link rel="preload" as="script" href="assets/menu-data.js?v=24">
+<link rel="preload" as="script" href="assets/picker-core.js?v=59">
+<link rel="preload" as="script" href="assets/app.js?v=70">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/soup-pot.html#app",
+      "name": "겨울 국물·전골 인원별 추천·재료 계산기",
+      "url": "https://today-food-pick.github.io/soup-pot.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "겨울 국물·전골 인원별 추천·재료 계산기는 인원(1~12명)·맵기 3단계(순한맛·보통맛·얼큰·매운맛)·육수 4종(사골·고기, 멸치·다시마, 김치·고추장, 해물·조개)을 고르면 국물·전골 20종(만두전골·사골곰탕·갈비탕·불고기전골·떡만둣국·부대찌개·감자탕·곱창전골·어묵탕·바지락칼국수·굴탕·된장찌개·청국장찌개·김치칼국수·김치찌개·참치김치찌개·순두부찌개·알탕·해물탕·대구매운탕) 중 같은 육수 안에서 맵기가 가장 가까운 메뉴를 추천하고, 1인분 기준 재료 양에 인원을 곱해 인분 총량·국물 양·장보기 체크리스트를 계산하는 무료 도구입니다. 예를 들어 기본값(2명·순한맛·사골·고기 육수)은 만두전골 2인분으로 국물 약 700ml·조리 약 15분·1인당 520kcal(총 1,040kcal), 냉동 만두 10개·배추김치 140g·두부 120g·사골·양지(육수용) 240g이 나오고, ‘4명·보통맛·김치’ 프리셋은 부대찌개 4인분(국물 1.2L·1인당 480kcal·총 1,920kcal), ‘4명·얼큰·해물’ 프리셋은 순두부찌개 4인분(국물 1.3L·1인당 290kcal)으로 안내합니다. 입력값·장본 체크는 브라우저 저장소(menuPicker.soup.v1)에만 저장되고, 쿠팡 추천은 육수별(subId=foodpick_soup·_meat·_anchovy·_kimchi·_seafood)과 인원 구간(_p2·_p4·_p6)으로 바뀝니다.",
+      "featureList": [
+        "인원 1~12명 × 맵기 3단계(순한맛·보통맛·얼큰·매운맛) × 육수 4종(사골·고기, 멸치·다시마, 김치·고추장, 해물·조개) → 국물·전골 20종 중 추천",
+        "빠른 선택 3종: 2명·순한맛·사골 → 만두전골 / 4명·보통맛·김치 → 부대찌개 / 4명·얼큰·해물 → 순두부찌개",
+        "1인분 기준 재료 양 × 인원 → 인분 총량과 국물 양(예: 만두전골 2인분 국물 약 700ml, 부대찌개 4인분 국물 1.2L)",
+        "장보기 체크리스트(누르면 장본 것으로 체크, 육수거리 포함) · 같은 육수 다른 후보 5가지 · ‘같은 육수 다른 메뉴 뽑기’",
+        "메뉴마다 갈래·1인 국물·1인 열량·조리 시간·3줄 조리법·팁, 열량·시간은 일반 가정 조리 기준 어림값(가격은 계산하지 않음)",
+        "‘📋 장보기 복사’ · 입력값·체크는 이 브라우저(localStorage, menuPicker.soup.v1)에만 저장 · 육수별·인원 구간별 쿠팡 추천(subId=foodpick_soup_*)"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/soup-pot.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "겨울 국물·전골 인원별 추천·재료 계산기",
+          "item": "https://today-food-pick.github.io/soup-pot.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/soup-pot.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "겨울 국물·전골은 인원에 맞춰 재료를 얼마나 준비하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "1인분 기준 양에 인원을 곱해 계산합니다. 예를 들어 만두전골 2인분이면 사골·양지(육수용) 240g, 냉동 만두 10개, 배추김치 140g, 두부 120g, 팽이버섯 80g, 무 80g, 대파 40g, 국간장 1큰술에 국물 약 700ml예요. 4인분이면 두 배(만두 20개·두부 240g·국물 1.4L)예요. 1인분 국물 양은 찌개 300~320ml, 탕·국 350~400ml, 전골 300~350ml를 기준으로 잡았어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "육수 4종은 각각 어떤 메뉴에 어울리나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "사골·고기 육수는 만두전골·사골곰탕·갈비탕·불고기전골·떡만둣국·부대찌개·감자탕·곱창전골 8종, 멸치·다시마 육수는 만두전골·떡만둣국·어묵탕·바지락칼국수·굴탕·된장찌개·청국장찌개·김치칼국수 8종, 김치·고추장 육수는 부대찌개·곱창전골·김치칼국수·김치찌개·참치김치찌개·순두부찌개 6종, 해물·조개 육수는 바지락칼국수·굴탕·순두부찌개·알탕·해물탕·대구매운탕 6종이에요. 1인분 육수거리는 사골·양지 120g, 멸치·다시마 20g, 배추김치 100g, 조개·멸치 80g이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "고른 맵기와 딱 맞는 메뉴가 없으면 어떻게 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "같은 육수 안에서 맵기가 가장 가까운 메뉴를 대신 골라 주고, 조절 방법을 함께 알려 줘요. 예를 들어 김치·고추장 육수에 순한맛을 고르면 딱 맞는 순한 메뉴가 없어 ‘보통맛 · 부대찌개’로 안내하고 고춧가루를 절반만 넣으라고 알려 줘요. 반대로 멸치 육수에 얼큰한 맛이 땡기면 ‘얼큰 · 김치칼국수’가 추천돼요. 맵기는 순한맛·보통맛·얼큰·매운맛 3단계예요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "국물·전골 20종에는 어떤 메뉴가 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "만두전골, 사골곰탕, 갈비탕, 불고기전골, 떡만둣국, 부대찌개, 감자탕, 곱창전골, 어묵탕, 바지락칼국수, 굴탕, 된장찌개, 청국장찌개, 김치칼국수, 김치찌개, 참치김치찌개, 순두부찌개, 알탕, 해물탕, 대구매운탕이에요. 갈래는 전골 4종, 탕·국 10종, 찌개 6종이에요. 같은 맵기 안에서는 목록 위쪽 메뉴가 먼저 추천되고, ‘같은 육수 다른 후보’에서 바로 바꿀 수 있어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "열량·조리 시간·국물 양은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "메뉴마다 1인분 기준의 열량·조리 시간·국물 양 어림값을 두고 인원을 곱합니다. 예를 들어 부대찌개 4인분은 국물 300ml × 4 = 1.2L, 1인당 480kcal(총 1,920kcal), 조리 약 20분이에요. 일반 가정 조리 기준 대략값이라 고기 양이나 양념에 따라 달라질 수 있어요. 가격은 시세가 계절·지역마다 달라 계산하지 않아요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "입력값과 장보기 체크는 저장되나요? 공유는 어떻게 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "인원·맵기·육수·직접 고른 메뉴·장본 체크는 이 브라우저(localStorage, menuPicker.soup.v1)에만 저장되고 서버로 보내지 않아요. ‘📋 장보기 복사’로 단톡방·메모에 붙여넣거나, ‘이미지 저장’·‘인쇄·PDF’·‘QR · 공유’·‘저장·비교’로 링크와 함께 보낼 수 있어요. 새로고침해도 그대로 남고, ‘↺ 기본값으로’로 초기화합니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="soup">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘겨울 국물·전골 인원별 추천·재료 계산기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="soup-pot.html" aria-current="page">겨울 국물·전골</a>
+      <a href="seollal.html">설 상차림</a>
+      <a href="charye.html">차례상 진설</a>
+      <a href="holiday-kcal.html">명절 칼로리</a>
+      <a href="reheat.html">재가열 시간</a>
+      <a href="meatcut.html">고기·회 가이드</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">소개</a>
+    </nav>
+    <div class="prefs" role="group" aria-label="화면 설정">
+      <button type="button" class="pref-btn" id="pref-theme" aria-pressed="false" aria-label="다크 모드 켜기 (지금 라이트)" title="다크 모드 켜기"><span class="pref-btn__ico" id="pref-theme-ico" aria-hidden="true">🌙</span></button>
+      <button type="button" class="pref-btn" id="pref-font" data-size="normal" aria-label="글자 크기: 보통 (100%) — 누르면 크게" title="글자 크기 100% · 누르면 크게"><span class="pref-btn__aa" aria-hidden="true">가</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>겨울 국물·전골 인원별 추천·재료 계산기</li>
+      </ol>
+      <h1>겨울 국물·전골 인원별 추천·재료 계산기</h1>
+      <p>인원과 맵기, 육수를 고르면 어울리는 국물·전골과 인원에 맞춘 재료 양을 바로 보여 드려요.</p>
+    </div>
+
+    <!-- ===================== 겨울 국물·전골 인원별 추천·재료 계산기 — index.html의 soup 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title" tabindex="-1">
+      <h2 class="sr-only" id="app-title">겨울 국물·전골 인원별 추천·재료 계산기</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
+<div class="soup-pane" id="soup-pane">
+        <p class="brand-pane__lead">인원과 <strong>맵기·육수</strong>를 고르면 어울리는 <strong>겨울 국물·전골 20종</strong> 중 하나와 인원에 맞춘 <strong>재료 양·장보기 목록</strong>을 바로 보여 드려요.</p>
+
+        <section class="so-setup" aria-labelledby="so-setup-title">
+          <h3 class="so-setup__title" id="so-setup-title">누구와 무엇을 끓일까요?</h3>
+          <div class="so-presets" id="so-presets" role="group" aria-label="빠른 선택"><!-- 빠른 선택 3칩은 app.js가 그립니다 --></div>
+          <div class="so-people">
+            <span class="so-people__label">인원</span>
+            <div class="so-people__ctrl" role="group" aria-label="인원 바꾸기">
+              <button type="button" class="so-step" id="so-people-minus" data-act="so-people-minus" aria-label="한 명 빼기">−</button>
+              <input class="so-people-input" id="so-people" type="number" inputmode="numeric" min="1" max="12" step="1" value="2" data-act="so-people" aria-label="인원(명)" enterkeyhint="done">
+              <span class="so-people-unit">명</span>
+              <button type="button" class="so-step" id="so-people-plus" data-act="so-people-plus" aria-label="한 명 더하기">+</button>
+            </div>
+            <span class="so-people__note" id="so-people-note"></span>
+          </div>
+          <div class="so-opt">
+            <span class="so-opt__label" id="so-spice-label">맵기</span>
+            <div class="so-chips" id="so-spices" role="group" aria-labelledby="so-spice-label"><!-- 맵기 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="so-opt">
+            <span class="so-opt__label" id="so-broth-label">육수 베이스</span>
+            <div class="so-chips" id="so-broths" role="group" aria-labelledby="so-broth-label"><!-- 육수 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="so-hint" id="so-hint"></p>
+        </section>
+
+        <section class="so-result" aria-labelledby="so-count">
+          <h3 class="so-count" id="so-count">추천 국물·전골</h3>
+          <div class="so-summary" id="so-summary" role="status" aria-live="polite"><!-- 요약은 app.js가 그립니다 --></div>
+          <div class="so-pick" id="so-pick"><!-- 추천 메뉴 카드는 app.js가 그립니다 --></div>
+          <div class="so-alts" id="so-alts" aria-label="같은 육수 다른 후보"><!-- 다른 후보는 app.js가 그립니다 --></div>
+          <h4 class="so-subtitle" id="so-shop-title">장보기 목록 <small id="so-shop-count">1인분 기준 양 → 인원 총량 · 누르면 장본 것으로 체크</small></h4>
+          <ul class="so-shop" id="so-shop" aria-labelledby="so-shop-title"><!-- 장보기 목록은 app.js가 그립니다 --></ul>
+          <pre class="so-preview" id="so-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="so-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="so-draw" data-act="so-draw">🎲 같은 육수 다른 메뉴 뽑기</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="so-copy" data-act="so-copy">📋 장보기 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="so-image" data-act="share-image" data-share-mode="soup" data-share-preview="so-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="so-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--qr" id="so-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="so-reset" data-act="so-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-soup" data-creco="soup" aria-label="이 상황에 맞는 쿠팡 추천" hidden></div>
+        <p class="so-foot">재료 양은 1인분 기준을 인원에 곱한 어림값이에요. 간장·소금·설탕 같은 기본 양념은 장보기 목록에서 뺐어요. 열량·조리 시간·국물 양은 일반 가정 조리 기준 대략값이고, 가격은 시세가 달라 계산하지 않아요. 입력값과 체크는 이 브라우저에 저장됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 국물·전골, 이렇게 고릅니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">국물·전골, 이렇게 고릅니다</h2>
+        <p>
+          위에서 <strong>인원</strong>(1~12명)·<strong>맵기</strong>(순한맛·보통맛·얼큰·매운맛)·<strong>육수</strong>(사골·고기, 멸치·다시마, 김치·고추장, 해물·조개)를 고르면
+          국물·전골 <strong>20종</strong> 중 같은 육수 안에서 맵기가 가장 가까운 메뉴를 먼저 추천해요.
+          고른 육수에 쓸 수 있는 메뉴가 많으면 같은 맵기 안에서 목록 위쪽 메뉴가 1순위가 돼요.
+        </p>
+        <p>
+          추천 카드에는 1인분 기준 재료 양에 인원을 곱한 <strong>인분 총량</strong>과 <strong>국물 양</strong>, 조리 시간, 1인당·총 열량이 나와요.
+          장보기 목록은 누르면 ‘장본 것’으로 체크되고, 그 육수의 <strong>육수거리</strong>(예: 사골·양지, 배추김치)도 맨 위에 함께 들어가요.
+          같은 육수의 다른 메뉴는 ‘같은 육수 다른 후보’에서 누르거나 ‘🎲 같은 육수 다른 메뉴 뽑기’로 바꿀 수 있어요.
+        </p>
+        <p>
+          재료 양은 <strong>1인분 기준의 어림값</strong>이에요. 간장·소금·설탕 같은 집에 있는 기본 양념은 빼 두었으니 입맛에 맞게 더해 주세요.
+          가격은 계절·지역마다 달라 계산하지 않아요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 기본 예시 — 2명·순한맛·사골이면 만두전골 2인분(국물 약 700ml) ===================== -->
+    <section class="section" id="one" aria-labelledby="one-title">
+      <div class="card prose">
+        <h2 id="one-title">기본 예시 — 2명·순한맛·사골이면 만두전골 2인분(국물 약 700ml)</h2>
+        <p>
+          처음 열면 <strong>2명 · 순한맛 · 사골·고기 육수</strong>가 기본이에요. 이 조건에는 <strong>만두전골</strong>이 추천되고,
+          전골 · 조리 약 15분 · 국물 약 <strong>700ml</strong>(1인 350ml) · 1인당 약 520kcal(총 약 1,040kcal)이 나와요.
+        </p>
+        <p>
+          장보기 목록은 8가지예요. 1인분 → 2인분 기준으로 사골·양지(육수용) 120g → 240g, 냉동 만두 5개 → 10개, 배추김치 70g → 140g, 두부 60g → 120g,
+          팽이버섯 40g → 80g, 무 40g → 80g, 대파 20g → 40g, 국간장 0.5큰술 → 1큰술이에요.
+        </p>
+        <p>
+          빠른 선택 칩을 누르면 다른 두 조건도 바로 계산돼요. <strong>4명 · 보통맛 · 김치</strong>는 <strong>부대찌개 4인분</strong>(국물 1.2L · 20분 · 1인당 480kcal · 총 1,920kcal · 장보기 9가지),
+          <strong>4명 · 얼큰 · 해물</strong>은 <strong>순두부찌개 4인분</strong>(국물 1.3L · 15분 · 1인당 290kcal · 총 1,160kcal · 장보기 8가지)로 안내해요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 겨울 국물·전골 20종 한눈에 비교 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">겨울 국물·전골 20종 한눈에 비교</h2>
+        <p>
+          추천에 쓰는 국물·전골 20종의 갈래·잘 맞는 육수·맵기·조리 시간·1인분 국물 양·1인분 열량이에요. 열량과 시간은 일반 가정 조리 기준 어림값이에요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">겨울 국물·전골 20종 — 갈래·육수·맵기·조리 시간·국물 양·열량</caption>
+            <thead>
+              <tr><th scope="col">메뉴</th><th scope="col">갈래</th><th scope="col">잘 맞는 육수</th><th scope="col">맵기</th><th scope="col">조리</th><th scope="col">1인 국물</th><th scope="col">1인 열량</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🥟 만두전골</th><td>전골</td><td>사골·멸치</td><td>순한맛</td><td>15분</td><td>350ml</td><td>520kcal</td></tr>
+              <tr><th scope="row">🍜 사골곰탕</th><td>탕·국</td><td>사골</td><td>순한맛</td><td>90분</td><td>400ml</td><td>380kcal</td></tr>
+              <tr><th scope="row">🍖 갈비탕</th><td>탕·국</td><td>사골</td><td>순한맛</td><td>80분</td><td>400ml</td><td>460kcal</td></tr>
+              <tr><th scope="row">🥩 불고기전골</th><td>전골</td><td>사골</td><td>순한맛</td><td>20분</td><td>300ml</td><td>490kcal</td></tr>
+              <tr><th scope="row">🥟 떡만둣국</th><td>탕·국</td><td>사골·멸치</td><td>순한맛</td><td>15분</td><td>380ml</td><td>420kcal</td></tr>
+              <tr><th scope="row">🍲 부대찌개</th><td>찌개</td><td>사골·김치</td><td>보통맛</td><td>20분</td><td>300ml</td><td>480kcal</td></tr>
+              <tr><th scope="row">🍖 감자탕</th><td>탕·국</td><td>사골</td><td>보통맛</td><td>70분</td><td>400ml</td><td>540kcal</td></tr>
+              <tr><th scope="row">🍲 곱창전골</th><td>전골</td><td>사골·김치</td><td>얼큰</td><td>25분</td><td>320ml</td><td>560kcal</td></tr>
+              <tr><th scope="row">🍢 어묵탕</th><td>탕·국</td><td>멸치</td><td>순한맛</td><td>15분</td><td>350ml</td><td>190kcal</td></tr>
+              <tr><th scope="row">🍜 바지락칼국수</th><td>탕·국</td><td>멸치·해물</td><td>순한맛</td><td>25분</td><td>350ml</td><td>450kcal</td></tr>
+              <tr><th scope="row">🦪 굴탕</th><td>탕·국</td><td>멸치·해물</td><td>순한맛</td><td>15분</td><td>350ml</td><td>170kcal</td></tr>
+              <tr><th scope="row">🍲 된장찌개</th><td>찌개</td><td>멸치</td><td>보통맛</td><td>15분</td><td>300ml</td><td>230kcal</td></tr>
+              <tr><th scope="row">🫘 청국장찌개</th><td>찌개</td><td>멸치</td><td>보통맛</td><td>15분</td><td>300ml</td><td>280kcal</td></tr>
+              <tr><th scope="row">🍜 김치칼국수</th><td>탕·국</td><td>멸치·김치</td><td>얼큰</td><td>20분</td><td>350ml</td><td>440kcal</td></tr>
+              <tr><th scope="row">🥘 김치찌개</th><td>찌개</td><td>김치</td><td>보통맛</td><td>20분</td><td>300ml</td><td>330kcal</td></tr>
+              <tr><th scope="row">🐟 참치김치찌개</th><td>찌개</td><td>김치</td><td>보통맛</td><td>15분</td><td>300ml</td><td>310kcal</td></tr>
+              <tr><th scope="row">🍲 순두부찌개</th><td>찌개</td><td>김치·해물</td><td>얼큰</td><td>15분</td><td>320ml</td><td>290kcal</td></tr>
+              <tr><th scope="row">🥚 알탕</th><td>탕·국</td><td>해물</td><td>보통맛</td><td>20분</td><td>350ml</td><td>230kcal</td></tr>
+              <tr><th scope="row">🦑 해물탕</th><td>전골</td><td>해물</td><td>보통맛</td><td>25분</td><td>320ml</td><td>390kcal</td></tr>
+              <tr><th scope="row">🐟 대구매운탕</th><td>탕·국</td><td>해물</td><td>얼큰</td><td>25분</td><td>350ml</td><td>250kcal</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>육수 4종이 어떤 국물과 어울리는지, 1인분에 육수거리가 얼마나 드는지 비교했어요.</p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">육수 4종 비교 — 맛·특징·메뉴 수·대표 메뉴·1인분 육수거리</caption>
+            <thead>
+              <tr><th scope="col">육수</th><th scope="col">맛·특징</th><th scope="col">쓸 수 있는 메뉴</th><th scope="col">대표 메뉴</th><th scope="col">1인분 육수거리</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🥩 사골·고기 육수</th><td>진하고 고소</td><td>8종</td><td>만두전골·사골곰탕·갈비탕</td><td>사골·양지 120g</td></tr>
+              <tr><th scope="row">🐟 멸치·다시마 육수</th><td>맑고 시원</td><td>8종</td><td>어묵탕·된장찌개·칼국수</td><td>멸치·다시마 20g</td></tr>
+              <tr><th scope="row">🌶️ 김치·고추장 육수</th><td>얼큰하고 감칠맛</td><td>6종</td><td>부대찌개·김치찌개·순두부찌개</td><td>배추김치 100g</td></tr>
+              <tr><th scope="row">🦐 해물·조개 육수</th><td>시원하고 개운</td><td>6종</td><td>순두부찌개·해물탕·대구매운탕</td><td>조개·멸치 80g</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>맵기는 3단계예요. 고른 육수에 딱 맞는 맵기 메뉴가 없으면 한 단계 가까운 메뉴를 골라 주고, 고춧가루를 더하거나 줄이는 방법을 안내해요.</p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">맵기 3단계와 대표 메뉴</caption>
+            <thead>
+              <tr><th scope="col">맵기</th><th scope="col">기준</th><th scope="col">대표 메뉴</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">😊 순한맛</th><td>고춧가루를 거의 안 넣거나 전혀 안 매운 맛</td><td>만두전골·사골곰탕·갈비탕·어묵탕·바지락칼국수·굴탕·떡만둣국·불고기전골</td></tr>
+              <tr><th scope="row">🙂 보통맛</th><td>신라면 정도의 보통 매운맛</td><td>부대찌개·감자탕·된장찌개·청국장찌개·김치찌개·참치김치찌개·알탕·해물탕</td></tr>
+              <tr><th scope="row">🔥 얼큰·매운맛</th><td>고춧가루를 넉넉히 넣은 얼큰한 맛</td><td>곱창전골·김치칼국수·순두부찌개·대구매운탕</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>인원을 바꾸면 같은 배수만큼 재료와 국물 양이 늘어나요. 만두전골 기준이에요.</p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">만두전골 인원별 국물·재료 양 배수</caption>
+            <thead>
+              <tr><th scope="col">인원</th><th scope="col">국물</th><th scope="col">냉동 만두</th><th scope="col">두부</th><th scope="col">사골·양지(육수)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">1인분</th><td>350ml</td><td>5개</td><td>60g</td><td>120g</td></tr>
+              <tr><th scope="row">2인분</th><td>700ml</td><td>10개</td><td>120g</td><td>240g</td></tr>
+              <tr><th scope="row">4인분</th><td>1.4L</td><td>20개</td><td>240g</td><td>480g</td></tr>
+              <tr><th scope="row">6인분</th><td>2.1L</td><td>30개</td><td>360g</td><td>720g</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 겨울 국물·전골 맛있게 끓이는 법 ===================== -->
+    <section class="section" id="tips" aria-labelledby="tips-title">
+      <div class="card prose">
+        <h2 id="tips-title">겨울 국물·전골 맛있게 끓이는 법</h2>
+        <p>
+          국물의 기본은 <strong>육수</strong>예요. 사골·양지는 핏물을 빼고 한 번 데쳐 첫물을 버리면 잡내가 줄어요. 멸치는 내장을 빼고 다시마·무와 함께 10분 정도만 우려내요
+          (오래 끓이면 쓴맛이 나요). 김치·고추장 육수는 김치를 먼저 기름에 볶아야 감칠맛이 살고, 해물 육수는 조개가 입을 벌리면 바로 건져야 질기지 않아요.
+        </p>
+        <p>
+          간은 <strong>마지막에</strong> 맞춰요. 된장·고추장·김치처럼 짠 재료를 먼저 넣으면 졸아들면서 짜지기 쉬워요. 얼큰하게 먹고 싶으면 고춧가루·청양고추를,
+          덜 맵게 먹고 싶으면 고춧가루를 절반만 넣고 끓여요. 국물을 부을 때는 1인분 300~400ml를 기준으로 잡아요.
+        </p>
+        <p>
+          나트륨이 걱정된다면 국물은 절반만 먹고 건더기 위주로 먹어요. 남은 국물은 버리지 말고 밥·라면사리·우동사리를 넣어 2차로 먹으면 재료를 아낄 수 있어요.
+          국물·찌개의 나트륨 수치는 <a href="spike.html">혈당·나트륨 스파이크 체크</a>에서, 남은 음식 재가열은 <a href="reheat.html">재가열 시간 계산기</a>에서,
+          보관법은 <a href="foodguide.html">재료 대체·보관 사전</a>에서 확인해 보세요. 양념 계량은 <a href="unitconv.html">요리 계량 단위 변환기</a>로 바꿔 쓸 수 있어요.
+        </p>
+        <p>
+          1인분 양이 헷갈리면 <a href="meatcut.html">고기·회 부위별 가이드</a>에서 1인분 g을, 설 상차림 예산은 <a href="seollal.html">설 명절 상차림 장보기·예산 계산기</a>,
+          냉장고에 남은 재료로 더 만들고 싶다면 <a href="leftover.html">냉장고 파먹기</a>도 이어서 써 보세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 복사·저장·쿠팡 추천 ===================== -->
+    <section class="section" id="save" aria-labelledby="save-title">
+      <div class="card prose">
+        <h2 id="save-title">복사·저장·쿠팡 추천</h2>
+        <p>
+          ‘📋 장보기 복사’를 누르면 ‘🍲 푸드픽 겨울 국물·전골 — 만두전골 · 2인분’으로 시작해 조건(인원·맵기·육수), 국물 양·조리 시간·열량,
+          1인분 기준 → 인원 총량 장보기 목록, 조리법 3줄, 팁을 담아요. 맨 끝에는 https://today-food-pick.github.io/soup-pot.html 주소가 들어가요.
+        </p>
+        <p>
+          인원·맵기·육수·직접 고른 메뉴·장본 체크는 이 브라우저(localStorage, menuPicker.soup.v1)에만 저장돼요. 서버로 보내지 않고 새로고침해도 그대로 남아요.
+          ‘↺ 기본값으로’를 누르면 2명·순한맛·사골·고기 육수와 체크가 모두 지워진 상태로 돌아가요.
+        </p>
+        <p>
+          결과 아래 쿠팡 추천 상자는 육수에 따라 사골·고기, 멸치·다시마, 김치·고추장, 해물·조개 재료로 바뀌고
+          (<strong>subId=foodpick_soup</strong> — _meat · _anchovy · _kimchi · _seafood, 인원 구간 _p2 · _p4 · _p6),
+          아래 쿠팡 배너는 <strong>foodpick_soup</strong>로 구분돼요.
+        </p>
+        <p class="picks__note">
+          국물·전골 재료를 쿠팡에서 찾아본다면 —
+          <a href="https://www.coupang.com/np/search?q=%EC%82%AC%EA%B3%A8%20%EC%9C%A1%EC%88%98" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘사골 육수’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EB%B0%B0%EC%B6%94%EA%B9%80%EC%B9%98" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘배추김치’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EA%B5%AD%EB%AC%BC%EC%9A%A9%20%EB%A9%B8%EC%B9%98" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘국물용 멸치’ 검색 ↗</a>.
+          육수·인원을 바꾸면 위 추천 상자(쿠팡 배너)도 그 조건에 맞춰 바뀌고, 가격·배송은 쿠팡에서 확인하세요.
+          이 페이지의 쿠팡 배너·추천은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>겨울 국물·전골은 인원에 맞춰 재료를 얼마나 준비하나요?</summary>
+          <p class="faq-a">1인분 기준 양에 인원을 곱해 계산합니다. 예를 들어 만두전골 2인분이면 사골·양지(육수용) 240g, 냉동 만두 10개, 배추김치 140g, 두부 120g, 팽이버섯 80g, 무 80g, 대파 40g, 국간장 1큰술에 국물 약 700ml예요. 4인분이면 두 배(만두 20개·두부 240g·국물 1.4L)예요. 1인분 국물 양은 찌개 300~320ml, 탕·국 350~400ml, 전골 300~350ml를 기준으로 잡았어요.</p>
+        </details>
+        <details>
+          <summary>육수 4종은 각각 어떤 메뉴에 어울리나요?</summary>
+          <p class="faq-a">사골·고기 육수는 만두전골·사골곰탕·갈비탕·불고기전골·떡만둣국·부대찌개·감자탕·곱창전골 8종, 멸치·다시마 육수는 만두전골·떡만둣국·어묵탕·바지락칼국수·굴탕·된장찌개·청국장찌개·김치칼국수 8종, 김치·고추장 육수는 부대찌개·곱창전골·김치칼국수·김치찌개·참치김치찌개·순두부찌개 6종, 해물·조개 육수는 바지락칼국수·굴탕·순두부찌개·알탕·해물탕·대구매운탕 6종이에요. 1인분 육수거리는 사골·양지 120g, 멸치·다시마 20g, 배추김치 100g, 조개·멸치 80g이에요.</p>
+        </details>
+        <details>
+          <summary>고른 맵기와 딱 맞는 메뉴가 없으면 어떻게 되나요?</summary>
+          <p class="faq-a">같은 육수 안에서 맵기가 가장 가까운 메뉴를 대신 골라 주고, 조절 방법을 함께 알려 줘요. 예를 들어 김치·고추장 육수에 순한맛을 고르면 딱 맞는 순한 메뉴가 없어 ‘보통맛 · 부대찌개’로 안내하고 고춧가루를 절반만 넣으라고 알려 줘요. 반대로 멸치 육수에 얼큰한 맛이 땡기면 ‘얼큰 · 김치칼국수’가 추천돼요. 맵기는 순한맛·보통맛·얼큰·매운맛 3단계예요.</p>
+        </details>
+        <details>
+          <summary>국물·전골 20종에는 어떤 메뉴가 있나요?</summary>
+          <p class="faq-a">만두전골, 사골곰탕, 갈비탕, 불고기전골, 떡만둣국, 부대찌개, 감자탕, 곱창전골, 어묵탕, 바지락칼국수, 굴탕, 된장찌개, 청국장찌개, 김치칼국수, 김치찌개, 참치김치찌개, 순두부찌개, 알탕, 해물탕, 대구매운탕이에요. 갈래는 전골 4종, 탕·국 10종, 찌개 6종이에요. 같은 맵기 안에서는 목록 위쪽 메뉴가 먼저 추천되고, ‘같은 육수 다른 후보’에서 바로 바꿀 수 있어요.</p>
+        </details>
+        <details>
+          <summary>열량·조리 시간·국물 양은 어떻게 계산하나요?</summary>
+          <p class="faq-a">메뉴마다 1인분 기준의 열량·조리 시간·국물 양 어림값을 두고 인원을 곱합니다. 예를 들어 부대찌개 4인분은 국물 300ml × 4 = 1.2L, 1인당 480kcal(총 1,920kcal), 조리 약 20분이에요. 일반 가정 조리 기준 대략값이라 고기 양이나 양념에 따라 달라질 수 있어요. 가격은 시세가 계절·지역마다 달라 계산하지 않아요.</p>
+        </details>
+        <details>
+          <summary>입력값과 장보기 체크는 저장되나요? 공유는 어떻게 하나요?</summary>
+          <p class="faq-a">인원·맵기·육수·직접 고른 메뉴·장본 체크는 이 브라우저(localStorage, menuPicker.soup.v1)에만 저장되고 서버로 보내지 않아요. ‘📋 장보기 복사’로 단톡방·메모에 붙여넣거나, ‘이미지 저장’·‘인쇄·PDF’·‘QR · 공유’·‘저장·비교’로 링크와 함께 보낼 수 있어요. 새로고침해도 그대로 남고, ‘↺ 기본값으로’로 초기화합니다.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 47가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="seollal.html">설 명절 상차림 장보기·예산 계산기</a></h3>
+          <p>인원과 차릴 음식(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·식혜)을 고르면 재료 필요량과 판·봉지 단위 구매 수량, 예상 예산·장보기 목록·남은 음식 활용 팁을 계산합니다.</p>
+          <p class="pick__menu">기본 6명 196,900원 · 장보기 14품목</p>
+        </article>
+        <article class="pick">
+          <h3><a href="reheat.html">전자레인지·에어프라이어 재가열 시간 계산기</a></h3>
+          <p>남은 전·갈비찜·떡국·만두·치킨 등 24종을 전자레인지 700W·1000W, 에어프라이어, 팬으로 데우는 시간을 냉장·냉동·실온에 맞춰 알려 줍니다.</p>
+          <p class="pick__menu">음식 24종 · 기기 4종 · 냉장·냉동·실온</p>
+        </article>
+        <article class="pick">
+          <h3><a href="foodguide.html">재료 대체·보관·손질 사전</a></h3>
+          <p>없는 재료 35종의 대체 비율과 채소·과일·고기·생선·유제품·곡물 38종의 냉장·냉동·실온 보관법을 검색합니다.</p>
+          <p class="pick__menu">대체재 35종 · 보관·손질 38종 · 인기 검색어 8</p>
+        </article>
+        <article class="pick">
+          <h3><a href="holiday-leftover.html">설 연휴 남은 명절 음식 활용 레시피</a></h3>
+          <p>남은 전·나물·떡·갈비찜·잡채·한과 16종을 체크하면 30가지 요리를 매칭률 순으로 보여 주고 하나를 뽑아 줍니다.</p>
+          <p class="pick__menu">남은 음식 16종 · 레시피 30가지 · 동태전 매운 두부찌개</p>
+        </article>
+        <article class="pick">
+          <h3><a href="meatcut.html">고기·회 부위별 구이·손질 가이드</a></h3>
+          <p>소고기 8·돼지고기 8·닭 3·회 6 부위 25종의 1인분 양(g)·굽기·고르는 법·활용 요리를 검색하고, 인원을 넣으면 총 필요량을 계산합니다.</p>
+          <p class="pick__menu">부위 25종 · 삼겹살 4명 800g</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 47가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 47가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+      <p class="picks__note picks__note--cross">
+        한 달 장보기 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">머니랩 연봉 실수령액 계산기</a>로, 연말연시 여행 일정은 <a href="https://airpick-kr.github.io/leave-2027.html">에어픽 2027 연차 조합 계산기</a>로 확인해 보세요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_soup&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="unitconv.html">요리 계량 단위 변환기</a>
+      <a href="timer.html">라면·파스타·계란 타이머</a>
+      <a href="seollal.html">설 명절 상차림 장보기</a>
+      <a href="meatcut.html">고기·회 부위별 가이드</a>
+      <a href="waste.html">음식물·배달 분리배출 가이드</a>
+      <a href="protein.html">단백질 1g당 가성비</a>
+      <a href="holiday-kcal.html">설 명절 음식 칼로리</a>
+      <a href="reheat.html">남은 음식 재가열 시간</a>
+      <a href="giftset.html">설 선물세트 가성비</a>
+      <a href="sober.html">한 달 금주·절주 절약</a>
+      <a href="charye.html">설 차례상 진설·배치</a>
+      <a href="holiday-leftover.html">남은 명절 음식 레시피</a>
+      <a href="soup-pot.html">겨울 국물·전골 인원별 추천</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__sites">
+      같이 쓰는 계산기:
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">머니랩</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">에어픽</a> (공항 운항·여행 경비 도구 52종)</span>
+    </p>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=24" defer></script>
+<script src="assets/soup-data.js?v=1" defer></script>
+<script src="assets/data-manifest.js?v=20" defer></script>
+<script src="assets/picker-core.js?v=59" defer></script>
+<script src="assets/share-card.js?v=2" defer></script>
+<script src="assets/compare-box.js?v=2" defer></script>
+<script src="assets/qr-share.js?v=3" defer></script>
+<script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/theme.js?v=1" defer></script>
+<script src="assets/app.js?v=70" defer></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

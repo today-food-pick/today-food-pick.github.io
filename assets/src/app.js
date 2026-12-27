@@ -92,6 +92,7 @@
     else if (mode === "sober") drLoad();
     else if (mode === "charye") cyLoad();
     else if (mode === "hleft") hlLoad();
+    else if (mode === "soup") soupLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -110,7 +111,8 @@
     giftset: SITE_URL + "giftset.html",
     sober: SITE_URL + "sober.html",
     charye: SITE_URL + "charye.html",
-    hleft: SITE_URL + "holiday-leftover.html"
+    hleft: SITE_URL + "holiday-leftover.html",
+    soup: SITE_URL + "soup-pot.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -136,6 +138,7 @@
   var LS_SOBER = "menuPicker.sober.v1";
   var LS_CHARYE = "menuPicker.charye.v1";
   var LS_HLEFT = "menuPicker.hleft.v1";
+  var LS_SOUP = "menuPicker.soup.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
   var LS_RESUME = "menuPicker.resume.v1";                /* 도구별 마지막 상태(?s= 링크용) — 최근 도구만, 최대 5 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
@@ -339,6 +342,8 @@
     cyText: "",
     hl: Core.hlNormalize(null),      /* 설 연휴 남은 명절 음식: 고른 남은 음식·뽑은 레시피·갈래 */
     hlText: "",
+    su: Core.soupNormalize(null),    /* 겨울 국물·전골: 인원·맵기·육수·직접 고른 메뉴·장본 체크 */
+    suText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -612,6 +617,7 @@
       if (mode === "sober") { var drc = Core.drCalc(state.dr); return drc.drinkLabel + " " + drc.perSession + drc.drinkUnit; }
       if (mode === "charye") { var cyc = Core.cyCalc(state.cy); return cyc.styleShort + " · " + cyc.people + "명"; }
       if (mode === "hleft") { var hlc = Core.hlCalc(state.hl); return hlc.selectedCount ? "남은 음식 " + hlc.selectedCount + "종" : ""; }
+      if (mode === "soup") { var spc = Core.soupCalc(state.su); return spc.menu ? spc.menu.name + " · " + spc.people + "인분" : ""; }
       return "";
     } catch (e) { return ""; }
   }
@@ -9888,6 +9894,7 @@
     var isSober = state.appMode === "sober";
     var isCharye = state.appMode === "charye";
     var isHleft = state.appMode === "hleft";
+    var isSoup = state.appMode === "soup";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -9934,6 +9941,7 @@
     show($("sober-pane"), isSober);
     show($("charye-pane"), isCharye);
     show($("hleft-pane"), isHleft);
+    show($("soup-pane"), isSoup);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -9983,6 +9991,7 @@
       { el: $("app-switch-sober"), on: isSober },
       { el: $("app-switch-charye"), on: isCharye },
       { el: $("app-switch-hleft"), on: isHleft },
+      { el: $("app-switch-soup"), on: isSoup },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -10028,7 +10037,8 @@
       { el: $("quick-giftset"), on: isGiftset },
       { el: $("quick-sober"), on: isSober },
       { el: $("quick-charye"), on: isCharye },
-      { el: $("quick-hleft"), on: isHleft }
+      { el: $("quick-hleft"), on: isHleft },
+      { el: $("quick-soup"), on: isSoup }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -10062,7 +10072,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 46개";
+      else label.textContent = "전체 모드 47개";
     }
   }
 
@@ -10108,7 +10118,7 @@
     waste: "waste-pane", protein: "protein-pane",
     holidaykcal: "holidaykcal-pane", reheat: "reheat-pane",
     giftset: "giftset-pane", sober: "sober-pane",
-    charye: "charye-pane", hleft: "hleft-pane"
+    charye: "charye-pane", hleft: "hleft-pane", soup: "soup-pane"
   };
 
   function validAppMode(mode) {
@@ -10165,7 +10175,8 @@
     giftset: function () { return true; },
     sober: function () { return true; },
     charye: function () { return true; },
-    hleft: function () { return true; }
+    hleft: function () { return true; },
+    soup: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -10292,6 +10303,12 @@
         var hlSel = hlc2.selected || [];
         var hlGrp = hlSel.length ? hlSel[0].cat : "";
         return { group: hlGrp, tier: hlc2.readyCount >= 3 ? "many" : (hlc2.readyCount >= 1 ? "some" : "none") };
+      }
+      if (mode === "soup") {
+        var spc2 = Core.soupCalc(state.su);
+        var spn = spc2.people || 0;
+        return { group: spc2.brothId, tier: spn <= 2 ? "p2" : (spn <= 4 ? "p4" : "p6"), dish: spc2.menu ? spc2.menu.name : "",
+          vars: { dish: spc2.menu ? spc2.menu.name : "", people: spn } };
       }
       if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
       if (mode === "timer") return { group: state.tm && state.tm.group };
@@ -10503,6 +10520,8 @@
       renderCharye();
     } else if (state.appMode === "hleft") {
       renderHleft();
+    } else if (state.appMode === "soup") {
+      renderSoup();
     }
   }
 
@@ -11556,6 +11575,7 @@
     renderSober();
     renderCharye();
     renderHleft();
+    renderSoup();
     renderRecentBar();
     renderLadder();
     renderRoulette();
@@ -12244,6 +12264,175 @@
     return true;
   }
 
+  /* ---------- 겨울 국물·전골 인원별 추천·준비 계산기 (soup 모드) ----------
+     SOUP_DATA의 육수 4종 × 맵기 3단계 × 인원(1~12명)으로 국물·전골 20종 중
+     어울리는 메뉴와 1인분 기준 재료 양 → 인원 총량·장보기 목록을 보여 줍니다.
+     입력·장본 체크는 menuPicker.soup.v1 에 저장. */
+  function soupLoad() {
+    var raw = lsGet(LS_SOUP);
+    if (raw != null) {
+      try { state.su = Core.soupNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.su = Core.soupNormalize(null);
+  }
+  function soupSave() { lsSet(LS_SOUP, JSON.stringify(state.su)); }
+  function soupNow() { return Core.soupCalc(state.su); }
+  function soupPresetsMarkup(calc) {
+    return (calc.presets || []).map(function (p) {
+      return '<button type="button" class="so-preset' + (p.active ? " is-active" : "") + '" data-act="so-preset" data-id="' + esc(p.id) + '" aria-pressed="' + (p.active ? "true" : "false") + '" title="' + esc(p.label + " 조건으로 바로 바꾸기") + '">' + esc(p.label) + '</button>';
+    }).join("");
+  }
+  function soupSpicesMarkup(calc) {
+    return Core.soupSpices().map(function (s) {
+      var on = calc.spiceId === s.id;
+      return '<button type="button" class="so-chip' + (on ? " is-active" : "") + '" data-act="so-spice" data-value="' + esc(s.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(s.desc) + '"><span aria-hidden="true">' + esc(s.emoji) + '</span> ' + esc(s.label) + '</button>';
+    }).join("");
+  }
+  function soupBrothsMarkup(calc) {
+    return Core.soupBroths().map(function (b) {
+      var on = calc.brothId === b.id;
+      return '<button type="button" class="so-chip' + (on ? " is-active" : "") + '" data-act="so-broth" data-value="' + esc(b.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(b.desc) + '"><span aria-hidden="true">' + esc(b.emoji) + '</span> ' + esc(b.label) + '</button>';
+    }).join("");
+  }
+  function soupSummaryMarkup(calc) {
+    return '<div class="so-verdict">' +
+      '<p class="so-verdict__kicker">' + esc(calc.menu.emoji + " " + calc.menu.kind + " · " + calc.spiceLabel + " · " + calc.brothLabel) + '</p>' +
+      '<p class="so-verdict__main">' + esc(calc.menu.name) + ' <b>' + calc.people + '인분</b></p>' +
+      '<p class="so-verdict__sub"><span class="nowrap">국물 약 ' + esc(calc.soupText) + '</span> · <span class="nowrap">조리 약 ' + calc.time + '분</span> · <span class="nowrap">1인당 약 ' + Core.comma(calc.kcalPer) + 'kcal</span> <span class="nowrap">(총 ' + Core.comma(calc.totalKcal) + 'kcal)</span></p>' +
+      '</div>';
+  }
+  function soupPickMarkup(calc) {
+    var m = calc.menu;
+    return '<article class="so-pickcard">' +
+      '<p class="so-pickcard__kicker">' + esc(calc.picked ? "직접 고른 메뉴" : "오늘의 추천") + ' · ' + esc(m.kind) + '</p>' +
+      '<h3 class="so-pickcard__name">' + esc(m.emoji + " " + m.name) + ' <span class="so-pickcard__spice">' + esc(m.spiceEmoji + " " + m.spiceLabel) + '</span></h3>' +
+      '<p class="so-pickcard__meta"><span class="pill">' + esc(m.kind) + '</span><span class="pill">' + calc.people + '인분</span><span class="pill">' + calc.time + '분</span><span class="pill">국물 ' + esc(calc.soupText) + '</span><span class="pill pill--kcal">1인 ' + Core.comma(m.kcal) + 'kcal</span></p>' +
+      '<p class="so-pickcard__why">' + esc(calc.reason) + '</p>' +
+      (calc.spiceNote ? '<p class="so-pickcard__note">' + esc(calc.spiceNote) + '</p>' : "") +
+      '<ol class="so-steps">' + m.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + '</ol>' +
+      (m.tip ? '<p class="so-pickcard__tip">💡 ' + esc(m.tip) + '</p>' : "") +
+      '</article>';
+  }
+  function soupAltsMarkup(calc) {
+    if (!calc.alts || !calc.alts.length) return "";
+    return '<p class="so-alts__title">같은 육수 다른 후보 ' + calc.alts.length + '가지 <small>누르면 그 메뉴로 바꿔 계산해요</small></p>' +
+      '<div class="so-alts__row">' + calc.alts.map(function (a) {
+        return '<button type="button" class="so-alt" data-act="so-pick" data-id="' + esc(a.id) + '" title="' + esc(a.name + " · " + a.spiceLabel + " · " + a.rel) + '">' +
+          '<span class="so-alt__emoji" aria-hidden="true">' + esc(a.emoji) + '</span>' +
+          '<span class="so-alt__body"><b>' + esc(a.name) + '</b><small>' + esc(a.spiceLabel + " · " + a.time + "분 · " + a.rel) + '</small></span>' +
+        '</button>';
+      }).join("") + '</div>';
+  }
+  function soupShopMarkup(calc) {
+    return calc.items.map(function (it) {
+      return '<li class="so-item' + (it.checked ? " is-on" : "") + '">' +
+        '<button type="button" class="so-item__btn" data-act="so-check" data-name="' + esc(it.name) + '" aria-pressed="' + (it.checked ? "true" : "false") + '">' +
+          '<span class="so-item__box" aria-hidden="true">' + (it.checked ? "✓" : "") + '</span>' +
+          '<span class="so-item__body"><b>' + esc(it.name) + (it.isStock ? ' <span class="so-item__tag">육수</span>' : "") + '</b>' +
+          '<small>1인분 ' + esc(it.perText) + ' → ' + calc.people + '인분 ' + esc(it.totalText) + '</small></span>' +
+        '</button></li>';
+    }).join("");
+  }
+  function renderSoup() {
+    if (!modeDataReady("soup")) return;
+    if (typeof window.SOUP_DATA === "undefined") return;
+    if (!$("soup-pane")) return null;
+    var calc = soupNow();
+    if (!calc.menu) return null;
+    if ($("so-presets")) html($("so-presets"), soupPresetsMarkup(calc));
+    if ($("so-spices")) html($("so-spices"), soupSpicesMarkup(calc));
+    if ($("so-broths")) html($("so-broths"), soupBrothsMarkup(calc));
+    var pEl = $("so-people");
+    if (pEl && document.activeElement !== pEl && String(pEl.value) !== String(state.su.people)) pEl.value = String(state.su.people);
+    txt($("so-people-note"), "1인분 × " + calc.people + " = " + calc.people + "인분 · 국물 약 " + calc.soupText);
+    txt($("so-count"), calc.menu.name + " · " + calc.people + "인분 · 재료 " + calc.totalCount + "가지");
+    txt($("so-hint"), calc.picked
+      ? "직접 고른 메뉴예요. 다른 후보를 누르거나 ‘다른 메뉴 뽑기’로 바꿔 볼 수 있어요."
+      : "같은 육수 메뉴 " + calc.menuCount + "종 중 맵기가 가장 가까운 순서로 추천해요. 국물·전골은 모두 " + calc.totalMenus + "종이에요.");
+    if ($("so-summary")) html($("so-summary"), soupSummaryMarkup(calc));
+    if ($("so-pick")) html($("so-pick"), soupPickMarkup(calc));
+    if ($("so-alts")) html($("so-alts"), soupAltsMarkup(calc));
+    if ($("so-shop")) html($("so-shop"), soupShopMarkup(calc));
+    txt($("so-shop-count"), "장보기 " + calc.items.length + "가지(체크 " + calc.checkedCount + "/" + calc.totalCount + ") · 1인분 기준 양 → " + calc.people + "인분 총량");
+    var drawBtn = $("so-draw");
+    if (drawBtn) drawBtn.textContent = "🎲 같은 육수 다른 메뉴 뽑기 (" + calc.menuCount + "종)";
+    state.suText = Core.soupText(calc, MODE_PAGE_URL.soup);
+    var prev = $("so-preview");
+    if (prev) { html(prev, state.suText ? esc(state.suText) : ""); show(prev, !!state.suText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function soupSetPreset(id) {
+    var p = Core.soupPresetById(id);
+    if (!p) return false;
+    state.su = Core.soupNormalize({ people: p.people, spice: p.spice, broth: p.broth, pick: null, check: state.su.check });
+    soupSave(); renderSoup(); syncCoupangReco();
+    var c = soupNow();
+    toast("‘" + p.label + "’ 조건으로 바꿨어요 — " + c.menu.name + " " + c.people + "인분");
+    return true;
+  }
+  function soupSetSpice(id) {
+    if (!Core.soupSpiceById(id)) return false;
+    if (state.su.spice === id && !state.su.pick) return false;
+    state.su = Core.soupNormalize({ people: state.su.people, spice: id, broth: state.su.broth, pick: null, check: state.su.check });
+    soupSave(); renderSoup(); syncCoupangReco(); return true;
+  }
+  function soupSetBroth(id) {
+    if (!Core.soupBrothById(id)) return false;
+    if (state.su.broth === id && !state.su.pick) return false;
+    state.su = Core.soupNormalize({ people: state.su.people, spice: state.su.spice, broth: id, pick: null, check: state.su.check });
+    soupSave(); renderSoup(); syncCoupangReco(); return true;
+  }
+  function soupSetPeople(raw) {
+    var n = Math.round(Number(String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n) || n < 1) n = 1;
+    if (n > 12) n = 12;
+    if (n === state.su.people) return false;
+    state.su = Core.soupNormalize({ people: n, spice: state.su.spice, broth: state.su.broth, pick: state.su.pick, check: state.su.check });
+    soupSave(); renderSoup(); syncCoupangReco(); return true;
+  }
+  function soupStepPeople(d) { return soupSetPeople(state.su.people + d); }
+  function soupPickMenu(id) {
+    var m = Core.soupMenuById(id);
+    if (!m) return false;
+    if ((m.broths || []).indexOf(state.su.broth) === -1) return false;
+    if (state.su.pick === id) return false;
+    state.su = Core.soupNormalize({ people: state.su.people, spice: state.su.spice, broth: state.su.broth, pick: id, check: state.su.check });
+    soupSave(); renderSoup(); syncCoupangReco(); return true;
+  }
+  function soupDraw() {
+    var calc = soupNow();
+    var pool = Core.soupMenus().filter(function (m) { return (m.broths || []).indexOf(calc.brothId) > -1 && m.id !== calc.menuId; });
+    if (!pool.length) { toast("같은 육수에 다른 메뉴가 없어요"); return false; }
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    state.su = Core.soupNormalize({ people: state.su.people, spice: state.su.spice, broth: state.su.broth, pick: pick.id, check: state.su.check });
+    soupSave(); renderSoup(); syncCoupangReco();
+    toast("‘" + pick.name + "’ " + state.su.people + "인분으로 바꿨어요");
+    return true;
+  }
+  function soupToggleCheck(name) {
+    if (!name) return false;
+    var items = soupNow().items || [];
+    var exists = false;
+    for (var i = 0; i < items.length; i++) if (items[i].name === name) { exists = true; break; }
+    if (!exists) return false;
+    var check = {};
+    Object.keys(state.su.check || {}).forEach(function (k) { if (state.su.check[k]) check[k] = true; });
+    if (check[name]) delete check[name]; else check[name] = true;
+    state.su = Core.soupNormalize({ people: state.su.people, spice: state.su.spice, broth: state.su.broth, pick: state.su.pick, check: check });
+    soupSave(); renderSoup(); return true;
+  }
+  function soupReset() {
+    state.su = Core.soupNormalize(null); soupSave(); renderSoup(); syncCoupangReco(); return true;
+  }
+  function soupCopy() {
+    var text = state.suText || Core.soupText(soupNow(), MODE_PAGE_URL.soup);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 공유 링크(?s=)로 입력값 복원 (22차) ----------
      · 모드별 ‘의미 있는 입력’ 상태 키를 JSON→base64url로 담아 QR·링크에 붙입니다.
      · 새 브라우저에서 그 URL을 열면 같은 조건으로 다시 계산됩니다.
@@ -12260,7 +12449,7 @@
     expiry: ["exItems", "exCustom"], monthbudget: ["mb", "mbExclude"], seasonal: ["se"], alcohol: ["al"],
     splitbill: ["dp"], foodguide: ["fg"], unitconv: ["uc"], timer: ["tm"], seollal: ["sl"], meatcut: ["mc"],
     waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"],
-    charye: ["cy"], hleft: ["hl"]
+    charye: ["cy"], hleft: ["hl"], soup: ["su"]
   };
   function shareCloneValue(v, depth) {
     depth = depth || 0;
@@ -12376,7 +12565,8 @@
     giftset: function () { state.gs = Core.gsNormalize(state.gs); gsSave(); },
     sober: function () { state.dr = Core.drNormalize(state.dr); drSave(); },
     charye: function () { state.cy = Core.cyNormalize(state.cy); cySave(); },
-    hleft: function () { state.hl = Core.hlNormalize(state.hl); hlSave(); }
+    hleft: function () { state.hl = Core.hlNormalize(state.hl); hlSave(); },
+    soup: function () { state.su = Core.soupNormalize(state.su); spSave(); }
   };
 
   /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
@@ -12393,7 +12583,8 @@
     foodguide: { preview: "fg-preview" }, unitconv: { preview: "uc-preview" }, timer: { preview: "tm-preview" },
     meatcut: { preview: "mc-preview" }, waste: { preview: "ws-preview" }, protein: { preview: "pt-preview" },
     giftset: { preview: "gs-preview" }, sober: { preview: "dr-preview" },
-    charye: { preview: "cy-preview" }, hleft: { preview: "hl-preview" }
+    charye: { preview: "cy-preview" }, hleft: { preview: "hl-preview" },
+    soup: { preview: "so-preview" }
   };
 
   function compareApi() {
@@ -13292,6 +13483,26 @@
       resetHleft();
     } else if (act === "hl-copy") {
       copyHleft();
+    } else if (act === "so-preset") {
+      soupSetPreset(el.getAttribute("data-id"));
+    } else if (act === "so-spice") {
+      soupSetSpice(el.getAttribute("data-value"));
+    } else if (act === "so-broth") {
+      soupSetBroth(el.getAttribute("data-value"));
+    } else if (act === "so-people-minus") {
+      soupStepPeople(-1);
+    } else if (act === "so-people-plus") {
+      soupStepPeople(1);
+    } else if (act === "so-pick") {
+      soupPickMenu(el.getAttribute("data-id"));
+    } else if (act === "so-draw") {
+      soupDraw();
+    } else if (act === "so-check") {
+      soupToggleCheck(el.getAttribute("data-name"));
+    } else if (act === "so-reset") {
+      soupReset();
+    } else if (act === "so-copy") {
+      soupCopy();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -13447,6 +13658,7 @@
     else if (act === "dr-session") { if (!drSet("perSession", el.value)) el.value = state.dr.perSession; }
     else if (act === "dr-price") { if (!drSet("pricePerSession", el.value)) el.value = state.dr.pricePerSession; }
     else if (act === "cy-people") { if (!setCyPeople(el.value)) el.value = state.cy.people; }
+    else if (act === "so-people") { if (!soupSetPeople(el.value)) el.value = state.su.people; }
     syncCoupangReco();
     syncResumeAfterAction();
   }
@@ -13501,6 +13713,7 @@
     else if (act === "dr-session") drSet("perSession", event.target.value);
     else if (act === "dr-price") drSet("pricePerSession", event.target.value);
     else if (act === "cy-people") setCyPeople(event.target.value);
+    else if (act === "so-people") soupSetPeople(event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -13657,6 +13870,7 @@
     drLoad();
     cyLoad();
     hlLoad();
+    soupLoad();
     compareInit();
     syncDietInputs();
 
@@ -14362,6 +14576,25 @@
     stepDr: stepDr,
     resetSober: resetSober,
     copySober: copySober,
+    soupNow: soupNow,
+    soupPresetsMarkup: soupPresetsMarkup,
+    soupSpicesMarkup: soupSpicesMarkup,
+    soupBrothsMarkup: soupBrothsMarkup,
+    soupSummaryMarkup: soupSummaryMarkup,
+    soupPickMarkup: soupPickMarkup,
+    soupAltsMarkup: soupAltsMarkup,
+    soupShopMarkup: soupShopMarkup,
+    renderSoup: renderSoup,
+    soupSetPreset: soupSetPreset,
+    soupSetSpice: soupSetSpice,
+    soupSetBroth: soupSetBroth,
+    soupSetPeople: soupSetPeople,
+    soupStepPeople: soupStepPeople,
+    soupPickMenu: soupPickMenu,
+    soupDraw: soupDraw,
+    soupToggleCheck: soupToggleCheck,
+    soupReset: soupReset,
+    soupCopy: soupCopy,
     shareQuery: shareQuery,
     applyShareQuery: applyShareQuery,
     SHARE_STATE_KEYS: SHARE_STATE_KEYS,

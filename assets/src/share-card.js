@@ -90,7 +90,8 @@
       foodguide: "foodguide.html", unitconv: "unitconv.html", timer: "timer.html", meatcut: "meatcut.html",
       waste: "waste.html", protein: "protein.html",
       giftset: "giftset.html", sober: "sober.html",
-      charye: "charye.html", hleft: "holiday-leftover.html"
+      charye: "charye.html", hleft: "holiday-leftover.html",
+      soup: "soup-pot.html"
     };
     return BASE + (map[mode] || "");
   }
