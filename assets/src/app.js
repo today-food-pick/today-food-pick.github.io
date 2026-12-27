@@ -90,6 +90,8 @@
     else if (mode === "reheat") rhLoad();
     else if (mode === "giftset") gsLoad();
     else if (mode === "sober") drLoad();
+    else if (mode === "charye") cyLoad();
+    else if (mode === "hleft") hlLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -106,7 +108,9 @@
     holidaykcal: SITE_URL + "holiday-kcal.html",
     reheat: SITE_URL + "reheat.html",
     giftset: SITE_URL + "giftset.html",
-    sober: SITE_URL + "sober.html"
+    sober: SITE_URL + "sober.html",
+    charye: SITE_URL + "charye.html",
+    hleft: SITE_URL + "holiday-leftover.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -130,6 +134,8 @@
   var LS_REHEAT = "menuPicker.reheat.v1";
   var LS_GIFTSET = "menuPicker.giftset.v1";
   var LS_SOBER = "menuPicker.sober.v1";
+  var LS_CHARYE = "menuPicker.charye.v1";
+  var LS_HLEFT = "menuPicker.hleft.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
   var LS_RESUME = "menuPicker.resume.v1";                /* 도구별 마지막 상태(?s= 링크용) — 최근 도구만, 최대 5 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
@@ -329,6 +335,10 @@
     gsText: "",
     dr: Core.drNormalize(null),      /* 한 달 금주·절주 절약: 성별·주종·횟수·잔·술값·목표 */
     drText: "",
+    cy: Core.cyNormalize(null),      /* 설 차례상 진설: 차림·인원·준비물 체크 */
+    cyText: "",
+    hl: Core.hlNormalize(null),      /* 설 연휴 남은 명절 음식: 고른 남은 음식·뽑은 레시피·갈래 */
+    hlText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -600,6 +610,8 @@
       if (mode === "reheat") { var rhc = Core.rhCalc(state.rh); return rhc && rhc.food && rhc.food.name ? rhc.food.name : ""; }
       if (mode === "giftset") return "예산 " + shortWon(Core.gsCalc(state.gs).budget);
       if (mode === "sober") { var drc = Core.drCalc(state.dr); return drc.drinkLabel + " " + drc.perSession + drc.drinkUnit; }
+      if (mode === "charye") { var cyc = Core.cyCalc(state.cy); return cyc.styleShort + " · " + cyc.people + "명"; }
+      if (mode === "hleft") { var hlc = Core.hlCalc(state.hl); return hlc.selectedCount ? "남은 음식 " + hlc.selectedCount + "종" : ""; }
       return "";
     } catch (e) { return ""; }
   }
@@ -9874,6 +9886,8 @@
     var isReheat = state.appMode === "reheat";
     var isGiftset = state.appMode === "giftset";
     var isSober = state.appMode === "sober";
+    var isCharye = state.appMode === "charye";
+    var isHleft = state.appMode === "hleft";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -9918,6 +9932,8 @@
     show($("reheat-pane"), isReheat);
     show($("giftset-pane"), isGiftset);
     show($("sober-pane"), isSober);
+    show($("charye-pane"), isCharye);
+    show($("hleft-pane"), isHleft);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -9965,6 +9981,8 @@
       { el: $("app-switch-reheat"), on: isReheat },
       { el: $("app-switch-giftset"), on: isGiftset },
       { el: $("app-switch-sober"), on: isSober },
+      { el: $("app-switch-charye"), on: isCharye },
+      { el: $("app-switch-hleft"), on: isHleft },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -10008,7 +10026,9 @@
       { el: $("quick-holidaykcal"), on: isHolidaykcal },
       { el: $("quick-reheat"), on: isReheat },
       { el: $("quick-giftset"), on: isGiftset },
-      { el: $("quick-sober"), on: isSober }
+      { el: $("quick-sober"), on: isSober },
+      { el: $("quick-charye"), on: isCharye },
+      { el: $("quick-hleft"), on: isHleft }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -10042,7 +10062,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 44개";
+      else label.textContent = "전체 모드 46개";
     }
   }
 
@@ -10087,7 +10107,8 @@
     seollal: "seollal-pane", meatcut: "meatcut-pane",
     waste: "waste-pane", protein: "protein-pane",
     holidaykcal: "holidaykcal-pane", reheat: "reheat-pane",
-    giftset: "giftset-pane", sober: "sober-pane"
+    giftset: "giftset-pane", sober: "sober-pane",
+    charye: "charye-pane", hleft: "hleft-pane"
   };
 
   function validAppMode(mode) {
@@ -10142,7 +10163,9 @@
     holidaykcal: function () { return true; },
     reheat: function () { return true; },
     giftset: function () { return true; },
-    sober: function () { return true; }
+    sober: function () { return true; },
+    charye: function () { return true; },
+    hleft: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -10260,6 +10283,16 @@
         return { group: cat, tier: b <= 50000 ? "under5" : (b <= 100000 ? "5to10" : (b <= 200000 ? "10to20" : "over20")), vars: { budget: Core.comma(b) + "원", cat: catWords[cat] || "" } };
       }
       if (mode === "sober") return { group: state.dr && state.dr.drink ? state.dr.drink : "", tier: state.dr && state.dr.goal ? state.dr.goal : "" };
+      if (mode === "charye") {
+        var cyc2 = Core.cyCalc(state.cy);
+        return { group: cyc2.styleId, tier: cyc2.people <= 4 ? "p4" : (cyc2.people <= 6 ? "p6" : "p7"), vars: { people: cyc2.people } };
+      }
+      if (mode === "hleft") {
+        var hlc2 = Core.hlCalc(state.hl);
+        var hlSel = hlc2.selected || [];
+        var hlGrp = hlSel.length ? hlSel[0].cat : "";
+        return { group: hlGrp, tier: hlc2.readyCount >= 3 ? "many" : (hlc2.readyCount >= 1 ? "some" : "none") };
+      }
       if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
       if (mode === "timer") return { group: state.tm && state.tm.group };
       if (mode === "meatcut") return { group: state.mc && state.mc.group !== "all" ? state.mc.group : "" };
@@ -10466,6 +10499,10 @@
       renderGiftset();
     } else if (state.appMode === "sober") {
       renderSober();
+    } else if (state.appMode === "charye") {
+      renderCharye();
+    } else if (state.appMode === "hleft") {
+      renderHleft();
     }
   }
 
@@ -11517,6 +11554,8 @@
     renderReheat();
     renderGiftset();
     renderSober();
+    renderCharye();
+    renderHleft();
     renderRecentBar();
     renderLadder();
     renderRoulette();
@@ -11884,6 +11923,260 @@
     return true;
   }
 
+  /* ---------- 2027 설 차례상 진설·배치 가이드 (charye 모드) ----------
+     CHARYE_DATA의 차림 3가지(전통 5열·간소 3열·불교식)로 차례상 배치도와
+     준비물 체크리스트를 그리고, 가족 수만큼 떡국 그릇·수저를 계산합니다.
+     입력·체크는 menuPicker.charye.v1 에 저장. */
+  function cyLoad() {
+    var raw = lsGet(LS_CHARYE);
+    if (raw != null) {
+      try { state.cy = Core.cyNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.cy = Core.cyNormalize(null);
+  }
+  function cySave() { lsSet(LS_CHARYE, JSON.stringify(state.cy)); }
+  function cyNow() { return Core.cyCalc(state.cy); }
+  function cyStylesMarkup() {
+    return Core.cyStyles().map(function (s) {
+      var on = state.cy.style === s.id;
+      return '<button type="button" class="cy-chip' + (on ? " is-active" : "") + '" data-act="cy-style" data-value="' + esc(s.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc((s.emoji ? s.emoji + " " : "") + s.label) + "</button>";
+    }).join("");
+  }
+  function cyBoardMarkup(calc) {
+    var rows = calc.rows.map(function (r) {
+      var cells = r.items.map(function (it) {
+        var on = !!calc.state.check[it.id];
+        return '<li class="cy-dish' + (on ? " is-checked" : "") + (it.type === "dish" ? "" : " cy-dish--sub") + '">' +
+          '<button type="button" class="cy-dish__btn" data-act="cy-check" data-id="' + esc(it.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(it.note) + '">' +
+            '<span class="cy-dish__emoji" aria-hidden="true">' + esc(it.emoji) + '</span>' +
+            '<span class="cy-dish__name">' + esc(it.name) + '</span>' +
+            '<span class="cy-dish__tick" aria-hidden="true">' + (on ? "✓" : "") + '</span>' +
+          "</button></li>";
+      }).join("");
+      return '<div class="cy-row"><div class="cy-row__head"><span class="cy-row__label">' + esc(r.row) + '</span><span class="cy-row__hint">' + esc(r.hint) + '</span></div><ul class="cy-row__items">' + cells + "</ul></div>";
+    }).join("");
+    return '<div class="cy-board__top" aria-hidden="true"><span>신위 (조상님 자리)</span></div>' + rows +
+      '<div class="cy-board__bottom" aria-hidden="true"><span>제주 자리</span></div>';
+  }
+  function cySummaryMarkup(calc) {
+    return '<div class="cy-verdict">' +
+      '<p class="cy-verdict__kicker">' + esc(calc.styleEmoji + " " + calc.styleLabel + " · 가족 " + calc.people + "명") + '</p>' +
+      '<p class="cy-verdict__main">차례 음식 <b>' + calc.dishCount + '가지</b> · 준비물 <b>' + calc.checkedCount + "/" + calc.totalCount + '</b> 준비</p>' +
+      '<p class="cy-verdict__sub">' + esc(calc.styleDesc + " · 떡국 " + calc.bowls + "그릇 · 수저 " + calc.spoons + "벌") + '</p>' +
+      '</div>';
+  }
+  function cyChecklistMarkup(calc) {
+    return calc.checklist.map(function (c) {
+      return '<li class="cy-check' + (c.checked ? " is-on" : "") + '"><button type="button" class="cy-check__btn" data-act="cy-check" data-id="' + esc(c.id) + '" aria-pressed="' + (c.checked ? "true" : "false") + '">' +
+        '<span class="cy-check__box" aria-hidden="true">' + (c.checked ? "✓" : "") + '</span>' +
+        '<span class="cy-check__body"><b>' + esc(c.emoji + " " + c.name) + '</b><small>' + esc(c.note) + '</small></span>' +
+        '</button></li>';
+    }).join("");
+  }
+  function cyRulesMarkup(calc) {
+    return calc.rules.map(function (r) {
+      return '<div class="cy-rule"><p class="cy-rule__title">' + esc(r.title) + ' <small>' + esc(r.hanja || "") + '</small></p><p class="cy-rule__text">' + esc(r.text) + '</p></div>';
+    }).join("");
+  }
+  function cyPlanMarkup(calc) {
+    return calc.plan.map(function (p) {
+      return '<div class="cy-plan__item"><span class="cy-plan__when">' + esc(p.when) + '</span><span class="cy-plan__text">' + esc(p.text) + '</span></div>';
+    }).join("");
+  }
+  function renderCharye() {
+    if (!modeDataReady("charye")) return;
+    if (typeof window.CHARYE_DATA === "undefined") return;
+    if (!$("charye-pane")) return null;
+    if ($("cy-styles")) html($("cy-styles"), cyStylesMarkup());
+    var pEl = $("cy-people");
+    if (pEl && document.activeElement !== pEl && String(pEl.value) !== String(state.cy.people)) pEl.value = String(state.cy.people);
+    var calc = cyNow();
+    txt($("cy-people-note"), "떡국 " + calc.bowls + "그릇 · 수저 " + calc.spoons + "벌");
+    txt($("cy-count"), calc.styleLabel + " 배치도 · 차례 음식 " + calc.dishCount + "가지 · 준비물 " + calc.totalCount + "개");
+    txt($("cy-hint"), calc.styleNote || calc.styleDesc);
+    if ($("cy-summary")) html($("cy-summary"), cySummaryMarkup(calc));
+    if ($("cy-board")) html($("cy-board"), cyBoardMarkup(calc));
+    if ($("cy-checklist")) html($("cy-checklist"), cyChecklistMarkup(calc));
+    if ($("cy-rules")) html($("cy-rules"), cyRulesMarkup(calc));
+    if ($("cy-plan")) html($("cy-plan"), cyPlanMarkup(calc));
+    state.cyText = Core.cyText(calc, MODE_PAGE_URL.charye);
+    var prev = $("cy-preview");
+    if (prev) { html(prev, state.cyText ? esc(state.cyText) : ""); show(prev, !!state.cyText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function setCyStyle(id) {
+    if (!Core.cyStyleById(id)) return false;
+    if (state.cy.style === id) return false;
+    state.cy = Core.cyNormalize({ style: id, people: state.cy.people, check: state.cy.check });
+    cySave(); renderCharye(); syncCoupangReco(); return true;
+  }
+  function setCyPeople(raw) {
+    var n = Math.round(Number(String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n) || n < 1) n = 1;
+    if (n > 30) n = 30;
+    if (n === state.cy.people) return false;
+    state.cy = Core.cyNormalize({ style: state.cy.style, people: n, check: state.cy.check });
+    cySave(); renderCharye(); syncCoupangReco(); return true;
+  }
+  function stepCyPeople(d) { return setCyPeople(state.cy.people + d); }
+  function toggleCyCheck(id) {
+    if (!Core.cyItemById(id)) return false;
+    var check = {};
+    Object.keys(state.cy.check || {}).forEach(function (k) { if (state.cy.check[k]) check[k] = true; });
+    if (check[id]) delete check[id]; else check[id] = true;
+    state.cy = Core.cyNormalize({ style: state.cy.style, people: state.cy.people, check: check });
+    cySave(); renderCharye(); return true;
+  }
+  function resetCharye() {
+    state.cy = Core.cyNormalize(null); cySave(); renderCharye(); syncCoupangReco(); return true;
+  }
+  function copyCharye() {
+    var text = state.cyText || Core.cyText(cyNow(), MODE_PAGE_URL.charye);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
+  /* ---------- 설 연휴 남은 명절 음식 활용 레시피 (hleft 모드) ----------
+     HLEFT_DATA의 남은 음식 16종을 체크하면 레시피 30종을 매칭률 순으로
+     보여 주고, ‘뽑기’로 바로 되는 요리 하나를 골라 줍니다.
+     입력·뽑은 레시피는 menuPicker.hleft.v1 에 저장. */
+  function hlLoad() {
+    var raw = lsGet(LS_HLEFT);
+    if (raw != null) {
+      try { state.hl = Core.hlNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.hl = Core.hlNormalize(null);
+  }
+  function hlSave() { lsSet(LS_HLEFT, JSON.stringify(state.hl)); }
+  function hlNow() { return Core.hlCalc(state.hl); }
+  function hlItemsMarkup() {
+    return Core.hlCategories().map(function (cat) {
+      var items = Core.hlItems().filter(function (it) { return it.cat === cat.id; });
+      var chips = items.map(function (it) {
+        var on = state.hl.selected.indexOf(it.id) > -1;
+        return '<button type="button" class="hl-chip' + (on ? " is-on" : "") + '" data-act="hl-item" data-id="' + esc(it.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+          '<span aria-hidden="true">' + esc(it.emoji) + '</span> ' + esc(it.name) + '</button>';
+      }).join("");
+      return '<div class="hl-group"><p class="hl-group__label">' + esc(cat.emoji + " " + cat.label) + '<small>' + esc(cat.hint || "") + '</small></p><div class="hl-chips">' + chips + '</div></div>';
+    }).join("");
+  }
+  function hlKindsMarkup(calc) {
+    return (calc.kindCounts || []).map(function (k) {
+      var on = state.hl.kind === k.id;
+      return '<button type="button" class="hl-kind' + (on ? " is-active" : "") + '" data-act="hl-kind" data-value="' + esc(k.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(k.label) + '<span class="hl-kind__n">' + k.count + '</span></button>';
+    }).join("");
+  }
+  function hlUsesTags(r) {
+    return r.groups.map(function (g) {
+      if (g.matched) {
+        return '<span class="hl-tag hl-tag--ok">' + esc(g.isCat ? (g.label + " · " + g.hitNames.join("·")) : g.label) + '</span>';
+      }
+      return '<span class="hl-tag hl-tag--miss">' + esc(g.isCat ? (g.label + " 중 1종") : g.label) + '</span>';
+    }).join("");
+  }
+  function hlStepsMarkup(r) {
+    return '<ol class="hl-steps">' + r.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>";
+  }
+  function hlCardMarkup(r) {
+    var badge = r.missing === 0 ? "바로 가능" : (r.missing === 1 ? "1개만 더" : r.missing + "개만 더");
+    return '<article class="hl-card' + (r.ready ? " hl-card--ready" : "") + '" data-recipe="' + esc(r.id) + '">' +
+      '<div class="hl-card__head"><h4 class="hl-card__name">' + esc(r.emoji + " " + r.name) + ' <span class="hl-card__kind">' + esc(r.kindLabel) + '</span></h4>' +
+      '<span class="hl-badge' + (r.ready ? " is-ready" : "") + '">' + esc(badge) + '</span></div>' +
+      '<p class="hl-card__meta"><span class="pill">' + r.time + '분</span><span class="pill">' + esc(r.level) + '</span><span class="pill">' + esc(r.servings) + '</span><span class="pill pill--kcal">' + Core.comma(r.kcal) + 'kcal</span></p>' +
+      '<dl class="hl-facts"><div><dt>쓰는 남은 음식</dt><dd>' + hlUsesTags(r) + '</dd></div>' +
+      (r.extra.length ? '<div><dt>더 필요한 것</dt><dd><span class="hl-extra">' + esc(r.extra.join(" · ")) + '</span></dd></div>' : "") + '</dl>' +
+      hlStepsMarkup(r) +
+      (r.tip ? '<p class="hl-card__tip">' + esc(r.tip) + '</p>' : "") +
+      '</article>';
+  }
+  function hlPickMarkup(p) {
+    if (!p) return "";
+    return '<article class="hl-pickcard">' +
+      '<p class="hl-pickcard__kicker">오늘의 추천 · ' + esc(p.kindLabel) + ' · ' + esc(p.ready ? "지금 바로 가능" : p.missing + "개만 더") + '</p>' +
+      '<h3 class="hl-pickcard__name">' + esc(p.emoji + " " + p.name) + '</h3>' +
+      '<p class="hl-pickcard__meta">' + p.time + '분 · ' + esc(p.servings) + ' · ' + Core.comma(p.kcal) + 'kcal · ' + esc(p.level) + '</p>' +
+      '<dl class="hl-facts"><div><dt>쓰는 남은 음식</dt><dd>' + hlUsesTags(p) + '</dd></div>' +
+      (p.extra.length ? '<div><dt>더 필요한 것</dt><dd><span class="hl-extra">' + esc(p.extra.join(" · ")) + '</span></dd></div>' : "") + '</dl>' +
+      hlStepsMarkup(p) +
+      (p.tip ? '<p class="hl-card__tip">' + esc(p.tip) + '</p>' : "") +
+      '<div class="hl-pickcard__actions"><button type="button" class="btn btn--ghost btn--sm" data-act="hl-draw">다른 요리 뽑기</button></div>' +
+      '</article>';
+  }
+  function renderHleft() {
+    if (!modeDataReady("hleft")) return;
+    if (typeof window.HLEFT_DATA === "undefined") return;
+    if (!$("hleft-pane")) return null;
+    if ($("hl-items")) html($("hl-items"), hlItemsMarkup());
+    var calc = Core.hlCalc(state.hl);
+    txt($("hl-count"), "남은 음식 " + calc.selectedCount + "종 · 바로 가능 " + calc.readyCount + " · 1개만 더 " + calc.almostCount);
+    txt($("hl-hint"), calc.selectedCount
+      ? (calc.readyCount ? ("바로 되는 요리 " + calc.readyCount + "가지 — " + calc.ready.slice(0, 3).map(function (r) { return r.name; }).join(", ")) : "1개만 더 있으면 되는 요리부터 보여 드려요.")
+      : "남은 음식을 하나 이상 누르면 레시피가 나타나요. 여러 개 골라도 돼요.");
+    var sum = $("hl-summary");
+    if (sum) {
+      sum.textContent = calc.selectedCount
+        ? ("남은 음식 " + calc.selectedCount + "종 기준 · 바로 가능 " + calc.readyCount + " · 1개만 더 " + calc.almostCount + " (되는 레시피 " + calc.candidateCount + "가지 / 전체 " + calc.totalRecipes + "가지)")
+        : ("전체 레시피 " + calc.totalRecipes + "가지 · 남은 음식을 고르면 매칭률 순으로 보여 드려요");
+    }
+    if ($("hl-kinds")) html($("hl-kinds"), hlKindsMarkup(calc));
+    var list = $("hl-list");
+    if (list) {
+      if (!calc.selectedCount) {
+        html(list, '<p class="hl-empty">남은 명절 음식을 고르면 여기에 레시피가 모여요. 예: 동태전 + 떡국떡 + 시금치나물</p>');
+      } else if (!calc.shown.length) {
+        html(list, '<p class="hl-empty">이 갈래에는 되는 레시피가 없어요. 갈래를 ‘전체’로 바꿔 보세요.</p>');
+      } else {
+        html(list, calc.shown.map(hlCardMarkup).join(""));
+      }
+    }
+    if ($("hl-pick")) html($("hl-pick"), hlPickMarkup(calc.picked));
+    var drawBtn = $("hl-draw");
+    if (drawBtn) {
+      drawBtn.textContent = calc.readyCount ? ("🎲 바로 되는 " + calc.readyCount + "가지 중 하나 뽑기") : (calc.candidateCount ? ("🎲 되는 요리 " + calc.candidateCount + "가지 중 하나 뽑기") : "🎲 오늘 뭐 만들지 뽑기");
+    }
+    state.hlText = Core.hlText(calc, MODE_PAGE_URL.hleft);
+    var prev = $("hl-preview");
+    if (prev) { html(prev, state.hlText ? esc(state.hlText) : ""); show(prev, !!state.hlText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function hlToggleItem(id) {
+    if (!Core.hlItemById(id)) return false;
+    var i = state.hl.selected.indexOf(id);
+    if (i > -1) state.hl.selected.splice(i, 1); else state.hl.selected.push(id);
+    state.hl = Core.hlNormalize({ selected: state.hl.selected, pick: null, kind: state.hl.kind });
+    hlSave(); renderHleft(); syncCoupangReco(); return true;
+  }
+  function setHlKind(kind) {
+    if (!Core.hlKindById(kind)) return false;
+    state.hl = Core.hlNormalize({ selected: state.hl.selected, pick: state.hl.pick, kind: kind });
+    hlSave(); renderHleft(); return true;
+  }
+  function hlDraw(avoidId) {
+    var calc = Core.hlCalc(state.hl);
+    var pool = calc.ready.length ? calc.ready : calc.candidates;
+    if (!pool.length) { toast("남은 음식을 먼저 고르면 레시피를 뽑아 드려요"); return false; }
+    var idx = Math.floor(Math.random() * pool.length);
+    if (pool.length > 1 && pool[idx].id === avoidId) idx = (idx + 1) % pool.length;
+    state.hl = Core.hlNormalize({ selected: state.hl.selected, pick: pool[idx].id, kind: state.hl.kind });
+    hlSave(); renderHleft();
+    toast(pool[idx].name + " 추천을 뽑았어요");
+    return true;
+  }
+  function resetHleft() {
+    state.hl = Core.hlNormalize(null); hlSave(); renderHleft(); syncCoupangReco(); return true;
+  }
+  function copyHleft() {
+    var text = state.hlText || Core.hlText(Core.hlCalc(state.hl), MODE_PAGE_URL.hleft);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 공유 링크(?s=)로 입력값 복원 (22차) ----------
      · 모드별 ‘의미 있는 입력’ 상태 키를 JSON→base64url로 담아 QR·링크에 붙입니다.
      · 새 브라우저에서 그 URL을 열면 같은 조건으로 다시 계산됩니다.
@@ -11899,7 +12192,8 @@
     spike: ["sp"], office: ["of"], weekplan: ["wp"], coupon: ["cp"],
     expiry: ["exItems", "exCustom"], monthbudget: ["mb", "mbExclude"], seasonal: ["se"], alcohol: ["al"],
     splitbill: ["dp"], foodguide: ["fg"], unitconv: ["uc"], timer: ["tm"], seollal: ["sl"], meatcut: ["mc"],
-    waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"]
+    waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"],
+    charye: ["cy"], hleft: ["hl"]
   };
   function shareCloneValue(v, depth) {
     depth = depth || 0;
@@ -12013,7 +12307,9 @@
     holidaykcal: function () { state.hk = Core.hkNormalize(state.hk); hkSave(); },
     reheat: function () { state.rh = Core.rhNormalize(state.rh); rhSave(); },
     giftset: function () { state.gs = Core.gsNormalize(state.gs); gsSave(); },
-    sober: function () { state.dr = Core.drNormalize(state.dr); drSave(); }
+    sober: function () { state.dr = Core.drNormalize(state.dr); drSave(); },
+    charye: function () { state.cy = Core.cyNormalize(state.cy); cySave(); },
+    hleft: function () { state.hl = Core.hlNormalize(state.hl); hlSave(); }
   };
 
   /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
@@ -12029,7 +12325,8 @@
     monthbudget: { preview: "mb-preview" }, seasonal: { preview: "se-preview" }, alcohol: { preview: "al-preview" },
     foodguide: { preview: "fg-preview" }, unitconv: { preview: "uc-preview" }, timer: { preview: "tm-preview" },
     meatcut: { preview: "mc-preview" }, waste: { preview: "ws-preview" }, protein: { preview: "pt-preview" },
-    giftset: { preview: "gs-preview" }, sober: { preview: "dr-preview" }
+    giftset: { preview: "gs-preview" }, sober: { preview: "dr-preview" },
+    charye: { preview: "cy-preview" }, hleft: { preview: "hl-preview" }
   };
 
   function compareApi() {
@@ -12902,6 +13199,28 @@
       resetSober();
     } else if (act === "dr-copy") {
       copySober();
+    } else if (act === "cy-style") {
+      setCyStyle(el.getAttribute("data-value"));
+    } else if (act === "cy-people-minus") {
+      stepCyPeople(-1);
+    } else if (act === "cy-people-plus") {
+      stepCyPeople(1);
+    } else if (act === "cy-check") {
+      toggleCyCheck(el.getAttribute("data-id"));
+    } else if (act === "cy-reset") {
+      resetCharye();
+    } else if (act === "cy-copy") {
+      copyCharye();
+    } else if (act === "hl-item") {
+      hlToggleItem(el.getAttribute("data-id"));
+    } else if (act === "hl-kind") {
+      setHlKind(el.getAttribute("data-value"));
+    } else if (act === "hl-draw") {
+      hlDraw(state.hl.pick);
+    } else if (act === "hl-reset") {
+      resetHleft();
+    } else if (act === "hl-copy") {
+      copyHleft();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -13056,6 +13375,7 @@
     else if (act === "dr-week") { if (!drSet("perWeek", el.value)) el.value = state.dr.perWeek; }
     else if (act === "dr-session") { if (!drSet("perSession", el.value)) el.value = state.dr.perSession; }
     else if (act === "dr-price") { if (!drSet("pricePerSession", el.value)) el.value = state.dr.pricePerSession; }
+    else if (act === "cy-people") { if (!setCyPeople(el.value)) el.value = state.cy.people; }
     syncCoupangReco();
     syncResumeAfterAction();
   }
@@ -13109,6 +13429,7 @@
     else if (act === "dr-week") drSet("perWeek", event.target.value);
     else if (act === "dr-session") drSet("perSession", event.target.value);
     else if (act === "dr-price") drSet("pricePerSession", event.target.value);
+    else if (act === "cy-people") setCyPeople(event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -13263,6 +13584,8 @@
     rhLoad();
     gsLoad();
     drLoad();
+    cyLoad();
+    hlLoad();
     compareInit();
     syncDietInputs();
 

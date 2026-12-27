@@ -24,7 +24,8 @@
     expiry: "소비기한 관리", monthbudget: "월 식비 페이스", seasonal: "제철 식재료", alcohol: "술 깨는 시간",
     foodguide: "재료 대체·보관", unitconv: "계량 변환", timer: "조리 타이머", meatcut: "고기·회 가이드",
     waste: "분리배출 가이드", protein: "단백질 가성비",
-    giftset: "설 선물세트 가성비", sober: "한 달 금주 절약"
+    giftset: "설 선물세트 가성비", sober: "한 달 금주 절약",
+    charye: "설 차례상 진설", hleft: "남은 명절 음식 레시피"
   };
   var MODE_PAGES = {
     holidaykcal: "holiday-kcal.html", reheat: "reheat.html", splitbill: "splitbill.html", seollal: "seollal.html",
@@ -33,7 +34,8 @@
     expiry: "expiry.html", monthbudget: "monthbudget.html", seasonal: "seasonal.html", alcohol: "alcohol.html",
     foodguide: "foodguide.html", unitconv: "unitconv.html", timer: "timer.html", meatcut: "meatcut.html",
     waste: "waste.html", protein: "protein.html",
-    giftset: "giftset.html", sober: "sober.html"
+    giftset: "giftset.html", sober: "sober.html",
+    charye: "charye.html", hleft: "holiday-leftover.html"
   };
 
   var idSeq = 0;

@@ -8619,6 +8619,42 @@
         cheongha: { kicker: "청하 대신", title: "무알콜 스파클링·탄산수",
           lead: "청하 대신 마실 무알콜 스파클링과 탄산수·허브티.",
           queries: ["무알콜 스파클링", "탄산수", "허브티"] }
+      } },
+    charye: {
+      base: { kicker: "설 차례상", title: "차례상 제기·향초·접시",
+        lead: "차례상을 차릴 때 같이 챙기면 좋은 제기와 향·초, 접시들이에요.",
+        queries: ["제기 세트", "차례용 향·초", "제사 음식 접시"] },
+      variants: {
+        traditional: { kicker: "전통 5열 차례상", title: "전통 제기·향초·탕기",
+          lead: "5열로 차리는 전통 차례상에 맞는 제기·탕기·향초를 함께 챙겨 보세요.",
+          queries: ["제기 세트", "차례용 향·초", "탕기 3종"] },
+        simple: { kicker: "간소 3열 차례상", title: "간소 차례상 접시·향초",
+          lead: "3열로 간소하게 차릴 때 쓰는 접시와 향·초를 함께 챙겨 보세요.",
+          queries: ["차례용 접시", "차례용 향·초", "제사 수저"] },
+        buddhist: { kicker: "불교식 채식 차례상", title: "차기·다기·채식 차례 용품",
+          lead: "차로 올리는 불교식 차례상에 맞는 다기와 채식 접시를 함께 찾아보세요.",
+          queries: ["다기 세트", "차례용 접시", "제사 수저"] }
+      } },
+    hleft: {
+      base: { kicker: "남은 명절 음식", title: "남은 음식 보관·재료 용품",
+        lead: "남은 명절 음식을 소분해 담을 용기와 다시 요리할 재료를 함께 챙겨 보세요.",
+        queries: ["밀폐용기", "지퍼백", "에어프라이어 종이호일"] },
+      variants: {
+        jeon: { kicker: "남은 전", title: "전 데우기·보관 용품",
+          lead: "남은 전을 바삭하게 다시 데우거나 담아 둘 때 좋은 것들이에요.",
+          queries: ["에어프라이어 종이호일", "키친타월", "밀폐용기"] },
+        namul: { kicker: "남은 나물", title: "나물 무침·보관 재료",
+          lead: "남은 나물로 국·비빔밥을 만들 때 더할 재료와 보관 용기예요.",
+          queries: ["참기름", "깨소금", "밀폐용기"] },
+        tteok: { kicker: "남은 떡", title: "떡볶이·떡국 재료",
+          lead: "남은 떡으로 떡볶이·떡국을 만들 때 함께 찾기 좋은 재료예요.",
+          queries: ["떡볶이 소스", "어묵", "사골 육수"] },
+        main: { kicker: "남은 고기·주찬", title: "주찬 다시 요리 재료·용기",
+          lead: "남은 갈비찜·수육·잡채를 다른 요리로 바꿀 때 좋은 재료와 용기예요.",
+          queries: ["밀폐용기", "지퍼백", "당면"] },
+        dessert: { kicker: "남은 한과·과일", title: "후식·한과 활용 재료",
+          lead: "남은 약과와 배로 후식을 만들 때 함께 찾기 좋은 재료예요.",
+          queries: ["그릭요거트", "견과", "밀폐용기"] }
       } }
   };
 
@@ -8627,7 +8663,7 @@
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat", "giftset", "sober"];
+    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft"];
 
   /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
      · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
@@ -8753,6 +8789,16 @@
       b8000: { kicker: "도시락 예산 8,000원", lead: "한 끼 8,000원 예산이에요. 반찬과 밥을 나눠 담을 소용량 용기를 함께 찾아보세요." },
       b10000: { kicker: "도시락 예산 1만원", lead: "한 끼 1만원 예산이에요. 도시락 가방과 나눠 담을 용기를 함께 찾아보세요." },
       b12000: { kicker: "도시락 예산 1.2만원", lead: "한 끼 1만 2천원 예산이에요. 도시락 가방과 나눠 담을 용기를 함께 찾아보세요." }
+    },
+    charye: {
+      p4: { kicker: "4명 이하 차례상", lead: "4명 이하 가족 차례상이에요. 떡국 그릇과 수저를 넉넉히 준비하세요.", extra: ["떡국 그릇"] },
+      p6: { kicker: "5~6명 차례상", lead: "5~6명 가족 차례상이에요. 떡국 그릇과 차례용 접시를 함께 챙겨 보세요.", extra: ["차례용 접시"] },
+      p7: { kicker: "7명 이상 대가족 차례상", lead: "7명 이상 대가족 차례상이에요. 떡국 그릇·수저를 넉넉히 준비하세요.", extra: ["떡국 그릇 대용량"] }
+    },
+    hleft: {
+      many: { kicker: "남은 음식 3가지 이상 활용", lead: "바로 되는 요리가 3가지 이상이에요. 소분 용기와 부족한 재료를 함께 챙겨 보세요." },
+      some: { kicker: "남은 음식 활용", lead: "남은 음식으로 만들 수 있는 요리를 찾았어요. 빠진 재료와 보관 용기를 함께 보세요." },
+      none: { kicker: "남은 명절 음식", lead: "남은 음식을 고르면 맞는 요리와 필요한 재료를 알려 드려요." }
     }
   };
 
@@ -10646,6 +10692,238 @@
     return lines.join("\n");
   }
 
+  /* ---------- 26차 신규 — ① 설 차례상 진설·배치 가이드 (charye)
+                   ② 설 연휴 남은 명절 음식 활용 레시피 (hleft) ---------- */
+
+  /* 설 차례상 진설·배치 (charye) */
+  function cyData() { return (typeof window !== "undefined" && window.CHARYE_DATA) || {}; }
+  function cyStyles() { return cyData().styles || []; }
+  function cyStyleById(id) {
+    var xs = cyStyles();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function cyItems() { return cyData().items || []; }
+  function cyItemById(id) {
+    var xs = cyItems();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function cyRules() { return cyData().rules || []; }
+  function cyPlan() { return cyData().plan || []; }
+  function cyLayout(styleId) { return (cyData().layouts || {})[styleId] || []; }
+  function cyDefaults() { return cyData().defaults || { style: "traditional", people: 6 }; }
+  function cyLimits() { return cyData().limits || {}; }
+  function cyNormalize(raw) {
+    var d = cyDefaults(), lim = cyLimits();
+    var s = raw || {};
+    var style = cyStyleById(s.style) ? s.style : d.style;
+    var people = gsInt(s.people === undefined || s.people === "" ? d.people : s.people,
+      (lim.people || {}).min != null ? lim.people.min : 1, (lim.people || {}).max || 30);
+    if (people == null) people = d.people;
+    var check = {};
+    var src = (s.check && typeof s.check === "object") ? s.check : {};
+    cyItems().forEach(function (it) { if (src[it.id] === true) check[it.id] = true; });
+    return { style: style, people: people, check: check };
+  }
+  function cyCalc(raw) {
+    var st = cyNormalize(raw);
+    var style = cyStyleById(st.style) || cyStyles()[0] || { id: st.style, label: st.style };
+    var rows = cyLayout(st.style).map(function (r) {
+      var items = (r.items || []).map(function (id) {
+        var it = cyItemById(id) || { id: id, name: id, emoji: "", type: "dish", note: "" };
+        return it;
+      });
+      return { row: r.row, hint: r.hint || "", items: items };
+    });
+    var all = [], seen = {};
+    rows.forEach(function (r) {
+      r.items.forEach(function (it) { if (!seen[it.id]) { seen[it.id] = 1; all.push(it); } });
+    });
+    var dishes = all.filter(function (it) { return it.type === "dish"; });
+    var checklist = all.map(function (it) {
+      return { id: it.id, name: it.name, emoji: it.emoji, note: it.note || "", type: it.type, checked: !!st.check[it.id] };
+    });
+    var checkedCount = checklist.filter(function (c) { return c.checked; }).length;
+    var notes = cyData().compareNotes || {};
+    var compare = cyStyles().map(function (s) {
+      var ids = [], sm = {};
+      cyLayout(s.id).forEach(function (r) {
+        (r.items || []).forEach(function (i) { if (!sm[i]) { sm[i] = 1; ids.push(i); } });
+      });
+      var dish = ids.filter(function (i) { var it = cyItemById(i); return it && it.type === "dish"; }).length;
+      var n = notes[s.id] || {};
+      return { id: s.id, label: s.label, emoji: s.emoji || "", rows: cyLayout(s.id).length, dish: dish, items: ids.length,
+        meat: n.meat || "", drink: n.drink || "", feature: n.feature || "" };
+    });
+    return {
+      state: st, style: style, styleId: st.style, styleLabel: style.label, styleShort: style.short || style.label,
+      styleEmoji: style.emoji || "", styleDesc: style.desc || "", styleNote: style.note || "",
+      rows: rows, items: all, checklist: checklist, checkedCount: checkedCount, totalCount: checklist.length,
+      dishCount: dishes.length, rowCount: rows.length,
+      people: st.people, bowls: st.people, spoons: st.people,
+      rules: cyRules(), plan: cyPlan(), compare: compare, caveat: cyData().caveat || "", updated: cyData().updated || ""
+    };
+  }
+  function cyText(result, url) {
+    if (!result) return "";
+    var lines = ["🕯️ 푸드픽 2027 설 차례상 진설 — " + result.styleLabel + " · 가족 " + result.people + "명"];
+    lines.push("• 차례 음식 " + result.dishCount + "가지 · 준비물 " + result.totalCount + "개(체크 " + result.checkedCount + "/" + result.totalCount + ") · 떡국 " + result.bowls + "그릇");
+    result.rows.forEach(function (r) {
+      lines.push("• " + r.row + ": " + r.items.map(function (it) { return it.name; }).join(" · "));
+    });
+    lines.push("• 진설 원칙: " + result.rules.map(function (r) { return r.title; }).join(", "));
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
+  /* 설 연휴 남은 명절 음식 활용 레시피 (hleft) */
+  function hlData() { return (typeof window !== "undefined" && window.HLEFT_DATA) || {}; }
+  function hlCategories() { return hlData().categories || []; }
+  function hlCategoryById(id) {
+    var xs = hlCategories();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function hlItems() { return hlData().items || []; }
+  function hlItemById(id) {
+    var xs = hlItems();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function hlKinds() { return hlData().kinds || [{ id: "all", label: "전체" }]; }
+  function hlKindById(id) {
+    var xs = hlKinds();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function hlRecipes() { return hlData().recipes || []; }
+  function hlDefaults() { return { selected: [], pick: null, kind: "all" }; }
+  function hlNormalize(raw) {
+    var s = raw || {};
+    var known = {};
+    hlItems().forEach(function (it) { known[it.id] = 1; });
+    var selected = [];
+    var src = (typeof s.selected !== "undefined" && s.selected && typeof s.selected.length === "number") ? s.selected : [];
+    for (var i = 0; i < src.length; i++) {
+      var id = String(src[i]);
+      if (known[id] && selected.indexOf(id) === -1) selected.push(id);
+      if (selected.length >= 16) break;
+    }
+    var pick = null;
+    if (s.pick) {
+      var rs = hlRecipes();
+      for (var j = 0; j < rs.length; j++) if (rs[j].id === s.pick) { pick = rs[j].id; break; }
+    }
+    var kind = (s.kind && hlKindById(s.kind)) ? s.kind : "all";
+    return { selected: selected, pick: pick, kind: kind };
+  }
+  function hlUseGroups(recipe, selected) {
+    var sel = selected || [];
+    var selItems = sel.map(function (id) { return hlItemById(id); }).filter(function (x) { return !!x; });
+    return (recipe.uses || []).map(function (u) {
+      if (String(u).charAt(0) === "*") {
+        var catId = String(u).slice(1);
+        var cat = hlCategoryById(catId) || { id: catId, label: catId };
+        var hits = selItems.filter(function (it) { return it.cat === catId; });
+        return { token: catId, isCat: true, catId: catId, label: cat.label, specific: hits.length === 0,
+          matched: hits.length > 0, hitIds: hits.map(function (it) { return it.id; }),
+          hitNames: hits.map(function (it) { return it.name; }) };
+      }
+      var it = hlItemById(u) || { id: u, name: u, cat: "" };
+      return { token: it.id, isCat: false, catId: it.cat, label: it.name, specific: false,
+        matched: sel.indexOf(it.id) > -1, hitIds: [it.id], hitNames: [it.name] };
+    });
+  }
+  function hlCalc(raw) {
+    var st = hlNormalize(raw);
+    var selItems = st.selected.map(function (id) { return hlItemById(id); }).filter(function (x) { return !!x; });
+    var leftovers = [];
+    hlRecipes().forEach(function (r) { (r.uses || []).forEach(function (u) { if (String(u).charAt(0) !== "*" && leftovers.indexOf(u) === -1) leftovers.push(u); }); });
+    var rows = hlRecipes().map(function (r) {
+      var groups = hlUseGroups(r, st.selected);
+      var matched = 0, missingList = [];
+      groups.forEach(function (g) { if (g.matched) matched += 1; else missingList.push(g); });
+      var total = groups.length || 1;
+      var kind = hlKindById(r.kind) || { id: r.kind, label: r.kind };
+      return {
+        id: r.id, name: r.name, emoji: r.emoji || "🍽️", kind: r.kind, kindLabel: kind.label,
+        time: r.time, level: r.level || "", servings: r.servings || "", kcal: r.kcal || 0,
+        extra: r.extra || [], steps: r.steps || [], tip: r.tip || "",
+        groups: groups, matched: matched, missing: missingList.length,
+        ready: missingList.length === 0 && matched > 0,
+        matchPct: Math.round(matched / total * 100),
+        missingNames: missingList.map(function (g) { return g.label; }),
+        hasSelected: matched > 0
+      };
+    });
+    var candidates = rows.filter(function (r) { return r.hasSelected; });
+    candidates.sort(function (a, b) {
+      if (a.missing !== b.missing) return a.missing - b.missing;
+      if (b.matched !== a.matched) return b.matched - a.matched;
+      if (a.time !== b.time) return a.time - b.time;
+      return a.id < b.id ? -1 : 1;
+    });
+    var ready = candidates.filter(function (r) { return r.ready; });
+    var almost = candidates.filter(function (r) { return r.missing === 1; });
+    var picked = null;
+    if (st.pick) for (var i = 0; i < candidates.length; i++) if (candidates[i].id === st.pick) { picked = candidates[i]; break; }
+    var shown = candidates.filter(function (r) { return st.kind === "all" || r.kind === st.kind; });
+    var kindCounts = hlKinds().map(function (k) {
+      return { id: k.id, label: k.label, count: k.id === "all" ? candidates.length : candidates.filter(function (r) { return r.kind === k.id; }).length };
+    });
+    var itemUses = {};
+    hlItems().forEach(function (it) { itemUses[it.id] = 0; });
+    rows.forEach(function (r) {
+      r.groups.forEach(function (g) {
+        if (g.isCat) { hlItems().forEach(function (it) { if (it.cat === g.catId) itemUses[it.id] += 1; }); }
+        else if (itemUses[g.token] != null) itemUses[g.token] += 1;
+      });
+    });
+    var itemCounts = {};
+    hlRecipes().forEach(function (r) { (r.uses || []).forEach(function (u) { if (String(u).charAt(0) !== "*") itemCounts[u] = (itemCounts[u] || 0) + 1; }); });
+    return {
+      state: st, selected: selItems, selectedCount: selItems.length,
+      candidates: candidates, shown: shown, ready: ready, almost: almost, picked: picked,
+      readyCount: ready.length, almostCount: almost.length, candidateCount: candidates.length,
+      totalRecipes: rows.length, kindCounts: kindCounts, itemUses: itemUses, itemCounts: itemCounts,
+      kind: st.kind, kindLabel: (hlKindById(st.kind) || { label: "전체" }).label
+    };
+  }
+  function hlText(result, url) {
+    if (!result) return "";
+    var base = url || "https://today-food-pick.github.io/";
+    var lines = ["🍽️ 푸드픽 설 연휴 남은 명절 음식 레시피"];
+    if (!result.selected || !result.selected.length) {
+      lines.push("• 남은 음식을 고르면 바로 해 먹을 수 있는 요리를 알려 줘요.");
+      lines.push("👉 " + base);
+      return lines.join("\n");
+    }
+    lines.push("• 남은 음식 " + result.selectedCount + "종: " + result.selected.map(function (it) { return it.name; }).join(" · "));
+    lines.push("• 바로 가능 " + result.readyCount + "가지 · 1개만 더 " + result.almostCount + "가지 (전체 레시피 " + result.totalRecipes + "종)");
+    var p = result.picked;
+    if (p) {
+      lines.push("• 오늘의 추천: " + p.emoji + " " + p.name + " (" + p.time + "분 · " + p.servings + " · " + comma(p.kcal) + "kcal)");
+      lines.push("  남은 음식: " + p.groups.filter(function (g) { return g.matched; }).map(function (g) {
+        return g.isCat ? (g.label + " 중 " + g.hitNames.join("·")) : g.label;
+      }).join(", "));
+      if (p.extra.length) lines.push("  더 필요한 것: " + p.extra.join(", "));
+      p.steps.forEach(function (st, i) { lines.push("  " + (i + 1) + ") " + st); });
+      if (p.tip) lines.push("  팁: " + p.tip);
+    } else if (result.ready.length) {
+      lines.push("• 바로 되는 요리: " + result.ready.slice(0, 3).map(function (r) { return r.name + "(" + r.time + "분)"; }).join(", "));
+      lines.push("  ‘오늘 뭐 만들지 뽑기’를 누르면 바로 되는 요리 중 하나를 골라 줘요.");
+    } else if (result.almost.length) {
+      lines.push("• 1개만 더 있으면 되는 요리: " + result.almost.slice(0, 3).map(function (r) {
+        return r.name + "(" + r.missingNames.join("·") + " 필요)";
+      }).join(", "));
+    } else {
+      lines.push("• 고른 남은 음식으로 되는 레시피가 없어요. 다른 남은 음식을 함께 골라 보세요.");
+    }
+    lines.push("👉 " + base);
+    return lines.join("\n");
+  }
+
   /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
      · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
        새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
@@ -10787,6 +11065,8 @@
     { kind: "mode", ref: "reheat", app: "reheat", group: "keep", title: "재가열 시간", desc: "남은 음식 24종 전자레인지·에어프라이어·팬 시간", keywords: ["재가열", "데우기", "전자레인지", "에어프라이어", "팬", "남은 음식", "명절", "설"] },
     { kind: "mode", ref: "giftset", app: "giftset", group: "calc", title: "설 선물세트 가성비", desc: "선물세트 3종을 100g당·1만원당으로 비교하고 예산 세트 수 계산", keywords: ["설", "선물", "선물세트", "가성비", "명절", "한우", "굴비", "견과", "과일", "예산", "100g당", "설날"] },
     { kind: "mode", ref: "sober", app: "sober", group: "calc", title: "한 달 금주 절약", desc: "술값·칼로리·표준잔을 얼마나 줄이는지와 고위험 음주 체크", keywords: ["금주", "절주", "술", "술값", "절약", "한 달", "1월", "새해", "칼로리", "건강", "음주", "금주일"] },
+    { kind: "mode", ref: "charye", app: "charye", group: "calc", title: "설 차례상 진설·배치", desc: "전통 5열·간소 3열·불교식 차례상 배치도와 준비물 체크리스트", keywords: ["설", "차례", "차례상", "진설", "배치", "제사", "설날", "어동육서", "조율이시", "떡국", "명절"] },
+    { kind: "mode", ref: "hleft", app: "hleft", group: "keep", title: "남은 명절 음식 레시피", desc: "남은 전·나물·떡·갈비찜·잡채로 만드는 30가지 요리 매칭", keywords: ["설", "명절", "남은 음식", "남은 전", "활용", "레시피", "나물", "떡국떡", "갈비찜", "떡볶이", "설날"] },
     { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
     { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
     { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
@@ -10817,6 +11097,8 @@
     { kind: "page", ref: "reheat.html", app: "reheat", group: "keep", title: "전자레인지·에어프라이어 재가열 시간 계산기", desc: "남은 음식 24종의 기기별 재가열 시간", keywords: ["재가열", "데우기", "전자레인지", "에어프라이어", "팬", "남은 음식", "명절", "설"] },
     { kind: "page", ref: "giftset.html", app: "giftset", group: "calc", title: "설 선물세트 100g당 가성비 비교 계산기", desc: "한우·굴비·과일·견과 선물세트 26종의 100g당 가격과 예산별 세트 수", keywords: ["설", "선물", "선물세트", "가성비", "명절", "한우", "굴비", "견과", "과일", "100g당", "설날"] },
     { kind: "page", ref: "sober.html", app: "sober", group: "calc", title: "한 달 금주·절주 절약 계산기", desc: "술값·칼로리·표준잔 절약과 고위험 음주 기준 체크", keywords: ["금주", "절주", "술", "술값", "절약", "한 달", "1월", "새해", "칼로리", "음주"] },
+    { kind: "page", ref: "charye.html", app: "charye", group: "calc", title: "2027 설 차례상 진설·차례 음식 배치 가이드", desc: "전통 5열·간소 3열·불교식 배치도와 준비물 체크리스트", keywords: ["설", "차례", "차례상", "진설", "배치", "제사", "어동육서", "조율이시", "떡국"] },
+    { kind: "page", ref: "holiday-leftover.html", app: "hleft", group: "keep", title: "설 연휴 남은 명절 음식 활용 레시피", desc: "남은 전·나물·떡·주찬·한과로 만드는 30가지 요리 매칭", keywords: ["설", "명절", "남은 음식", "남은 전", "활용", "레시피", "나물", "떡국떡", "갈비찜"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -11309,6 +11591,28 @@
     drText: drText,
     drGoalPerWeek: drGoalPerWeek,
     drDefaults: drDefaults,
+    cyData: cyData,
+    cyStyles: cyStyles,
+    cyStyleById: cyStyleById,
+    cyItems: cyItems,
+    cyItemById: cyItemById,
+    cyRules: cyRules,
+    cyPlan: cyPlan,
+    cyLayout: cyLayout,
+    cyNormalize: cyNormalize,
+    cyCalc: cyCalc,
+    cyText: cyText,
+    hlData: hlData,
+    hlCategories: hlCategories,
+    hlCategoryById: hlCategoryById,
+    hlItems: hlItems,
+    hlItemById: hlItemById,
+    hlKinds: hlKinds,
+    hlKindById: hlKindById,
+    hlRecipes: hlRecipes,
+    hlNormalize: hlNormalize,
+    hlCalc: hlCalc,
+    hlText: hlText,
     shareStateEncode: shareStateEncode,
     shareStateDecode: shareStateDecode,
     shareUtf8Bytes: shareUtf8Bytes,
