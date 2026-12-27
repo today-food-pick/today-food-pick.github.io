@@ -94,6 +94,7 @@
     else if (mode === "hleft") hlLoad();
     else if (mode === "soup") soupLoad();
     else if (mode === "ramen") ramenLoad();
+    else if (mode === "seasoning") seasoningLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -114,7 +115,8 @@
     charye: SITE_URL + "charye.html",
     hleft: SITE_URL + "holiday-leftover.html",
     soup: SITE_URL + "soup-pot.html",
-    ramen: SITE_URL + "ramen-lab.html"
+    ramen: SITE_URL + "ramen-lab.html",
+    seasoning: SITE_URL + "seasoning-ratio.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -142,6 +144,7 @@
   var LS_HLEFT = "menuPicker.hleft.v1";
   var LS_SOUP = "menuPicker.soup.v1";
   var LS_RAMEN = "menuPicker.ramen.v1";
+  var LS_SEASONING = "menuPicker.seasoning.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
   var LS_RESUME = "menuPicker.resume.v1";                /* 도구별 마지막 상태(?s= 링크용) — 최근 도구만, 최대 5 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
@@ -349,6 +352,8 @@
     suText: "",
     ra: Core.ramenNormalize(null),   /* 라면 꿀조합: 라면 종류·스프 양·국물 섭취·토핑 체크 */
     raText: "",
+    sg: Core.seasoningNormalize(null),  /* 한식 양념 비율: 요리·인원·간·단위·체크 */
+    sgText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -624,6 +629,7 @@
       if (mode === "hleft") { var hlc = Core.hlCalc(state.hl); return hlc.selectedCount ? "남은 음식 " + hlc.selectedCount + "종" : ""; }
       if (mode === "soup") { var spc = Core.soupCalc(state.su); return spc.menu ? spc.menu.name + " · " + spc.people + "인분" : ""; }
       if (mode === "ramen") { var rmc = Core.ramenCalc(state.ra); return rmc.isEmpty ? "" : rmc.baseName + " · " + Core.comma(rmc.totalKcal) + "kcal"; }
+      if (mode === "seasoning") { var sgc = Core.seasoningCalc(state.sg); return sgc.isEmpty ? "" : sgc.dishName + " · " + sgc.people + "인분 · " + sgc.tasteLabel; }
       return "";
     } catch (e) { return ""; }
   }
@@ -9902,6 +9908,7 @@
     var isHleft = state.appMode === "hleft";
     var isSoup = state.appMode === "soup";
     var isRamen = state.appMode === "ramen";
+    var isSeasoning = state.appMode === "seasoning";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -9950,6 +9957,7 @@
     show($("hleft-pane"), isHleft);
     show($("soup-pane"), isSoup);
     show($("ramen-pane"), isRamen);
+    show($("seasoning-pane"), isSeasoning);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -10001,6 +10009,7 @@
       { el: $("app-switch-hleft"), on: isHleft },
       { el: $("app-switch-soup"), on: isSoup },
       { el: $("app-switch-ramen"), on: isRamen },
+      { el: $("app-switch-seasoning"), on: isSeasoning },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -10048,7 +10057,8 @@
       { el: $("quick-charye"), on: isCharye },
       { el: $("quick-hleft"), on: isHleft },
       { el: $("quick-soup"), on: isSoup },
-      { el: $("quick-ramen"), on: isRamen }
+      { el: $("quick-ramen"), on: isRamen },
+      { el: $("quick-seasoning"), on: isSeasoning }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -10082,7 +10092,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 48개";
+      else label.textContent = "전체 모드 49개";
     }
   }
 
@@ -10128,7 +10138,7 @@
     waste: "waste-pane", protein: "protein-pane",
     holidaykcal: "holidaykcal-pane", reheat: "reheat-pane",
     giftset: "giftset-pane", sober: "sober-pane",
-    charye: "charye-pane", hleft: "hleft-pane", soup: "soup-pane", ramen: "ramen-pane"
+    charye: "charye-pane", hleft: "hleft-pane", soup: "soup-pane", ramen: "ramen-pane", seasoning: "seasoning-pane"
   };
 
   function validAppMode(mode) {
@@ -10187,7 +10197,8 @@
     charye: function () { return true; },
     hleft: function () { return true; },
     soup: function () { return true; },
-    ramen: function () { return true; }
+    ramen: function () { return true; },
+    seasoning: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -10327,6 +10338,13 @@
         var rmvars = { dish: rmc2.comboLabel || "", kcal: Core.comma(rmc2.totalKcal), sodium: Core.comma(rmc2.totalSodium), pct: rmc2.dailyPct };
         Object.keys(rmvars).forEach(function (k) { rmvars[k] = String(rmvars[k]).slice(0, 24); });
         return { group: rmb.family || "mild", tier: rmc2.sodiumLevel || "mid", vars: rmvars };
+      }
+      if (mode === "seasoning") {
+        var sgc2 = Core.seasoningCalc(state.sg);
+        var sgd = Core.seasoningDishById(state.sg.dish) || {};
+        var sgvars = { dish: sgc2.dishName || "", people: sgc2.people, taste: sgc2.tasteLabel };
+        Object.keys(sgvars).forEach(function (k) { sgvars[k] = String(sgvars[k]).slice(0, 24); });
+        return { group: sgd.family || "stirfry", tier: state.sg.taste || "basic", vars: sgvars };
       }
       if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
       if (mode === "timer") return { group: state.tm && state.tm.group };
@@ -10542,6 +10560,8 @@
       renderSoup();
     } else if (state.appMode === "ramen") {
       renderRamen();
+    } else if (state.appMode === "seasoning") {
+      renderSeasoning();
     }
   }
 
@@ -11597,6 +11617,7 @@
     renderHleft();
     renderSoup();
     renderRamen();
+    renderSeasoning();
     renderRecentBar();
     renderLadder();
     renderRoulette();
@@ -12615,6 +12636,180 @@
     return true;
   }
 
+  /* ---------- 한식 양념 비율·만능장 인원별 계량 계산기 (seasoning 모드) ----------
+     SEASONING_DATA의 요리 18종 × 인원 1~10명 × 간 맞춤 3(덜 짜게·기본·칼칼하게)
+     × 단위(큰술 15ml / ml·g)로 양념 비율과 계량을 계산합니다.
+     입력·체크는 menuPicker.seasoning.v1 에 저장. */
+  function seasoningLoad() {
+    var raw = lsGet(LS_SEASONING);
+    if (raw != null) {
+      try { state.sg = Core.seasoningNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.sg = Core.seasoningNormalize(null);
+  }
+  function seasoningSave() { lsSet(LS_SEASONING, JSON.stringify(state.sg)); }
+  function seasoningNow() { return Core.seasoningCalc(state.sg); }
+  function seasoningPresetsMarkup(calc) {
+    return (calc.presets || []).map(function (p) {
+      return '<button type="button" class="sg-preset' + (p.active ? " is-active" : "") + '" data-act="sg-preset" data-id="' + esc(p.id) + '" aria-pressed="' + (p.active ? "true" : "false") + '" title="' + esc(p.label + " 조건으로 바로 바꾸기") + '">' + esc(p.short || p.label) + '</button>';
+    }).join("");
+  }
+  function seasoningDishesMarkup(calc) {
+    return Core.seasoningDishes().map(function (d) {
+      var on = calc.dishId === d.id;
+      return '<button type="button" class="sg-chip' + (on ? " is-active" : "") + '" data-act="sg-dish" data-value="' + esc(d.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(d.desc + " · " + d.time + "분") + '"><span aria-hidden="true">' + esc(d.emoji) + '</span> ' + esc(d.name) + ' <small>' + esc(d.basePeople + "인분") + '</small></button>';
+    }).join("");
+  }
+  function seasoningTastesMarkup(calc) {
+    return Core.seasoningTastes().map(function (t) {
+      var on = calc.tasteId === t.id;
+      return '<button type="button" class="sg-chip' + (on ? " is-active" : "") + '" data-act="sg-taste" data-value="' + esc(t.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(t.desc) + '"><span aria-hidden="true">' + esc(t.emoji) + '</span> ' + esc(t.label) + '</button>';
+    }).join("");
+  }
+  function seasoningUnitsMarkup(calc) {
+    return Core.seasoningUnits().map(function (u) {
+      var on = calc.unit === u.id;
+      return '<button type="button" class="sg-chip' + (on ? " is-active" : "") + '" data-act="sg-unit" data-value="' + esc(u.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(u.label) + '</button>';
+    }).join("");
+  }
+  function seasoningSummaryMarkup(calc) {
+    return '<div class="sg-verdict">' +
+      '<p class="sg-verdict__kicker">' + esc(calc.dishEmoji + " " + calc.dishKind + " · " + calc.tasteEmoji + " " + calc.tasteLabel + " · " + calc.unitLabel) + '</p>' +
+      '<p class="sg-verdict__main">' + esc(calc.dishEmoji + " " + calc.dishName) + ' <b>' + calc.people + '인분</b></p>' +
+      '<p class="sg-verdict__sub"><span class="nowrap">' + esc(calc.scaleNote) + '</span> · <span class="nowrap">조리 약 ' + calc.dishTime + '분</span> · <span class="nowrap">' + esc(calc.dishLevel) + '</span></p>' +
+      (calc.tasteActive ? '<p class="sg-verdict__taste">' + esc(calc.tasteDesc) + '</p>' : '') +
+      '</div>';
+  }
+  function seasoningRatioMarkup(calc) {
+    if (!calc.ratioItems || !calc.ratioItems.length) return "";
+    return '<div class="sg-ratio__head"><span>양념 비율 <small>' + calc.people + '인분 · ' + esc(calc.tasteLabel) + '</small></span><small>기본 ' + calc.basePeople + '인분 ' + esc(calc.ratioBaseText) + '</small></div>' +
+      '<p class="sg-ratio__now">' + esc(calc.ratioNowText) + '</p>';
+  }
+  function seasoningItemsMarkup(list, calc) {
+    return (list || []).map(function (it) {
+      var badge = it.adjusted ? '<span class="sg-item__badge">' + (it.mult < 1 ? "−" + Math.round((1 - it.mult) * 100) + "%" : "+" + Math.round((it.mult - 1) * 100) + "%") + '</span>' : "";
+      var sub = it.altText ? "= " + it.altText : calc.basePeople + "인분 기준 " + Core.seasoningFormat(it.baseAmount, it.unitType, calc.unit);
+      return '<li class="sg-item' + (it.checked ? " is-on" : "") + '">' +
+        '<button type="button" class="sg-item__btn" data-act="sg-check" data-key="' + esc(it.ckey) + '" aria-pressed="' + (it.checked ? "true" : "false") + '">' +
+          '<span class="sg-item__box" aria-hidden="true">' + (it.checked ? "✓" : "") + '</span>' +
+          '<span class="sg-item__body"><b>' + esc(it.name) + badge + '</b><small>' + esc(sub) + '</small></span>' +
+          '<span class="sg-item__vals"><b>' + esc(it.text) + '</b></span>' +
+        '</button></li>';
+    }).join("");
+  }
+  function seasoningStepsMarkup(calc) {
+    return (calc.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("");
+  }
+  function seasoningTipsMarkup(calc) {
+    var all = [];
+    if (calc.tip) all.push(calc.tip);
+    if (calc.tasteTip) all.push(calc.tasteTip);
+    (calc.generalTips || []).forEach(function (t) { all.push(t); });
+    return all.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("");
+  }
+  function renderSeasoning() {
+    if (!modeDataReady("seasoning")) return;
+    if (typeof window.SEASONING_DATA === "undefined") return;
+    if (!$("seasoning-pane")) return null;
+    var calc = seasoningNow();
+    if (calc.isEmpty) return null;
+    if ($("sg-presets")) html($("sg-presets"), seasoningPresetsMarkup(calc));
+    if ($("sg-dishes")) html($("sg-dishes"), seasoningDishesMarkup(calc));
+    if ($("sg-tastes")) html($("sg-tastes"), seasoningTastesMarkup(calc));
+    if ($("sg-units")) html($("sg-units"), seasoningUnitsMarkup(calc));
+    var pEl = $("sg-people");
+    if (pEl && document.activeElement !== pEl && String(pEl.value) !== String(state.sg.people)) pEl.value = String(state.sg.people);
+    txt($("sg-people-note"), calc.scaleNote + " · " + calc.people + "인분");
+    txt($("sg-dish-note"), calc.dishEmoji + " " + calc.dishName + " · " + calc.dishKind + " · 약 " + calc.dishTime + "분 · " + calc.dishLevel);
+    txt($("sg-count"), calc.dishName + " " + calc.people + "인분 · " + calc.tasteLabel);
+    txt($("sg-hint"), calc.presetId
+      ? "빠른 선택 ‘" + (Core.seasoningPresetById(calc.presetId) || {}).short + "’ 조건이에요. 요리·인원·간·단위를 바꿔 볼 수 있어요."
+      : "큰술은 밥숟가락 기준 15ml예요. 요리를 바꾸면 그 요리의 기본 비율(" + calc.basePeople + "인분)로 계산해요.");
+    if ($("sg-summary")) html($("sg-summary"), seasoningSummaryMarkup(calc));
+    if ($("sg-ratio")) html($("sg-ratio"), seasoningRatioMarkup(calc));
+    if ($("sg-sauce")) html($("sg-sauce"), seasoningItemsMarkup(calc.sauceItems, calc));
+    if ($("sg-main")) html($("sg-main"), seasoningItemsMarkup(calc.mainItems, calc));
+    txt($("sg-sauce-note"), "양념 " + calc.sauceCount + "가지 · " + calc.people + "인분 기준 · 누르면 체크");
+    txt($("sg-main-note"), "재료 " + calc.mainCount + "가지 · 누르면 체크 (" + calc.checkedCount + "/" + calc.totalCount + ")");
+    if ($("sg-steps")) html($("sg-steps"), seasoningStepsMarkup(calc));
+    if ($("sg-tips")) html($("sg-tips"), seasoningTipsMarkup(calc));
+    var drawBtn = $("sg-draw");
+    if (drawBtn) drawBtn.textContent = "🎲 다른 요리 뽑기 (" + Core.seasoningDishes().length + "종)";
+    state.sgText = Core.seasoningText(calc, MODE_PAGE_URL.seasoning);
+    var prev = $("sg-preview");
+    if (prev) { html(prev, state.sgText ? esc(state.sgText) : ""); show(prev, !!state.sgText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function seasoningSetPreset(id) {
+    var p = Core.seasoningPresetById(id);
+    if (!p) return false;
+    state.sg = Core.seasoningNormalize({ dish: p.dish, people: p.people, taste: p.taste, unit: state.sg.unit, check: state.sg.check });
+    seasoningSave(); renderSeasoning(); syncCoupangReco();
+    var c = seasoningNow();
+    toast("‘" + (p.short || p.label) + "’ 조건으로 바꿨어요 — " + c.ratioNowText);
+    return true;
+  }
+  function seasoningSetDish(id) {
+    if (!Core.seasoningDishById(id)) return false;
+    if (state.sg.dish === id) return false;
+    state.sg = Core.seasoningNormalize({ dish: id, people: state.sg.people, taste: state.sg.taste, unit: state.sg.unit, check: state.sg.check });
+    seasoningSave(); renderSeasoning(); syncCoupangReco(); return true;
+  }
+  function seasoningSetTaste(id) {
+    if (!Core.seasoningTasteById(id)) return false;
+    if (state.sg.taste === id) return false;
+    state.sg = Core.seasoningNormalize({ dish: state.sg.dish, people: state.sg.people, taste: id, unit: state.sg.unit, check: state.sg.check });
+    seasoningSave(); renderSeasoning(); syncCoupangReco(); return true;
+  }
+  function seasoningSetUnit(id) {
+    if (id !== "spoon" && id !== "metric") return false;
+    if (state.sg.unit === id) return false;
+    state.sg = Core.seasoningNormalize({ dish: state.sg.dish, people: state.sg.people, taste: state.sg.taste, unit: id, check: state.sg.check });
+    seasoningSave(); renderSeasoning(); return true;
+  }
+  function seasoningSetPeople(raw) {
+    var n = Math.round(Number(String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n) || n < 1) n = 1;
+    if (n > 10) n = 10;
+    if (n === state.sg.people) return false;
+    state.sg = Core.seasoningNormalize({ dish: state.sg.dish, people: n, taste: state.sg.taste, unit: state.sg.unit, check: state.sg.check });
+    seasoningSave(); renderSeasoning(); syncCoupangReco(); return true;
+  }
+  function seasoningStepPeople(d) { return seasoningSetPeople(state.sg.people + d); }
+  function seasoningToggleCheck(ckey) {
+    if (!ckey) return false;
+    var calc = seasoningNow();
+    var exists = false;
+    for (var i = 0; i < (calc.items || []).length; i++) if (calc.items[i].ckey === ckey) { exists = true; break; }
+    if (!exists) return false;
+    var check = {};
+    Object.keys(state.sg.check || {}).forEach(function (k) { if (state.sg.check[k]) check[k] = true; });
+    if (check[ckey]) delete check[ckey]; else check[ckey] = true;
+    state.sg = Core.seasoningNormalize({ dish: state.sg.dish, people: state.sg.people, taste: state.sg.taste, unit: state.sg.unit, check: check });
+    seasoningSave(); renderSeasoning(); return true;
+  }
+  function seasoningDraw() {
+    var dishes = Core.seasoningDishes();
+    if (!dishes.length) return false;
+    var pool = dishes.filter(function (d) { return d.id !== state.sg.dish; });
+    var pick = pool[Math.floor(Math.random() * pool.length)] || dishes[0];
+    state.sg = Core.seasoningNormalize({ dish: pick.id, people: state.sg.people, taste: state.sg.taste, unit: state.sg.unit, check: state.sg.check });
+    seasoningSave(); renderSeasoning(); syncCoupangReco();
+    toast("‘" + pick.name + "’ " + state.sg.people + "인분으로 바꿨어요");
+    return true;
+  }
+  function seasoningReset() {
+    state.sg = Core.seasoningNormalize(null); seasoningSave(); renderSeasoning(); syncCoupangReco(); return true;
+  }
+  function seasoningCopy() {
+    var text = state.sgText || Core.seasoningText(seasoningNow(), MODE_PAGE_URL.seasoning);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 공유 링크(?s=)로 입력값 복원 (22차) ----------
      · 모드별 ‘의미 있는 입력’ 상태 키를 JSON→base64url로 담아 QR·링크에 붙입니다.
      · 새 브라우저에서 그 URL을 열면 같은 조건으로 다시 계산됩니다.
@@ -12631,7 +12826,7 @@
     expiry: ["exItems", "exCustom"], monthbudget: ["mb", "mbExclude"], seasonal: ["se"], alcohol: ["al"],
     splitbill: ["dp"], foodguide: ["fg"], unitconv: ["uc"], timer: ["tm"], seollal: ["sl"], meatcut: ["mc"],
     waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"],
-    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"]
+    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"]
   };
   function shareCloneValue(v, depth) {
     depth = depth || 0;
@@ -12749,7 +12944,8 @@
     charye: function () { state.cy = Core.cyNormalize(state.cy); cySave(); },
     hleft: function () { state.hl = Core.hlNormalize(state.hl); hlSave(); },
     soup: function () { state.su = Core.soupNormalize(state.su); soupSave(); },
-    ramen: function () { state.ra = Core.ramenNormalize(state.ra); ramenSave(); }
+    ramen: function () { state.ra = Core.ramenNormalize(state.ra); ramenSave(); },
+    seasoning: function () { state.sg = Core.seasoningNormalize(state.sg); seasoningSave(); }
   };
 
   /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
@@ -12768,7 +12964,8 @@
     giftset: { preview: "gs-preview" }, sober: { preview: "dr-preview" },
     charye: { preview: "cy-preview" }, hleft: { preview: "hl-preview" },
     soup: { preview: "so-preview" },
-    ramen: { preview: "rm-preview" }
+    ramen: { preview: "rm-preview" },
+    seasoning: { preview: "se-preview" }
   };
 
   function compareApi() {
@@ -13703,6 +13900,26 @@
       ramenReset();
     } else if (act === "rm-copy") {
       ramenCopy();
+    } else if (act === "sg-preset") {
+      seasoningSetPreset(el.getAttribute("data-id"));
+    } else if (act === "sg-dish") {
+      seasoningSetDish(el.getAttribute("data-value"));
+    } else if (act === "sg-taste") {
+      seasoningSetTaste(el.getAttribute("data-value"));
+    } else if (act === "sg-unit") {
+      seasoningSetUnit(el.getAttribute("data-value"));
+    } else if (act === "sg-people-minus") {
+      seasoningStepPeople(-1);
+    } else if (act === "sg-people-plus") {
+      seasoningStepPeople(1);
+    } else if (act === "sg-check") {
+      seasoningToggleCheck(el.getAttribute("data-key"));
+    } else if (act === "sg-draw") {
+      seasoningDraw();
+    } else if (act === "sg-reset") {
+      seasoningReset();
+    } else if (act === "sg-copy") {
+      seasoningCopy();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -13859,6 +14076,7 @@
     else if (act === "dr-price") { if (!drSet("pricePerSession", el.value)) el.value = state.dr.pricePerSession; }
     else if (act === "cy-people") { if (!setCyPeople(el.value)) el.value = state.cy.people; }
     else if (act === "so-people") { if (!soupSetPeople(el.value)) el.value = state.su.people; }
+    else if (act === "sg-people") { if (!seasoningSetPeople(el.value)) el.value = state.sg.people; }
     syncCoupangReco();
     syncResumeAfterAction();
   }
@@ -13914,6 +14132,7 @@
     else if (act === "dr-price") drSet("pricePerSession", event.target.value);
     else if (act === "cy-people") setCyPeople(event.target.value);
     else if (act === "so-people") soupSetPeople(event.target.value);
+    else if (act === "sg-people") seasoningSetPeople(event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -14072,6 +14291,7 @@
     hlLoad();
     soupLoad();
     ramenLoad();
+    seasoningLoad();
     compareInit();
     syncDietInputs();
 
@@ -14815,6 +15035,27 @@
     ramenDraw: ramenDraw,
     ramenReset: ramenReset,
     ramenCopy: ramenCopy,
+    seasoningNow: seasoningNow,
+    seasoningPresetsMarkup: seasoningPresetsMarkup,
+    seasoningDishesMarkup: seasoningDishesMarkup,
+    seasoningTastesMarkup: seasoningTastesMarkup,
+    seasoningUnitsMarkup: seasoningUnitsMarkup,
+    seasoningSummaryMarkup: seasoningSummaryMarkup,
+    seasoningRatioMarkup: seasoningRatioMarkup,
+    seasoningItemsMarkup: seasoningItemsMarkup,
+    seasoningStepsMarkup: seasoningStepsMarkup,
+    seasoningTipsMarkup: seasoningTipsMarkup,
+    renderSeasoning: renderSeasoning,
+    seasoningSetPreset: seasoningSetPreset,
+    seasoningSetDish: seasoningSetDish,
+    seasoningSetTaste: seasoningSetTaste,
+    seasoningSetUnit: seasoningSetUnit,
+    seasoningSetPeople: seasoningSetPeople,
+    seasoningStepPeople: seasoningStepPeople,
+    seasoningToggleCheck: seasoningToggleCheck,
+    seasoningDraw: seasoningDraw,
+    seasoningReset: seasoningReset,
+    seasoningCopy: seasoningCopy,
     shareQuery: shareQuery,
     applyShareQuery: applyShareQuery,
     SHARE_STATE_KEYS: SHARE_STATE_KEYS,

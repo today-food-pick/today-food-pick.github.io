@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
+<script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
+<title>한식 양념 비율 계산기 — 제육·김치찌개·떡볶이 18종 | 푸드픽</title>
+<meta name="description" content="제육볶음·김치찌개·떡볶이 등 한식 18종의 양념 비율을 인원(1~10명)과 간 맞춤(덜 짜게·기본·칼칼하게)에 맞춰 큰술·ml로 계산합니다.">
+<link rel="canonical" href="https://today-food-pick.github.io/seasoning-ratio.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="한식 양념 비율·만능장 계량 계산기">
+<meta property="og:description" content="요리와 인원·간을 고르면 한식 18종의 양념 비율을 큰술·ml로 바로 계산해 드려요.">
+<meta property="og:url" content="https://today-food-pick.github.io/seasoning-ratio.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-seasoning.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="한식 양념 비율·만능장 인원별 계량 계산기 — 제육볶음·김치찌개 등 한식 18종의 양념 비율을 인원별로 계산">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="한식 양념 비율·만능장 계량 계산기">
+<meta name="twitter:description" content="요리와 인원·간을 고르면 한식 18종의 양념 비율을 큰술·ml로 바로 계산해 드려요.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-seasoning.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=75">
+<link rel="preload" as="script" href="assets/menu-data.js?v=24">
+<link rel="preload" as="script" href="assets/picker-core.js?v=61">
+<link rel="preload" as="script" href="assets/app.js?v=72">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/seasoning-ratio.html#app",
+      "name": "한식 양념 비율·만능장 인원별 계량 계산기",
+      "url": "https://today-food-pick.github.io/seasoning-ratio.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "한식 양념 비율·만능장 인원별 계량 계산기는 제육볶음·소불고기·떡볶이·잡채·닭볶음탕·오징어볶음·계란말이·비빔장·간장계란밥·어묵볶음·두부조림·멸치볶음·감자조림·고등어무조림·김치볶음밥·갈비찜·미역국·김치찌개 18종의 양념 비율을 인원 1~10명과 간 맞춤(덜 짜게·기본·칼칼하게)에 맞춰 계산하는 무료 도구입니다. 요리마다 2인분(간장계란밥은 1인분) 기준 양념 양을 두고 인원 배수(만들 인분 ÷ 기준 인분)와 간 배율(덜 짜게: 간장·소금 80%·된장·고추장 85%·고춧가루 80%, 칼칼하게: 고춧가루 1.5배·고추장 1.3배·청양고추 1.5배)을 곱합니다. 예를 들어 제육볶음 2인분 기본은 간장 2 : 고춧가루 2 : 고추장 1 : 설탕 1.5(큰술)이고, 4인분은 간장 4·고춧가루 4·고추장 2·설탕 3큰술로 두 배가 되며, 2인분 덜 짜게는 간장 1.6·고춧가루 1.6·고추장 0.9·설탕 1.5큰술(간장 24ml)입니다. 계량 단위는 큰술(15ml)과 ml·g 사이를 바꿀 수 있고, 비빔장·간장계란밥 같은 만능 양념도 들어 있습니다. 양은 일반 가정 조리 기준의 어림 비율이고, 입력은 브라우저 저장소(menuPicker.seasoning.v1)에만 저장되며, 쿠팡 추천은 요리 갈래(subId=foodpick_seasoning·_stirfry·_jorim·_stew·_sauce·_side)와 간 맞춤(_mild·_basic·_spicy)으로 바뀝니다.",
+      "featureList": [
+        "한식 요리 18종(제육볶음·소불고기·떡볶이·잡채·닭볶음탕·오징어볶음·계란말이·비빔장·간장계란밥·어묵볶음·두부조림·멸치볶음·감자조림·고등어무조림·김치볶음밥·갈비찜·미역국·김치찌개) 양념 비율",
+        "인원 1~10명 — 요리마다 기준 인분(2인분, 간장계란밥 1인분)에 맞춰 양념·재료 양을 비례 배수",
+        "간 맞춤 3단계(덜 짜게·기본·칼칼하게) — 간장·소금 80% / 된장·고추장 85% / 고춧가루 80%·1.5배 / 고추장 1.3배 / 청양고추 1.5배",
+        "계량 단위 전환 — 큰술(15ml) ↔ ml·g, 큰술 양념은 ml로도 함께 표시(1큰술 = 15ml)",
+        "양념 비율(예: 간장 2 : 고춧가루 2 : 고추장 1 : 설탕 1.5)과 양념·재료 체크리스트, 조리 순서 3단계, 요리별 팁",
+        "빠른 선택 3종(제육볶음 2인분 기본 / 떡볶이 4인분 칼칼하게 / 소불고기 2인분 덜 짜게) · ‘📋 양념 복사’ · 입력은 이 브라우저(localStorage, menuPicker.seasoning.v1)에만 저장 · 요리 갈래·간 맞춤별 쿠팡 추천(subId=foodpick_seasoning_*)"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/seasoning-ratio.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "한식 양념 비율·만능장 인원별 계량 계산기",
+          "item": "https://today-food-pick.github.io/seasoning-ratio.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/seasoning-ratio.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "한식 양념 비율은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "요리마다 기준 인분(대부분 2인분, 간장계란밥은 1인분)의 양념 양을 두고 ‘기준 양념 × (만들 인분 ÷ 기준 인분) × 간 배율’로 계산해요. 예를 들어 제육볶음 기본 비율은 간장 2 : 고춧가루 2 : 고추장 1 : 설탕 1.5(큰술)이고, 4인분이면 2배가 되어 간장 4·고춧가루 4·고추장 2·설탕 3큰술이에요. 큰술은 밥숟가락 기준 15ml예요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "덜 짜게·칼칼하게를 고르면 양념이 얼마나 바뀌나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "덜 짜게는 간장·국간장·소금 80%, 된장·고추장 85%, 고춧가루 80%, 청양고추 80%로 줄여요. 칼칼하게는 고춧가루 1.5배, 고추장 1.3배, 청양고추 1.5배로 올려요. 설탕·물엿·맛술·참기름·식초는 그대로예요. 예를 들어 제육볶음 2인분 덜 짜게는 간장 1.6큰술(24ml)·고춧가루 1.6큰술(24ml)·고추장 0.9큰술(13.5ml)이고, 4인분 칼칼하게는 간장 4·고춧가루 6·고추장 2.6·설탕 3큰술이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "큰술(15ml)과 ml·g 단위는 어떻게 바꾸나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "큰술은 15ml 기준이라 단위 칩에서 ‘ml·g’를 고르면 큰술 양념이 0.3큰술 4.5ml, 0.5큰술 7.5ml, 1큰술 15ml, 2큰술 30ml, 4큰술 60ml처럼 바뀌어요. 고기·채소·두부처럼 g으로 재는 재료와 물(ml)은 단위를 바꿔도 그대로예요. 큰술 모드에서도 양념마다 ml 값을 함께 보여 줘요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "제육볶음·김치찌개 말고 어떤 요리가 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "볶음은 제육볶음·소불고기·잡채·오징어볶음·김치볶음밥, 조림은 두부조림·감자조림·고등어무조림, 찜·국·찌개는 닭볶음탕·갈비찜·미역국·김치찌개, 분식·양념장·밥은 떡볶이·비빔장·간장계란밥, 반찬은 계란말이·어묵볶음·멸치볶음까지 모두 18종이에요. 요리 칩을 누르면 그 요리의 기준 인분·양념 비율·재료·조리 순서로 바로 바뀌어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "비빔장·간장계란밥 같은 만능 양념 비율은 어떻게 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "비빔장은 2인분 기준 고추장 2 : 고춧가루 1 : 설탕 1 : 참기름 1 : 식초 1(큰술)에 된장 0.5·물엿 1·간장 0.5·다진 마늘 0.5·깨소금 0.5큰술을 더해요. 간장계란밥은 1인분 기준 간장 1 : 참기름 1 : 설탕 0.5에 깨소금 0.5큰술이에요. 인원을 2~3명으로 올리면 비율 그대로 두 배·세 배가 돼요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "입력값과 체크는 저장되나요? 공유는 어떻게 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "요리·인원·간 맞춤·단위와 체크한 양념·재료는 이 브라우저(localStorage, menuPicker.seasoning.v1)에만 저장되고 서버로 보내지 않아요. ‘📋 양념 복사’로 단톡방·메모에 붙여넣거나, ‘이미지 저장’·‘인쇄·PDF’·‘QR · 공유’·‘저장·비교’로 링크와 함께 보낼 수 있어요. 새로고침해도 그대로 남고, ‘↺ 기본값으로’로 초기화합니다."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="seasoning">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘한식 양념 비율·만능장 인원별 계량 계산기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="seasoning-ratio.html" aria-current="page">양념 비율</a>
+      <a href="ramen-lab.html">라면 꿀조합</a>
+      <a href="soup-pot.html">겨울 국물·전골</a>
+      <a href="unitconv.html">계량 변환</a>
+      <a href="timer.html">조리 타이머</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">소개</a>
+    </nav>
+    <div class="prefs" role="group" aria-label="화면 설정">
+      <button type="button" class="pref-btn" id="pref-theme" aria-pressed="false" aria-label="다크 모드 켜기 (지금 라이트)" title="다크 모드 켜기"><span class="pref-btn__ico" id="pref-theme-ico" aria-hidden="true">🌙</span></button>
+      <button type="button" class="pref-btn" id="pref-font" data-size="normal" aria-label="글자 크기: 보통 (100%) — 누르면 크게" title="글자 크기 100% · 누르면 크게"><span class="pref-btn__aa" aria-hidden="true">가</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>한식 양념 비율·만능장 인원별 계량 계산기</li>
+      </ol>
+      <h1>한식 양념 비율·만능장 인원별 계량 계산기</h1>
+      <p>요리와 인원·간을 고르면 한식 18종의 양념 비율을 큰술·ml로 바로 계산해 드려요.</p>
+    </div>
+
+    <!-- ===================== 한식 양념 비율·만능장 인원별 계량 계산기 — index.html의 seasoning 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title" tabindex="-1">
+      <h2 class="sr-only" id="app-title">한식 양념 비율·만능장 인원별 계량 계산기</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
+<div class="seasoning-pane" id="seasoning-pane">
+        <p class="brand-pane__lead">요리와 <strong>인원·간</strong>을 고르면 <strong>한식 양념 비율</strong>을 큰술·ml로 바로 계산해 드려요.</p>
+
+        <section class="sg-setup" aria-labelledby="sg-setup-title">
+          <h3 class="sg-setup__title" id="sg-setup-title">무엇을 몇 인분 만들까요?</h3>
+          <div class="sg-presets" id="sg-presets" role="group" aria-label="빠른 선택"><!-- 빠른 선택 3칩은 app.js가 그립니다 --></div>
+          <div class="sg-opt">
+            <span class="sg-opt__label" id="sg-dish-label">요리 <small id="sg-dish-note"></small></span>
+            <div class="sg-chips" id="sg-dishes" role="group" aria-labelledby="sg-dish-label"><!-- 요리 18종 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="sg-people">
+            <span class="sg-people__label">인원</span>
+            <div class="sg-people__ctrl" role="group" aria-label="인원 바꾸기">
+              <button type="button" class="sg-step" id="sg-people-minus" data-act="sg-people-minus" aria-label="한 명 빼기">−</button>
+              <input class="sg-people-input" id="sg-people" type="number" inputmode="numeric" min="1" max="10" step="1" value="2" data-act="sg-people" aria-label="인원(명)" enterkeyhint="done">
+              <span class="sg-people-unit">명</span>
+              <button type="button" class="sg-step" id="sg-people-plus" data-act="sg-people-plus" aria-label="한 명 더하기">+</button>
+            </div>
+            <span class="sg-people__note" id="sg-people-note"></span>
+          </div>
+          <div class="sg-opt">
+            <span class="sg-opt__label" id="sg-taste-label">간 맞춤</span>
+            <div class="sg-chips" id="sg-tastes" role="group" aria-labelledby="sg-taste-label"><!-- 간 3칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="sg-opt">
+            <span class="sg-opt__label" id="sg-unit-label">계량 단위</span>
+            <div class="sg-chips" id="sg-units" role="group" aria-labelledby="sg-unit-label"><!-- 단위 2칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="sg-hint" id="sg-hint"></p>
+        </section>
+
+        <section class="sg-result" aria-labelledby="sg-count">
+          <h3 class="sg-count" id="sg-count">양념 비율</h3>
+          <div class="sg-summary" id="sg-summary" role="status" aria-live="polite"><!-- 요약은 app.js가 그립니다 --></div>
+          <div class="sg-ratio" id="sg-ratio"><!-- 양념 비율은 app.js가 그립니다 --></div>
+          <h4 class="sg-subtitle" id="sg-sauce-title">양념 계량 <small id="sg-sauce-note"></small></h4>
+          <ul class="sg-items sg-items--sauce" id="sg-sauce" aria-labelledby="sg-sauce-title"><!-- 양념 계량은 app.js가 그립니다 --></ul>
+          <h4 class="sg-subtitle" id="sg-main-title">재료 <small id="sg-main-note"></small></h4>
+          <ul class="sg-items" id="sg-main" aria-labelledby="sg-main-title"><!-- 재료는 app.js가 그립니다 --></ul>
+          <h4 class="sg-subtitle" id="sg-steps-title">조리 순서 <small>이 양념에 맞는 순서</small></h4>
+          <ol class="sg-steps" id="sg-steps"></ol>
+          <ul class="sg-tips" id="sg-tips"></ul>
+          <pre class="sg-preview" id="sg-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="sg-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="sg-draw" data-act="sg-draw">🎲 다른 요리 뽑기</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="sg-copy" data-act="sg-copy">📋 양념 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="sg-image" data-act="share-image" data-share-mode="seasoning" data-share-preview="sg-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="sg-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--qr" id="sg-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="sg-reset" data-act="sg-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+        <div class="creco" id="creco-seasoning" data-creco="seasoning" aria-label="이 요리에 맞는 쿠팡 추천" hidden></div>
+        <p class="sg-foot">양념 양은 일반 가정 조리 기준의 어림 비율이에요. 큰술은 밥숟가락 기준 15ml이고, 간장은 진간장 기준이라 국간장·조선간장은 짜기가 달라요. 덜 짜게는 간장·소금 80%·된장·고추장 85%·고춧가루 80%, 칼칼하게는 고춧가루 1.5배·고추장 1.3배·청양고추 1.5배로 계산했습니다. 입력값과 체크는 이 브라우저에 저장됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 한식 양념 비율, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">한식 양념 비율, 이렇게 계산합니다</h2>
+        <p>
+          위에서 <strong>요리 18종</strong> 중 하나를 고르고 <strong>인원</strong>(1~10명)·<strong>간 맞춤</strong>(덜 짜게·기본·칼칼하게)·<strong>계량 단위</strong>(큰술 15ml / ml·g)를 정하면
+          양념 비율과 계량이 바로 바뀌어요.
+        </p>
+        <p>
+          계산은 한 줄이에요. <strong>지금 양 = 기준 인분 양념 × (만들 인분 ÷ 기준 인분) × 간 배율</strong>.
+          예를 들어 제육볶음은 2인분 기준 간장 2 : 고춧가루 2 : 고추장 1 : 설탕 1.5(큰술)이에요. 4인분이면 2배(간장 4·고춧가루 4·고추장 2·설탕 3큰술),
+          2인분 덜 짜게면 간장 1.6·고춧가루 1.6·고추장 0.9·설탕 1.5큰술(간장 24ml)이 돼요.
+        </p>
+        <p>
+          <strong>큰술</strong>은 밥숟가락 기준 <strong>15ml</strong>예요. 단위를 ml·g로 바꾸면 양념이 15를 곱한 ml로 보이고, 고기·채소·두부처럼 g으로 재는 재료는 그대로 g이에요.
+          양념은 일반 가정 조리 기준의 어림 비율이라 입맛·브랜드에 따라 조금씩 달라요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 기본 예시 — 제육볶음 2인분 기본 비율과 간 맞춤 ===================== -->
+    <section class="section" id="one" aria-labelledby="one-title">
+      <div class="card prose">
+        <h2 id="one-title">기본 예시 — 제육볶음 2인분 기본 비율과 간 맞춤</h2>
+        <p>
+          처음 열면 <strong>제육볶음 · 2인분 · 기본 · 큰술(15ml)</strong>이 기본이에요.
+          양념 비율은 <strong>간장 2 : 고춧가루 2 : 고추장 1 : 설탕 1.5</strong>이고, 큰술로는
+          고추장 1큰술(15ml)·고춧가루 2큰술(30ml)·간장 2큰술(30ml)·설탕 1.5큰술(22.5ml)·맛술 2큰술·다진 마늘 1큰술·참기름 1큰술이에요.
+          재료는 돼지고기 앞다리살 400g·양파 100g·대파 50g이에요.
+        </p>
+        <p>
+          같은 제육볶음을 <strong>2인분 덜 짜게</strong>로 바꾸면 간장 1.6큰술(24ml)·고춧가루 1.6큰술(24ml)·고추장 0.9큰술(13.5ml)로 줄고,
+          <strong>4인분 칼칼하게</strong>로 바꾸면 간장 4큰술·고춧가루 6큰술·고추장 2.6큰술·설탕 3큰술이 돼요.
+        </p>
+        <p>
+          빠른 선택 칩으로 세 조합도 바로 계산돼요. <strong>제육볶음 2인분 기본</strong>, <strong>떡볶이 4인분 칼칼하게</strong>(고추장 3.9 : 고춧가루 4.5 : 설탕 4 : 간장 1),
+          <strong>소불고기 2인분 덜 짜게</strong>(간장 2.4 : 설탕 1.5 : 배즙 3 : 맛술 2)예요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 한식 18종 양념 비율·간 배율·인원별 계량 한눈에 비교 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">한식 18종 양념 비율·간 배율·인원별 계량 한눈에 비교</h2>
+        <p>
+          한식 대표 요리 18종의 기본 양념 비율이에요. 모두 기준 인분(2인분, 간장계란밥은 1인분) · 기본 간 기준이고, 큰술은 15ml예요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">한식 18종 — 갈래·기준 인분·기본 양념 비율·조리 시간</caption>
+            <thead>
+              <tr><th scope="col">요리</th><th scope="col">갈래</th><th scope="col">기준 인분</th><th scope="col">기본 양념 비율(큰술)</th><th scope="col">조리 시간</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🥘 제육볶음</th><td>볶음</td><td>2인분</td><td>간장 2 : 고춧가루 2 : 고추장 1 : 설탕 1.5</td><td>20분 · 쉬움</td></tr>
+              <tr><th scope="row">🥩 소불고기</th><td>볶음</td><td>2인분</td><td>간장 3 : 설탕 1.5 : 배즙(또는 간 배) 3 : 맛술 2</td><td>25분 · 쉬움</td></tr>
+              <tr><th scope="row">🍢 떡볶이</th><td>분식</td><td>2인분</td><td>고추장 1.5 : 고춧가루 1.5 : 설탕 2 : 간장 0.5</td><td>20분 · 쉬움</td></tr>
+              <tr><th scope="row">🍜 잡채</th><td>볶음</td><td>2인분</td><td>간장 3 : 설탕 1.5 : 참기름 1.5</td><td>35분 · 보통</td></tr>
+              <tr><th scope="row">🍗 닭볶음탕</th><td>탕·조림</td><td>2인분</td><td>간장 2 : 고춧가루 2 : 고추장 1.5 : 설탕 1</td><td>40분 · 보통</td></tr>
+              <tr><th scope="row">🦑 오징어볶음</th><td>볶음</td><td>2인분</td><td>간장 1.5 : 고춧가루 2 : 고추장 1 : 설탕 1</td><td>20분 · 쉬움</td></tr>
+              <tr><th scope="row">🍳 계란말이</th><td>반찬</td><td>2인분</td><td>간장 0.5 : 설탕 0.5 : 맛술 1</td><td>15분 · 쉬움</td></tr>
+              <tr><th scope="row">🥣 비빔장</th><td>양념장</td><td>2인분</td><td>고추장 2 : 고춧가루 1 : 설탕 1 : 참기름 1 : 식초 1</td><td>10분 · 쉬움</td></tr>
+              <tr><th scope="row">🍚 간장계란밥</th><td>간단밥</td><td>1인분</td><td>간장 1 : 참기름 1 : 설탕 0.5</td><td>10분 · 쉬움</td></tr>
+              <tr><th scope="row">🍥 어묵볶음</th><td>반찬</td><td>2인분</td><td>간장 2 : 설탕 1 : 물엿 1 : 고춧가루 0.5</td><td>15분 · 쉬움</td></tr>
+              <tr><th scope="row">🧈 두부조림</th><td>조림</td><td>2인분</td><td>간장 2.5 : 고춧가루 1 : 설탕 0.5 : 물엿 0.5</td><td>20분 · 쉬움</td></tr>
+              <tr><th scope="row">🐟 멸치볶음</th><td>반찬</td><td>2인분</td><td>간장 1 : 물엿 1.5 : 설탕 1</td><td>15분 · 쉬움</td></tr>
+              <tr><th scope="row">🥔 감자조림</th><td>조림</td><td>2인분</td><td>간장 2.5 : 물엿 1.5 : 설탕 1</td><td>25분 · 쉬움</td></tr>
+              <tr><th scope="row">🐠 고등어무조림</th><td>조림</td><td>2인분</td><td>간장 3 : 고춧가루 2 : 설탕 1.5 : 맛술 2</td><td>30분 · 보통</td></tr>
+              <tr><th scope="row">🍛 김치볶음밥</th><td>볶음밥</td><td>2인분</td><td>간장 1 : 고춧가루 1 : 고추장 0.5 : 설탕 0.5</td><td>15분 · 쉬움</td></tr>
+              <tr><th scope="row">🍖 갈비찜</th><td>찜</td><td>2인분</td><td>간장 4 : 설탕 2 : 배즙 3 : 맛술 2</td><td>60분 · 보통</td></tr>
+              <tr><th scope="row">🍲 미역국</th><td>국</td><td>2인분</td><td>국간장 1.5 : 참기름 1 : 다진 마늘 0.5</td><td>25분 · 쉬움</td></tr>
+              <tr><th scope="row">🥘 김치찌개</th><td>찌개</td><td>2인분</td><td>간장 1 : 고춧가루 1 : 고추장 0.5 : 설탕 0.5</td><td>25분 · 쉬움</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          간 맞춤 3단계는 짠맛(간장·국간장·소금·된장·고추장)과 매운맛(고춧가루·고추장·청양고추) 양념에만 곱해요. 설탕·물엿·맛술·참기름·식초는 그대로예요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">간 맞춤 3단계 — 덜 짜게·기본·칼칼하게 배율</caption>
+            <thead>
+              <tr><th scope="col">양념</th><th scope="col">덜 짜게</th><th scope="col">기본</th><th scope="col">칼칼하게</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">간장·국간장</th><td>80%</td><td>100%</td><td>100%</td></tr>
+              <tr><th scope="row">소금</th><td>80%</td><td>100%</td><td>100%</td></tr>
+              <tr><th scope="row">된장</th><td>85%</td><td>100%</td><td>100%</td></tr>
+              <tr><th scope="row">고추장</th><td>85%</td><td>100%</td><td>130%</td></tr>
+              <tr><th scope="row">고춧가루</th><td>80%</td><td>100%</td><td>150%</td></tr>
+              <tr><th scope="row">청양고추</th><td>80%</td><td>100%</td><td>150%</td></tr>
+              <tr><th scope="row">설탕·물엿·맛술·참기름·식초</th><td>100%</td><td>100%</td><td>100%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>제육볶음을 1~5인분까지 기본 간으로 늘려 가면 이렇게 바뀌어요.</p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">제육볶음 1~5인분 — 양념 비율과 양념 계량(기본 간)</caption>
+            <thead>
+              <tr><th scope="col">인원</th><th scope="col">양념 비율(큰술)</th><th scope="col">양념 계량</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">1인분</th><td>간장 1 : 고춧가루 1 : 고추장 0.5 : 설탕 0.8</td><td>고추장 0.5큰술 · 고춧가루 1큰술 · 간장 1큰술 · 설탕 0.8큰술 · 맛술 1큰술 · 다진 마늘 0.5큰술 · 참기름 0.5큰술</td></tr>
+              <tr><th scope="row">2인분</th><td>간장 2 : 고춧가루 2 : 고추장 1 : 설탕 1.5</td><td>고추장 1큰술 · 고춧가루 2큰술 · 간장 2큰술 · 설탕 1.5큰술 · 맛술 2큰술 · 다진 마늘 1큰술 · 참기름 1큰술</td></tr>
+              <tr><th scope="row">3인분</th><td>간장 3 : 고춧가루 3 : 고추장 1.5 : 설탕 2.3</td><td>고추장 1.5큰술 · 고춧가루 3큰술 · 간장 3큰술 · 설탕 2.3큰술 · 맛술 3큰술 · 다진 마늘 1.5큰술 · 참기름 1.5큰술</td></tr>
+              <tr><th scope="row">4인분</th><td>간장 4 : 고춧가루 4 : 고추장 2 : 설탕 3</td><td>고추장 2큰술 · 고춧가루 4큰술 · 간장 4큰술 · 설탕 3큰술 · 맛술 4큰술 · 다진 마늘 2큰술 · 참기름 2큰술</td></tr>
+              <tr><th scope="row">5인분</th><td>간장 5 : 고춧가루 5 : 고추장 2.5 : 설탕 3.8</td><td>고추장 2.5큰술 · 고춧가루 5큰술 · 간장 5큰술 · 설탕 3.8큰술 · 맛술 5큰술 · 다진 마늘 2.5큰술 · 참기름 2.5큰술</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>빠른 선택 3종의 구성과 양념 계량이에요. 화면의 칩을 누르면 그 조건으로 바로 바뀌어요.</p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">빠른 선택 3종 — 요리·인원·간과 양념 비율·계량</caption>
+            <thead>
+              <tr><th scope="col">조합</th><th scope="col">양념 비율(큰술)</th><th scope="col">양념 계량</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">제육볶음 2인분 기본</th><td>간장 2 : 고춧가루 2 : 고추장 1 : 설탕 1.5</td><td>고추장 1큰술 · 고춧가루 2큰술 · 간장 2큰술 · 설탕 1.5큰술 · 맛술 2큰술 · 다진 마늘 1큰술 · 참기름 1큰술</td></tr>
+              <tr><th scope="row">떡볶이 4인분 칼칼하게</th><td>고추장 3.9 : 고춧가루 4.5 : 설탕 4 : 간장 1</td><td>고추장 3.9큰술 · 고춧가루 4.5큰술 · 설탕 4큰술 · 물엿 2큰술 · 간장 1큰술 · 다진 마늘 1큰술</td></tr>
+              <tr><th scope="row">소불고기 2인분 덜 짜게</th><td>간장 2.4 : 설탕 1.5 : 배즙(또는 간 배) 3 : 맛술 2</td><td>간장 2.4큰술 · 설탕 1.5큰술 · 배즙(또는 간 배) 3큰술 · 맛술 2큰술 · 참기름 1큰술 · 다진 마늘 1큰술</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>큰술(15ml)을 ml로 바꾼 값이에요. 단위 칩에서 ml·g를 고르면 이 값으로 보여요.</p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">큰술과 ml 환산(1큰술 = 15ml)</caption>
+            <thead>
+              <tr><th scope="col">큰술</th><td>0.2큰술</td><td>0.3큰술</td><td>0.5큰술</td><td>1큰술</td><td>1.5큰술</td><td>2큰술</td><td>2.5큰술</td><td>3큰술</td><td>4큰술</td></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">ml</th><td>3ml</td><td>4.5ml</td><td>7.5ml</td><td>15ml</td><td>22.5ml</td><td>30ml</td><td>37.5ml</td><td>45ml</td><td>60ml</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 양념 맛있게 맞추는 순서와 팁 ===================== -->
+    <section class="section" id="tips" aria-labelledby="tips-title">
+      <div class="card prose">
+        <h2 id="tips-title">양념 맛있게 맞추는 순서와 팁</h2>
+        <p>
+          <strong>양념을 먼저 섞어 두세요.</strong> 간장·설탕·맛술·고추장을 그릇에 미리 섞으면 고추장이 뭉치지 않고 양이 고루 배어요.
+          고기 요리는 양념에 10~30분 재운 뒤 센 불에서 짧게 볶고, 조림·찌개는 국물이 절반쯤 줄 때 간을 한 번 더 봐요.
+        </p>
+        <p>
+          <strong>덜 짜게</strong>는 양념을 80%만 넣고, 재료가 익은 뒤 맛을 봐서 부족한 간만 간장·소금으로 채우면 실패가 적어요.
+          <strong>칼칼하게</strong>는 고춧가루·고추장으로 매운맛을 올렸어요. 더 맵게 원하면 고춧가루 0.5큰술이나 청양고추 1개를 더해요.
+          간장은 진간장 기준이라 국간장·조선간장은 같은 큰술이라도 짜기가 달라요.
+        </p>
+        <p>
+          설탕·물엿은 조림·볶음에서 쉽게 타요. 불을 줄이고 국물과 함께 녹여요.
+          계량 단위가 헷갈리면 <a href="unitconv.html">요리 계량 단위 변환기</a>에서 큰술·종이컵·ml·g·oz를 바꿔 보고,
+          조리 시간은 <a href="timer.html">라면·파스타·계란 조리 타이머</a>에서, 남은 재료 활용은 <a href="leftover.html">냉장고 파먹기</a>에서 이어서 확인해 보세요.
+        </p>
+        <p>
+          국물·찌개 메뉴를 고민 중이면 <a href="soup-pot.html">겨울 국물·전골 인원별 추천</a>에서, 라면 양념·나트륨은 <a href="ramen-lab.html">라면 꿀조합·칼로리·나트륨 계산기</a>에서,
+          없는 재료의 대체 비율은 <a href="foodguide.html">재료 대체·보관 사전</a>에서 볼 수 있어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 복사·저장·쿠팡 추천 ===================== -->
+    <section class="section" id="save" aria-labelledby="save-title">
+      <div class="card prose">
+        <h2 id="save-title">복사·저장·쿠팡 추천</h2>
+        <p>
+          ‘📋 양념 복사’를 누르면 ‘🍲 푸드픽 한식 양념 비율 — 제육볶음 2인분 · 기본’으로 시작해 양념 비율, 양념 계량, 재료, 조리 순서, 팁을 담아요.
+          맨 끝에는 https://today-food-pick.github.io/seasoning-ratio.html 주소가 들어가요.
+        </p>
+        <p>
+          요리·인원·간 맞춤·단위·체크한 양념과 재료는 이 브라우저(localStorage, menuPicker.seasoning.v1)에만 저장돼요. 서버로 보내지 않고 새로고침해도 그대로 남아요.
+          ‘↺ 기본값으로’를 누르면 제육볶음 · 2인분 · 기본 · 큰술(15ml)로 돌아가요.
+        </p>
+        <p>
+          결과 아래 쿠팡 추천 상자는 요리 갈래에 따라 볶음·조림·찜·국·찌개·분식·양념장·밑반찬 재료로 바뀌고
+          (<strong>subId=foodpick_seasoning</strong> — _stirfry · _jorim · _stew · _sauce · _side, 간 맞춤 _mild · _basic · _spicy),
+          아래 쿠팡 배너는 <strong>foodpick_seasoning</strong>로 구분돼요.
+        </p>
+        <p class="picks__note">
+          양념 재료를 쿠팡에서 찾아본다면 —
+          <a href="https://www.coupang.com/np/search?q=%EA%B0%84%EC%9E%A5" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘간장’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EA%B3%A0%EC%B6%94%EC%9E%A5" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘고추장’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EA%B3%A0%EC%B6%94%EA%B0%80%EB%A3%A8" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘고춧가루’ 검색 ↗</a>.
+          요리·인원·간 맞춤을 바꾸면 위 추천 상자(쿠팡 배너)도 그 조건에 맞춰 바뀌고, 가격·배송은 쿠팡에서 확인하세요.
+          이 페이지의 쿠팡 배너·추천은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>한식 양념 비율은 어떻게 계산하나요?</summary>
+          <p class="faq-a">요리마다 기준 인분(대부분 2인분, 간장계란밥은 1인분)의 양념 양을 두고 ‘기준 양념 × (만들 인분 ÷ 기준 인분) × 간 배율’로 계산해요. 예를 들어 제육볶음 기본 비율은 간장 2 : 고춧가루 2 : 고추장 1 : 설탕 1.5(큰술)이고, 4인분이면 2배가 되어 간장 4·고춧가루 4·고추장 2·설탕 3큰술이에요. 큰술은 밥숟가락 기준 15ml예요.</p>
+        </details>
+        <details>
+          <summary>덜 짜게·칼칼하게를 고르면 양념이 얼마나 바뀌나요?</summary>
+          <p class="faq-a">덜 짜게는 간장·국간장·소금 80%, 된장·고추장 85%, 고춧가루 80%, 청양고추 80%로 줄여요. 칼칼하게는 고춧가루 1.5배, 고추장 1.3배, 청양고추 1.5배로 올려요. 설탕·물엿·맛술·참기름·식초는 그대로예요. 예를 들어 제육볶음 2인분 덜 짜게는 간장 1.6큰술(24ml)·고춧가루 1.6큰술(24ml)·고추장 0.9큰술(13.5ml)이고, 4인분 칼칼하게는 간장 4·고춧가루 6·고추장 2.6·설탕 3큰술이에요.</p>
+        </details>
+        <details>
+          <summary>큰술(15ml)과 ml·g 단위는 어떻게 바꾸나요?</summary>
+          <p class="faq-a">큰술은 15ml 기준이라 단위 칩에서 ‘ml·g’를 고르면 큰술 양념이 0.3큰술 4.5ml, 0.5큰술 7.5ml, 1큰술 15ml, 2큰술 30ml, 4큰술 60ml처럼 바뀌어요. 고기·채소·두부처럼 g으로 재는 재료와 물(ml)은 단위를 바꿔도 그대로예요. 큰술 모드에서도 양념마다 ml 값을 함께 보여 줘요.</p>
+        </details>
+        <details>
+          <summary>제육볶음·김치찌개 말고 어떤 요리가 있나요?</summary>
+          <p class="faq-a">볶음은 제육볶음·소불고기·잡채·오징어볶음·김치볶음밥, 조림은 두부조림·감자조림·고등어무조림, 찜·국·찌개는 닭볶음탕·갈비찜·미역국·김치찌개, 분식·양념장·밥은 떡볶이·비빔장·간장계란밥, 반찬은 계란말이·어묵볶음·멸치볶음까지 모두 18종이에요. 요리 칩을 누르면 그 요리의 기준 인분·양념 비율·재료·조리 순서로 바로 바뀌어요.</p>
+        </details>
+        <details>
+          <summary>비빔장·간장계란밥 같은 만능 양념 비율은 어떻게 되나요?</summary>
+          <p class="faq-a">비빔장은 2인분 기준 고추장 2 : 고춧가루 1 : 설탕 1 : 참기름 1 : 식초 1(큰술)에 된장 0.5·물엿 1·간장 0.5·다진 마늘 0.5·깨소금 0.5큰술을 더해요. 간장계란밥은 1인분 기준 간장 1 : 참기름 1 : 설탕 0.5에 깨소금 0.5큰술이에요. 인원을 2~3명으로 올리면 비율 그대로 두 배·세 배가 돼요.</p>
+        </details>
+        <details>
+          <summary>입력값과 체크는 저장되나요? 공유는 어떻게 하나요?</summary>
+          <p class="faq-a">요리·인원·간 맞춤·단위와 체크한 양념·재료는 이 브라우저(localStorage, menuPicker.seasoning.v1)에만 저장되고 서버로 보내지 않아요. ‘📋 양념 복사’로 단톡방·메모에 붙여넣거나, ‘이미지 저장’·‘인쇄·PDF’·‘QR · 공유’·‘저장·비교’로 링크와 함께 보낼 수 있어요. 새로고침해도 그대로 남고, ‘↺ 기본값으로’로 초기화합니다.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 49가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="unitconv.html">요리 계량 단위 변환기</a></h3>
+          <p>큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz를 재료 14종 밀도로 서로 바꾸고 기준 인분→만들 인분만큼 자동으로 배수합니다.</p>
+          <p class="pick__menu">단위 10종 · 재료 14종 · 인분 배수</p>
+        </article>
+        <article class="pick">
+          <h3><a href="ramen-lab.html">라면 꿀조합·칼로리·나트륨 계산기</a></h3>
+          <p>라면 8종과 토핑 14종, 스프 양·국물 섭취량을 고르면 한 그릇의 칼로리와 나트륨을 나눠 계산합니다.</p>
+          <p class="pick__menu">라면 8종 · 토핑 14종 · 해장 라면 625kcal·나트륨 1,240mg</p>
+        </article>
+        <article class="pick">
+          <h3><a href="soup-pot.html">겨울 국물·전골 인원별 추천·재료 계산기</a></h3>
+          <p>인원·맵기·육수(사골·멸치·김치·해물)로 국물·전골 20종 중 어울리는 메뉴와 인원별 재료 양·국물 양·장보기 목록을 계산합니다.</p>
+          <p class="pick__menu">국물·전골 20종 · 육수 4종 · 4명 보통 김치 부대찌개</p>
+        </article>
+        <article class="pick">
+          <h3><a href="foodguide.html">재료 대체·보관·손질 사전</a></h3>
+          <p>없는 재료 35종의 대체 비율과 채소·과일·고기·생선·유제품·곡물 38종의 냉장·냉동·실온 보관법을 검색합니다.</p>
+          <p class="pick__menu">대체재 35종 · 보관·손질 38종 · 인기 검색어 8</p>
+        </article>
+        <article class="pick">
+          <h3><a href="leftover.html">냉장고 파먹기 — 남은 재료 레시피</a></h3>
+          <p>냉장고 재료 27종을 체크하면 71가지 레시피를 매칭률 순으로 보여 주고, 부족한 재료와 3줄 조리법을 알려 줍니다.</p>
+          <p class="pick__menu">재료 27종 · 레시피 71종 · 8~25분</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 49가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 49가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+      <p class="picks__note picks__note--cross">
+        장보기 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">머니랩 연봉 실수령액 계산기</a>로, 연휴에 끼워 넣을 여행 일정은 <a href="https://airpick-kr.github.io/leave-2027.html">에어픽 2027 연차 조합 계산기</a>로 확인해 보세요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_seasoning&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="unitconv.html">요리 계량 단위 변환기</a>
+      <a href="timer.html">라면·파스타·계란 타이머</a>
+      <a href="seollal.html">설 명절 상차림 장보기</a>
+      <a href="meatcut.html">고기·회 부위별 가이드</a>
+      <a href="waste.html">음식물·배달 분리배출 가이드</a>
+      <a href="protein.html">단백질 1g당 가성비</a>
+      <a href="holiday-kcal.html">설 명절 음식 칼로리</a>
+      <a href="reheat.html">남은 음식 재가열 시간</a>
+      <a href="giftset.html">설 선물세트 가성비</a>
+      <a href="sober.html">한 달 금주·절주 절약</a>
+      <a href="charye.html">설 차례상 진설·배치</a>
+      <a href="holiday-leftover.html">남은 명절 음식 레시피</a>
+      <a href="soup-pot.html">겨울 국물·전골 인원별 추천</a>
+      <a href="ramen-lab.html">라면 꿀조합·칼로리·나트륨</a>
+      <a href="seasoning-ratio.html">한식 양념 비율·계량</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__sites">
+      같이 쓰는 계산기:
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">머니랩</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">에어픽</a> (공항 운항·여행 경비 도구 52종)</span>
+    </p>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=24" defer></script>
+<script src="assets/seasoning-data.js?v=1" defer></script>
+<script src="assets/data-manifest.js?v=22" defer></script>
+<script src="assets/picker-core.js?v=61" defer></script>
+<script src="assets/share-card.js?v=2" defer></script>
+<script src="assets/compare-box.js?v=2" defer></script>
+<script src="assets/qr-share.js?v=3" defer></script>
+<script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/theme.js?v=1" defer></script>
+<script src="assets/app.js?v=72" defer></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

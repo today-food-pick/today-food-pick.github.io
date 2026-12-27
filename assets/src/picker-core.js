@@ -8691,6 +8691,27 @@
         sauce: { kicker: "짜장·비빔면 토핑", title: "짜장·비빔면 재료",
           lead: "짜장·비빔면에 곁들이기 좋은 김치·계란·참기름을 함께 찾아보세요.",
           queries: ["짜장라면", "비빔면", "김치"] }
+      } },
+    seasoning: {
+      base: { kicker: "한식 양념 비율", title: "한식 양념·조미료 재료",
+        lead: "한식 양념을 계량할 때 함께 챙기면 좋은 기본 양념과 계량 도구예요.",
+        queries: ["간장", "고추장", "고춧가루"] },
+      variants: {
+        stirfry: { kicker: "볶음 요리 양념", title: "볶음·구이 양념 재료",
+          lead: "제육·불고기·오징어볶음 같은 볶음 요리에 맞춘 양념 재료예요.",
+          queries: ["간장", "고추장", "고춧가루"] },
+        jorim: { kicker: "조림 요리 양념", title: "조림 양념 재료",
+          lead: "두부·감자·고등어조림에 맞춘 간장·물엿·맛술이에요.",
+          queries: ["간장", "물엿", "맛술"] },
+        stew: { kicker: "찜·국·찌개 양념", title: "찜·국·찌개 양념 재료",
+          lead: "닭볶음탕·갈비찜·미역국·김치찌개에 맞춘 양념 재료예요.",
+          queries: ["국간장", "고추장", "고춧가루"] },
+        sauce: { kicker: "분식·양념장", title: "떡볶이·비빔장 재료",
+          lead: "떡볶이·비빔장·간장계란밥에 맞춘 양념 재료예요.",
+          queries: ["고추장", "설탕", "참기름"] },
+        side: { kicker: "밑반찬 양념", title: "밑반찬 양념 재료",
+          lead: "계란말이·어묵볶음·멸치볶음에 맞춘 양념 재료예요.",
+          queries: ["간장", "물엿", "통깨"] }
       } }
   };
 
@@ -8699,7 +8720,7 @@
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen"];
+    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning"];
 
   /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
      · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
@@ -8845,6 +8866,11 @@
       low: { kicker: "나트륨 여유", lead: "{dish} 약 {kcal}kcal·나트륨 약 {sodium}mg(하루 {pct}%)이에요. 저염 토핑과 국물용 채소를 함께 찾아보세요." },
       mid: { kicker: "나트륨 주의", lead: "{dish} 약 {kcal}kcal·나트륨 약 {sodium}mg(하루 {pct}%)이에요. 국물을 덜 먹을 수 있게 작은 그릇을 함께 챙겨 보세요." },
       high: { kicker: "나트륨 높음", lead: "{dish} 약 {kcal}kcal·나트륨 약 {sodium}mg(하루 {pct}%)이에요. 스프를 덜 넣거나 국물을 남기고 채소 토핑을 더해 보세요." }
+    },
+    seasoning: {
+      mild: { kicker: "덜 짜게", lead: "{dish} {people}인분을 덜 짜게 만드는 양념이에요. 저염 간장·국간장과 향이 좋은 채소를 함께 찾아보세요." },
+      basic: { kicker: "기본 간", lead: "{dish} {people}인분의 기본 양념 비율이에요. 간장·고춧가루·설탕 같은 기본 양념을 넉넉히 준비해 보세요." },
+      spicy: { kicker: "칼칼하게", lead: "{dish} {people}인분을 칼칼하게 만드는 양념이에요. 고춧가루·청양고추·고추장을 함께 찾아보세요." }
     }
   };
 
@@ -11362,6 +11388,187 @@
     return lines.join("\n");
   }
 
+  /* ---------- 30차 신규 — 한식 양념 비율·만능장 인원별 계량 계산기 (seasoning) ----------
+     · SEASONING_DATA의 요리 18종 × 인원 1~10명 × 간 맞춤 3단계(덜 짜게·기본·칼칼하게)
+       × 단위(큰술 15ml / ml·g)로 양념 비율과 계량을 계산합니다.
+     · amount 는 basePeople 인분 기준이고, spoon 은 큰술(15ml)이라 단위를 ml 로 바꿔 보여 줍니다.
+     · 입력·체크는 menuPicker.seasoning.v1 에 저장합니다. */
+  function seasoningData() { return (typeof window !== "undefined" && window.SEASONING_DATA) || {}; }
+  function seasoningTastes() { return seasoningData().tastes || []; }
+  function seasoningTasteById(id) {
+    var xs = seasoningTastes();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function seasoningDishes() { return seasoningData().dishes || []; }
+  function seasoningDishById(id) {
+    var xs = seasoningDishes();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function seasoningPresets() { return seasoningData().presets || []; }
+  function seasoningPresetById(id) {
+    var xs = seasoningPresets();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function seasoningFamilies() { return seasoningData().families || []; }
+  function seasoningFamilyById(id) {
+    var xs = seasoningFamilies();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function seasoningDefaults() { return seasoningData().defaults || { dish: "jeyuk", people: 2, unit: "spoon", taste: "basic", check: {} }; }
+  function seasoningSpoonMl() { var v = Number(seasoningData().spoonMl); return v > 0 ? v : 15; }
+  function seasoningUnits() {
+    return [
+      { id: "spoon", label: "큰술(15ml)", short: "큰술" },
+      { id: "metric", label: "ml·g", short: "ml·g" }
+    ];
+  }
+  function seasoningUnitLabel(id) { return id === "metric" ? "ml·g" : "큰술(15ml)"; }
+  function seasoningNormalize(raw) {
+    var d = seasoningDefaults();
+    var s = raw || {};
+    var dish = seasoningDishById(s.dish) ? s.dish : d.dish;
+    var taste = seasoningTasteById(s.taste) ? s.taste : d.taste;
+    var unit = (s.unit === "metric" || s.unit === "spoon") ? s.unit : (d.unit || "spoon");
+    var pn = Number(String(s.people == null ? d.people : s.people).replace(/[^0-9.-]/g, ""));
+    var people = Math.round(isFinite(pn) ? pn : d.people);
+    if (people < 1) people = 1;
+    if (people > 10) people = 10;
+    var check = {};
+    var src = (s.check && typeof s.check === "object") ? s.check : {};
+    Object.keys(src).forEach(function (k) {
+      if (src[k] !== true) return;
+      var parts = String(k).split("/");
+      var dd = seasoningDishById(parts[0]);
+      if (!dd) return;
+      var has = false;
+      (dd.ingredients || []).forEach(function (ig) { if (ig.id === parts[1]) has = true; });
+      if (has) check[k] = true;
+    });
+    return { dish: dish, people: people, unit: unit, taste: taste, check: check };
+  }
+  function seasoningTasteMult(tasteId, key) {
+    if (!key) return 1;
+    var t = seasoningTasteById(tasteId);
+    if (!t || !t.mult) return 1;
+    var m = t.mult[key];
+    return (typeof m === "number" && m > 0) ? m : 1;
+  }
+  function seasoningNum(v) {
+    var r = Math.round(v * 10) / 10;
+    if (Math.abs(r - Math.round(r)) < 0.0001) return String(Math.round(r));
+    return r.toFixed(1);
+  }
+  function seasoningFormat(amount, unit, unitMode) {
+    if (unit === "spoon") {
+      if (unitMode === "metric") return seasoningNum(amount * seasoningSpoonMl()) + "ml";
+      return seasoningNum(amount) + "큰술";
+    }
+    if (unit === "ml") return seasoningNum(amount) + "ml";
+    if (unit === "piece") return seasoningNum(amount) + "개";
+    return seasoningNum(amount) + "g";
+  }
+  function seasoningKeyOf(obj) {
+    if (!obj) return "";
+    return [obj.dish, obj.people, obj.taste].join("|");
+  }
+  function seasoningPresetOf(st) {
+    if (!st) return "";
+    var key = seasoningKeyOf(st);
+    var ps = seasoningPresets();
+    for (var i = 0; i < ps.length; i++) {
+      if ([ps[i].dish, ps[i].people, ps[i].taste].join("|") === key) return ps[i].id;
+    }
+    return "";
+  }
+  function seasoningApplyPreset(id) {
+    var p = seasoningPresetById(id);
+    if (!p) return null;
+    return seasoningNormalize({ dish: p.dish, people: p.people, taste: p.taste, unit: "spoon", check: {} });
+  }
+  function seasoningCalc(raw) {
+    var st = seasoningNormalize(raw);
+    var dish = seasoningDishById(st.dish) || seasoningDishes()[0];
+    if (!dish) {
+      return { state: st, isEmpty: true, items: [], sauceItems: [], mainItems: [], ratioItems: [], steps: [], tips: [], presets: [], presetId: "" };
+    }
+    var taste = seasoningTasteById(st.taste) || seasoningTastes()[0] || { id: "basic", label: "기본", emoji: "👌", desc: "", tip: "", mult: {} };
+    var basePeople = dish.basePeople || 2;
+    var scale = st.people / basePeople;
+    var fam = seasoningFamilyById(dish.family);
+    var items = [];
+    (dish.ingredients || []).forEach(function (ig) {
+      var mult = ig.key ? seasoningTasteMult(taste.id, ig.key) : 1;
+      var rawAmt = ig.amount * scale * mult;
+      var rounded = (ig.unit === "spoon" || ig.unit === "piece") ? Math.round(rawAmt * 10) / 10 : Math.round(rawAmt);
+      if (rounded <= 0) rounded = (ig.unit === "g" || ig.unit === "ml") ? 1 : 0.1;
+      var ckey = dish.id + "/" + ig.id;
+      items.push({
+        id: ig.id, ckey: ckey, name: ig.name, group: ig.group || "main", unitType: ig.unit, key: ig.key || "",
+        baseAmount: ig.amount, amount: rounded, mult: mult, adjusted: Math.abs(mult - 1) > 0.001,
+        text: seasoningFormat(rounded, ig.unit, st.unit),
+        altText: ig.unit === "spoon" ? seasoningFormat(rounded, ig.unit, st.unit === "spoon" ? "metric" : "spoon") : "",
+        metricText: seasoningFormat(rounded, ig.unit, "metric"),
+        checked: !!st.check[ckey]
+      });
+    });
+    var sauceItems = items.filter(function (it) { return it.group === "sauce"; });
+    var mainItems = items.filter(function (it) { return it.group !== "sauce"; });
+    var ratioItems = [];
+    (dish.ratio || []).forEach(function (key) {
+      for (var i = 0; i < sauceItems.length; i++) {
+        if (sauceItems[i].key === key || sauceItems[i].id === key) { ratioItems.push(sauceItems[i]); break; }
+      }
+    });
+    var ratioBaseText = ratioItems.map(function (it) { return it.name + " " + seasoningNum(it.baseAmount); }).join(" : ");
+    var ratioNowText = ratioItems.map(function (it) { return it.name + " " + seasoningNum(it.amount); }).join(" : ");
+    var checkedCount = items.filter(function (it) { return it.checked; }).length;
+    var presetId = seasoningPresetOf(st);
+    var presets = seasoningPresets().map(function (p) {
+      return { id: p.id, label: p.label, short: p.short || p.label, active: p.id === presetId };
+    });
+    var presetLabel = "";
+    for (var pi = 0; pi < presets.length; pi++) if (presets[pi].active) presetLabel = presets[pi].short;
+    var tasteActive = taste.id !== "basic";
+    var scaleNote = Math.abs(scale - 1) < 0.0001 ? basePeople + "인분 기준 그대로" : basePeople + "인분 기준 × " + seasoningNum(scale) + "배";
+    return {
+      state: st, isEmpty: false,
+      dishId: dish.id, dishName: dish.name, dishEmoji: dish.emoji, dishDesc: dish.desc || "", dishKind: dish.kind || "",
+      dishTime: dish.time || 0, dishLevel: dish.level || "", dishFamily: dish.family || "",
+      familyLabel: fam ? fam.label : "",
+      basePeople: basePeople, people: st.people, scale: scale, scaleNote: scaleNote,
+      unit: st.unit, unitLabel: seasoningUnitLabel(st.unit), spoonMl: seasoningSpoonMl(),
+      tasteId: taste.id, tasteLabel: taste.label, tasteShort: taste.short || taste.label, tasteEmoji: taste.emoji || "",
+      tasteDesc: taste.desc || "", tasteTip: taste.tip || "", tasteActive: tasteActive,
+      sauceItems: sauceItems, mainItems: mainItems, items: items,
+      sauceCount: sauceItems.length, mainCount: mainItems.length, totalCount: items.length, checkedCount: checkedCount,
+      ratioItems: ratioItems.map(function (it) {
+        return { key: it.key, name: it.name, baseAmount: it.baseAmount, amount: it.amount,
+          spoonText: seasoningFormat(it.amount, "spoon", "spoon"), mlText: seasoningFormat(it.amount, "spoon", "metric") };
+      }),
+      ratioBaseText: ratioBaseText, ratioNowText: ratioNowText,
+      steps: dish.steps || [], tip: dish.tip || "", generalTips: seasoningData().tips || [],
+      presets: presets, presetId: presetId, presetLabel: presetLabel,
+      comboLabel: dish.name + " " + st.people + "인분 · " + taste.label
+    };
+  }
+  function seasoningText(result, url) {
+    if (!result || result.isEmpty) return "";
+    var lines = ["🍲 푸드픽 한식 양념 비율 — " + result.comboLabel];
+    if (result.ratioNowText) lines.push("• 양념 비율(" + result.people + "인분 · " + result.tasteLabel + "): " + result.ratioNowText);
+    if (result.ratioBaseText) lines.push("• 기본 비율(" + result.basePeople + "인분 기준): " + result.ratioBaseText);
+    lines.push("• 양념: " + result.sauceItems.map(function (it) { return it.name + " " + it.text; }).join(" · "));
+    if (result.mainItems.length) lines.push("• 재료: " + result.mainItems.map(function (it) { return it.name + " " + it.text; }).join(" · "));
+    if (result.steps && result.steps.length) lines.push("• 순서: " + result.steps.join(" "));
+    lines.push("• 단위: " + result.unitLabel + (result.unit === "metric" ? " (큰술 = 15ml)" : ""));
+    if (result.tip) lines.push("• 팁: " + result.tip);
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
+    return lines.join("\n");
+  }
+
   /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
      · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
        새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
@@ -11507,6 +11714,7 @@
     { kind: "mode", ref: "hleft", app: "hleft", group: "keep", title: "남은 명절 음식 레시피", desc: "남은 전·나물·떡·갈비찜·잡채로 만드는 30가지 요리 매칭", keywords: ["설", "명절", "남은 음식", "남은 전", "활용", "레시피", "나물", "떡국떡", "갈비찜", "떡볶이", "설날"] },
     { kind: "mode", ref: "soup", app: "soup", group: "calc", title: "겨울 국물·전골 인원별 추천", desc: "인원·맵기·육수로 국물·전골 20종 추천과 재료 양·장보기", keywords: ["겨울", "국물", "전골", "찌개", "탕", "냄비", "육수", "사골", "인원", "장보기", "만두전골", "부대찌개", "김치찌개"] },
     { kind: "mode", ref: "ramen", app: "ramen", group: "calc", title: "라면 꿀조합·나트륨", desc: "라면 8종·토핑 14종으로 칼로리·나트륨 계산과 꿀조합", keywords: ["라면", "꿀조합", "토핑", "나트륨", "칼로리", "컵라면", "짜장", "비빔면", "계란", "치즈", "국물"] },
+    { kind: "mode", ref: "seasoning", app: "seasoning", group: "calc", title: "한식 양념 비율·계량", desc: "제육·김치찌개·떡볶이 등 한식 18종의 인원별 양념 비율과 큰술·ml 계량", keywords: ["양념", "양념 비율", "비율", "계량", "큰술", "제육", "불고기", "김치찌개", "떡볶이", "잡채", "레시피", "만능장"] },
     { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
     { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
     { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
@@ -11541,6 +11749,7 @@
     { kind: "page", ref: "holiday-leftover.html", app: "hleft", group: "keep", title: "설 연휴 남은 명절 음식 활용 레시피", desc: "남은 전·나물·떡·주찬·한과로 만드는 30가지 요리 매칭", keywords: ["설", "명절", "남은 음식", "남은 전", "활용", "레시피", "나물", "떡국떡", "갈비찜"] },
     { kind: "page", ref: "soup-pot.html", app: "soup", group: "calc", title: "겨울 국물·전골 인원별 추천·재료 계산기", desc: "인원·맵기·육수로 국물·전골 20종 추천과 인원별 재료 양·장보기", keywords: ["겨울", "국물", "전골", "찌개", "탕", "냄비", "육수", "사골", "인원", "장보기", "부대찌개", "김치찌개"] },
     { kind: "page", ref: "ramen-lab.html", app: "ramen", group: "calc", title: "라면 꿀조합·칼로리·나트륨 계산기", desc: "라면 8종과 토핑 14종의 칼로리·나트륨 배분과 꿀조합 3종", keywords: ["라면", "꿀조합", "토핑", "나트륨", "칼로리", "컵라면", "짜장", "비빔면", "계란", "치즈"] },
+    { kind: "page", ref: "seasoning-ratio.html", app: "seasoning", group: "calc", title: "한식 양념 비율·만능장 인원별 계량 계산기", desc: "제육볶음·김치찌개·떡볶이 등 한식 18종의 양념 비율·인원별 계량·간 맞춤", keywords: ["양념", "양념 비율", "계량", "큰술", "제육볶음", "김치찌개", "떡볶이", "불고기", "잡채", "만능장"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -12094,6 +12303,27 @@
     ramenNormalize: ramenNormalize,
     ramenCalc: ramenCalc,
     ramenText: ramenText,
+    seasoningData: seasoningData,
+    seasoningTastes: seasoningTastes,
+    seasoningTasteById: seasoningTasteById,
+    seasoningDishes: seasoningDishes,
+    seasoningDishById: seasoningDishById,
+    seasoningPresets: seasoningPresets,
+    seasoningPresetById: seasoningPresetById,
+    seasoningFamilies: seasoningFamilies,
+    seasoningFamilyById: seasoningFamilyById,
+    seasoningUnits: seasoningUnits,
+    seasoningUnitLabel: seasoningUnitLabel,
+    seasoningDefaults: seasoningDefaults,
+    seasoningSpoonMl: seasoningSpoonMl,
+    seasoningTasteMult: seasoningTasteMult,
+    seasoningNum: seasoningNum,
+    seasoningFormat: seasoningFormat,
+    seasoningNormalize: seasoningNormalize,
+    seasoningPresetOf: seasoningPresetOf,
+    seasoningApplyPreset: seasoningApplyPreset,
+    seasoningCalc: seasoningCalc,
+    seasoningText: seasoningText,
     shareStateEncode: shareStateEncode,
     shareStateDecode: shareStateDecode,
     shareUtf8Bytes: shareUtf8Bytes,
