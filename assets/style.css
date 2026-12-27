@@ -12984,3 +12984,103 @@ html[data-theme="dark"] .brand-tab.is-active .brand-tab__n { color: #fff; }
   .cy-rule__title small { display: block; }
   .cy-verdict__main { font-size: 1rem; }
 }
+
+/* ============================================================
+   ROUND 27차 — 26차 UX 마감 + 쿠팡 전환·재방문 다듬기
+   ------------------------------------------------------------
+   · charye 요약 줄: '떡국 N그릇'·'수저 N벌'이 줄바꿈으로 쪼개지지 않게 .nowrap
+   · hleft: 빠른 선택(프리셋) 3칩 + 빈 상태 '대표 활용 레시피 6선' 미리보기
+   · 모바일 재방문 스트립: 즐겨찾기 ✕·이어하기 요약을 접어 저장한 도구 이름이 한눈에
+   · 결과 아래 쿠팡 추천 상자: 모바일에서 검색어 칩 3개가 한 줄에
+   ============================================================ */
+.cy-verdict__sub .nowrap, .cy-people__note .nowrap { white-space: nowrap; }
+
+/* ---------- hleft: 빠른 선택 3칩 ---------- */
+.hl-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; margin: 0 0 10px; }
+.hl-presets__label { flex: 0 0 auto; color: var(--ink-2); font-size: .74rem; font-weight: 850; }
+.hl-preset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: .22rem .62rem;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-family: var(--font);
+  font-size: .78rem;
+  font-weight: 850;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+.hl-preset:hover { border-color: var(--accent); }
+.hl-preset.is-active { border-color: var(--accent-strong); background: var(--accent-strong); color: #fff; }
+.hl-preset__n { padding: 0 5px; border-radius: 999px; background: var(--surface); color: var(--accent-deep); font-size: .66rem; font-weight: 850; }
+.hl-preset.is-active .hl-preset__n { background: rgba(255, 255, 255, .24); color: #fff; }
+
+/* ---------- hleft: 빈 상태 — 대표 활용 레시피 6선 ---------- */
+.hl-featured { display: grid; gap: 6px; min-width: 0; }
+.hl-featured__title { margin: 0; color: var(--ink); font-size: .9rem; font-weight: 900; letter-spacing: -.01em; }
+.hl-featured__cue { margin: 0; color: var(--muted); font-size: .76rem; font-weight: 750; line-height: 1.5; word-break: keep-all; }
+.hl-featured__grid { display: grid; gap: 6px; min-width: 0; margin-top: 2px; }
+.hl-feat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--tint-card);
+  color: var(--ink);
+  font-family: var(--font);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease;
+}
+.hl-feat:hover { border-color: var(--accent); background: var(--surface); }
+.hl-feat__emoji { font-size: 1.3rem; line-height: 1; }
+.hl-feat__body { display: grid; gap: 2px; min-width: 0; }
+.hl-feat__name { color: var(--ink); font-size: .86rem; font-weight: 900; line-height: 1.3; overflow-wrap: anywhere; }
+.hl-feat__meta { color: var(--ink-2); font-size: .72rem; font-weight: 800; line-height: 1.35; }
+.hl-feat__uses { color: var(--accent-deep); font-size: .72rem; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.hl-feat__go { color: var(--accent-deep); font-size: 1.15rem; font-weight: 900; line-height: 1; }
+.hl-preset:focus-visible, .hl-feat:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+@media (min-width: 720px) {
+  .hl-featured__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------- 모바일 재방문 스트립: 저장한 도구 이름이 한눈에 ----------
+   · 390px에서는 '★ 즐겨찾기'·'최근 · 이어하기' 글자 라벨을 시각적으로만 숨기고(화면읽기에는 남김)
+     즐겨찾기 칩에는 ★, 이어하기 칩에는 ↻ 표시로 갈래를 구분해 도구 이름을 먼저 보여 줍니다.
+   · ✕(즐겨찾기 빼기·최근 빼기)와 이어하기 상태 요약은 접어 칩을 짧게 — 도구의 ★ 버튼으로 빼거나
+     스트립 끝의 '기록 지우기'로 지웁니다. 높이는 34px 터치 타깃 유지. ---------- */
+@media (max-width: 560px) {
+  .recent-bar { margin: 0; }
+  .recent-bar__row { position: relative; padding: 0 4px; gap: 4px; }
+  .recent-bar__label { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .recent-bar__sep { display: none; }
+  .recent-chip { padding: .14rem .38rem; font-size: .69rem; }
+  .recent-chip-wrap .recent-chip { padding: .14rem .3rem .14rem .38rem; font-size: .69rem; }
+  .recent-chip-wrap .recent-chip::before { content: "★"; margin-right: 2px; color: var(--butter-ink); font-size: .82em; line-height: 1; }
+  .recent-chip--clear { font-size: .68rem; }
+  .recent-chip-wrap .recent-chip__x, .recent-chip__rm { display: none; }
+  .recent-chip__h { display: none; }
+  .recent-chip--resume .recent-chip__go { margin-right: 2px; }
+  .hl-preset { min-height: 38px; }
+}
+
+/* ---------- 결과 아래 쿠팡 추천 상자: 모바일 검색어 칩 3개를 한 줄에 ---------- */
+@media (max-width: 420px) {
+  .creco__box { padding: 14px 12px 12px; }
+  .creco__chips { gap: 6px; }
+  .creco__chip { min-height: 36px; gap: 2px; padding: 5px 9px; font-size: .76rem; }
+  .creco__chip-arrow { font-size: .68rem; }
+}

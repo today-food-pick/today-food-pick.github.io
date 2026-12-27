@@ -45,15 +45,15 @@ window.FOODPICK_DATA_MANIFEST = {
     "giftset-data.js": 1,
     "sober-data.js": 1,
     "charye-data.js": 1,
-    "hleft-data.js": 1,
-    "picker-core.js": 57,
+    "hleft-data.js": 2,
+    "picker-core.js": 58,
     "share-card.js": 2,
     "compare-box.js": 2,
     "qr-share.js": 3,
     "print-report.js": 1,
     "theme.js": 1,
-    "app.js": 68,
-    "data-manifest.js": 18
+    "app.js": 69,
+    "data-manifest.js": 19
   },
   "globals": {
     "menu-data.js": "MENU_DATA",

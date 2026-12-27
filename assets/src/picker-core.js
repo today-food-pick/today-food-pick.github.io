@@ -10798,6 +10798,30 @@
     return null;
   }
   function hlRecipes() { return hlData().recipes || []; }
+  function hlPresets() { return hlData().presets || []; }
+  function hlPresetById(id) {
+    var xs = hlPresets();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function hlFeaturedIds() { return hlData().featured || []; }
+  /* 레시피의 uses(재료 id 또는 "*갈래")를 실제 남은 음식 id 목록으로 펼칩니다. */
+  function hlRecipeItems(recipe) {
+    var out = [];
+    ((recipe && recipe.uses) || []).forEach(function (u) {
+      var s = String(u);
+      if (s.charAt(0) === "*") {
+        var catId = s.slice(1);
+        hlItems().forEach(function (it) { if (it.cat === catId && out.indexOf(it.id) === -1) out.push(it.id); });
+      } else if (hlItemById(s) && out.indexOf(s) === -1) out.push(s);
+    });
+    return out;
+  }
+  function hlApplyPreset(id, kind) {
+    var p = hlPresetById(id);
+    if (!p) return null;
+    return hlNormalize({ selected: p.items || [], pick: null, kind: kind });
+  }
   function hlDefaults() { return { selected: [], pick: null, kind: "all" }; }
   function hlNormalize(raw) {
     var s = raw || {};
@@ -10882,12 +10906,26 @@
     });
     var itemCounts = {};
     hlRecipes().forEach(function (r) { (r.uses || []).forEach(function (u) { if (String(u).charAt(0) !== "*") itemCounts[u] = (itemCounts[u] || 0) + 1; }); });
+    /* 대표 활용 레시피 6선 — featured 목록 순서대로(없으면 앞의 6개) */
+    var featured = [];
+    hlFeaturedIds().forEach(function (fid) {
+      for (var fi = 0; fi < rows.length; fi++) if (rows[fi].id === fid) { featured.push(rows[fi]); break; }
+    });
+    if (!featured.length) featured = rows.slice(0, 6);
+    /* 빠른 선택 3종 — 지금 고른 남은 음식이 그 프리셋과 같으면 active */
+    var selKey = st.selected.slice().sort().join("|");
+    var presets = hlPresets().map(function (p) {
+      var ids = (p.items || []).filter(function (id) { return !!hlItemById(id); });
+      return { id: p.id, label: p.label, items: ids, count: ids.length,
+        active: ids.length > 0 && ids.slice().sort().join("|") === selKey };
+    });
     return {
       state: st, selected: selItems, selectedCount: selItems.length,
       candidates: candidates, shown: shown, ready: ready, almost: almost, picked: picked,
       readyCount: ready.length, almostCount: almost.length, candidateCount: candidates.length,
       totalRecipes: rows.length, kindCounts: kindCounts, itemUses: itemUses, itemCounts: itemCounts,
-      kind: st.kind, kindLabel: (hlKindById(st.kind) || { label: "전체" }).label
+      kind: st.kind, kindLabel: (hlKindById(st.kind) || { label: "전체" }).label,
+      presets: presets, featured: featured, isEmpty: selItems.length === 0
     };
   }
   function hlText(result, url) {
@@ -11610,6 +11648,11 @@
     hlKinds: hlKinds,
     hlKindById: hlKindById,
     hlRecipes: hlRecipes,
+    hlPresets: hlPresets,
+    hlPresetById: hlPresetById,
+    hlFeaturedIds: hlFeaturedIds,
+    hlRecipeItems: hlRecipeItems,
+    hlApplyPreset: hlApplyPreset,
     hlNormalize: hlNormalize,
     hlCalc: hlCalc,
     hlText: hlText,

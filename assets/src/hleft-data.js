@@ -8,6 +8,8 @@
        uses — 쓰는 남은 음식 id, 또는 "*jeon"처럼 갈래 전체("*" + category)
        extra — 따로 더 필요한 재료 / steps — 3줄 조리법 / tip — 한 줄 팁
        time(분) · servings · kcal(1인분 어림값)
+   · presets: 빠른 선택 3종(전+떡국떡+나물 · 갈비찜+잡채+만두 · 남은 전 모음) — 누르면 items 가 바로 선택됩니다.
+   · featured: 아무것도 고르지 않았을 때 먼저 보여 주는 대표 활용 레시피 6선(남은 음식 5갈래를 골고루).
    · 조리 시간·칼로리는 일반 가정 조리 기준 어림값이에요.
    · 냉장고 파먹기(leftover: 재료 27종·일반 레시피 71종)와는 다른,
      명절 음식 전용 데이터입니다.
@@ -51,6 +53,16 @@ window.HLEFT_DATA = {
     { id: "side", label: "반찬" },
     { id: "snack", label: "간식·후식" }
   ],
+
+  /* 빠른 선택(프리셋) 3종 — 누르면 남은 음식이 바로 골라집니다. */
+  presets: [
+    { id: "classic", label: "전+떡국떡+나물", items: ["dongtaejeon", "tteokguktteok", "sigeumchi"] },
+    { id: "main", label: "갈비찜+잡채+만두", items: ["galbijjim", "japchae", "mandu"] },
+    { id: "jeon", label: "남은 전 모음", items: ["dongtaejeon", "yukjeon", "donggeurangttaeng", "hobakjeon"] }
+  ],
+
+  /* 아무것도 고르지 않았을 때 먼저 보여 주는 대표 활용 레시피 6선 — 전·나물·떡·주찬·후식 5갈래를 골고루. */
+  featured: ["hl-jeon-tteokbokki", "hl-namul-bibimbap", "hl-tteokguk", "hl-galbijjim-bokkeumbap", "hl-garae-gui", "hl-yakgwa-yogurt"],
 
   recipes: [
     /* ---------------- 전·부침 활용 ---------------- */

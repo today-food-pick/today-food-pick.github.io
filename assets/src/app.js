@@ -11962,7 +11962,7 @@
     return '<div class="cy-verdict">' +
       '<p class="cy-verdict__kicker">' + esc(calc.styleEmoji + " " + calc.styleLabel + " · 가족 " + calc.people + "명") + '</p>' +
       '<p class="cy-verdict__main">차례 음식 <b>' + calc.dishCount + '가지</b> · 준비물 <b>' + calc.checkedCount + "/" + calc.totalCount + '</b> 준비</p>' +
-      '<p class="cy-verdict__sub">' + esc(calc.styleDesc + " · 떡국 " + calc.bowls + "그릇 · 수저 " + calc.spoons + "벌") + '</p>' +
+      '<p class="cy-verdict__sub">' + esc(calc.styleDesc) + ' <span class="nowrap">· 떡국 ' + esc(String(calc.bowls)) + '그릇 · 수저 ' + esc(String(calc.spoons)) + '벌</span></p>' +
       '</div>';
   }
   function cyChecklistMarkup(calc) {
@@ -11991,7 +11991,7 @@
     var pEl = $("cy-people");
     if (pEl && document.activeElement !== pEl && String(pEl.value) !== String(state.cy.people)) pEl.value = String(state.cy.people);
     var calc = cyNow();
-    txt($("cy-people-note"), "떡국 " + calc.bowls + "그릇 · 수저 " + calc.spoons + "벌");
+    if ($("cy-people-note")) html($("cy-people-note"), '<span class="nowrap">떡국 ' + esc(String(calc.bowls)) + '그릇 · 수저 ' + esc(String(calc.spoons)) + '벌</span>');
     txt($("cy-count"), calc.styleLabel + " 배치도 · 차례 음식 " + calc.dishCount + "가지 · 준비물 " + calc.totalCount + "개");
     txt($("cy-hint"), calc.styleNote || calc.styleDesc);
     if ($("cy-summary")) html($("cy-summary"), cySummaryMarkup(calc));
@@ -12063,6 +12063,36 @@
       return '<div class="hl-group"><p class="hl-group__label">' + esc(cat.emoji + " " + cat.label) + '<small>' + esc(cat.hint || "") + '</small></p><div class="hl-chips">' + chips + '</div></div>';
     }).join("");
   }
+  /* 빠른 선택 3칩(전+떡국떡+나물 · 갈비찜+잡채+만두 · 남은 전 모음) — 누르면 남은 음식이 바로 골라집니다. */
+  function hlPresetsMarkup(calc) {
+    var ps = (calc && calc.presets) || [];
+    if (!ps.length) return "";
+    return ps.map(function (p) {
+      return '<button type="button" class="hl-preset' + (p.active ? " is-active" : "") + '" data-act="hl-preset" data-id="' + esc(p.id) + '" aria-pressed="' + (p.active ? "true" : "false") + '" aria-label="' + esc("빠른 선택: " + p.label + " " + p.count + "종 고르기") + '" title="' + esc(p.label + " " + p.count + "종을 한 번에 고르기") + '">' + esc(p.label) + '<span class="hl-preset__n" aria-hidden="true">' + p.count + '</span></button>';
+    }).join("");
+  }
+  function hlUsesShort(r) {
+    return (r.groups || []).map(function (g) { return g.isCat ? (g.label + " 중 1종") : g.label; }).join(" · ");
+  }
+  /* 아무것도 고르지 않은 빈 화면 — 대표 활용 레시피 6선을 먼저 보여 주고, 카드를 누르면 쓰는 재료를 골라 줍니다. */
+  function hlFeaturedMarkup(calc) {
+    var feats = (calc && calc.featured) || [];
+    if (!feats.length) return "";
+    return '<div class="hl-featured">' +
+      '<p class="hl-featured__title">대표 활용 레시피 ' + feats.length + '선</p>' +
+      '<p class="hl-featured__cue">남은 음식을 고르기 전에 어떤 요리가 나오는지 먼저 보세요. 카드를 누르면 쓰는 재료를 바로 골라 드려요.</p>' +
+      '<div class="hl-featured__grid">' + feats.map(function (r) {
+        return '<button type="button" class="hl-feat" data-act="hl-feat" data-id="' + esc(r.id) + '" aria-label="' + esc(r.name + " — " + r.kindLabel + " · " + r.time + "분 · 쓰는 남은 음식: " + hlUsesShort(r) + ". 누르면 쓰는 재료를 고르고 이 레시피를 보여 줘요") + '">' +
+          '<span class="hl-feat__emoji" aria-hidden="true">' + esc(r.emoji) + '</span>' +
+          '<span class="hl-feat__body">' +
+            '<span class="hl-feat__name">' + esc(r.name) + '</span>' +
+            '<span class="hl-feat__meta">' + esc(r.kindLabel + " · " + r.time + "분 · " + r.servings + " · " + Core.comma(r.kcal) + "kcal") + '</span>' +
+            '<span class="hl-feat__uses">쓰는 남은 음식: ' + esc(hlUsesShort(r)) + '</span>' +
+          '</span>' +
+          '<span class="hl-feat__go" aria-hidden="true">›</span>' +
+        '</button>';
+      }).join("") + '</div></div>';
+  }
   function hlKindsMarkup(calc) {
     return (calc.kindCounts || []).map(function (k) {
       var on = state.hl.kind === k.id;
@@ -12111,21 +12141,26 @@
     if (!$("hleft-pane")) return null;
     if ($("hl-items")) html($("hl-items"), hlItemsMarkup());
     var calc = Core.hlCalc(state.hl);
-    txt($("hl-count"), "남은 음식 " + calc.selectedCount + "종 · 바로 가능 " + calc.readyCount + " · 1개만 더 " + calc.almostCount);
-    txt($("hl-hint"), calc.selectedCount
+    var hasSel = calc.selectedCount > 0;
+    if ($("hl-presets")) html($("hl-presets"), hlPresetsMarkup(calc));
+    txt($("hl-count"), hasSel ? ("남은 음식 " + calc.selectedCount + "종 · 바로 가능 " + calc.readyCount + " · 1개만 더 " + calc.almostCount) : "남은 음식으로 뭐 해 먹을까요?");
+    txt($("hl-hint"), hasSel
       ? (calc.readyCount ? ("바로 되는 요리 " + calc.readyCount + "가지 — " + calc.ready.slice(0, 3).map(function (r) { return r.name; }).join(", ")) : "1개만 더 있으면 되는 요리부터 보여 드려요.")
-      : "남은 음식을 하나 이상 누르면 레시피가 나타나요. 여러 개 골라도 돼요.");
+      : "위 빠른 선택을 누르거나 남은 음식을 골라 보세요. 여러 개 골라도 돼요.");
     var sum = $("hl-summary");
     if (sum) {
-      sum.textContent = calc.selectedCount
+      sum.textContent = hasSel
         ? ("남은 음식 " + calc.selectedCount + "종 기준 · 바로 가능 " + calc.readyCount + " · 1개만 더 " + calc.almostCount + " (되는 레시피 " + calc.candidateCount + "가지 / 전체 " + calc.totalRecipes + "가지)")
-        : ("전체 레시피 " + calc.totalRecipes + "가지 · 남은 음식을 고르면 매칭률 순으로 보여 드려요");
+        : ("남은 음식을 고르면 전체 " + calc.totalRecipes + "가지 레시피를 매칭률 순으로 보여 드려요");
     }
-    if ($("hl-kinds")) html($("hl-kinds"), hlKindsMarkup(calc));
+    if ($("hl-kinds")) {
+      html($("hl-kinds"), hlKindsMarkup(calc));
+      show($("hl-kinds"), hasSel);
+    }
     var list = $("hl-list");
     if (list) {
-      if (!calc.selectedCount) {
-        html(list, '<p class="hl-empty">남은 명절 음식을 고르면 여기에 레시피가 모여요. 예: 동태전 + 떡국떡 + 시금치나물</p>');
+      if (!hasSel) {
+        html(list, hlFeaturedMarkup(calc));
       } else if (!calc.shown.length) {
         html(list, '<p class="hl-empty">이 갈래에는 되는 레시피가 없어요. 갈래를 ‘전체’로 바꿔 보세요.</p>');
       } else {
@@ -12143,6 +12178,27 @@
     syncCoupangReco();
     return calc;
   }
+  function hlPreset(id) {
+    var p = Core.hlPresetById(id);
+    if (!p) return false;
+    state.hl = Core.hlApplyPreset(id, state.hl.kind);
+    hlSave(); renderHleft();
+    var c = Core.hlCalc(state.hl);
+    toast("‘" + p.label + "’ " + c.selectedCount + "종을 골랐어요 — 바로 되는 요리 " + c.readyCount + "가지");
+    return true;
+  }
+  function hlFeat(id) {
+    var rs = Core.hlRecipes();
+    var rec = null;
+    for (var i = 0; i < rs.length; i++) if (rs[i].id === id) { rec = rs[i]; break; }
+    if (!rec) return false;
+    var items = Core.hlRecipeItems(rec);
+    if (!items.length) return false;
+    state.hl = Core.hlNormalize({ selected: items, pick: rec.id, kind: state.hl.kind });
+    hlSave(); renderHleft();
+    toast("‘" + rec.name + "’ 쓰는 남은 음식 " + items.length + "종을 골랐어요");
+    return true;
+  }
   function hlToggleItem(id) {
     if (!Core.hlItemById(id)) return false;
     var i = state.hl.selected.indexOf(id);
@@ -12158,12 +12214,23 @@
   function hlDraw(avoidId) {
     var calc = Core.hlCalc(state.hl);
     var pool = calc.ready.length ? calc.ready : calc.candidates;
-    if (!pool.length) { toast("남은 음식을 먼저 고르면 레시피를 뽑아 드려요"); return false; }
+    var presetLabel = "";
+    if (!pool.length) {
+      /* 아무것도 고르지 않은 첫 방문 — 빠른 선택 중 하나를 골라 바로 추천까지 뽑아 줍니다. */
+      var ps = Core.hlPresets();
+      if (!ps.length) { toast("남은 음식을 먼저 고르면 레시피를 뽑아 드려요"); return false; }
+      var pr = ps[Math.floor(Math.random() * ps.length)];
+      state.hl = Core.hlApplyPreset(pr.id, state.hl.kind);
+      presetLabel = pr.label;
+      calc = Core.hlCalc(state.hl);
+      pool = calc.ready.length ? calc.ready : calc.candidates;
+      if (!pool.length) { toast("남은 음식을 먼저 고르면 레시피를 뽑아 드려요"); return false; }
+    }
     var idx = Math.floor(Math.random() * pool.length);
     if (pool.length > 1 && pool[idx].id === avoidId) idx = (idx + 1) % pool.length;
     state.hl = Core.hlNormalize({ selected: state.hl.selected, pick: pool[idx].id, kind: state.hl.kind });
     hlSave(); renderHleft();
-    toast(pool[idx].name + " 추천을 뽑았어요");
+    toast(presetLabel ? ("‘" + presetLabel + "’ 골라서 " + pool[idx].name + " 추천을 뽑았어요") : (pool[idx].name + " 추천을 뽑았어요"));
     return true;
   }
   function resetHleft() {
@@ -13213,6 +13280,10 @@
       copyCharye();
     } else if (act === "hl-item") {
       hlToggleItem(el.getAttribute("data-id"));
+    } else if (act === "hl-preset") {
+      hlPreset(el.getAttribute("data-id"));
+    } else if (act === "hl-feat") {
+      hlFeat(el.getAttribute("data-id"));
     } else if (act === "hl-kind") {
       setHlKind(el.getAttribute("data-value"));
     } else if (act === "hl-draw") {
