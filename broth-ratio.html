@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
+<script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
+<title>국·찌개 육수 비율·인분 계산기 — 멸치 마리·물 ml | 푸드픽</title>
+<meta name="description" content="멸치·다시마·사골·채소·우동·칼국수 육수 12종의 인분별 물(ml)과 멸치 마리·다시마 g·무·대파 양, 우리는 시간·불 세기·보관 팁을 계산합니다.">
+<link rel="canonical" href="https://today-food-pick.github.io/broth-ratio.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="국·찌개 육수 황금 비율·인분 계산기 — 물 ml·멸치 마리">
+<meta property="og:description" content="멸치·다시마·사골·채소·우동·칼국수 육수 12종을 인분·진하기에 맞춰 물(ml)·재료·우리는 시간·보관 팁을 바로 계산해요.">
+<meta property="og:url" content="https://today-food-pick.github.io/broth-ratio.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-broth.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="국·찌개 육수 황금 비율·인분 계산기 — 12종 육수의 물·재료·우리는 시간·불 세기">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="국·찌개 육수 황금 비율·인분 계산기 — 물 ml·멸치 마리">
+<meta name="twitter:description" content="멸치·다시마·사골·채소·우동·칼국수 육수 12종을 인분·진하기에 맞춰 물(ml)·재료·우리는 시간·보관 팁을 바로 계산해요.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-broth.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=79">
+<link rel="preload" as="script" href="assets/menu-data.js?v=24">
+<link rel="preload" as="script" href="assets/picker-core.js?v=65">
+<link rel="preload" as="script" href="assets/app.js?v=76">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/broth-ratio.html#app",
+      "name": "국·찌개 육수 황금 비율·인분 계산기",
+      "url": "https://today-food-pick.github.io/broth-ratio.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "국·찌개 육수 황금 비율·인분 계산기는 멸치·다시마 육수, 멸치·무·다시마 육수, 칼국수·잔치국수 멸치 육수, 채소 육수, 표고·다시마 육수, 다시마·가쓰오 육수, 사골 육수(소), 소고기 맑은 육수, 닭 육수, 바지락·조개 육수, 건새우·다시마 육수, 해물 육수(해물칼국수·해물탕)까지 기본 육수 12종을 인분(1~10명)과 진하기 3단계(연하게·보통·진하게)에 맞춰 물(ml)과 핵심 재료(멸치 마리·다시마·무·대파 등) 양, 우리는 시간·불 세기·보관 팁을 계산하는 무료 도구입니다. 1인분 국물은 300ml 기준이라 물 = 300ml × 인분이에요. 재료는 1인분 보통 기준 양에 인분과 진하기 배율(연하게 70% · 보통 100% · 진하게 135%)을 곱하고, 우리는 시간은 기준 시간에 진하기 보정(연하게 −20% · 보통 0% · 진하게 +20%)을 더한 뒤 불을 끈 뒤 우려내는 시간을 합칩니다. 예를 들어 멸치·다시마 육수 2인분 보통은 물 600ml에 국물용 멸치 8마리·다시마 3g·대파 16g, 우리는 시간 15분 + 불 끈 뒤 5분 = 약 20분이고, 진하게는 물 600ml에 멸치 11마리·다시마 4.1g·대파 22g, 18분 + 5분 = 약 23분이에요. 멸치·다시마 육수 1인분은 300ml·멸치 4마리·다시마 1.5g·대파 8g, 10인분은 3,000ml·멸치 40마리·다시마 15g·대파 80g이에요. 칼국수·잔치국수 멸치 육수 2인분은 600ml·멸치 12마리·다시마 4g·무 60g·대파 24g·양파 20g·건새우 3g, 25분 + 5분 = 약 30분이고, 사골 육수 6인분은 1,800ml·사골 360g·양파 60g·대파 60g·마늘 18g·생강 6g, 240분 + 불 끈 뒤 10분 = 약 4시간 10분이에요. 다시마·가쓰오 육수는 끓이지 않고 70~80°C에서 10분 우려 불을 끈 뒤 가쓰오부시를 넣어 2분만 우려요. 불 세기(센 불 → 중불, 중불 → 약불, 약불 등)와 보관 기준(냉장 2~4일·냉동 2~3주, 사골 냉동 2~3개월)을 육수마다 함께 보여 주고, 조리 순서와 팁을 정리합니다. 빠른 선택 4종(멸치·다시마 2인분·보통 / 멸치·다시마 4인분·진하게 / 칼국수 육수 2인분·보통 / 사골 육수 6인분·보통)이 있고, 입력값은 브라우저 저장소(menuPicker.broth.v1)에만 저장됩니다. 쿠팡 추천은 육수 갈래(subId=foodpick_broth·_anchovy·_veg·_meat·_seafood)로 바뀝니다.",
+      "featureList": [
+        "기본 육수 12종(멸치·다시마·멸치·무·칼국수·채소·표고·다시마·다시마·가쓰오·사골·소고기 맑은·닭·바지락·조개·건새우·다시마·해물) 황금 비율",
+        "인분 1~10인분 — 물 = 1인분 300ml × 인분, 1인분 기준 핵심 재료 양을 인분에 비례해 계산",
+        "진하기 3단계(연하게 70%·보통 100%·진하게 135%)와 우리는 시간 ±20% 보정",
+        "핵심 재료를 멸치 마리·다시마 g·무 g·대파 g 등으로 세분화 — 재료 목록·손질 메모·잘 어울리는 요리",
+        "우리는 시간·불 세기(센 불 → 중불 등)·보관 기준과 팁, 조리 순서 4~5단계",
+        "빠른 선택 4종(멸치·다시마 2인분 보통 / 멸치·다시마 4인분 진하게 / 칼국수 육수 2인분 / 사골 육수 6인분) · 결과 복사·이미지 저장·저장·비교·인쇄·QR·localStorage(menuPicker.broth.v1) · 육수 갈래별 쿠팡 추천(subId=foodpick_broth_*)"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/broth-ratio.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "국·찌개 육수 황금 비율·인분 계산기",
+          "item": "https://today-food-pick.github.io/broth-ratio.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/broth-ratio.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "육수 물 양과 재료는 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "1인분 국물 300ml를 기준으로 물 = 300ml × 인분이에요. 재료는 1인분 보통 기준 양에 인분과 진하기 배율(연하게 70% · 보통 100% · 진하게 135%)을 곱해요. 예를 들어 멸치·다시마 육수 2인분 보통은 물 600ml에 국물용 멸치 8마리·다시마 3g·대파 16g이고, 진하게는 물 600ml 그대로에 멸치 11마리·다시마 4.1g·대파 22g이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "진하기 3단계는 어떻게 달라지나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "연하게는 재료 70%·우리는 시간 20% 짧게, 보통은 기본, 진하게는 재료 135%·우리는 시간 20% 길게예요. 멸치·다시마 육수 2인분 기준으로 연하게는 12분(총 17분) 물 600ml·멸치 6마리, 보통은 15분(총 20분)·멸치 8마리, 진하게는 18분(총 23분)·멸치 11마리예요. 물 양은 진하기와 상관없이 인분에만 비례해요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "멸치 마리 수와 다시마 양은 얼마나 넣나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "멸치·다시마 육수 보통 기준 1인분에 국물용 멸치 4마리·다시마 1.5g·대파 8g이에요. 2인분은 멸치 8마리·다시마 3g·대파 16g, 4인분은 멸치 16마리·다시마 6g·대파 32g, 10인분은 멸치 40마리·다시마 15g·대파 80g이에요. 칼국수·잔치국수 육수는 1인분에 멸치 6마리·다시마 2g·무 30g으로 더 진하게 우려요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "우리는 시간과 불 세기는 어떻게 다른가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "멸치·다시마 육수(보통)는 센 불로 끓어오르면 중불로 줄여 15분 끓이고 불을 끈 뒤 5분 두어 총 약 20분이에요. 다시마·가쓰오 육수는 끓이지 않고 70~80°C에서 10분 우려 불을 끈 뒤 가쓰오부시를 넣어 2분만 우려요. 사골 육수는 센 불 → 중불 30분 → 약불 4시간 뭉근히 끓여 불 끈 뒤 10분 두어 약 4시간 10분이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "육수 보관은 얼마나 오래 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "멸치·다시마·소고기·닭 육수는 냉장 3일·냉동 2~3주, 채소·표고 육수와 사골 육수는 냉장 3~4일(사골 냉동 2~3개월), 바지락·가쓰오·해물 육수는 냉장 2~3일·냉동 2주가 기준이에요. 식힌 뒤 체에 밭쳐 밀폐 용기에 담고, 냉동은 300ml(1인분)씩 얼려요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "입력값은 저장되나요? 공유는 어떻게 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "육수·인분·진하기는 이 브라우저(localStorage, menuPicker.broth.v1)에만 저장되고 서버로 보내지 않아요. ‘📋 결과 복사’·‘이미지 저장’·‘저장·비교’·‘인쇄·PDF’·‘QR · 공유’로 나눠 쓸 수 있어요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="broth">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘국·찌개 육수 황금 비율·인분 계산기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="broth-ratio.html" aria-current="page">육수 비율</a>
+      <a href="rice-ratio.html">쌀·밥물 계량</a>
+      <a href="soup-pot.html">국물·전골</a>
+      <a href="seasoning-ratio.html">양념 비율</a>
+      <a href="unit-price.html">마트 단가 비교</a>
+      <a href="unitconv.html">계량 변환</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">소개</a>
+    </nav>
+    <div class="prefs" role="group" aria-label="화면 설정">
+      <button type="button" class="pref-btn" id="pref-theme" aria-pressed="false" aria-label="다크 모드 켜기 (지금 라이트)" title="다크 모드 켜기"><span class="pref-btn__ico" id="pref-theme-ico" aria-hidden="true">🌙</span></button>
+      <button type="button" class="pref-btn" id="pref-font" data-size="normal" aria-label="글자 크기: 보통 (100%) — 누르면 크게" title="글자 크기 100% · 누르면 크게"><span class="pref-btn__aa" aria-hidden="true">가</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>국·찌개 육수 황금 비율·인분 계산기</li>
+      </ol>
+      <h1><span class="nowrap">국·찌개 육수 황금 비율</span> <span class="nowrap">인분 계산기</span></h1>
+      <p>멸치·다시마·사골·채소·우동·칼국수 육수 12종의 인분별 물(ml)·재료·우리는 시간·불 세기를 계산해요.</p>
+    </div>
+
+    <!-- ===================== 국·찌개 육수 황금 비율·인분 계산기 — index.html의 broth 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title" tabindex="-1">
+      <h2 class="sr-only" id="app-title">국·찌개 육수 황금 비율·인분 계산기</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
+<div class="broth-pane" id="broth-pane">
+        <p class="brand-pane__lead">기본 육수 <strong>12종</strong> × 인분(1~10) × 진하기(연하게·보통·진하게)로 <strong>물(ml)</strong>과 <strong>핵심 재료(멸치 마리·다시마·무·대파 등)</strong>, <strong>우리는 시간·불 세기·보관 팁</strong>을 바로 계산해 드려요.</p>
+
+        <section class="br-setup" aria-labelledby="br-setup-title">
+          <h3 class="br-setup__title" id="br-setup-title">낼 육수를 골라 주세요</h3>
+          <div class="br-presets" id="br-presets" role="group" aria-label="빠른 선택"><!-- 빠른 선택 4칩은 app.js가 그립니다 --></div>
+          <div class="br-opt">
+            <span class="br-opt__label" id="br-group-label">육수 갈래</span>
+            <div class="br-chips" id="br-groups" role="group" aria-labelledby="br-group-label"><!-- 갈래 4칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="br-opt">
+            <span class="br-opt__label" id="br-broth-label">기본 육수 (12종)</span>
+            <div class="br-chips" id="br-broths" role="group" aria-labelledby="br-broth-label"><!-- 육수 12칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="br-broth-note" id="br-broth-note"></p>
+          <div class="br-servings">
+            <span class="br-opt__label" id="br-serv-label">인분 (1~10)</span>
+            <div class="br-stepper" role="group" aria-labelledby="br-serv-label">
+              <button type="button" class="br-step" id="br-serv-minus" data-act="br-servings-step" data-delta="-1" aria-label="1인분 줄이기">−</button>
+              <input class="br-serv-input" id="br-servings" type="number" inputmode="numeric" min="1" max="10" step="1" value="2" data-act="br-servings" aria-label="인분 수 (1~10)" enterkeyhint="done">
+              <span class="br-serv-unit">인분</span>
+              <button type="button" class="br-step" id="br-serv-plus" data-act="br-servings-step" data-delta="1" aria-label="1인분 늘리기">+</button>
+            </div>
+            <p class="br-serv-note" id="br-serv-note"></p>
+          </div>
+          <div class="br-opt">
+            <span class="br-opt__label" id="br-strength-label">진하기</span>
+            <div class="br-chips" id="br-strengths" role="group" aria-labelledby="br-strength-label"><!-- 진하기 3칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="br-hint" id="br-hint"></p>
+        </section>
+
+        <section class="br-result" aria-labelledby="br-count">
+          <h3 class="br-count" id="br-count">육수 계산 결과</h3>
+          <div class="br-summary" id="br-summary" role="status" aria-live="polite"><!-- 결과 요약은 app.js가 그립니다 --></div>
+          <div class="br-facts" id="br-facts"><!-- 물·핵심 재료·우리는 시간·보관 4칸은 app.js가 그립니다 --></div>
+          <div class="br-ing" id="br-ing"><!-- 재료 목록은 app.js가 그립니다 --></div>
+          <div class="br-steps" id="br-steps"><!-- 우리는 순서는 app.js가 그립니다 --></div>
+          <div class="br-tips" id="br-tips"><!-- 팁은 app.js가 그립니다 --></div>
+          <pre class="br-preview" id="br-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="br-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="br-copy" data-act="br-copy">📋 결과 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="br-image" data-act="share-image" data-share-mode="broth" data-share-preview="br-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="br-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--qr" id="br-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="br-reset" data-act="br-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+
+        <div class="creco" id="creco-broth" data-creco="broth" aria-label="육수 비율에 맞는 쿠팡 추천" hidden></div>
+        <p class="br-foot">물 양은 1인분 국물 300ml 기준으로 인분에 비례해 계산해요. 재료는 1인분 보통 기준에 인분과 진하기(연하게 70%·보통 100%·진하게 135%), 우리는 시간은 진하기에 따라 ±20%를 적용해요. 육수·우리는 시간·불 세기는 일반 가정 조리 기준의 어림값이라 식성·재료 상태에 따라 달라질 수 있어요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 육수 비율, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">육수 비율, 이렇게 계산합니다</h2>
+        <p>
+          위에서 <strong>기본 육수 12종</strong> 중 하나를 고르고 <strong>인분</strong>(1~10)·<strong>진하기</strong>(연하게·보통·진하게)를 정하면
+          물(ml)과 핵심 재료의 양, 우리는 시간·불 세기가 바로 바뀌어요.
+        </p>
+        <p>
+          계산은 세 단계예요. 먼저 <strong>물</strong> = 1인분 국물 <strong>300ml × 인분</strong>.
+          다음 <strong>재료</strong> = 1인분 보통 기준 양 × 인분 × 진하기 배율(연하게 70% · 보통 100% · 진하게 135%).
+          마지막으로 <strong>우리는 시간</strong> = 기준 시간 × (1 + 진하기 보정 −20% · 0 · +20%) + 불을 끈 뒤 우려내는 시간이에요.
+          물 양은 진하기와 상관없이 인분에만 비례해요.
+        </p>
+        <p>
+          예를 들어 <strong>멸치·다시마 육수 2인분 · 보통</strong>은 물 600ml에 국물용 멸치 8마리·다시마 3g·대파 16g,
+          우리는 시간 15분 + 불 끈 뒤 5분 = 약 20분이에요. 같은 2인분을 <strong>진하게</strong> 고르면 물은 600ml 그대로지만
+          멸치 11마리·다시마 4.1g·대파 22g, 18분 + 5분 = 약 23분이 돼요.
+        </p>
+        <p>
+          사골·닭처럼 오래 끓이는 육수는 진하기 보정이 똑같이 ±20%로 들어가요. 사골 육수 6인분 보통은 4시간 + 불 끈 뒤 10분으로
+          약 4시간 10분, 진하게는 4시간 48분이에요. 다시마·가쓰오 육수는 끓이지 않고 70~80°C에서 우려내요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 기본 예시 — 빠른 선택 4종 ===================== -->
+    <section class="section" id="one" aria-labelledby="one-title">
+      <div class="card prose">
+        <h2 id="one-title">기본 예시 — 빠른 선택 4종</h2>
+        <p>
+          처음 열면 <strong>멸치·다시마 육수 · 2인분 · 보통</strong>이 기본이에요.
+          물 <strong>600ml</strong>에 국물용 멸치 <strong>8마리</strong>·다시마 <strong>3g</strong>·대파 <strong>16g</strong>, 우리는 시간 15분 + 불 끈 뒤 5분 = 약 <strong>20분</strong>이에요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">빠른 선택 4종 — 물·핵심 재료·우리는 시간·보관</caption>
+            <thead>
+              <tr><th scope="col">빠른 선택</th><th scope="col">물</th><th scope="col">핵심 재료</th><th scope="col">우리는 시간</th><th scope="col">보관</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">멸치·다시마 2인분 · 보통</th><td><b>600ml</b></td><td>멸치 8마리 · 다시마 3g · 대파 16g</td><td>15 + 5 = 약 20분</td><td>냉장 3일 · 냉동 2~3주</td></tr>
+              <tr><th scope="row">멸치·다시마 4인분 · 진하게</th><td><b>1,200ml</b></td><td>멸치 22마리 · 다시마 8.1g · 대파 43g</td><td>18 + 5 = 약 23분</td><td>냉장 3일 · 냉동 2~3주</td></tr>
+              <tr><th scope="row">칼국수 육수 2인분 · 보통</th><td><b>600ml</b></td><td>멸치 12마리 · 다시마 4g · 무 60g · 대파 24g · 양파 20g · 건새우 3g</td><td>25 + 5 = 약 30분</td><td>냉장 3일 · 냉동 2~3주</td></tr>
+              <tr><th scope="row">사골 육수 6인분 · 보통</th><td><b>1,800ml</b></td><td>사골 360g · 양파 60g · 대파 60g · 마늘 18g · 생강 6g</td><td>240 + 10 = 약 250분 (4시간 10분)</td><td>냉장 3~4일 · 냉동 2~3개월</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          사골 육수는 끓는 시간이 길어 6인분 기준 4시간 10분을 잡아요. 바쁜 날에는 4인분으로 줄이거나 한 번에 많이 끓여 300ml씩 얼려 두면 좋아요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 육수 12종 기본 비율·진하기·인분별 계량표 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">육수 12종 기본 비율·진하기·인분별 계량표</h2>
+        <p>
+          육수 12종의 기본 비율이에요. 모두 <strong>1인분(300ml) · 보통</strong> 기준이고,
+          인분을 늘리면 물과 재료가 같은 배수로 늘어나요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">육수 12종 — 갈래·물·핵심 재료(1인분 보통)·우리는 시간·불 세기</caption>
+            <thead>
+              <tr><th scope="col">육수</th><th scope="col">갈래</th><th scope="col">물</th><th scope="col">핵심 재료 (1인분 · 보통)</th><th scope="col">우리는 시간</th><th scope="col">불 세기</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🐟 멸치·다시마 육수</th><td>멸치·다시마</td><td>300ml</td><td>멸치 4마리 · 다시마 1.5g · 대파 8g</td><td>15 + 5 = 20분</td><td>센 불 → 중불</td></tr>
+              <tr><th scope="row">🥬 멸치·무·다시마 육수</th><td>멸치·다시마</td><td>300ml</td><td>멸치 4마리 · 다시마 2g · 무 25g · 대파 8g · 양파 8g</td><td>18 + 5 = 23분</td><td>센 불 → 중불</td></tr>
+              <tr><th scope="row">🍜 칼국수·잔치국수 멸치 육수</th><td>멸치·다시마</td><td>300ml</td><td>멸치 6마리 · 다시마 2g · 무 30g · 대파 12g · 양파 10g · 건새우 1.5g</td><td>25 + 5 = 30분</td><td>센 불 → 중불</td></tr>
+              <tr><th scope="row">🥕 채소 육수</th><td>채소·다시마</td><td>300ml</td><td>다시마 2.5g · 무 25g · 양파 20g · 대파 12g · 당근 8g · 건표고 3g</td><td>20 + 5 = 25분</td><td>중불 → 약불</td></tr>
+              <tr><th scope="row">🍄 표고·다시마 육수</th><td>채소·다시마</td><td>300ml</td><td>건표고 5g · 다시마 2.5g · 무 15g · 양파 10g · 대파 8g</td><td>20 + 10 = 30분</td><td>중불 → 약불</td></tr>
+              <tr><th scope="row">🍥 다시마·가쓰오 육수</th><td>채소·다시마</td><td>300ml</td><td>다시마 3g · 가쓰오부시 4g</td><td>10 + 2 = 12분</td><td>중불(끓기 직전 70~80°C)</td></tr>
+              <tr><th scope="row">🍖 사골 육수 (소)</th><td>고기·사골</td><td>300ml</td><td>사골 60g · 양파 10g · 대파 10g · 마늘 3g · 생강 1g</td><td>240 + 10 = 250분 (4시간 10분)</td><td>센 불 → 중불 → 약불</td></tr>
+              <tr><th scope="row">🥩 소고기 맑은 육수</th><td>고기·사골</td><td>300ml</td><td>양지 50g · 무 30g · 대파 10g · 양파 10g · 마늘 2g</td><td>30 + 5 = 35분</td><td>센 불 → 중불</td></tr>
+              <tr><th scope="row">🍗 닭 육수</th><td>고기·사골</td><td>300ml</td><td>닭 75g · 양파 15g · 대파 10g · 마늘 3g · 생강 1g</td><td>40 + 10 = 50분</td><td>센 불 → 중불 → 약불</td></tr>
+              <tr><th scope="row">🐚 바지락·조개 육수</th><td>해물·조개</td><td>300ml</td><td>바지락 60g · 다시마 1g · 무 15g · 대파 8g</td><td>12 + 3 = 15분</td><td>중불</td></tr>
+              <tr><th scope="row">🦐 건새우·다시마 육수</th><td>해물·조개</td><td>300ml</td><td>건새우 5g · 다시마 1.5g · 무 15g · 대파 8g · 건표고 2g</td><td>15 + 5 = 20분</td><td>센 불 → 중불</td></tr>
+              <tr><th scope="row">🦑 해물 육수 (해물칼국수·해물탕)</th><td>해물·조개</td><td>300ml</td><td>바지락 40g · 건새우 4g · 멸치 3마리 · 다시마 2g · 무 20g · 대파 10g</td><td>18 + 5 = 23분</td><td>센 불 → 중불</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>진하기 3단계</strong>예요. 멸치·다시마 육수 2인분 기준으로 정리했어요 — 물 600ml는 그대로이고 재료와 시간만 달라져요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">진하기 3단계 — 멸치·다시마 육수 2인분 기준 재료 배율·우리는 시간·물·멸치·다시마·대파·총 시간</caption>
+            <thead>
+              <tr><th scope="col">진하기</th><th scope="col">재료 배율</th><th scope="col">우리는 시간 보정</th><th scope="col">물</th><th scope="col">멸치</th><th scope="col">다시마</th><th scope="col">대파</th><th scope="col">총 시간</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">💧 연하게</th><td>70%</td><td>−20%</td><td>600ml</td><td>6마리</td><td>2.1g</td><td>11g</td><td>12 + 5 = 17분</td></tr>
+              <tr><th scope="row">👌 보통</th><td>100%</td><td>0%</td><td>600ml</td><td><b>8마리</b></td><td><b>3g</b></td><td><b>16g</b></td><td>15 + 5 = 20분</td></tr>
+              <tr><th scope="row">🔥 진하게</th><td>135%</td><td>+20%</td><td>600ml</td><td>11마리</td><td>4.1g</td><td>22g</td><td>18 + 5 = 23분</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>인분별 물·재료 양</strong>이에요. 멸치·다시마 육수 · 보통(100%) 기준으로 1~10인분을 정리했어요.
+          우리는 시간은 인분과 상관없이 15분 + 불 끈 뒤 5분(약 20분)이고, 끓어오르는 데 걸리는 시간만 인분이 많을수록 길어져요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">멸치·다시마 육수 1~10인분(보통) — 물·멸치 마리·다시마 g·대파 g·우리는 시간</caption>
+            <thead>
+              <tr><th scope="col">인분</th><th scope="col">물</th><th scope="col">멸치</th><th scope="col">다시마</th><th scope="col">대파</th><th scope="col">우리는 시간</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">1인분</th><td>300ml</td><td>4마리</td><td>1.5g</td><td>8g</td><td>15 + 5 = 20분</td></tr>
+              <tr><th scope="row">2인분</th><td><b>600ml</b></td><td><b>8마리</b></td><td><b>3g</b></td><td><b>16g</b></td><td>15 + 5 = 20분</td></tr>
+              <tr><th scope="row">3인분</th><td>900ml</td><td>12마리</td><td>4.5g</td><td>24g</td><td>15 + 5 = 20분</td></tr>
+              <tr><th scope="row">4인분</th><td>1,200ml</td><td>16마리</td><td>6g</td><td>32g</td><td>15 + 5 = 20분</td></tr>
+              <tr><th scope="row">5인분</th><td>1,500ml</td><td>20마리</td><td>7.5g</td><td>40g</td><td>15 + 5 = 20분</td></tr>
+              <tr><th scope="row">6인분</th><td>1,800ml</td><td>24마리</td><td>9g</td><td>48g</td><td>15 + 5 = 20분</td></tr>
+              <tr><th scope="row">7인분</th><td>2,100ml</td><td>28마리</td><td>11g</td><td>56g</td><td>15 + 5 = 20분</td></tr>
+              <tr><th scope="row">8인분</th><td>2,400ml</td><td>32마리</td><td>12g</td><td>64g</td><td>15 + 5 = 20분</td></tr>
+              <tr><th scope="row">9인분</th><td>2,700ml</td><td>36마리</td><td>14g</td><td>72g</td><td>15 + 5 = 20분</td></tr>
+              <tr><th scope="row">10인분</th><td>3,000ml</td><td>40마리</td><td>15g</td><td>80g</td><td>15 + 5 = 20분</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>다른 대표 육수</strong>의 인분별 예시예요. 모두 보통 기준이고, 물은 1인분 300ml씩 늘어나요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">대표 육수 5종 — 2인분·4인분 물과 핵심 재료·우리는 시간</caption>
+            <thead>
+              <tr><th scope="col">육수</th><th scope="col">2인분</th><th scope="col">4인분</th><th scope="col">우리는 시간</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">칼국수·잔치국수 육수</th><td>600ml · 멸치 12마리 · 다시마 4g · 무 60g</td><td>1,200ml · 멸치 24마리 · 다시마 8g · 무 120g</td><td>25 + 5 = 30분</td></tr>
+              <tr><th scope="row">사골 육수 (소)</th><td>600ml · 사골 120g · 마늘 6g</td><td>1,200ml · 사골 240g · 마늘 12g</td><td>240 + 10 = 250분 (4시간 10분)</td></tr>
+              <tr><th scope="row">닭 육수</th><td>600ml · 닭 150g · 양파 30g</td><td>1,200ml · 닭 300g · 양파 60g</td><td>40 + 10 = 50분</td></tr>
+              <tr><th scope="row">다시마·가쓰오 육수</th><td>600ml · 다시마 6g · 가쓰오부시 8g</td><td>1,200ml · 다시마 12g · 가쓰오부시 16g</td><td>10 + 2 = 12분</td></tr>
+              <tr><th scope="row">바지락·조개 육수</th><td>600ml · 바지락 120g · 다시마 2g</td><td>1,200ml · 바지락 240g · 다시마 4g</td><td>12 + 3 = 15분</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 육수 맛을 좌우하는 팁 ===================== -->
+    <section class="section" id="tips" aria-labelledby="tips-title">
+      <div class="card prose">
+        <h2 id="tips-title">육수 맛을 좌우하는 팁</h2>
+        <p>
+          <strong>끓어오르면 바로 중불로 줄이세요.</strong> 멸치는 센 불에서 오래 끓이면 쓴맛·비린내가 나요.
+          다시마는 끓기 시작하면 건져내야 점액질로 국물이 텁텁해지지 않아요. 진하게 원하면 물을 줄이는 대신
+          <strong>재료를 135%로 늘리고 시간을 20% 더</strong> 주는 편이 깔끔해요.
+        </p>
+        <p>
+          <strong>재료 손질 하나로 맛이 달라져요.</strong> 멸치는 머리·내장을 떼고 마른 팬에 살짝 볶고,
+          건새우·건표고도 마른 팬에 볶거나 찬물에 불려 불린 물까지 함께 끓여요. 바지락은 소금물(물 1L당 소금 1큰술)에
+          30~60분 해감한 뒤 문질러 씻어요. 사골·양지는 찬물에 2~3시간 담가 핏물을 빼고 데쳐 써야 잡내가 적어요.
+        </p>
+        <p>
+          <strong>간은 마지막에.</strong> 육수 자체에는 간을 하지 않고, 국·찌개·국수를 끓일 때 국간장·소금·새우젓으로 맞춰요.
+          <strong>보관</strong>은 식힌 뒤 체에 밭쳐 기름을 걷고 밀폐 용기에 담아 냉장 2~4일, 냉동은 300ml(1인분)씩 얼려요.
+        </p>
+        <p>
+          계량 단위가 헷갈리면 <a href="unitconv.html">요리 계량 단위 변환기</a>에서 ml·종이컵·큰술을 바꿔 보고,
+          국·찌개 양념은 <a href="seasoning-ratio.html">한식 양념 비율·계량 계산기</a>, 육수에 맞는 국물·전골 메뉴는
+          <a href="soup-pot.html">겨울 국물·전골 인원별 추천</a>에서 골라 보세요. 밥물은 <a href="rice-ratio.html">쌀·잡곡 밥물 비율·인분 계산기</a>,
+          재료 보관법은 <a href="foodguide.html">재료 대체·보관·손질 사전</a>에서 이어서 확인할 수 있어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 복사·저장·쿠팡 추천 ===================== -->
+    <section class="section" id="save" aria-labelledby="save-title">
+      <div class="card prose">
+        <h2 id="save-title">복사·저장·쿠팡 추천</h2>
+        <p>
+          ‘📋 결과 복사’를 누르면 ‘🍲 푸드픽 육수 비율 — 멸치·다시마 육수 2인분 · 보통’으로 시작해
+          물(ml·1인분 기준), 재료(멸치 마리·다시마 g·대파 g 등), 우리는 시간(분 + 불 끈 뒤), 불 세기, 보관, 잘 어울리는 요리, 진하기 배율을 담아요.
+          맨 끝에는 https://today-food-pick.github.io/broth-ratio.html 주소가 들어가요.
+        </p>
+        <p>
+          육수·인분·진하기는 이 브라우저(localStorage, menuPicker.broth.v1)에만 저장돼요. 서버로 보내지 않고 새로고침해도 그대로 남아요.
+          ‘↺ 기본값으로’를 누르면 멸치·다시마 육수 · 2인분 · 보통으로 돌아가요.
+        </p>
+        <p>
+          결과 아래 쿠팡 추천 상자는 육수 갈래에 따라 멸치·다시마(국물용 멸치·다시마·육수팩), 채소·다시마(건표고버섯·다시마·가쓰오부시),
+          고기·사골(사골·양지·닭 한마리), 해물·조개(바지락·건새우·조개)로 바뀌고
+          (<strong>subId=foodpick_broth</strong> — _anchovy · _veg · _meat · _seafood),
+          아래 쿠팡 배너는 <strong>foodpick_broth</strong>로 구분돼요.
+        </p>
+        <p class="picks__note">
+          육수 재료를 쿠팡에서 찾아본다면 —
+          <a href="https://www.coupang.com/np/search?q=%EA%B5%AD%EB%AC%BC%EC%9A%A9%20%EB%A9%B8%EC%B9%98" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘국물용 멸치’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EB%8B%A4%EC%8B%9C%EB%A7%88" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘다시마’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EC%82%AC%EA%B3%A8" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘사골’ 검색 ↗</a>.
+          육수·인분·진하기를 바꾸면 위 추천 상자(쿠팡 배너)도 그 갈래에 맞춰 바뀌고, 가격·배송은 쿠팡에서 확인하세요.
+          이 페이지의 쿠팡 배너·추천은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>육수 물 양과 재료는 어떻게 계산하나요?</summary>
+          <p class="faq-a">1인분 국물 300ml를 기준으로 물 = 300ml × 인분이에요. 재료는 1인분 보통 기준 양에 인분과 진하기 배율(연하게 70% · 보통 100% · 진하게 135%)을 곱해요. 예를 들어 멸치·다시마 육수 2인분 보통은 물 600ml에 국물용 멸치 8마리·다시마 3g·대파 16g이고, 진하게는 물 600ml 그대로에 멸치 11마리·다시마 4.1g·대파 22g이에요.</p>
+        </details>
+        <details>
+          <summary>진하기 3단계는 어떻게 달라지나요?</summary>
+          <p class="faq-a">연하게는 재료 70%·우리는 시간 20% 짧게, 보통은 기본, 진하게는 재료 135%·우리는 시간 20% 길게예요. 멸치·다시마 육수 2인분 기준으로 연하게는 12분(총 17분) 물 600ml·멸치 6마리, 보통은 15분(총 20분)·멸치 8마리, 진하게는 18분(총 23분)·멸치 11마리예요. 물 양은 진하기와 상관없이 인분에만 비례해요.</p>
+        </details>
+        <details>
+          <summary>멸치 마리 수와 다시마 양은 얼마나 넣나요?</summary>
+          <p class="faq-a">멸치·다시마 육수 보통 기준 1인분에 국물용 멸치 4마리·다시마 1.5g·대파 8g이에요. 2인분은 멸치 8마리·다시마 3g·대파 16g, 4인분은 멸치 16마리·다시마 6g·대파 32g, 10인분은 멸치 40마리·다시마 15g·대파 80g이에요. 칼국수·잔치국수 육수는 1인분에 멸치 6마리·다시마 2g·무 30g으로 더 진하게 우려요.</p>
+        </details>
+        <details>
+          <summary>우리는 시간과 불 세기는 어떻게 다른가요?</summary>
+          <p class="faq-a">멸치·다시마 육수(보통)는 센 불로 끓어오르면 중불로 줄여 15분 끓이고 불을 끈 뒤 5분 두어 총 약 20분이에요. 다시마·가쓰오 육수는 끓이지 않고 70~80°C에서 10분 우려 불을 끈 뒤 가쓰오부시를 넣어 2분만 우려요. 사골 육수는 센 불 → 중불 30분 → 약불 4시간 뭉근히 끓여 불 끈 뒤 10분 두어 약 4시간 10분이에요.</p>
+        </details>
+        <details>
+          <summary>육수 보관은 얼마나 오래 되나요?</summary>
+          <p class="faq-a">멸치·다시마·소고기·닭 육수는 냉장 3일·냉동 2~3주, 채소·표고 육수와 사골 육수는 냉장 3~4일(사골 냉동 2~3개월), 바지락·가쓰오·해물 육수는 냉장 2~3일·냉동 2주가 기준이에요. 식힌 뒤 체에 밭쳐 밀폐 용기에 담고, 냉동은 300ml(1인분)씩 얼려요.</p>
+        </details>
+        <details>
+          <summary>입력값은 저장되나요? 공유는 어떻게 하나요?</summary>
+          <p class="faq-a">육수·인분·진하기는 이 브라우저(localStorage, menuPicker.broth.v1)에만 저장되고 서버로 보내지 않아요. ‘📋 결과 복사’·‘이미지 저장’·‘저장·비교’·‘인쇄·PDF’·‘QR · 공유’로 나눠 쓸 수 있어요.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 53가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="rice-ratio.html">쌀·잡곡 밥물 비율·인분 계산기</a></h3>
+          <p>백미·현미·잡곡·찹쌀·콩·오트밀·죽 12종을 인분·조리 도구·불림에 맞춰 쌀·물 양과 불림·취사·뜸 시간, 완성 밥 중량을 계산합니다.</p>
+          <p class="pick__menu">백미 2인분 396ml · 현미 454ml · 잡곡 4인분 842ml · 쌀죽 1,078ml</p>
+        </article>
+        <article class="pick">
+          <h3><a href="seasoning-ratio.html">한식 양념 비율·만능장 인원별 계량 계산기</a></h3>
+          <p>제육볶음·김치찌개·떡볶이 등 한식 18종의 양념 비율을 인원과 간 맞춤(덜 짜게·기본·칼칼하게)에 맞춰 큰술·ml로 계산합니다.</p>
+          <p class="pick__menu">한식 18종 · 인원 1~10명 · 제육볶음 2인분 간장 2 : 고춧가루 2 : 고추장 1 : 설탕 1.5</p>
+        </article>
+        <article class="pick">
+          <h3><a href="soup-pot.html">겨울 국물·전골 인원별 추천·재료 계산기</a></h3>
+          <p>인원·맵기·육수(사골·멸치·김치·해물)로 국물·전골 20종 중 어울리는 메뉴와 인원별 재료 양·국물 양·장보기 목록을 계산합니다.</p>
+          <p class="pick__menu">국물·전골 20종 · 육수 4종 · 4명 보통 김치 부대찌개</p>
+        </article>
+        <article class="pick">
+          <h3><a href="unitconv.html">요리 계량 단위 변환기</a></h3>
+          <p>큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz를 재료 14종 밀도로 서로 바꾸고 기준 인분→만들 인분만큼 자동으로 배수합니다.</p>
+          <p class="pick__menu">단위 10종 · 재료 14종 · 인분 배수</p>
+        </article>
+        <article class="pick">
+          <h3><a href="foodguide.html">재료 대체·보관·손질 사전</a></h3>
+          <p>없는 재료 35종의 대체 비율과 채소·과일·고기·생선·유제품·곡물 38종의 냉장·냉동·실온 보관법을 검색합니다.</p>
+          <p class="pick__menu">대체재 35종 · 보관·손질 38종 · 인기 검색어 8</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 53가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 53가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+      <p class="picks__note picks__note--cross">
+        육수 재료를 사면 한 달 장보기 식비 비중은 <a href="https://moneylab-kr.github.io/salary.html">머니랩 연봉 실수령액 계산기</a>로, 멸치·다시마·무 가격은 <a href="unit-price.html">마트 100g당 단가 비교기</a>로 100g당을 비교해 보세요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_broth&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="unitconv.html">요리 계량 단위 변환기</a>
+      <a href="timer.html">라면·파스타·계란 타이머</a>
+      <a href="seollal.html">설 명절 상차림 장보기</a>
+      <a href="meatcut.html">고기·회 부위별 가이드</a>
+      <a href="waste.html">음식물·배달 분리배출 가이드</a>
+      <a href="protein.html">단백질 1g당 가성비</a>
+      <a href="holiday-kcal.html">설 명절 음식 칼로리</a>
+      <a href="reheat.html">남은 음식 재가열 시간</a>
+      <a href="giftset.html">설 선물세트 가성비</a>
+      <a href="sober.html">한 달 금주·절주 절약</a>
+      <a href="charye.html">설 차례상 진설·배치</a>
+      <a href="holiday-leftover.html">남은 명절 음식 레시피</a>
+      <a href="soup-pot.html">겨울 국물·전골 인원별 추천</a>
+      <a href="ramen-lab.html">라면 꿀조합·칼로리·나트륨</a>
+      <a href="seasoning-ratio.html">한식 양념 비율·계량</a>
+      <a href="airfryer-guide.html">에어프라이어 온도·시간</a>
+      <a href="unit-price.html">마트 단가 비교</a>
+      <a href="rice-ratio.html">쌀·잡곡 밥물 계량</a>
+      <a href="broth-ratio.html">국·찌개 육수 비율</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__sites">
+      같이 쓰는 계산기:
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">머니랩</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">에어픽</a> (공항 운항·여행 경비 도구 52종)</span>
+    </p>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=24" defer></script>
+<script src="assets/broth-data.js?v=1" defer></script>
+<script src="assets/data-manifest.js?v=26" defer></script>
+<script src="assets/picker-core.js?v=65" defer></script>
+<script src="assets/share-card.js?v=2" defer></script>
+<script src="assets/compare-box.js?v=2" defer></script>
+<script src="assets/qr-share.js?v=3" defer></script>
+<script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/theme.js?v=1" defer></script>
+<script src="assets/app.js?v=76" defer></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

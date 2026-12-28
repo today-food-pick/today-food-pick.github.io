@@ -8777,12 +8777,33 @@
     }
   };
 
+  /* 34차: 국·찌개 육수 비율 — 육수 갈래별 추천 재료 */
+  COUPANG_RECO_SETS.broth = {
+    base: { kicker: "육수 비율", title: "멸치·다시마·육수 재료",
+      lead: "육수를 낼 때 함께 쓰면 좋은 국물용 멸치·다시마와 육수팩이에요.",
+      queries: ["국물용 멸치", "다시마", "육수팩"] },
+    variants: {
+      anchovy: { kicker: "멸치·다시마 육수", title: "국물용 멸치·다시마",
+        lead: "멸치·다시마 육수를 낼 때 함께 쓰는 국물용 멸치와 다시마예요.",
+        queries: ["국물용 멸치", "다시마", "육수팩"] },
+      veg: { kicker: "채수·다시마 육수", title: "건표고·다시마·가쓰오",
+        lead: "채소·표고·가쓰오 육수를 낼 때 함께 쓰는 건표고와 다시마·가쓰오부시예요.",
+        queries: ["건표고버섯", "다시마", "가쓰오부시"] },
+      meat: { kicker: "사골·고기·닭 육수", title: "사골·양지·닭",
+        lead: "사골·소고기·닭 육수를 낼 때 함께 쓰는 사골과 양지·닭이에요.",
+        queries: ["사골", "양지", "닭 한마리"] },
+      seafood: { kicker: "해물·조개 육수", title: "바지락·건새우·조개",
+        lead: "바지락·건새우·해물 육수를 낼 때 함께 쓰는 조개와 건새우예요.",
+        queries: ["바지락", "건새우", "조개"] }
+    }
+  };
+
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice"];
+    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice", "broth"];
 
   /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
      · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
@@ -12221,6 +12242,166 @@
     return lines.join("\n");
   }
 
+  /* ---------- 34차 신규 — 국·찌개 육수 황금 비율 & 인분 계산기 (broth) ----------
+     · BROTH_DATA의 기본 육수 12종 × 인분 1~10인분 × 진하기 3단계(연하게·보통·진하게)로
+       물(ml)과 핵심 재료(멸치 마리·다시마·무·대파 등), 우리는 시간·불 세기·보관 팁을 계산합니다.
+     · 물 ml = 인분 × waterPerServing(300ml)
+     · 재료 양 = 1인분 보통 기준 amount × 인분 × 진하기 factor(연하게 0.7 · 보통 1.0 · 진하게 1.35)
+     · 우리는 시간 = simmerMin × (1 + timePct: 연하게 −20% · 보통 0 · 진하게 +20%) + restMin(불 끈 뒤)
+     · 입력은 menuPicker.broth.v1 에 저장합니다. */
+  function brothData() { return (typeof window !== "undefined" && window.BROTH_DATA) || {}; }
+  function brothStrengths() { return brothData().strengths || []; }
+  function brothStrengthById(id) {
+    var xs = brothStrengths();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function brothGroups() { return brothData().groups || []; }
+  function brothGroupById(id) {
+    var xs = brothGroups();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function brothList() { return brothData().broths || []; }
+  function brothById(id) {
+    var xs = brothList();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function brothPresets() { return brothData().presets || []; }
+  function brothPresetById(id) {
+    var xs = brothPresets();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function brothDefaults() { return brothData().defaults || { broth: "anchovy", servings: 2, strength: "normal" }; }
+  function brothLimits() {
+    var l = brothData().limits || {};
+    return { min: Number(l.servingsMin) > 0 ? Number(l.servingsMin) : 1,
+      max: Number(l.servingsMax) > 0 ? Number(l.servingsMax) : 10 };
+  }
+  function brothFmt(v) {
+    var n = Math.round(Number(v) * 10 + 1e-6) / 10;
+    if (Math.abs(n - Math.round(n)) < 1e-6) return comma(Math.round(n));
+    return String(n);
+  }
+  function brothShortName(name) { return String(name || "").replace(/\s*\([^)]*\)/g, "").trim(); }
+  function brothRoundAmount(value, unit) {
+    if (unit === "마리" || unit === "개" || unit === "쪽") return Math.max(1, Math.round(value));
+    if (unit === "g") {
+      if (value >= 10) return Math.round(value);
+      return Math.round(value * 10 + 1e-6) / 10;
+    }
+    return Math.round(value * 10 + 1e-6) / 10;
+  }
+  function brothAmountText(v, unit) { return brothFmt(v) + (unit || ""); }
+  function brothTimeText(min) {
+    var m = Math.max(0, Math.round(Number(min) || 0));
+    if (m < 60) return m + "분";
+    var h = Math.floor(m / 60), r = m % 60;
+    return r ? (h + "시간 " + r + "분") : (h + "시간");
+  }
+  function brothNormalize(raw) {
+    var d = brothDefaults();
+    var s = raw || {};
+    var bs = brothList();
+    var broth = brothById(s.broth) ? s.broth : (brothById(d.broth) ? d.broth : (bs[0] ? bs[0].id : "anchovy"));
+    var strength = brothStrengthById(s.strength) ? s.strength : (brothStrengthById(d.strength) ? d.strength : "normal");
+    var lim = brothLimits();
+    var stripped = String(s.servings == null ? d.servings : s.servings).replace(/[^0-9.-]/g, "");
+    var sn = (stripped === "" || stripped === "-") ? NaN : Number(stripped);
+    var servings = Math.round(isFinite(sn) ? sn : d.servings);
+    if (servings < lim.min) servings = lim.min;
+    if (servings > lim.max) servings = lim.max;
+    return { broth: broth, servings: servings, strength: strength };
+  }
+  function brothKeyOf(o) { return o ? [o.broth, o.servings, o.strength].join("|") : ""; }
+  function brothPresetOf(st) {
+    if (!st) return "";
+    var n = brothNormalize(st);
+    var key = brothKeyOf(n);
+    var ps = brothPresets();
+    for (var i = 0; i < ps.length; i++) if (brothKeyOf(ps[i]) === key) return ps[i].id;
+    return "";
+  }
+  function brothApplyPreset(id) {
+    var p = brothPresetById(id);
+    if (!p) return null;
+    return brothNormalize({ broth: p.broth, servings: p.servings, strength: p.strength });
+  }
+  function brothCalc(raw) {
+    var st = brothNormalize(raw);
+    var broth = brothById(st.broth) || brothList()[0];
+    var strength = brothStrengthById(st.strength) || brothStrengths()[0];
+    if (!broth || !strength) return { state: st, isEmpty: true, items: [], steps: [], tips: [], presets: [], presetId: "" };
+    var grp = brothGroupById(broth.group);
+    var waterPer = Number(broth.waterPerServing) > 0 ? Number(broth.waterPerServing) : 300;
+    var waterMl = Math.round(st.servings * waterPer);
+    var factor = Number(strength.factor) > 0 ? Number(strength.factor) : 1;
+    var timePct = Number(strength.timePct) || 0;
+    var baseSimmer = Math.max(1, Number(broth.simmerMin) || 10);
+    var simmerMin = Math.max(3, Math.round(baseSimmer * (1 + timePct)));
+    var restMin = Math.max(0, Number(broth.restMin) || 0);
+    var totalMin = simmerMin + restMin;
+    var items = (broth.ingredients || []).map(function (ing) {
+      var rawAmt = (Number(ing.amount) || 0) * st.servings * factor;
+      var amt = brothRoundAmount(rawAmt, ing.unit);
+      return { id: ing.id, name: ing.name, short: brothShortName(ing.name), unit: ing.unit || "",
+        amount: amt, amountText: brothAmountText(amt, ing.unit), note: ing.note || "",
+        perServing: Number(ing.amount) || 0 };
+    });
+    var tokenMap = { water: comma(waterMl), simmer: String(simmerMin), simmerText: brothTimeText(simmerMin), rest: String(restMin), total: String(totalMin) };
+    items.forEach(function (it) { tokenMap[it.id] = it.amountText; });
+    var steps = (broth.steps || []).map(function (s) {
+      return String(s).replace(/\{([a-zA-Z]+)\}/g, function (m, k) { return tokenMap[k] != null ? tokenMap[k] : m; });
+    });
+    var tips = [];
+    if (broth.tip) tips.push(broth.tip);
+    (brothData().tips || []).forEach(function (t) { tips.push(t); });
+    var presetId = brothPresetOf(st);
+    var presetLabel = "";
+    var presets = brothPresets().map(function (p) {
+      var on = p.id === presetId;
+      if (on) presetLabel = p.short || p.label;
+      return { id: p.id, label: p.label, short: p.short || p.label, active: on };
+    });
+    var coreSummary = items.slice(0, 2).map(function (it) { return it.short + " " + it.amountText; }).join(" · ");
+    var allSummary = items.map(function (it) { return it.short + " " + it.amountText; }).join(" · ");
+    var comboLabel = broth.name + " " + st.servings + "인분 · " + strength.label;
+    return {
+      state: st, isEmpty: false,
+      brothId: broth.id, brothName: broth.name, brothEmoji: broth.emoji || "🍲", brothDesc: broth.desc || "",
+      brothTip: broth.tip || "", groupId: broth.group, groupLabel: grp ? grp.label : "",
+      servings: st.servings, strengthId: strength.id, strengthLabel: strength.label, strengthEmoji: strength.emoji || "",
+      strengthDesc: strength.desc || "", strengthTip: strength.tip || "",
+      waterPer: waterPer, waterMl: waterMl, factor: factor, timePct: timePct,
+      factorText: brothFmt(Math.round(factor * 100)) + "%",
+      timePctText: (timePct === 0 ? "0%" : (timePct > 0 ? "+" : "−") + Math.round(Math.abs(timePct) * 100) + "%"),
+      baseSimmer: baseSimmer, simmerMin: simmerMin, restMin: restMin, totalMin: totalMin,
+      simmerText: brothTimeText(simmerMin), restText: brothTimeText(restMin), totalText: brothTimeText(totalMin),
+      heat: broth.heat || "", heatShort: broth.heatShort || "", heatNote: broth.heatNote || "",
+      items: items, coreSummary: coreSummary, allSummary: allSummary,
+      storage: broth.storage || "", storageTip: broth.storageTip || "",
+      uses: (broth.uses || []).slice(),
+      steps: steps, tips: tips,
+      presets: presets, presetId: presetId, presetLabel: presetLabel,
+      comboLabel: comboLabel
+    };
+  }
+  function brothText(result, url) {
+    if (!result || result.isEmpty) return "";
+    var lines = ["🍲 푸드픽 육수 비율 — " + result.comboLabel];
+    lines.push("• 물: " + comma(result.waterMl) + "ml (1인분 " + result.waterPer + "ml × " + result.servings + "인분)");
+    lines.push("• 재료: " + result.items.map(function (it) { return it.name + " " + it.amountText; }).join(" · "));
+    lines.push("• 우리는 시간: " + result.simmerMin + "분 + 불 끈 뒤 " + result.restMin + "분 = 약 " + result.totalText);
+    lines.push("• 불 세기: " + result.heat + " — " + result.heatNote);
+    lines.push("• 보관: " + result.storage + " — " + result.storageTip);
+    if (result.uses.length) lines.push("• 활용: " + result.uses.join(" · "));
+    lines.push("• 진하기: " + result.strengthLabel + " (재료 " + result.factorText + " · 시간 " + result.timePctText + ")");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/broth-ratio.html"));
+    return lines.join("\n");
+  }
+
   /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
      · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
        새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
@@ -12370,6 +12551,7 @@
     { kind: "mode", ref: "airfryer", app: "airfryer", group: "keep", title: "에어프라이어 온도·시간", desc: "냉동·생 식품 24종의 에어프라이어 온도·시간과 오븐 레시피 변환", keywords: ["에어프라이어", "온도", "시간", "변환", "오븐", "전자레인지", "프라이팬", "냉동", "감자튀김", "만두", "삼겹살", "고구마", "연어", "예열", "뒤집기"] },
     { kind: "mode", ref: "unitprice", app: "unitprice", group: "calc", title: "마트 단가 비교", desc: "상품 4개의 100g·100ml·1개당 실단가와 최저가·절약액 비교", keywords: ["단가", "100g당", "100ml당", "개당", "가격 비교", "마트", "장보기", "가성비", "쿠폰", "묶음", "단위가격", "단가 계산기"] },
     { kind: "mode", ref: "rice", app: "rice", group: "calc", title: "쌀·잡곡 밥물 계량", desc: "쌀·잡곡 12종의 인원별 쌀·물·불림·취사·뜸과 완성 밥 중량", keywords: ["쌀", "쌀밥", "밥물", "물 비율", "쌀 물", "현미", "잡곡", "잡곡밥", "찹쌀", "흑미", "보리밥", "콩밥", "오트밀", "죽", "쌀죽", "인분", "쌀컵", "종이컵", "밥솥", "냄비", "전자레인지"] },
+    { kind: "mode", ref: "broth", app: "broth", group: "calc", title: "국·찌개 육수 비율", desc: "멸치·다시마·사골·채소·우동·칼국수 12종 육수의 인분별 물·재료·시간·보관", keywords: ["육수", "육수 비율", "육수 황금 비율", "멸치", "다시마", "사골", "멸치 육수", "다시마 육수", "채소 육수", "우동 육수", "칼국수 육수", "가쓰오", "닭 육수", "바지락", "국물", "찌개", "인분", "멸치 마리"] },
     { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
     { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
     { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
@@ -12408,6 +12590,7 @@
     { kind: "page", ref: "airfryer-guide.html", app: "airfryer", group: "keep", title: "에어프라이어 온도·시간 변환기 — 냉동·오븐 레시피", desc: "냉동·생 식품 24종의 에어프라이어 온도·시간·예열·뒤집기와 오븐→에어프라이어 변환", keywords: ["에어프라이어", "온도", "시간", "변환", "오븐", "전자레인지", "프라이팬", "냉동", "감자튀김", "만두", "삼겹살", "고구마", "연어", "예열", "뒤집기"] },
     { kind: "page", ref: "unit-price.html", app: "unitprice", group: "calc", title: "마트 100g당·1개당 가성비 단가 비교기", desc: "상품 4개의 가격·용량·묶음·쿠폰을 넣어 100g·100ml·1개당 실단가와 절약액 계산", keywords: ["단가", "100g당", "100ml당", "개당", "단가 계산기", "가격 계산", "마트", "장보기", "가성비", "쿠폰"] },
     { kind: "page", ref: "rice-ratio.html", app: "rice", group: "calc", title: "쌀·잡곡 밥물 비율·인분 계산기", desc: "백미·현미·잡곡 등 12종의 인분별 쌀·물·불림·취사·뜸과 완성 밥 중량", keywords: ["쌀", "밥물", "물 비율", "쌀 물 비율", "현미", "잡곡", "찹쌀", "흑미", "보리밥", "콩밥", "오트밀", "쌀죽", "쌀컵", "종이컵", "밥솥", "냄비"] },
+    { kind: "page", ref: "broth-ratio.html", app: "broth", group: "calc", title: "국·찌개 육수 황금 비율·인분 계산기", desc: "멸치·다시마·사골·채소·우동·칼국수 12종 육수의 인분별 물·재료·우리 시간·보관", keywords: ["육수", "육수 비율", "멸치 육수", "다시마 육수", "사골 육수", "채소 육수", "우동 육수", "칼국수 육수", "가쓰오", "닭 육수", "바지락", "국물", "찌개"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -13027,6 +13210,20 @@
     riceApplyPreset: riceApplyPreset,
     riceCalc: riceCalc,
     riceText: riceText,
+    brothStrengths: brothStrengths,
+    brothStrengthById: brothStrengthById,
+    brothGroups: brothGroups,
+    brothGroupById: brothGroupById,
+    brothList: brothList,
+    brothById: brothById,
+    brothPresets: brothPresets,
+    brothPresetById: brothPresetById,
+    brothDefaults: brothDefaults,
+    brothNormalize: brothNormalize,
+    brothPresetOf: brothPresetOf,
+    brothApplyPreset: brothApplyPreset,
+    brothCalc: brothCalc,
+    brothText: brothText,
     shareStateEncode: shareStateEncode,
     shareStateDecode: shareStateDecode,
     shareUtf8Bytes: shareUtf8Bytes,

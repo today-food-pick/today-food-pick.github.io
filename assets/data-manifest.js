@@ -52,14 +52,15 @@ window.FOODPICK_DATA_MANIFEST = {
     "airfryer-data.js": 1,
     "unitprice-data.js": 1,
     "rice-data.js": 1,
-    "picker-core.js": 64,
+    "broth-data.js": 1,
+    "picker-core.js": 65,
     "share-card.js": 2,
     "compare-box.js": 2,
     "qr-share.js": 3,
     "print-report.js": 1,
     "theme.js": 1,
-    "app.js": 75,
-    "data-manifest.js": 25
+    "app.js": 76,
+    "data-manifest.js": 26
   },
   "globals": {
     "menu-data.js": "MENU_DATA",
@@ -100,7 +101,8 @@ window.FOODPICK_DATA_MANIFEST = {
     "seasoning-data.js": "SEASONING_DATA",
     "airfryer-data.js": "AIRFRYER_DATA",
     "unitprice-data.js": "UNITPRICE_DATA",
-    "rice-data.js": "RICE_DATA"
+    "rice-data.js": "RICE_DATA",
+    "broth-data.js": "BROTH_DATA"
   },
   "modes": {
     "menu": ["nutrition-data.js", "shopping-data.js", "course-data.js"],
@@ -154,6 +156,7 @@ window.FOODPICK_DATA_MANIFEST = {
     "seasoning": ["seasoning-data.js"],
     "airfryer": ["airfryer-data.js"],
     "unitprice": ["unitprice-data.js"],
-    "rice": ["rice-data.js"]
+    "rice": ["rice-data.js"],
+    "broth": ["broth-data.js"]
   }
 };

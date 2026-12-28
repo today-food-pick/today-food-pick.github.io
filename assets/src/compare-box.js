@@ -26,7 +26,7 @@
     waste: "분리배출 가이드", protein: "단백질 가성비",
     giftset: "설 선물세트 가성비", sober: "한 달 금주 절약",
     charye: "설 차례상 진설", hleft: "남은 명절 음식 레시피",
-    soup: "겨울 국물·전골", ramen: "라면 꿀조합", seasoning: "한식 양념 비율", airfryer: "에어프라이어", unitprice: "마트 단가 비교", rice: "쌀·밥물 계량"
+    soup: "겨울 국물·전골", ramen: "라면 꿀조합", seasoning: "한식 양념 비율", airfryer: "에어프라이어", unitprice: "마트 단가 비교", rice: "쌀·밥물 계량", broth: "국·찌개 육수 비율"
   };
   var MODE_PAGES = {
     holidaykcal: "holiday-kcal.html", reheat: "reheat.html", splitbill: "splitbill.html", seollal: "seollal.html",
@@ -37,7 +37,7 @@
     waste: "waste.html", protein: "protein.html",
     giftset: "giftset.html", sober: "sober.html",
     charye: "charye.html", hleft: "holiday-leftover.html",
-    soup: "soup-pot.html", ramen: "ramen-lab.html", seasoning: "seasoning-ratio.html", airfryer: "airfryer-guide.html", unitprice: "unit-price.html", rice: "rice-ratio.html"
+    soup: "soup-pot.html", ramen: "ramen-lab.html", seasoning: "seasoning-ratio.html", airfryer: "airfryer-guide.html", unitprice: "unit-price.html", rice: "rice-ratio.html", broth: "broth-ratio.html"
   };
 
   var idSeq = 0;
