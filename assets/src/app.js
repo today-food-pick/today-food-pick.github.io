@@ -4530,9 +4530,9 @@
       if (nav && typeof nav.share === "function") {
         try {
           var p = nav.share({
-            title: isMeals ? "푸드픽 내 식사 기록" : "푸드픽 장보기 체크리스트",
-            text: isMeals ? "푸드픽 식사 기록을 보냈어요. 링크를 열고 ‘불러오기’를 누르면 내 식사 달력에 합쳐져요."
-              : "푸드픽 장보기 체크리스트를 보냈어요. 링크를 열고 ‘불러오기’를 누르면 장보기 목록에 합쳐져요.",
+            title: isMeals ? "오늘수저 내 식사 기록" : "오늘수저 장보기 체크리스트",
+            text: isMeals ? "오늘수저 식사 기록을 보냈어요. 링크를 열고 ‘불러오기’를 누르면 내 식사 달력에 합쳐져요."
+              : "오늘수저 장보기 체크리스트를 보냈어요. 링크를 열고 ‘불러오기’를 누르면 장보기 목록에 합쳐져요.",
             url: url
           });
           if (p && typeof p.then === "function") p.then(function () {}, function () { /* 취소 */ });
@@ -4620,7 +4620,7 @@
   function importBackupText(raw) {
     var parsed = Core.backupParse(raw);
     if (!parsed) {
-      toast("불러올 수 없는 내용이에요. 푸드픽에서 내보낸 JSON 파일인지 확인해 주세요");
+      toast("불러올 수 없는 내용이에요. 오늘수저에서 내보낸 JSON 파일인지 확인해 주세요");
       return null;
     }
     if (parsed.type === "meals") {
@@ -7788,7 +7788,7 @@
   function importExpiryBackup(rawText) {
     var raw = rawText != null ? rawText : ($("ex-backup-text") ? $("ex-backup-text").value : "");
     var parsed = Core.expiryBackupParse(raw);
-    if (!parsed) { toast("불러올 수 없는 내용이에요. 푸드픽에서 복사한 백업 JSON인지 확인해 주세요"); return null; }
+    if (!parsed) { toast("불러올 수 없는 내용이에요. 오늘수저에서 복사한 백업 JSON인지 확인해 주세요"); return null; }
     var res = Core.expiryBackupImport(state.exItems, parsed, new Date());
     state.exItems = res.items;
     state.exClearArmed = false;

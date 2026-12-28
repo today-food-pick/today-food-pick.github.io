@@ -2221,11 +2221,11 @@
     var link = url || "https://today-food-pick.github.io/";
     var lines = [];
     if (item.kind === "combo") {
-      lines.push("[푸드픽] 편의점 꿀조합 · " + (item.store || "편의점"));
+      lines.push("[오늘수저] 편의점 꿀조합 · " + (item.store || "편의점"));
       lines.push(item.name);
       lines.push(brandPriceLabel(item) + " · " + brandKcalLabel(item));
     } else {
-      lines.push("[푸드픽] 오늘은 " + item.brand + " " + item.name);
+      lines.push("[오늘수저] 오늘은 " + item.brand + " " + item.name);
       lines.push(brandPriceLabel(item) + " · " + brandKcalLabel(item));
     }
     if (item.note) lines.push(item.note);
@@ -2375,7 +2375,7 @@
     var link = url || "https://today-food-pick.github.io/";
     var m = fridgeMatch(recipe, selected);
     var lines = [];
-    lines.push("[푸드픽] 냉장고 재료로 " + recipe.name);
+    lines.push("[오늘수저] 냉장고 재료로 " + recipe.name);
     lines.push(fridgeMatchLine(recipe, m) + " · " + fridgeKcalLabel(recipe));
     lines.push("있는 재료: " + (m.matched.length ? fridgeIngredientLabels(m.matched).join(", ") : "없음"));
     lines.push("부족한 재료: " + (m.missing.length ? fridgeIngredientLabels(m.missing).join(", ") : "없음 — 바로 만들 수 있어요"));
@@ -2563,7 +2563,7 @@
     var link = url || "https://today-food-pick.github.io/";
     var m = leftoverMatch(recipe, selected);
     var lines = [];
-    lines.push("[푸드픽] 냉장고 파먹기 — " + recipe.name);
+    lines.push("[오늘수저] 냉장고 파먹기 — " + recipe.name);
     lines.push(leftoverKindLabel(recipe.kind) + " · " + leftoverTimeLabel(recipe) + " · " + (recipe.level || "") +
       " · " + leftoverKcalLabel(recipe));
     lines.push("재료 매칭률 " + m.rate + "% (" + m.matched.length + "/" + m.needCount + ")");
@@ -2958,7 +2958,7 @@
     var f = course.first.item, s = course.second.item, t = course.third.item;
     var n = coursePeopleCount(course.people);
     var lines = [
-      "[푸드픽] " + course.situationLabel + " 풀코스 일정표" + (course.budgetLabel ? " (" + course.budgetLabel + ")" : ""),
+      "[오늘수저] " + course.situationLabel + " 풀코스 일정표" + (course.budgetLabel ? " (" + course.budgetLabel + ")" : ""),
       "인원: " + n + "명 · 예상 예산: 1인 약 " + courseTotalLabel(course) + " / " + n + "명 총 약 " + courseGroupTotalLabel(course),
       "",
       "1차 식사 | " + (f.emoji ? f.emoji + " " : "") + f.name + " (" + f.group + " · " + priceLabel(f) + ")",
@@ -3197,7 +3197,7 @@
     if (!result) return "";
     var m = settleMode(result.mode);
     var lines = [
-      "🧾 푸드픽 정산 안내 — " + m.emoji + " " + m.label,
+      "🧾 오늘수저 정산 안내 — " + m.emoji + " " + m.label,
       "총 결제 금액: " + settleAmountLabel(result.total) + " · " + result.people + "명",
       ""
     ];
@@ -3307,7 +3307,7 @@
     var clean = voteCleanPicks(picks).slice(0, VOTE_MAX);
     if (clean.length < VOTE_MIN) return "";
     var link = url || voteUrl(clean);
-    var lines = ["[푸드픽] 단톡방 투표 · " + votePollLabel(clean), ""];
+    var lines = ["[오늘수저] 단톡방 투표 · " + votePollLabel(clean), ""];
     clean.forEach(function (p, i) {
       var it = itemById(p.category, p.id);
       lines.push((i + 1) + ". " + (it.emoji ? it.emoji + " " : "") + it.name +
@@ -3325,7 +3325,7 @@
     if (!clean.length) return "";
     var it = itemById(clean[0].category, clean[0].id);
     var no = typeof index === "number" && index >= 0 ? (index + 1) + "번 " : "";
-    var lines = ["[푸드픽 투표] 나는 " + no + it.name + "에 한 표!"];
+    var lines = ["[오늘수저 투표] 나는 " + no + it.name + "에 한 표!"];
     if (url) lines.push(url);
     return lines.join("\n");
   }
@@ -3536,7 +3536,7 @@
   /* 단톡방·메모장에 붙여넣을 식단 기록 */
   function dietShareText(meal, calc, url, dateLabel) {
     var lines = [];
-    lines.push("[푸드픽 식단]" + (dateLabel ? " " + dateLabel : ""));
+    lines.push("[오늘수저 식단]" + (dateLabel ? " " + dateLabel : ""));
     if (calc && calc.ok) {
       lines.push("목표: " + calc.goalLabel + " · 하루 " + comma(calc.targetKcal) + "kcal · 단백질 " + calc.proteinG + "g");
       lines.push("한 끼 기준: " + comma(calc.perMealKcal) + "kcal · 단백질 " + calc.perMealProtein + "g");
@@ -3704,7 +3704,7 @@
     var sit = situationById(sitId);
     if (!sit || !item) return "";
     var lines = [];
-    lines.push("[푸드픽 상황별 추천] " + (sit.emoji ? sit.emoji + " " : "") + sit.label);
+    lines.push("[오늘수저 상황별 추천] " + (sit.emoji ? sit.emoji + " " : "") + sit.label);
     lines.push("→ " + item.name + " (" + item.group + " · " + situationBudgetLabel(item) + " · " + kcalLabel(item) + ")");
     lines.push("왜: " + situationReason(item, sitId));
     if (sit.tip) lines.push("팁: " + sit.tip);
@@ -3918,8 +3918,8 @@
     var pickup = row.mode === "pickup";
     var lines = [];
     lines.push(pickup
-      ? "[푸드픽 1인분 가성비] 🥡 포장"
-      : "[푸드픽 1인분 가성비] 🛵 배달 최소주문 " + comma(row.min) + "원 기준");
+      ? "[오늘수저 1인분 가성비] 🥡 포장"
+      : "[오늘수저 1인분 가성비] 🛵 배달 최소주문 " + comma(row.min) + "원 기준");
     lines.push("→ " + c.name + " (" + valueGroupLabel(c.group) + ")");
     lines.push("구성: " + (c.parts || []).map(function (p) { return p.name + " " + comma(p.price[0]) + "~" + comma(p.price[1]) + "원"; }).join(" + "));
     lines.push("총 예상: " + comma(t.min) + "~" + comma(t.max) + "원 (평균 " + comma(t.mid) + "원)" + (pickup ? "" : " · " + f.label + " (" + f.sub + ")"));
@@ -4078,7 +4078,7 @@
     if (!list.length) return "";
     var owned = {};
     (Array.isArray(ownedIds) ? ownedIds : []).forEach(function (id) { owned[id] = 1; });
-    var lines = ["🛒 푸드픽 장보기 체크리스트"];
+    var lines = ["🛒 오늘수저 장보기 체크리스트"];
     var menuNames = [];
     list.forEach(function (e) {
       (e.menus || []).forEach(function (n) { if (menuNames.indexOf(n) === -1) menuNames.push(n); });
@@ -4607,7 +4607,7 @@
       return "• " + label + ": " + (d.emoji ? d.emoji + " " : "") + d.name + " (" + note + ")";
     }
     var lines = [
-      "🍶 푸드픽 회식·안주 궁합 — " + combo.alcohol.label + " · " + p.label + " · " + combo.mood.label,
+      "🍶 오늘수저 회식·안주 궁합 — " + combo.alcohol.label + " · " + p.label + " · " + combo.mood.label,
       ""
     ];
     lines.push(dishLine("대표 안주", combo.main, "약 " + priceLabel(combo.main) + " · " + combo.plates.main + "접시"));
@@ -4783,7 +4783,7 @@
     var sit = cafeSituation(combo.situationId);
     var d = combo.drink, s = combo.snack;
     var lines = [
-      "☕ 푸드픽 카페·간식 페어링" + (sit ? " — " + sit.label : ""),
+      "☕ 오늘수저 카페·간식 페어링" + (sit ? " — " + sit.label : ""),
       "",
       "• 음료: " + (d.emoji ? d.emoji + " " : "") + d.name + " (" + priceLabel(d) + " · " + kcalLabel(d) +
         (combo.caffeineMg ? " · 카페인 약 " + combo.caffeineMg + "mg" : "") + ")",
@@ -5050,7 +5050,7 @@
     if (!combo) return "";
     var left = Math.max(0, 10000 - combo.price);
     var lines = [
-      "🏪 푸드픽 편의점 꿀조합 — " + cvsBrandName(combo.brand) + " · " + cvsPurposeLine(combo, purposeId),
+      "🏪 오늘수저 편의점 꿀조합 — " + cvsBrandName(combo.brand) + " · " + cvsPurposeLine(combo, purposeId),
       "",
       "• 구성: " + cvsPartsLine(combo),
       "• 예상 총액: 약 " + comma(combo.price) + "원" + (left > 0 ? " (1만 원까지 " + comma(left) + "원 남음)" : " (1만 원 한 끼)"),
@@ -5246,7 +5246,7 @@
     if (!calc) return "";
     var p = calc.input;
     var lines = [
-      calc.food.emoji + " 푸드픽 모임 주문 계산 — " + calc.food.label + " · " + calc.people + "명 · " + calc.mode.label,
+      calc.food.emoji + " 오늘수저 모임 주문 계산 — " + calc.food.label + " · " + calc.people + "명 · " + calc.mode.label,
       "",
       "• 주문: " + calc.headline,
       "• 금액: " + calc.lines.map(function (l) { return l.label + " " + comma(l.amount) + "원"; }).join(" + ") + " = 총 " + comma(calc.total) + "원",
@@ -5397,7 +5397,7 @@
   function homeText(calc, url) {
     if (!calc) return "";
     var i = calc.input;
-    var lines = ["🍚 푸드픽 집밥 vs 외식 비교 — " + calc.name + " · " + i.people + "명", ""];
+    var lines = ["🍚 오늘수저 집밥 vs 외식 비교 — " + calc.name + " · " + i.people + "명", ""];
     lines.push("• 외식·배달 예상 " + comma(i.out) + "원 · 집밥 재료비 " + comma(i.grocery) + "원");
     if (calc.pureDiff > 0) {
       lines.push("• 순수 금액: 집밥이 " + comma(calc.pureDiff) + "원 저렴" +
@@ -5495,7 +5495,7 @@
     var sit = safeSituation(o.situation);
     var labels = o.restr.map(function (id) { var r = safeRestriction(id); return r ? r.label : ""; }).filter(Boolean);
     var lines = [
-      "🍽️ 푸드픽 안심 외식 추천 — " + dish.name + " (" + dish.place + ")",
+      "🍽️ 오늘수저 안심 외식 추천 — " + dish.name + " (" + dish.place + ")",
       "우리 이거 먹으면 다 괜찮대요!",
       "",
       "• 상황: " + (sit ? sit.label : "") + " · " + (labels.length ? "지킨 조건: " + labels.join(" · ") : "제한 조건 없음")
@@ -5583,7 +5583,7 @@
   function mealprepText(calc, url) {
     if (!calc) return "";
     var lines = [
-      "🍱 푸드픽 밀프렙 장보기 — " + calc.themeName + " · " + calc.periodLabel + " · " + calc.people + "인",
+      "🍱 오늘수저 밀프렙 장보기 — " + calc.themeName + " · " + calc.periodLabel + " · " + calc.people + "인",
       ""
     ];
     calc.meals.forEach(function (m, idx) {
@@ -5815,7 +5815,7 @@
       ? "✏️ 직접 입력 " + comma(calc.kcal) + "kcal"
       : calc.menu.emoji + " " + calc.menu.name + " (" + calc.menu.serving + " · 약 " + comma(calc.kcal) + "kcal)";
     var lines = [
-      "🔥 푸드픽 운동 환산 — " + head + " · " + calc.weight + "kg 기준",
+      "🔥 오늘수저 운동 환산 — " + head + " · " + calc.weight + "kg 기준",
       ""
     ];
     calc.items.forEach(function (it) {
@@ -5910,7 +5910,7 @@
   function soloText(dish, opts, url) {
     if (!dish) return "";
     var lines = [
-      "🍚 푸드픽 혼밥 추천 — " + soloFilterLabel(opts),
+      "🍚 오늘수저 혼밥 추천 — " + soloFilterLabel(opts),
       "",
       "• 메뉴: " + dish.emoji + " " + dish.name + " (" + dish.category + " · 약 " + comma(dish.price) + "원)",
       "• 식당 유형: " + dish.restaurant,
@@ -6023,7 +6023,7 @@
   function nightText(item, opts, url) {
     if (!item) return "";
     var lines = [
-      "🌙 푸드픽 야식·해장 추천 — " + nightFilterLabel(opts),
+      "🌙 오늘수저 야식·해장 추천 — " + nightFilterLabel(opts),
       "",
       "• 메뉴: " + item.emoji + " " + item.name + " (" + nightPlaceLabel(item.place) + " · 약 " + comma(item.price) + "원)",
       "• 칼로리: 약 " + comma(item.kcal) + "kcal",
@@ -6266,7 +6266,7 @@
 
   function spikeText(check, url) {
     if (!check) return "";
-    var lines = ["🩺 푸드픽 혈당·나트륨 스파이크 체크 — " + check.name + " (" + check.categoryShort + " · " + check.group + ")", ""];
+    var lines = ["🩺 오늘수저 혈당·나트륨 스파이크 체크 — " + check.name + " (" + check.categoryShort + " · " + check.group + ")", ""];
     lines.push(check.emoji + " 스파이크 위험 " + check.headline);
     lines.push("• " + check.factors.map(function (f) {
       return f.label + " " + comma(f.value) + f.unit + " " + f.emoji + " " + f.levelLabel;
@@ -6469,7 +6469,7 @@
   function officeText(calc, picked, url) {
     if (!calc) return "";
     var o = calc.input;
-    var lines = ["💼 푸드픽 직장인 점심 비교 — 월 출근 " + o.days + "일 · 현재 1끼 " + comma(o.avg) + "원(" + calc.type.label + ")", ""];
+    var lines = ["💼 오늘수저 직장인 점심 비교 — 월 출근 " + o.days + "일 · 현재 1끼 " + comma(o.avg) + "원(" + calc.type.label + ")", ""];
     calc.scenarios.forEach(function (s) {
       var diff = s.id === "eatout"
         ? "기준"
@@ -6806,7 +6806,7 @@
 
   function weekplanText(plan, url) {
     var p = plan || { days: [] };
-    var lines = ["📅 푸드픽 7일 식단 플래너 — " + (p.label || "이번 주") + (p.range ? " (" + p.range + ")" : "")];
+    var lines = ["📅 오늘수저 7일 식단 플래너 — " + (p.label || "이번 주") + (p.range ? " (" + p.range + ")" : "")];
     lines.push("조건: " + (p.mealLabel || "") + " · " + (p.styleLabel || "") + " · 주간 예산 " + comma(p.budget || 0) + "원");
     lines.push("");
     (p.days || []).forEach(function (d) {
@@ -7041,7 +7041,7 @@
   function couponText(calc, url) {
     if (!calc) return "";
     var i = calc.input;
-    var lines = ["🎟️ 푸드픽 배달 쿠폰·배달팁 실결제 비교", ""];
+    var lines = ["🎟️ 오늘수저 배달 쿠폰·배달팁 실결제 비교", ""];
     lines.push("• 음식 " + comma(i.foodPrice) + "원 + 배달팁 " + comma(i.tip) + "원 = 배달 기본 " + comma(calc.reference) + "원");
     lines.push("• 포장 할인: " + (i.pickupType === "percent" ? "음식값의 " + i.pickupValue + "%" : comma(i.pickupValue) + "원"));
     lines.push("");
@@ -7294,7 +7294,7 @@
 
   function expiryText(calc, recs, url) {
     var c = calc || { rows: [], counts: { total: 0, red: 0, yellow: 0, green: 0 }, expiring: [], shopping: [] };
-    var lines = ["🧊 푸드픽 소비기한·장보기 알림 — " + (c.todayLabel || "")];
+    var lines = ["🧊 오늘수저 소비기한·장보기 알림 — " + (c.todayLabel || "")];
     if (!c.rows.length) {
       lines.push("등록한 재료가 아직 없어요. 자주 사는 재료를 눌러 구매일과 보관 방법을 골라 보세요.");
       lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
@@ -7633,7 +7633,7 @@
 
   function monthBudgetText(calc, recs, url) {
     if (!calc) return "";
-    var lines = ["💸 푸드픽 월 식비 페이스 — " + calc.monthLabel];
+    var lines = ["💸 오늘수저 월 식비 페이스 — " + calc.monthLabel];
     lines.push("• 월 식비 목표: " + comma(calc.budget) + "원");
     lines.push("• " + calc.month + "월 " + calc.day + "일째까지 쓴 식비: " + comma(calc.spent) + "원 (일평균 " + comma(calc.dailyAvg) + "원)");
     lines.push("• 이 페이스면 월말 예상: " + comma(calc.projected) + "원 → " +
@@ -7705,7 +7705,7 @@
   function seasonalText(info, url) {
     if (!info) return "";
     var s = seasonalSeasonById(info.season);
-    var lines = ["🍽️ 푸드픽 제철 식재료 — " + info.label + (s ? " (" + s.emoji + " " + s.label + ")" : "")];
+    var lines = ["🍽️ 오늘수저 제철 식재료 — " + info.label + (s ? " (" + s.emoji + " " + s.label + ")" : "")];
     lines.push("• 수산물: " + seasonalItemNames(info.seafood));
     lines.push("• 채소: " + seasonalItemNames(info.veg));
     lines.push("• 과일: " + seasonalItemNames(info.fruit));
@@ -7828,7 +7828,7 @@
   }
   function alcoholText(calc, url) {
     if (!calc) return "";
-    var lines = ["🍶 푸드픽 술 깨는 시간 — " + calc.sexLabel + " " + calc.weight + "kg · 마신 지 " + calc.hours + "시간"];
+    var lines = ["🍶 오늘수저 술 깨는 시간 — " + calc.sexLabel + " " + calc.weight + "kg · 마신 지 " + calc.hours + "시간"];
     if (!calc.drinks.length) {
       lines.push("• 아직 마신 술이 없어요.");
     } else {
@@ -8076,7 +8076,7 @@
   }
   function splitbillText(calc, url) {
     if (!calc) return "";
-    var lines = ["🍽️ 푸드픽 회식·술자리 정산 — " + calc.people + "명 · 총 " + comma(calc.total) + "원"];
+    var lines = ["🍽️ 오늘수저 회식·술자리 정산 — " + calc.people + "명 · 총 " + comma(calc.total) + "원"];
     if (!calc.total) {
       lines.push("• 아직 입력된 차수 금액이 없어요.");
     } else {
@@ -8188,7 +8188,7 @@
   function foodguideText(result, url) {
     if (!result || !result.items || !result.items.length) return "";
     var isSto = result.tab === "storage";
-    var lines = ["🍽️ 푸드픽 " + (isSto ? "재료 보관·손질 사전" : "재료 대체 사전") +
+    var lines = ["🍽️ 오늘수저 " + (isSto ? "재료 보관·손질 사전" : "재료 대체 사전") +
       (result.query ? " — \"" + result.query + "\" 검색 결과" : "") + " " + result.items.length + "가지"];
     if (!isSto) {
       result.items.forEach(function (s, idx) {
@@ -9039,7 +9039,7 @@
   function savingText(calc, url) {
     if (!calc) return "";
     var o = calc.input;
-    var lines = ["💰 푸드픽 식비 절약 시뮬레이터", ""];
+    var lines = ["💰 오늘수저 식비 절약 시뮬레이터", ""];
     lines.push("• 배달·외식 주 " + o.deliveryFreq + "회(1회 " + comma(o.deliveryCost) + "원) 중 " + o.deliverySwap +
       "회 → 집밥(" + comma(o.homeMealCost) + "원)");
     lines.push("• 커피·간식 주 " + o.coffeeFreq + "회(1회 " + comma(o.coffeeCost) + "원) 중 " + o.coffeeCut + "회 줄이기");
@@ -9068,7 +9068,7 @@
     var prefix = y + "-" + (m < 10 ? "0" : "") + m;
     var monthCount = entries.filter(function (e) { return e && String(e.date || "").slice(0, 7) === prefix; }).length;
     var st = mealStats(entries, base);
-    var lines = ["🍚 푸드픽 식사 기록 — " + y + "년 " + m + "월", ""];
+    var lines = ["🍚 오늘수저 식사 기록 — " + y + "년 " + m + "월", ""];
     lines.push("• 이번 달 " + monthCount + "끼 · 전체 " + st.totalAll + "끼(" + st.days30 + "일 기록)");
     var top = mealTop(entries, base, 30, 5);
     if (top.length) {
@@ -9436,7 +9436,7 @@
     if (!list.length) return "";
     var o = opts || {};
     var q = String(o.query || "").trim();
-    var lines = ["🥗 푸드픽 칼로리 사전" + (q ? " — ‘" + q + "’ 검색 결과" : " — 상위 " + list.length + "가지")];
+    var lines = ["🥗 오늘수저 칼로리 사전" + (q ? " — ‘" + q + "’ 검색 결과" : " — 상위 " + list.length + "가지")];
     lines.push("");
     list.forEach(function (e, i) {
       lines.push((i + 1) + ". " + e.name + " (" + e.sourceLabel + ") — " + e.kcalLabel +
@@ -9450,7 +9450,7 @@
 
   function caffeineText(calc, url) {
     if (!calc) return "";
-    var lines = ["☕ 푸드픽 카페인·당류 체크 — " + calc.group.label + " 기준", ""];
+    var lines = ["☕ 오늘수저 카페인·당류 체크 — " + calc.group.label + " 기준", ""];
     if (calc.lines.length) {
       calc.lines.forEach(function (l) {
         lines.push("• " + l.emoji + " " + l.name + " ×" + l.qty + " — 카페인 " + comma(l.caffeineMg) + "mg · 당류 " + comma(l.sugarG) + "g");
@@ -9573,7 +9573,7 @@
     var ing = calc.ingredient;
     var by = {};
     calc.rows.forEach(function (r) { by[r.id] = r.text; });
-    var lines = ["🥄 푸드픽 요리 계량 변환", ""];
+    var lines = ["🥄 오늘수저 요리 계량 변환", ""];
     lines.push("• 기준: " + ing.name + " " + unitconvFmt(calc.amount) + calc.unit.label + " (" + unitconvFmt(calc.from) + "인분)");
     lines.push("• 만들 양: " + unitconvFmt(calc.to) + "인분 → " + calc.factorText + " = " + unitconvFmt(calc.scaled) + calc.unit.label);
     lines.push("• " + unitconvFmt(calc.scaled) + calc.unit.label + " = " + unitconvFmt(calc.ml) + "ml · " + unitconvFmt(calc.g) + "g(" + ing.name + ")");
@@ -9684,7 +9684,7 @@
   }
   function timerText(calc, url) {
     if (!calc || !calc.preset) return "";
-    var lines = ["⏱️ 푸드픽 조리 타이머", ""];
+    var lines = ["⏱️ 오늘수저 조리 타이머", ""];
     lines.push("• " + calc.group.label + " · " + calc.preset.name + (calc.doneness ? " · " + calc.doneness.label : ""));
     lines.push("• 조리 시간 " + timerFormat(calc.cookSec) + (calc.adjustSec ? " (" + (calc.adjustSec > 0 ? "+" : "") + calc.adjustSec + "초 " + calc.doneness.label + ")" : ""));
     lines.push("• 완성 예상: 물 끓이기 " + calc.heat.label + " 약 " + timerFormat(calc.boilSec) + " + 조리 " + timerFormat(calc.cookSec) + " = 약 " + timerFormat(calc.totalSec));
@@ -9851,7 +9851,7 @@
   }
   function seollalText(calc, url) {
     if (!calc || !calc.state) return "";
-    var lines = ["🍲 푸드픽 설 명절 상차림 장보기", ""];
+    var lines = ["🍲 오늘수저 설 명절 상차림 장보기", ""];
     var names = calc.dishes.map(function (d) { return d.name; }).join(" · ");
     lines.push("• " + calc.people + "명 · " + calc.dishes.length + "가지 상차림: " + (names || "고른 음식 없음"));
     lines.push("• 예상 예산: 총 " + comma(calc.total) + "원 · 1인당 약 " + comma(calc.perPerson) + "원");
@@ -10055,7 +10055,7 @@
     var items = result.items;
     var shown = items.slice(0, 10);
     var head = result.query ? (" \"" + result.query + "\" 검색 결과") : (result.group === "all" ? " 전체" : " " + meatcutGroupLabel(result.group));
-    var lines = ["🥩 푸드픽 고기·회 부위 가이드 —" + head + " " + items.length + "가지 (" + result.people + "명 기준)"];
+    var lines = ["🥩 오늘수저 고기·회 부위 가이드 —" + head + " " + items.length + "가지 (" + result.people + "명 기준)"];
     if (!items.length) lines.push("", "- 검색 결과가 없어요. 부위 이름(삼겹살·목살·안심·연어 등)으로 다시 검색해 보세요.");
     shown.forEach(function (cut, i) {
       lines.push("");
@@ -10144,7 +10144,7 @@
     var items = result.items;
     var shown = items.slice(0, 8);
     var head = result.query ? (" \"" + result.query + "\" 검색 결과") : (result.group === "all" ? " 전체" : " " + wasteGroupLabel(result.group));
-    var lines = ["♻️ 푸드픽 분리배출 가이드 —" + head + " " + items.length + "가지"];
+    var lines = ["♻️ 오늘수저 분리배출 가이드 —" + head + " " + items.length + "가지"];
     if (!items.length) lines.push("", "- 검색 결과가 없어요. 물건 이름(치킨 박스·닭뼈·계란 껍질·폐식용유 등)으로 다시 검색해 보세요.");
     shown.forEach(function (it, i) {
       lines.push("");
@@ -10268,7 +10268,7 @@
     if (!result || !result.items) return "";
     var items = result.items;
     var shown = items.slice(0, 10);
-    var lines = ["💪 푸드픽 단백질 가성비 — " + result.weight + "kg · " + result.goalLabel + " · 하루 목표 " + result.target + "g"];
+    var lines = ["💪 오늘수저 단백질 가성비 — " + result.weight + "kg · " + result.goalLabel + " · 하루 목표 " + result.target + "g"];
     lines.push("• " + result.groupLabel + " " + items.length + "가지 · 단백질 1g당 가격이 싼 순");
     if (!items.length) lines.push("", "- 이 갈래에 해당하는 식품이 없어요.");
     if (result.best) {
@@ -10433,7 +10433,7 @@
   }
   function hkText(result, url) {
     if (!result) return "";
-    var lines = ["🍽️ 푸드픽 설 명절 음식 칼로리 — " + result.presetLabel + " · " + result.weight + "kg"];
+    var lines = ["🍽️ 오늘수저 설 명절 음식 칼로리 — " + result.presetLabel + " · " + result.weight + "kg"];
     if (!result.items) {
       lines.push("", "- 고른 음식이 없어요. 음식 카드의 +를 눌러 담아 보세요.");
       lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
@@ -10576,7 +10576,7 @@
   }
   function rhText(result, url) {
     if (!result) return "";
-    var lines = ["♨️ 푸드픽 재가열 시간 — " + result.food.emoji + " " + result.food.name + " · " + result.stateLabel + " · " + result.applianceLabel];
+    var lines = ["♨️ 오늘수저 재가열 시간 — " + result.food.emoji + " " + result.food.name + " · " + result.stateLabel + " · " + result.applianceLabel];
     if (!result.available) lines.push("• " + result.headline + " — " + result.detail);
     else lines.push("• " + result.food.serving + " → " + result.headline + " (" + result.detail + ")");
     if (result.food.tip) lines.push("• 팁: " + result.food.tip);
@@ -10712,7 +10712,7 @@
   function gsWon(n) { return comma(Math.round(n)) + "원"; }
   function gsText(result, url) {
     if (!result) return "";
-    var lines = ["🎁 푸드픽 설 선물세트 실속 비교 — 예산 " + gsWon(result.budget) + " · " + result.presetLabel];
+    var lines = ["🎁 오늘수저 설 선물세트 실속 비교 — 예산 " + gsWon(result.budget) + " · " + result.presetLabel];
     if (!result.validCount) {
       lines.push("", "- 입력된 선물세트가 없어요. 가격과 내용량(g)을 넣어 보세요.");
       lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
@@ -10837,7 +10837,7 @@
   }
   function drText(result, url) {
     if (!result) return "";
-    var lines = ["🍶 푸드픽 한 달 금주·절주 절약 — " + result.sexLabel + " · " + result.drinkLabel + " 1회 " + result.perSession + result.drinkUnit + " × 주 " + result.perWeek + "회 → " + result.goalLabel];
+    var lines = ["🍶 오늘수저 한 달 금주·절주 절약 — " + result.sexLabel + " · " + result.drinkLabel + " 1회 " + result.perSession + result.drinkUnit + " × 주 " + result.perWeek + "회 → " + result.goalLabel];
     if (result.reducedWeek <= 0) {
       lines.push("• 이미 목표만큼 줄였어요 (" + result.goalLabel + " · 주 " + result.goalWeek + "회).");
       lines.push("👉 " + (url || "https://today-food-pick.github.io/"));
@@ -10927,7 +10927,7 @@
   }
   function cyText(result, url) {
     if (!result) return "";
-    var lines = ["🕯️ 푸드픽 2027 설 차례상 진설 — " + result.styleLabel + " · 가족 " + result.people + "명"];
+    var lines = ["🕯️ 오늘수저 2027 설 차례상 진설 — " + result.styleLabel + " · 가족 " + result.people + "명"];
     lines.push("• 차례 음식 " + result.dishCount + "가지 · 준비물 " + result.totalCount + "개(체크 " + result.checkedCount + "/" + result.totalCount + ") · 떡국 " + result.bowls + "그릇");
     result.rows.forEach(function (r) {
       lines.push("• " + r.row + ": " + r.items.map(function (it) { return it.name; }).join(" · "));
@@ -11091,7 +11091,7 @@
   function hlText(result, url) {
     if (!result) return "";
     var base = url || "https://today-food-pick.github.io/";
-    var lines = ["🍽️ 푸드픽 설 연휴 남은 명절 음식 레시피"];
+    var lines = ["🍽️ 오늘수저 설 연휴 남은 명절 음식 레시피"];
     if (!result.selected || !result.selected.length) {
       lines.push("• 남은 음식을 고르면 바로 해 먹을 수 있는 요리를 알려 줘요.");
       lines.push("👉 " + base);
@@ -11299,7 +11299,7 @@
   function soupText(result, url) {
     if (!result || !result.menu) return "";
     var m = result.menu;
-    var lines = ["🍲 푸드픽 겨울 국물·전골 — " + m.name + " · " + result.people + "인분"];
+    var lines = ["🍲 오늘수저 겨울 국물·전골 — " + m.name + " · " + result.people + "인분"];
     lines.push("• 조건: " + result.people + "인분 · " + result.spiceLabel + " · " + result.brothLabel);
     lines.push("• " + m.kind + " · 조리 약 " + m.time + "분 · 국물 약 " + result.soupText + " · 1인당 약 " + comma(m.kcal) + "kcal(총 약 " + comma(result.totalKcal) + "kcal)");
     lines.push("• 1인분 기준 → " + result.people + "인분 장보기 (" + result.items.length + "가지)");
@@ -11464,7 +11464,7 @@
   }
   function ramenText(result, url) {
     if (!result || result.isEmpty) return "";
-    var lines = ["🍜 푸드픽 라면 꿀조합 — " + result.comboLabel];
+    var lines = ["🍜 오늘수저 라면 꿀조합 — " + result.comboLabel];
     lines.push("• 총 약 " + comma(result.totalKcal) + "kcal · 나트륨 약 " + comma(result.totalSodium) + "mg (하루 2,000mg의 " + result.dailyPct + "%)");
     lines.push("• " + result.baseName + " " + result.baseAmount + " · " + result.powderLabel + " · " + (result.baseSoup ? result.intakeLabel : "국물 없음(소스 다 먹음)"));
     lines.push("• 칼로리: " + result.baseName + " " + comma(result.baseKcal) + "kcal" + result.topList.map(function (t) { return " + " + t.name + " " + comma(t.kcal); }).join("") + " = " + comma(result.totalKcal) + "kcal");
@@ -11645,7 +11645,7 @@
   }
   function seasoningText(result, url) {
     if (!result || result.isEmpty) return "";
-    var lines = ["🍲 푸드픽 한식 양념 비율 — " + result.comboLabel];
+    var lines = ["🍲 오늘수저 한식 양념 비율 — " + result.comboLabel];
     if (result.ratioNowText) lines.push("• 양념 비율(" + result.people + "인분 · " + result.tasteLabel + "): " + result.ratioNowText);
     if (result.ratioBaseText) lines.push("• 기본 비율(" + result.basePeople + "인분 기준): " + result.ratioBaseText);
     lines.push("• 양념: " + result.sauceItems.map(function (it) { return it.name + " " + it.text; }).join(" · "));
@@ -11871,7 +11871,7 @@
 
   function airfryerText(result, url, custom) {
     if (!result || result.isEmpty) return "";
-    var lines = ["🍟 푸드픽 에어프라이어 가이드 — " + result.comboLabel];
+    var lines = ["🍟 오늘수저 에어프라이어 가이드 — " + result.comboLabel];
     lines.push("• 기준: " + result.baseLabel + " → 에어프라이어 " + result.afTemp + "°C " + result.afMin + "분 (" + result.baseRule + ")");
     lines.push("• 보정: " + result.adjustNote + (result.afMin !== result.afBaseMin ? " → " + result.afBaseMin + "분이 " + result.afMin + "분" : ""));
     lines.push("• 예열 " + result.preheatMin + "분 · " + (result.turn === "없음" ? "뒤집기 없이 그대로" : result.turn + " " + result.turnMin + "분 시점") + " · 첫 확인 " + result.checkMin + "분 시점");
@@ -12027,7 +12027,7 @@
   }
   function unitpriceText(result, url) {
     if (!result) return "";
-    var lines = ["🛒 푸드픽 마트 단가 비교 — " + result.perName + " 기준 · " + result.presetLabel];
+    var lines = ["🛒 오늘수저 마트 단가 비교 — " + result.perName + " 기준 · " + result.presetLabel];
     if (!result.validCount) {
       lines.push("• 가격과 용량을 넣은 상품이 없어요. 상품을 1개 이상 채워 보세요.");
       lines.push("👉 " + (url || "https://today-food-pick.github.io/unit-price.html"));
@@ -12231,7 +12231,7 @@
   }
   function riceText(result, url) {
     if (!result || result.isEmpty) return "";
-    var lines = ["🍚 푸드픽 쌀·밥물 계량 — " + result.comboLabel];
+    var lines = ["🍚 오늘수저 쌀·밥물 계량 — " + result.comboLabel];
     lines.push("• 쌀: " + result.servings + "쌀컵(종이컵 " + result.servings + "컵 · 180ml 기준) = " + comma(result.riceG) + "g");
     lines.push("• 물: " + comma(result.waterMl) + "ml (쌀 " + result.servings + "컵 기준 " + result.effRatioText + "배" + (result.soaked ? " · 불림 −10%" : "") + ") · " + result.waterGuide);
     lines.push("• 불림: " + result.soakNowText);
@@ -12390,7 +12390,7 @@
   }
   function brothText(result, url) {
     if (!result || result.isEmpty) return "";
-    var lines = ["🍲 푸드픽 육수 비율 — " + result.comboLabel];
+    var lines = ["🍲 오늘수저 육수 비율 — " + result.comboLabel];
     lines.push("• 물: " + comma(result.waterMl) + "ml (1인분 " + result.waterPer + "ml × " + result.servings + "인분)");
     lines.push("• 재료: " + result.items.map(function (it) { return it.name + " " + it.amountText; }).join(" · "));
     lines.push("• 우리는 시간: " + result.simmerMin + "분 + 불 끈 뒤 " + result.restMin + "분 = 약 " + result.totalText);

@@ -6,7 +6,7 @@
 <style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
 <script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
-<title>회식·술자리 차등 정산 계산기 — 1·2·3차 술값 N빵 | 푸드픽</title>
+<title>회식·술자리 차등 정산 계산기 — 1·2·3차 술값 N빵 | 오늘수저</title>
 <meta name="description" content="1·2·3차 음식값과 술값을 넣고 사람별 술 마심·참석 차수만 체크하면 안 마신 사람·늦게 온 사람까지 차등으로 정산해 줍니다.">
 <link rel="canonical" href="https://today-food-pick.github.io/splitbill.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -14,7 +14,7 @@
 <meta name="color-scheme" content="light">
 <meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:site_name" content="오늘수저">
 <meta property="og:title" content="회식·술자리 차등 정산 계산기 — 1·2·3차 술값 N빵">
 <meta property="og:description" content="1·2·3차 금액과 술 마심·참석 차수만 체크하면 안 마신 사람까지 공평하게 나눠요.">
 <meta property="og:url" content="https://today-food-pick.github.io/splitbill.html">
@@ -37,8 +37,8 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
 <link rel="stylesheet" href="assets/style.css?v=79">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=65">
-<link rel="preload" as="script" href="assets/app.js?v=76">
+<link rel="preload" as="script" href="assets/picker-core.js?v=66">
+<link rel="preload" as="script" href="assets/app.js?v=77">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -59,12 +59,12 @@
       },
       "isPartOf": {
         "@type": "WebSite",
-        "name": "오늘 뭐 먹지",
+        "name": "오늘수저",
         "url": "https://today-food-pick.github.io/"
       },
       "publisher": {
         "@type": "Organization",
-        "name": "푸드픽(FoodPick)",
+        "name": "오늘수저",
         "url": "https://today-food-pick.github.io/about.html"
       },
       "description": "회식·술자리에서 1·2·3차 차수마다 음식·안주 금액과 술·주류 금액을 넣고, 사람별 이름·술 마심·참석한 차수(1·2·3차)를 체크하면 차등으로 정산하는 도구입니다. 음식·안주 금액은 그 차수 참석자끼리 똑같이, 술·주류 금액은 그 차수에 참석한 ‘술 마심’ 사람끼리만 나누고(마신 사람이 없으면 참석자끼리), 1원 단위는 앞사람부터 1원씩 더해 총액과 맞춥니다. 인원 2~8명, 빠른 금액 프리셋 39종(1차 12·2차 18·3차 9), 사람별 금액·차수별 내역·술 마신 사람/안 마신 사람 평균과 차이·미배분 경고, 카톡·클립보드 복사, 예시로 되돌리기, 브라우저 저장(localStorage)을 지원합니다.",
@@ -144,7 +144,7 @@
           "name": "입력한 내용은 저장되나요? 복사하면 어떤 문구가 나오나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "이름·술 마심·참석 차수·차수별 금액은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.splitbill.v1)에만 저장돼 새로고침해도 유지됩니다. ‘🔄 예시로 되돌리기’로 기본 예시로 돌아갈 수 있어요. ‘📋 카톡·클립보드 복사’ 문구는 ‘🍽️ 푸드픽 회식·술자리 정산 — 4명 · 총 206,000원’으로 시작해 ‘• 1차 120,000원 (참석 4명) | 2차 53,000원 (참석 4명·술 3명) | 3차 33,000원 (참석 3명·술 3명)’ 같은 차수별 줄, ‘• 4번(술 안 마심 · 1·2차 참석): 35,750원’ 같은 사람별 줄, 술 마신/안 마신 평균과 차이, 음식·술 합계, 푸드픽 주소가 담깁니다."
+            "text": "이름·술 마심·참석 차수·차수별 금액은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.splitbill.v1)에만 저장돼 새로고침해도 유지됩니다. ‘🔄 예시로 되돌리기’로 기본 예시로 돌아갈 수 있어요. ‘📋 카톡·클립보드 복사’ 문구는 ‘🍽️ 오늘수저 회식·술자리 정산 — 4명 · 총 206,000원’으로 시작해 ‘• 1차 120,000원 (참석 4명) | 2차 53,000원 (참석 4명·술 3명) | 3차 33,000원 (참석 3명·술 3명)’ 같은 차수별 줄, ‘• 4번(술 안 마심 · 1·2차 참석): 35,750원’ 같은 사람별 줄, 술 마신/안 마신 평균과 차이, 음식·술 합계, 오늘수저 주소가 담깁니다."
           }
         }
       ]
@@ -161,7 +161,7 @@
   <div class="container header-inner">
     <a class="brand" href="index.html">
       <span class="brand__mark" aria-hidden="true">🍚</span>
-      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+      <span class="brand__text">오늘수저<span class="brand__sub">오늘 뭐 먹지</span></span>
     </a>
     <nav class="nav" aria-label="주요 메뉴">
       <a href="index.html#app">메뉴 뽑기</a>
@@ -296,8 +296,8 @@
       <div class="card prose">
         <h2 id="save-title">복사·저장·쿠팡 추천</h2>
         <p>
-          ‘📋 카톡·클립보드 복사’를 누르면 ‘🍽️ 푸드픽 회식·술자리 정산 — 4명 · 총 206,000원’으로 시작해 차수별 금액, 사람별 금액과 차수 내역,
-          술 마신 사람/안 마신 사람 평균과 차이, 음식·술 합계, 나누기 규칙, 푸드픽 주소가 담긴 문구가 복사돼요. 단톡방에 그대로 붙여넣으면 돼요.
+          ‘📋 카톡·클립보드 복사’를 누르면 ‘🍽️ 오늘수저 회식·술자리 정산 — 4명 · 총 206,000원’으로 시작해 차수별 금액, 사람별 금액과 차수 내역,
+          술 마신 사람/안 마신 사람 평균과 차이, 음식·술 합계, 나누기 규칙, 오늘수저 주소가 담긴 문구가 복사돼요. 단톡방에 그대로 붙여넣으면 돼요.
         </p>
         <p>
           이름·술 마심·참석 차수·차수별 금액은 이 브라우저(localStorage, menuPicker.splitbill.v1)에만 저장돼요. 서버로 보내지 않고 새로고침해도 그대로 남아요.
@@ -376,7 +376,7 @@
         </details>
         <details>
           <summary>입력한 내용은 저장되나요? 복사하면 어떤 문구가 나오나요?</summary>
-          <p class="faq-a">이름·술 마심·참석 차수·차수별 금액은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.splitbill.v1)에만 저장돼 새로고침해도 유지됩니다. ‘🔄 예시로 되돌리기’로 기본 예시로 돌아갈 수 있어요. ‘📋 카톡·클립보드 복사’ 문구는 ‘🍽️ 푸드픽 회식·술자리 정산 — 4명 · 총 206,000원’으로 시작해 ‘• 1차 120,000원 (참석 4명) | 2차 53,000원 (참석 4명·술 3명) | 3차 33,000원 (참석 3명·술 3명)’ 같은 차수별 줄, ‘• 4번(술 안 마심 · 1·2차 참석): 35,750원’ 같은 사람별 줄, 술 마신/안 마신 평균과 차이, 음식·술 합계, 푸드픽 주소가 담깁니다.</p>
+          <p class="faq-a">이름·술 마심·참석 차수·차수별 금액은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.splitbill.v1)에만 저장돼 새로고침해도 유지됩니다. ‘🔄 예시로 되돌리기’로 기본 예시로 돌아갈 수 있어요. ‘📋 카톡·클립보드 복사’ 문구는 ‘🍽️ 오늘수저 회식·술자리 정산 — 4명 · 총 206,000원’으로 시작해 ‘• 1차 120,000원 (참석 4명) | 2차 53,000원 (참석 4명·술 3명) | 3차 33,000원 (참석 3명·술 3명)’ 같은 차수별 줄, ‘• 4번(술 안 마심 · 1·2차 참석): 35,750원’ 같은 사람별 줄, 술 마신/안 마신 평균과 차이, 음식·술 합계, 오늘수저 주소가 담깁니다.</p>
         </details>
       </div>
     </section>
@@ -425,7 +425,7 @@
         상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
       </p>
       <p class="picks__note picks__note--cross">
-        경조사 봉투 금액은 <a href="https://moneylab-kr.github.io/congrat-money.html">머니랩 축의금·부의금 계산기</a>에서, 여행 경비는 <a href="https://airpick-kr.github.io/trip-split.html">에어픽 여행 경비 정산기</a>에서 통화 13종을 섞어 나눌 수 있어요.
+        경조사 봉투 금액은 <a href="https://moneylab-kr.github.io/congrat-money.html">세후지갑 축의금·부의금 계산기</a>에서, 여행 경비는 <a href="https://airpick-kr.github.io/trip-split.html">에어픽 여행 경비 정산기</a>에서 통화 13종을 섞어 나눌 수 있어요.
       </p>
     </section>
 
@@ -453,7 +453,7 @@
 <footer class="site-footer">
   <div class="container footer-inner">
     <div>
-      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__brand">오늘수저 · 오늘 뭐 먹지</p>
       <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
     </div>
     <nav class="footer__links" aria-label="바닥글 메뉴">
@@ -503,7 +503,7 @@
     </nav>
     <p class="footer__sites">
       같이 쓰는 계산기:
-      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">머니랩</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">세후지갑</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
       <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">에어픽</a> (공항 운항·여행 경비 도구 52종)</span>
     </p>
     <p class="footer__note">
@@ -511,7 +511,7 @@
       계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       입력값과 기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+    <p class="footer__copy">© 2026–2027 오늘수저 · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
@@ -519,14 +519,14 @@
 
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/split-data.js?v=2" defer></script>
-<script src="assets/data-manifest.js?v=26" defer></script>
-<script src="assets/picker-core.js?v=65" defer></script>
-<script src="assets/share-card.js?v=2" defer></script>
+<script src="assets/data-manifest.js?v=27" defer></script>
+<script src="assets/picker-core.js?v=66" defer></script>
+<script src="assets/share-card.js?v=3" defer></script>
 <script src="assets/compare-box.js?v=2" defer></script>
-<script src="assets/qr-share.js?v=3" defer></script>
-<script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/qr-share.js?v=4" defer></script>
+<script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=76" defer></script>
+<script src="assets/app.js?v=77" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

@@ -1,9 +1,9 @@
 /* =========================================================
-   푸드픽(FoodPick) — 인쇄 / PDF 리포트 (20차)
+   오늘수저 — 인쇄 / PDF 리포트 (20차)
    ---------------------------------------------------------
    · [data-print-report="1"] 버튼을 누르면 브라우저 인쇄 창을 엽니다(window.print).
      브라우저 메뉴의 인쇄(Ctrl+P)에서도 beforeprint 때 헤더를 새로 채웁니다.
-   · 인쇄 전용 리포트 헤더(푸드픽 · 페이지명 · 출력 날짜 · 현재 URL)와
+   · 인쇄 전용 리포트 헤더(오늘수저 · 페이지명 · 출력 날짜 · 현재 URL)와
      하단 출처·안내(.print-report__foot)를 화면에서는 display:none 으로 두고
      @media print 에서만 보여 줍니다 — 화면 레이아웃·CLS 변화 0.
    · 실제 인쇄 모습(어떤 영역을 숨기고 보여 줄지)은 assets/style.css 의
@@ -16,8 +16,8 @@
   var BTN_ATTR = 'data-print-report';
   var HEAD_CLASS = 'print-report';
   var FOOT_CLASS = 'print-report__foot';
-  var BRAND_TEXT = '푸드픽 · 오늘 뭐 먹지 — 인쇄 리포트';
-  var FOOT_TEXT = '출처: 푸드픽(오늘 뭐 먹지, today-food-pick.github.io) · 입력값과 계산 결과는 이용자 브라우저에서만 계산되며 서버로 전송되지 않습니다. 칼로리·가격·영양 수치는 참고용 어림값으로 실제와 다를 수 있습니다.';
+  var BRAND_TEXT = '오늘수저 · 오늘 뭐 먹지 — 인쇄 리포트';
+  var FOOT_TEXT = '출처: 오늘수저(오늘 뭐 먹지, today-food-pick.github.io) · 입력값과 계산 결과는 이용자 브라우저에서만 계산되며 서버로 전송되지 않습니다. 칼로리·가격·영양 수치는 참고용 어림값으로 실제와 다를 수 있습니다.';
 
   var headEl = null;
   var footEl = null;
@@ -50,18 +50,18 @@
      홈은 히어로 h1('오늘 뭐 먹지?') + 지금 켜 둔 도구 이름(메뉴 뽑기면 생략). */
   function pageTitle(doc) {
     var d = doc || curDoc() || (g.document || null);
-    if (!d) return '푸드픽';
+    if (!d) return '오늘수저';
     var ph = d.querySelector ? d.querySelector('.page-head h1') : null;
     if (ph) return clean(ph.textContent);
     var h = d.querySelector ? d.querySelector('h1') : null;
-    var t = h ? clean(h.textContent) : clean(d.title || '푸드픽');
+    var t = h ? clean(h.textContent) : clean(d.title || '오늘수저');
     var active = d.querySelector ? d.querySelector('.app-switch__btn.is-active') : null;
     var app = active && active.getAttribute ? active.getAttribute('data-app') : '';
     if (active && app && app !== 'menu') {
       var label = clean(active.textContent);
       if (label) t += ' · ' + label;
     }
-    return t || '푸드픽';
+    return t || '오늘수저';
   }
 
   function currentUrl() {

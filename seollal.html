@@ -6,7 +6,7 @@
 <style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
 <script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
-<title>설 명절 상차림 장보기·예산 계산기 — 떡국·전·갈비찜 | 푸드픽</title>
+<title>설 명절 상차림 장보기·예산 — 떡국·전·갈비찜 | 오늘수저</title>
 <meta name="description" content="설 인원과 차릴 음식만 고르면 떡국·전·잡채·갈비찜·나물 장보기 목록과 판·봉지 구매 수량, 예상 예산·1인당 금액을 계산합니다.">
 <link rel="canonical" href="https://today-food-pick.github.io/seollal.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -14,7 +14,7 @@
 <meta name="color-scheme" content="light">
 <meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:site_name" content="오늘수저">
 <meta property="og:title" content="설 명절 상차림 장보기·예산 계산기 — 떡국·전·갈비찜">
 <meta property="og:description" content="인원과 차릴 음식만 고르면 재료 필요량·장보기 목록·예상 예산을 계산해요.">
 <meta property="og:url" content="https://today-food-pick.github.io/seollal.html">
@@ -37,8 +37,8 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
 <link rel="stylesheet" href="assets/style.css?v=79">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=65">
-<link rel="preload" as="script" href="assets/app.js?v=76">
+<link rel="preload" as="script" href="assets/picker-core.js?v=66">
+<link rel="preload" as="script" href="assets/app.js?v=77">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -59,12 +59,12 @@
       },
       "isPartOf": {
         "@type": "WebSite",
-        "name": "오늘 뭐 먹지",
+        "name": "오늘수저",
         "url": "https://today-food-pick.github.io/"
       },
       "publisher": {
         "@type": "Organization",
-        "name": "푸드픽(FoodPick)",
+        "name": "오늘수저",
         "url": "https://today-food-pick.github.io/about.html"
       },
       "description": "설 명절 상차림 장보기·예산 계산기는 인원(1~30명)과 상차림 규모(간단 4가지·기본 6가지·푸짐 8가지) 또는 차릴 음식 8종(떡국·전 3종·잡채·갈비찜·나물 3종·과일·한과·약과·식혜·수정과)을 고르면, 음식별 1인분 기준량 × 인원으로 재료 필요량을 계산하고 같은 재료(예: 계란)를 합산한 뒤 판·봉지 단위로 올림해 구매 수량·예상 금액·1인당 금액·장보기 목록·남은 음식 활용 팁을 보여 주는 무료 도구입니다. 기본값은 6명·기본 6가지로 장보기 14품목·총 196,900원·1인당 약 32,817원이고, 간단 4가지 92,200원·푸짐 8가지 213,000원입니다. 가격은 2026년 설 시장·마트 조사 기준의 대략값이고(2027년 설 시세는 달라질 수 있음) 양념은 집에 있는 것을 쓰는 기준으로 예산에서 제외합니다. 입력은 브라우저 저장소(menuPicker.seollal.v1)에만 저장되고, 카톡·클립보드 복사를 지원합니다.",
@@ -136,7 +136,7 @@
           "name": "입력한 내용은 저장되나요? 복사하면 어떤 문구가 나오나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "인원과 차릴 음식 선택은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.seollal.v1)에만 저장돼 새로고침해도 유지됩니다. ‘📋 카톡·클립보드 복사’ 문구는 ‘🍲 푸드픽 설 명절 상차림 장보기’로 시작해 ‘• 6명 · 6가지 상차림: 떡국 · 전 3종 · 잡채 · 갈비찜 · 나물 3종 · 과일’, ‘• 예상 예산: 총 196,900원 · 1인당 약 32,817원’, ‘🛒 장보기 목록 (14품목)’의 품목별 필요량·구매 단위·금액, ‘💡 남은 음식 활용’ 팁, https://today-food-pick.github.io/seollal.html 주소가 담깁니다."
+            "text": "인원과 차릴 음식 선택은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.seollal.v1)에만 저장돼 새로고침해도 유지됩니다. ‘📋 카톡·클립보드 복사’ 문구는 ‘🍲 오늘수저 설 명절 상차림 장보기’로 시작해 ‘• 6명 · 6가지 상차림: 떡국 · 전 3종 · 잡채 · 갈비찜 · 나물 3종 · 과일’, ‘• 예상 예산: 총 196,900원 · 1인당 약 32,817원’, ‘🛒 장보기 목록 (14품목)’의 품목별 필요량·구매 단위·금액, ‘💡 남은 음식 활용’ 팁, https://today-food-pick.github.io/seollal.html 주소가 담깁니다."
           }
         },
         {
@@ -161,7 +161,7 @@
   <div class="container header-inner">
     <a class="brand" href="index.html">
       <span class="brand__mark" aria-hidden="true">🍚</span>
-      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+      <span class="brand__text">오늘수저<span class="brand__sub">오늘 뭐 먹지</span></span>
     </a>
     <nav class="nav" aria-label="주요 메뉴">
       <a href="index.html#app">메뉴 뽑기</a>
@@ -308,7 +308,7 @@
       <div class="card prose">
         <h2 id="save-title">복사·저장·쿠팡 추천</h2>
         <p>
-          ‘📋 카톡·클립보드 복사’를 누르면 ‘🍲 푸드픽 설 명절 상차림 장보기’로 시작해 ‘• 6명 · 6가지 상차림: 떡국 · 전 3종 · 잡채 · 갈비찜 · 나물 3종 · 과일’,
+          ‘📋 카톡·클립보드 복사’를 누르면 ‘🍲 오늘수저 설 명절 상차림 장보기’로 시작해 ‘• 6명 · 6가지 상차림: 떡국 · 전 3종 · 잡채 · 갈비찜 · 나물 3종 · 과일’,
           ‘• 예상 예산: 총 196,900원 · 1인당 약 32,817원’, ‘🛒 장보기 목록 (14품목)’의 품목별 필요량·구매 단위·금액, ‘💡 남은 음식 활용’ 팁과
           https://today-food-pick.github.io/seollal.html 주소가 담긴 문구가 복사돼요. ‘↺ 기본 구성으로’를 누르면 6명·기본 6가지로 돌아가요.
         </p>
@@ -424,7 +424,7 @@
         </details>
         <details>
           <summary>입력한 내용은 저장되나요? 복사하면 어떤 문구가 나오나요?</summary>
-          <p class="faq-a">인원과 차릴 음식 선택은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.seollal.v1)에만 저장돼 새로고침해도 유지됩니다. ‘📋 카톡·클립보드 복사’ 문구는 ‘🍲 푸드픽 설 명절 상차림 장보기’로 시작해 ‘• 6명 · 6가지 상차림: 떡국 · 전 3종 · 잡채 · 갈비찜 · 나물 3종 · 과일’, ‘• 예상 예산: 총 196,900원 · 1인당 약 32,817원’, ‘🛒 장보기 목록 (14품목)’의 품목별 필요량·구매 단위·금액, ‘💡 남은 음식 활용’ 팁, https://today-food-pick.github.io/seollal.html 주소가 담깁니다.</p>
+          <p class="faq-a">인원과 차릴 음식 선택은 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.seollal.v1)에만 저장돼 새로고침해도 유지됩니다. ‘📋 카톡·클립보드 복사’ 문구는 ‘🍲 오늘수저 설 명절 상차림 장보기’로 시작해 ‘• 6명 · 6가지 상차림: 떡국 · 전 3종 · 잡채 · 갈비찜 · 나물 3종 · 과일’, ‘• 예상 예산: 총 196,900원 · 1인당 약 32,817원’, ‘🛒 장보기 목록 (14품목)’의 품목별 필요량·구매 단위·금액, ‘💡 남은 음식 활용’ 팁, https://today-food-pick.github.io/seollal.html 주소가 담깁니다.</p>
         </details>
         <details>
           <summary>가격은 얼마나 정확한가요? 양념·상차림 비용도 포함되나요?</summary>
@@ -505,7 +505,7 @@
 <footer class="site-footer">
   <div class="container footer-inner">
     <div>
-      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__brand">오늘수저 · 오늘 뭐 먹지</p>
       <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
     </div>
     <nav class="footer__links" aria-label="바닥글 메뉴">
@@ -555,7 +555,7 @@
     </nav>
     <p class="footer__sites">
       같이 쓰는 계산기:
-      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">머니랩</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">세후지갑</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
       <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">에어픽</a> (공항 운항·여행 경비 도구 52종)</span>
     </p>
     <p class="footer__note">
@@ -563,21 +563,21 @@
       계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       입력값과 기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+    <p class="footer__copy">© 2026–2027 오늘수저 · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/menu-data.js?v=24" defer></script>
-<script src="assets/data-manifest.js?v=26" defer></script>
-<script src="assets/picker-core.js?v=65" defer></script>
-<script src="assets/share-card.js?v=2" defer></script>
+<script src="assets/data-manifest.js?v=27" defer></script>
+<script src="assets/picker-core.js?v=66" defer></script>
+<script src="assets/share-card.js?v=3" defer></script>
 <script src="assets/compare-box.js?v=2" defer></script>
-<script src="assets/qr-share.js?v=3" defer></script>
-<script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/qr-share.js?v=4" defer></script>
+<script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=76" defer></script>
+<script src="assets/app.js?v=77" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

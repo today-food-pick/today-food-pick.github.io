@@ -6,7 +6,7 @@
 <style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
 <script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
-<title>한식 양념 비율 계산기 — 제육·김치찌개·떡볶이 18종 | 푸드픽</title>
+<title>한식 양념 비율 계산기 — 제육·김치찌개·떡볶이 18종 | 오늘수저</title>
 <meta name="description" content="제육볶음·김치찌개·떡볶이 등 한식 18종의 양념 비율을 인원(1~10명)과 간 맞춤(덜 짜게·기본·칼칼하게)에 맞춰 큰술·ml로 계산합니다.">
 <link rel="canonical" href="https://today-food-pick.github.io/seasoning-ratio.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -14,7 +14,7 @@
 <meta name="color-scheme" content="light">
 <meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:site_name" content="오늘수저">
 <meta property="og:title" content="한식 양념 비율·만능장 계량 계산기">
 <meta property="og:description" content="요리와 인원·간을 고르면 한식 18종의 양념 비율을 큰술·ml로 바로 계산해 드려요.">
 <meta property="og:url" content="https://today-food-pick.github.io/seasoning-ratio.html">
@@ -37,8 +37,8 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
 <link rel="stylesheet" href="assets/style.css?v=79">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=65">
-<link rel="preload" as="script" href="assets/app.js?v=76">
+<link rel="preload" as="script" href="assets/picker-core.js?v=66">
+<link rel="preload" as="script" href="assets/app.js?v=77">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -59,12 +59,12 @@
       },
       "isPartOf": {
         "@type": "WebSite",
-        "name": "오늘 뭐 먹지",
+        "name": "오늘수저",
         "url": "https://today-food-pick.github.io/"
       },
       "publisher": {
         "@type": "Organization",
-        "name": "푸드픽(FoodPick)",
+        "name": "오늘수저",
         "url": "https://today-food-pick.github.io/about.html"
       },
       "description": "한식 양념 비율·만능장 인원별 계량 계산기는 제육볶음·소불고기·떡볶이·잡채·닭볶음탕·오징어볶음·계란말이·비빔장·간장계란밥·어묵볶음·두부조림·멸치볶음·감자조림·고등어무조림·김치볶음밥·갈비찜·미역국·김치찌개 18종의 양념 비율을 인원 1~10명과 간 맞춤(덜 짜게·기본·칼칼하게)에 맞춰 계산하는 무료 도구입니다. 요리마다 2인분(간장계란밥은 1인분) 기준 양념 양을 두고 인원 배수(만들 인분 ÷ 기준 인분)와 간 배율(덜 짜게: 간장·소금 80%·된장·고추장 85%·고춧가루 80%, 칼칼하게: 고춧가루 1.5배·고추장 1.3배·청양고추 1.5배)을 곱합니다. 예를 들어 제육볶음 2인분 기본은 간장 2 : 고춧가루 2 : 고추장 1 : 설탕 1.5(큰술)이고, 4인분은 간장 4·고춧가루 4·고추장 2·설탕 3큰술로 두 배가 되며, 2인분 덜 짜게는 간장 1.6·고춧가루 1.6·고추장 0.9·설탕 1.5큰술(간장 24ml)입니다. 계량 단위는 큰술(15ml)과 ml·g 사이를 바꿀 수 있고, 비빔장·간장계란밥 같은 만능 양념도 들어 있습니다. 양은 일반 가정 조리 기준의 어림 비율이고, 입력은 브라우저 저장소(menuPicker.seasoning.v1)에만 저장되며, 쿠팡 추천은 요리 갈래(subId=foodpick_seasoning·_stirfry·_jorim·_stew·_sauce·_side)와 간 맞춤(_mild·_basic·_spicy)으로 바뀝니다.",
@@ -161,7 +161,7 @@
   <div class="container header-inner">
     <a class="brand" href="index.html">
       <span class="brand__mark" aria-hidden="true">🍚</span>
-      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+      <span class="brand__text">오늘수저<span class="brand__sub">오늘 뭐 먹지</span></span>
     </a>
     <nav class="nav" aria-label="주요 메뉴">
       <a href="index.html#app">메뉴 뽑기</a>
@@ -427,7 +427,7 @@
       <div class="card prose">
         <h2 id="save-title">복사·저장·쿠팡 추천</h2>
         <p>
-          ‘📋 양념 복사’를 누르면 ‘🍲 푸드픽 한식 양념 비율 — 제육볶음 2인분 · 기본’으로 시작해 양념 비율, 양념 계량, 재료, 조리 순서, 팁을 담아요.
+          ‘📋 양념 복사’를 누르면 ‘🍲 오늘수저 한식 양념 비율 — 제육볶음 2인분 · 기본’으로 시작해 양념 비율, 양념 계량, 재료, 조리 순서, 팁을 담아요.
           맨 끝에는 https://today-food-pick.github.io/seasoning-ratio.html 주소가 들어가요.
         </p>
         <p>
@@ -528,7 +528,7 @@
         상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
       </p>
       <p class="picks__note picks__note--cross">
-        장보기 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">머니랩 연봉 실수령액 계산기</a>로, 연휴에 끼워 넣을 여행 일정은 <a href="https://airpick-kr.github.io/leave-2027.html">에어픽 2027 연차 조합 계산기</a>로 확인해 보세요.
+        장보기 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">세후지갑 연봉 실수령액 계산기</a>로, 연휴에 끼워 넣을 여행 일정은 <a href="https://airpick-kr.github.io/leave-2027.html">에어픽 2027 연차 조합 계산기</a>로 확인해 보세요.
       </p>
     </section>
 
@@ -556,7 +556,7 @@
 <footer class="site-footer">
   <div class="container footer-inner">
     <div>
-      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__brand">오늘수저 · 오늘 뭐 먹지</p>
       <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
     </div>
     <nav class="footer__links" aria-label="바닥글 메뉴">
@@ -606,7 +606,7 @@
     </nav>
     <p class="footer__sites">
       같이 쓰는 계산기:
-      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">머니랩</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">세후지갑</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
       <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">에어픽</a> (공항 운항·여행 경비 도구 52종)</span>
     </p>
     <p class="footer__note">
@@ -614,7 +614,7 @@
       계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       입력값과 기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+    <p class="footer__copy">© 2026–2027 오늘수저 · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
@@ -622,14 +622,14 @@
 
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/seasoning-data.js?v=1" defer></script>
-<script src="assets/data-manifest.js?v=26" defer></script>
-<script src="assets/picker-core.js?v=65" defer></script>
-<script src="assets/share-card.js?v=2" defer></script>
+<script src="assets/data-manifest.js?v=27" defer></script>
+<script src="assets/picker-core.js?v=66" defer></script>
+<script src="assets/share-card.js?v=3" defer></script>
 <script src="assets/compare-box.js?v=2" defer></script>
-<script src="assets/qr-share.js?v=3" defer></script>
-<script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/qr-share.js?v=4" defer></script>
+<script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=76" defer></script>
+<script src="assets/app.js?v=77" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

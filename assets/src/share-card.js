@@ -1,9 +1,9 @@
 /* =========================================================
-   푸드픽 — 결과 공유 이미지 카드 (1080×1080 PNG)
+   오늘수저 — 결과 공유 이미지 카드 (1080×1080 PNG)
    ---------------------------------------------------------
    · 순수 클라이언트 Canvas API 만 씁니다. 서버 전송·외부 이미지 없이
      도형·텍스트·인라인 벡터만 그려서 tainted canvas 가 생기지 않습니다.
-   · 카드 내용: 사이트명(푸드픽 · 오늘 뭐 먹지?) / 모드명 / 핵심 결과 /
+   · 카드 내용: 사이트명(오늘수저 · 오늘 뭐 먹지?) / 모드명 / 핵심 결과 /
      세부 요약 3~6줄 / 하단 URL.
    · spec*(순수 함수)는 Canvas 없이도 돌아가서 단위 테스트(picker.test.js)로 검증하고,
      render()/save()는 브라우저에서만 씁니다.
@@ -14,7 +14,7 @@
 
   var SIZE = 1080;
   var PAD = 72;
-  var SITE = "푸드픽";
+  var SITE = "오늘수저";
   var SITE_SUB = "오늘 뭐 먹지?";
   var HOST = "today-food-pick.github.io";
   var BASE = "https://today-food-pick.github.io/";
@@ -129,7 +129,7 @@
       lines: lines,
       url: displayUrl(url),
       link: url,
-      shareTitle: "푸드픽 · 오늘의 메뉴 " + name,
+      shareTitle: "오늘수저 · 오늘의 메뉴 " + name,
       shareText: [name + " (" + meta + ")", item.note || ""].filter(Boolean).join("\n") + "\n" + url
     };
   }
@@ -171,7 +171,7 @@
       lines: lines,
       url: displayUrl(url),
       link: url,
-      shareTitle: "푸드픽 · 설 명절 음식 칼로리 " + comma(calc.kcal) + "kcal",
+      shareTitle: "오늘수저 · 설 명절 음식 칼로리 " + comma(calc.kcal) + "kcal",
       shareText: "설 명절 음식 칼로리 — " + calc.presetLabel + " · " + calc.weight + "kg · " + comma(calc.kcal) + "kcal · 나트륨 " + calc.sodiumPct + "%\n" + url
     };
   }
@@ -197,7 +197,7 @@
       lines: lines,
       url: displayUrl(url),
       link: url,
-      shareTitle: "푸드픽 · 재가열 시간 " + (food.name || ""),
+      shareTitle: "오늘수저 · 재가열 시간 " + (food.name || ""),
       shareText: "재가열 시간 — " + (food.name || "") + " · " + (res.stateLabel || "") + " · " + (res.headline || "") + "\n" + url
     };
   }
@@ -235,7 +235,7 @@
       lines: lines,
       url: displayUrl(url),
       link: url,
-      shareTitle: "푸드픽 · 회식·술자리 정산 " + comma(calc.total) + "원",
+      shareTitle: "오늘수저 · 회식·술자리 정산 " + comma(calc.total) + "원",
       shareText: "회식·술자리 정산 — " + calc.people + "명 · 총 " + comma(calc.total) + "원 · 1인 평균 " + comma(calc.perHead) + "원\n" + url
     };
   }
@@ -263,7 +263,7 @@
       lines: lines,
       url: displayUrl(url),
       link: url,
-      shareTitle: "푸드픽 · 설 상차림 장보기 " + comma(calc.total) + "원",
+      shareTitle: "오늘수저 · 설 상차림 장보기 " + comma(calc.total) + "원",
       shareText: "설 명절 상차림 장보기 — " + calc.people + "명 · 총 " + comma(calc.total) + "원 · 1인당 " + comma(calc.perPerson) + "원\n" + url
     };
   }
@@ -279,7 +279,7 @@
       lines.push(t);
     });
     if (!lines.length) return null;
-    var head = lines.shift().replace(/^푸드픽\s*/, "").replace(/^—\s*/, "");
+    var head = lines.shift().replace(/^오늘수저\s*/, "").replace(/^—\s*/, "");
     var mode = head, kicker = "";
     var cut = head.indexOf(" — ");
     if (cut > -1) { mode = head.slice(0, cut).trim(); kicker = head.slice(cut + 3).trim(); }
@@ -298,7 +298,7 @@
       lines: cleanLines(rest),
       url: displayUrl(link),
       link: link,
-      shareTitle: "푸드픽 · " + (mode || SITE),
+      shareTitle: "오늘수저 · " + (mode || SITE),
       shareText: String(text || "").trim()
     };
   }
@@ -588,7 +588,7 @@
         if (blob && nav.canShare && typeof nav.share === "function" && typeof global.File === "function") {
           var file = new global.File([blob], name, { type: "image/png" });
           if (nav.canShare({ files: [file] })) {
-            var p = nav.share({ files: [file], title: (spec && spec.shareTitle) || "푸드픽 결과 카드", text: (spec && spec.shareText) || "" });
+            var p = nav.share({ files: [file], title: (spec && spec.shareTitle) || "오늘수저 결과 카드", text: (spec && spec.shareText) || "" });
             if (p && typeof p.then === "function") {
               p.then(function () { done("share"); }, function () { download(blob); });
               return true;

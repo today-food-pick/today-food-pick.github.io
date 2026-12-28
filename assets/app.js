@@ -1,4 +1,4 @@
-/* 푸드픽 경량화 산출물 — 원본 assets/src/app.js · python3 tools/minify.py 로 생성 (직접 수정 금지) */
+/* 오늘수저 경량화 산출물 — 원본 assets/src/app.js · python3 tools/minify.py 로 생성 (직접 수정 금지) */
 (function(){"use strict";var Core=window.MenuPickerCore;var DATA=window.MENU_DATA;var MANIFEST=(typeof window!=="undefined"&&window.FOODPICK_DATA_MANIFEST)||{versions:{},globals:{},modes:{}};var pendingScripts={};function modeDataFiles(mode){var out=["menu-data.js"];var extra=(MANIFEST.modes||{})[mode]||[];for(var i=0;i<extra.length;i++)if(out.indexOf(extra[i])===-1)out.push(extra[i]);return out;}
 function dataLoaded(file){var g=(MANIFEST.globals||{})[file];if(!g)return true;return typeof window!=="undefined"&&!!window[g];}
 function modeDataReady(mode){var files=modeDataFiles(mode);for(var i=0;i<files.length;i++)if(!dataLoaded(files[i]))return false;return true;}
@@ -554,7 +554,7 @@ return json;}
 function shareBackupLink(kind,useShare){var isMeals=kind==="meals";if(backupEmpty(kind)){toast(isMeals?"공유할 식사 기록이 없어요. 먼저 기록을 남겨 주세요":"공유할 장보기 목록이 없어요. 먼저 메뉴나 재료를 담아 주세요");return"";}
 var url=Core.backupUrl(kind,backupDataNow(kind),SITE_URL);if(!url){toast("기록이 너무 많아 링크 하나에 담기 어려워요. JSON 내보내기를 써 주세요");return"";}
 var prev=$(isMeals?"meal-link-preview":"shop-link-preview");if(prev){html(prev,esc(url));show(prev,true);}
-if(useShare){var nav=window.navigator;if(nav&&typeof nav.share==="function"){try{var p=nav.share({title:isMeals?"푸드픽 내 식사 기록":"푸드픽 장보기 체크리스트",text:isMeals?"푸드픽 식사 기록을 보냈어요. 링크를 열고 ‘불러오기’를 누르면 내 식사 달력에 합쳐져요.":"푸드픽 장보기 체크리스트를 보냈어요. 링크를 열고 ‘불러오기’를 누르면 장보기 목록에 합쳐져요.",url:url});if(p&&typeof p.then==="function")p.then(function(){},function(){});return url;}catch(e){}}
+if(useShare){var nav=window.navigator;if(nav&&typeof nav.share==="function"){try{var p=nav.share({title:isMeals?"오늘수저 내 식사 기록":"오늘수저 장보기 체크리스트",text:isMeals?"오늘수저 식사 기록을 보냈어요. 링크를 열고 ‘불러오기’를 누르면 내 식사 달력에 합쳐져요.":"오늘수저 장보기 체크리스트를 보냈어요. 링크를 열고 ‘불러오기’를 누르면 장보기 목록에 합쳐져요.",url:url});if(p&&typeof p.then==="function")p.then(function(){},function(){});return url;}catch(e){}}
 copyToClipboard(url,"공유 기능이 없는 브라우저라 링크를 복사했어요. 카톡에 붙여넣어 보내세요","자동 복사가 안 됐어요. 아래 링크를 길게 눌러 복사해 주세요");return url;}
 copyToClipboard(url,"공유 링크를 복사했어요. 받는 사람이 열고 ‘불러오기’를 누르면 기록이 합쳐져요","자동 복사가 안 됐어요. 아래 링크를 길게 눌러 복사해 주세요");return url;}
 function renderBackupBanner(kind){var isMeals=kind==="meals";var box=$(isMeals?"meal-share-banner":"shop-share-banner");var text=$(isMeals?"meal-share-text":"shop-share-text");var pending=state.pendingBackup;var on=!!(pending&&pending.type===kind);if(box)show(box,on);if(text)txt(text,on?Core.backupSummary(kind,pending.data)+" — 불러오면 지금 기록에 합쳐져요.":"");}
@@ -564,7 +564,7 @@ function applyMealsBackup(data){var res=Core.mealsBackupImport(state.meals,data)
 function applyShoppingBackup(data){var res=Core.shoppingBackupImport({menus:state.shopMenus,custom:state.shopCustom,owned:state.shopOwned},data);state.shopMenus=res.menus;state.shopCustom=res.custom;state.shopOwned=res.owned;saveShopping();renderShopping();return res;}
 function backupImportToast(type,res){if(type==="meals"){if(res.added)toast("식사 기록 "+res.added+"끼를 불러왔어요"+(res.skipped?" · 이미 있던 "+res.skipped+"끼는 건너뜀":""));else toast("이미 있는 식사 기록이에요 ("+res.skipped+"끼)");return;}
 var added=res.addedMenus+res.addedCustom;var skipped=res.skippedMenus+res.skippedCustom;if(added)toast("장보기 메뉴 "+res.addedMenus+"개 · 재료 "+res.addedCustom+"가지를 불러왔어요"+(skipped?" · 이미 있던 "+skipped+"개는 건너뜀":""));else toast("이미 장보기 목록에 있는 항목이에요 ("+skipped+"개)");}
-function importBackupText(raw){var parsed=Core.backupParse(raw);if(!parsed){toast("불러올 수 없는 내용이에요. 푸드픽에서 내보낸 JSON 파일인지 확인해 주세요");return null;}
+function importBackupText(raw){var parsed=Core.backupParse(raw);if(!parsed){toast("불러올 수 없는 내용이에요. 오늘수저에서 내보낸 JSON 파일인지 확인해 주세요");return null;}
 if(parsed.type==="meals"){var res=applyMealsBackup(parsed.data);if(state.appMode!=="meals")setAppMode("meals");else renderMeals();backupImportToast("meals",res);return res;}
 var res2=applyShoppingBackup(parsed.data);if(state.appMode!=="shopping")setAppMode("shopping");else renderShopping();backupImportToast("shopping",res2);return res2;}
 function confirmBackupImport(kind){var pending=state.pendingBackup;if(!pending||(kind&&pending.type!==kind))return null;state.pendingBackup=null;clearBackupQuery();if(pending.type==="meals"){var res=applyMealsBackup(pending.data);state.appMode=validAppMode("meals");renderAppMode();renderMeals();backupImportToast("meals",res);return res;}
@@ -959,7 +959,7 @@ function copyExpiry(){var text=state.exText||Core.expiryText(Core.expiryCalc(sta
 copyToClipboard(text,"복사했어요. 카톡이나 메모장에 붙여넣으면 끝.","자동 복사가 안 됐어요. 아래 문구를 길게 눌러 선택해 주세요");return true;}
 function copyExpiryBackup(){if(!state.exItems.length){toast("백업할 재료가 없어요. 먼저 재료를 등록해 주세요");return"";}
 var json=Core.expiryBackupJson(state.exItems,new Date().toISOString());copyToClipboard(json,"백업 JSON을 복사했어요. 메모장에 붙여넣어 보관하거나 ‘백업 붙여넣어 불러오기’에 붙여넣으세요","자동 복사가 안 됐어요. 다시 한 번 눌러 주세요");return json;}
-function importExpiryBackup(rawText){var raw=rawText!=null?rawText:($("ex-backup-text")?$("ex-backup-text").value:"");var parsed=Core.expiryBackupParse(raw);if(!parsed){toast("불러올 수 없는 내용이에요. 푸드픽에서 복사한 백업 JSON인지 확인해 주세요");return null;}
+function importExpiryBackup(rawText){var raw=rawText!=null?rawText:($("ex-backup-text")?$("ex-backup-text").value:"");var parsed=Core.expiryBackupParse(raw);if(!parsed){toast("불러올 수 없는 내용이에요. 오늘수저에서 복사한 백업 JSON인지 확인해 주세요");return null;}
 var res=Core.expiryBackupImport(state.exItems,parsed,new Date());state.exItems=res.items;state.exClearArmed=false;saveExpiry();state.exBackupText="";if($("ex-backup-text"))$("ex-backup-text").value="";renderExpiry();toast(res.added?"재료 "+res.added+"개를 불러왔어요"+(res.skipped?" · 이미 있던 "+res.skipped+"개는 건너뜀":""):"이미 목록에 있는 재료예요 ("+res.skipped+"개)");return res;}
 function copyExpiryRecipe(id){var recipe=Core.leftoverRecipeById(id);if(!recipe)return false;var calc=Core.expiryCalc(state.exItems,new Date());var text=Core.leftoverShareText(recipe,calc.inventoryLeftoverIds,SITE_URL);copyToClipboard(text,"조리법을 복사했어요. 카톡이나 메모장에 붙여넣으면 끝.","자동 복사가 안 됐어요. 다시 한 번 눌러 주세요");return true;}
 function stashLeftoverHandoff(ids){try{if(typeof sessionStorage==="undefined"||!sessionStorage)return;sessionStorage.setItem(SS_LF_HANDOFF,JSON.stringify(ids||[]));}catch(e){}}

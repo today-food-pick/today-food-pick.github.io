@@ -6,7 +6,7 @@
 <style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
 <script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
-<title>단백질 1g당 가성비 계산기 — 계란·닭가슴살·두부 | 푸드픽</title>
+<title>단백질 1g당 가성비 계산기 — 계란·닭가슴살·두부 | 오늘수저</title>
 <meta name="description" content="고단백 식품 30종의 단백질 1g당 가격을 싼 순으로 비교하고, 체중과 목표로 하루 목표 단백질과 채울 때의 양·비용을 계산합니다. 1위 대두 27.2원/g.">
 <link rel="canonical" href="https://today-food-pick.github.io/protein.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -14,7 +14,7 @@
 <meta name="color-scheme" content="light">
 <meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:site_name" content="오늘수저">
 <meta property="og:title" content="단백질 1g당 가성비 계산기 — 계란·닭가슴살·두부">
 <meta property="og:description" content="고단백 30종의 단백질 1g당 가격과 하루 목표 단백질 충족 비용을 계산해요.">
 <meta property="og:url" content="https://today-food-pick.github.io/protein.html">
@@ -37,8 +37,8 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
 <link rel="stylesheet" href="assets/style.css?v=79">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=65">
-<link rel="preload" as="script" href="assets/app.js?v=76">
+<link rel="preload" as="script" href="assets/picker-core.js?v=66">
+<link rel="preload" as="script" href="assets/app.js?v=77">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -59,12 +59,12 @@
       },
       "isPartOf": {
         "@type": "WebSite",
-        "name": "오늘 뭐 먹지",
+        "name": "오늘수저",
         "url": "https://today-food-pick.github.io/"
       },
       "publisher": {
         "@type": "Organization",
-        "name": "푸드픽(FoodPick)",
+        "name": "오늘수저",
         "url": "https://today-food-pick.github.io/about.html"
       },
       "description": "단백질 1g당 가성비 계산기는 육류·달걀 9·두부·콩·견과 9·유제품 4·수산·통조림 5·간편·보충제 3 총 30종의 판매 단위 가격과 단백질 함량으로 단백질 1g당 가격·10g당 가격·1,000원당 단백질 g을 계산해 싼 순으로 보여 주는 무료 도구입니다. 체중(20~200kg)과 목표(건강 유지 1.2·운동·근성장 1.6·감량·고강도 2.0g/kg)로 하루 목표 단백질과 그 음식만으로 채울 때의 양·비용을 계산하며, 기본값(65kg·건강 유지)은 하루 목표 78g·1위 대두(마른 콩) 단백질 1g당 27.2원(1,000원당 36.7g·217g(약 0.4봉)·약 2,123원)·2위 계란 36.5원·3위 검은콩 38.3원입니다. 입력값은 브라우저 저장소(menuPicker.protein.v1)에만 저장되고, 복사 문구는 앞 10가지만 담고 나머지는 ‘…외 N가지’로 알려 줍니다. 쿠팡 추천은 갈래별(subId=foodpick_protein·_meat·_legume·_dairy·_seafood·_supp)로 바뀝니다.",
@@ -136,7 +136,7 @@
           "name": "복사하면 어떤 문구가 나오고 입력은 저장되나요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "‘📋 카톡·클립보드 복사’ 문구는 ‘💪 푸드픽 단백질 가성비 — 65kg · 건강 유지 · 하루 목표 78g’처럼 현재 체중·목표로 시작해 ‘• 가성비 1위: 🫘 대두(마른 콩) — 단백질 1g당 27.2원 · 1,000원당 36.7g’과 상위 10가지의 판매 단가·단백질·1g당 가격·하루 목표 충족량·비용을 담습니다. 10가지가 넘으면 ‘…외 20가지 (앱에서 전체 보기)’가 붙고, 맨 끝에는 https://today-food-pick.github.io/protein.html 주소가 들어갑니다. 체중·목표·갈래는 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.protein.v1)에만 저장됩니다."
+            "text": "‘📋 카톡·클립보드 복사’ 문구는 ‘💪 오늘수저 단백질 가성비 — 65kg · 건강 유지 · 하루 목표 78g’처럼 현재 체중·목표로 시작해 ‘• 가성비 1위: 🫘 대두(마른 콩) — 단백질 1g당 27.2원 · 1,000원당 36.7g’과 상위 10가지의 판매 단가·단백질·1g당 가격·하루 목표 충족량·비용을 담습니다. 10가지가 넘으면 ‘…외 20가지 (앱에서 전체 보기)’가 붙고, 맨 끝에는 https://today-food-pick.github.io/protein.html 주소가 들어갑니다. 체중·목표·갈래는 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.protein.v1)에만 저장됩니다."
           }
         },
         {
@@ -161,7 +161,7 @@
   <div class="container header-inner">
     <a class="brand" href="index.html">
       <span class="brand__mark" aria-hidden="true">🍚</span>
-      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+      <span class="brand__text">오늘수저<span class="brand__sub">오늘 뭐 먹지</span></span>
     </a>
     <nav class="nav" aria-label="주요 메뉴">
       <a href="index.html#app">메뉴 뽑기</a>
@@ -306,7 +306,7 @@
       <div class="card prose">
         <h2 id="save-title">복사·저장·쿠팡 추천</h2>
         <p>
-          ‘📋 카톡·클립보드 복사’를 누르면 ‘💪 푸드픽 단백질 가성비 — 65kg · 건강 유지 · 하루 목표 78g’으로 시작해
+          ‘📋 카톡·클립보드 복사’를 누르면 ‘💪 오늘수저 단백질 가성비 — 65kg · 건강 유지 · 하루 목표 78g’으로 시작해
           ‘• 가성비 1위: 🫘 대두(마른 콩) — 단백질 1g당 27.2원 · 1,000원당 36.7g’, ‘• 이 음식만으로 하루 목표 78g을 채우면 217g(약 0.4봉) · 약 2,123원’과
           상위 10가지를 담아요. 10가지가 넘으면 ‘…외 20가지 (앱에서 전체 보기)’가 붙고, 맨 끝에는 https://today-food-pick.github.io/protein.html 주소가 들어가요.
         </p>
@@ -434,7 +434,7 @@
         </details>
         <details>
           <summary>복사하면 어떤 문구가 나오고 입력은 저장되나요?</summary>
-          <p class="faq-a">‘📋 카톡·클립보드 복사’ 문구는 ‘💪 푸드픽 단백질 가성비 — 65kg · 건강 유지 · 하루 목표 78g’처럼 현재 체중·목표로 시작해 ‘• 가성비 1위: 🫘 대두(마른 콩) — 단백질 1g당 27.2원 · 1,000원당 36.7g’과 상위 10가지의 판매 단가·단백질·1g당 가격·하루 목표 충족량·비용을 담습니다. 10가지가 넘으면 ‘…외 20가지 (앱에서 전체 보기)’가 붙고, 맨 끝에는 https://today-food-pick.github.io/protein.html 주소가 들어갑니다. 체중·목표·갈래는 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.protein.v1)에만 저장됩니다.</p>
+          <p class="faq-a">‘📋 카톡·클립보드 복사’ 문구는 ‘💪 오늘수저 단백질 가성비 — 65kg · 건강 유지 · 하루 목표 78g’처럼 현재 체중·목표로 시작해 ‘• 가성비 1위: 🫘 대두(마른 콩) — 단백질 1g당 27.2원 · 1,000원당 36.7g’과 상위 10가지의 판매 단가·단백질·1g당 가격·하루 목표 충족량·비용을 담습니다. 10가지가 넘으면 ‘…외 20가지 (앱에서 전체 보기)’가 붙고, 맨 끝에는 https://today-food-pick.github.io/protein.html 주소가 들어갑니다. 체중·목표·갈래는 서버로 보내지 않고 이 브라우저(localStorage, menuPicker.protein.v1)에만 저장됩니다.</p>
         </details>
         <details>
           <summary>가격은 얼마나 정확한가요? 단백질·칼로리 수치는 어디서 났나요?</summary>
@@ -512,7 +512,7 @@
 <footer class="site-footer">
   <div class="container footer-inner">
     <div>
-      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__brand">오늘수저 · 오늘 뭐 먹지</p>
       <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
     </div>
     <nav class="footer__links" aria-label="바닥글 메뉴">
@@ -562,7 +562,7 @@
     </nav>
     <p class="footer__sites">
       같이 쓰는 계산기:
-      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">머니랩</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">세후지갑</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
       <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">에어픽</a> (공항 운항·여행 경비 도구 52종)</span>
     </p>
     <p class="footer__note">
@@ -570,7 +570,7 @@
       계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       입력값과 기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+    <p class="footer__copy">© 2026–2027 오늘수저 · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
@@ -578,14 +578,14 @@
 
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/protein-data.js?v=1" defer></script>
-<script src="assets/data-manifest.js?v=26" defer></script>
-<script src="assets/picker-core.js?v=65" defer></script>
-<script src="assets/share-card.js?v=2" defer></script>
+<script src="assets/data-manifest.js?v=27" defer></script>
+<script src="assets/picker-core.js?v=66" defer></script>
+<script src="assets/share-card.js?v=3" defer></script>
 <script src="assets/compare-box.js?v=2" defer></script>
-<script src="assets/qr-share.js?v=3" defer></script>
-<script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/qr-share.js?v=4" defer></script>
+<script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=76" defer></script>
+<script src="assets/app.js?v=77" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

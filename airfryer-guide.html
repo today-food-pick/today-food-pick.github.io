@@ -6,7 +6,7 @@
 <style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
 <script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
-<title>에어프라이어 온도·시간 변환기 — 냉동·오븐 24종 | 푸드픽</title>
+<title>에어프라이어 온도·시간 변환기 — 냉동·오븐 24종 | 오늘수저</title>
 <meta name="description" content="냉동 감자튀김·삼겹살·고구마 등 24종의 에어프라이어 온도·시간을 인분·두께에 맞춰 계산하고, 오븐 레시피는 온도 −20°C·시간 −20%로 환산합니다.">
 <link rel="canonical" href="https://today-food-pick.github.io/airfryer-guide.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -14,7 +14,7 @@
 <meta name="color-scheme" content="light">
 <meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:site_name" content="오늘수저">
 <meta property="og:title" content="에어프라이어 온도·시간 변환기">
 <meta property="og:description" content="음식과 인분·두께를 고르면 에어프라이어 온도·시간을, 오븐 레시피는 변환 공식으로 바로 계산해 드려요.">
 <meta property="og:url" content="https://today-food-pick.github.io/airfryer-guide.html">
@@ -37,8 +37,8 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
 <link rel="stylesheet" href="assets/style.css?v=79">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=65">
-<link rel="preload" as="script" href="assets/app.js?v=76">
+<link rel="preload" as="script" href="assets/picker-core.js?v=66">
+<link rel="preload" as="script" href="assets/app.js?v=77">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -59,12 +59,12 @@
       },
       "isPartOf": {
         "@type": "WebSite",
-        "name": "오늘 뭐 먹지",
+        "name": "오늘수저",
         "url": "https://today-food-pick.github.io/"
       },
       "publisher": {
         "@type": "Organization",
-        "name": "푸드픽(FoodPick)",
+        "name": "오늘수저",
         "url": "https://today-food-pick.github.io/about.html"
       },
       "description": "에어프라이어 온도·시간 변환기는 냉동 감자튀김·치킨너겟·군만두·미니피자·핫도그·돈까스·새우튀김·치즈볼, 삼겹살·목살·닭다리살·닭가슴살·연어·스테이크·새우, 고구마·감자·단호박·브로콜리·새송이버섯·옥수수·아스파라거스, 두부·떡까지 생·냉동 식품 24종의 에어프라이어 권장 온도(°C)·시간(분)과 예열·뒤집기·첫 확인 시점을 계산하는 무료 도구입니다. 음식마다 기준 조리(일반 오븐·컨벡션 오븐·전자레인지·프라이팬)를 두고 오븐 → 에어프라이어는 온도 −20°C·시간 ×0.8(−20%), 컨벡션 오븐은 온도 −10°C·시간 ×0.85(−15%), 전자레인지는 180°C 고정·시간 ×2.5, 프라이팬은 190°C 고정·시간 그대로의 공식으로 환산합니다. 인분 1~4명은 배율 100·115·130·145%, 두께는 얇게 −15%·보통 100%·두껍게 +20%로 보정합니다. 예를 들어 냉동 감자튀김은 오븐 200°C 15분 기준이면 에어프라이어 180°C 12분(6분에 흔들기, 8분에 첫 확인)이고, 삼겹살은 1인분 보통 180°C 20분·2인분 두껍게 180°C 28분이며, 오븐 200°C 20분 레시피는 에어프라이어 180°C 16분(8분에 뒤집기, 11분에 첫 확인)이 됩니다. 직접 변환에서 기기·온도·시간을 넣어 레시피도 바꿀 수 있습니다. 온도·시간은 시중·일반 가정용 에어프라이어 기준 참고값이며, 입력은 브라우저 저장소(menuPicker.airfryer.v1)에만 저장되고, 쿠팡 추천은 음식 갈래(subId=foodpick_airfryer·_frozen·_meat·_veg·_etc)와 인분(_s1·_s2·_smany)으로 바뀝니다.",
@@ -161,7 +161,7 @@
   <div class="container header-inner">
     <a class="brand" href="index.html">
       <span class="brand__mark" aria-hidden="true">🍚</span>
-      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+      <span class="brand__text">오늘수저<span class="brand__sub">오늘 뭐 먹지</span></span>
     </a>
     <nav class="nav" aria-label="주요 메뉴">
       <a href="index.html#app">메뉴 뽑기</a>
@@ -442,7 +442,7 @@
       <div class="card prose">
         <h2 id="save-title">복사·저장·쿠팡 추천</h2>
         <p>
-          ‘📋 결과 복사’를 누르면 ‘🍟 푸드픽 에어프라이어 가이드 — 냉동 감자튀김 1인분 · 보통 두께’로 시작해
+          ‘📋 결과 복사’를 누르면 ‘🍟 오늘수저 에어프라이어 가이드 — 냉동 감자튀김 1인분 · 보통 두께’로 시작해
           기준 조리 → 에어프라이어 온도·시간, 보정, 예열·뒤집기·첫 확인 시점, 팁을 담아요.
           맨 끝에는 https://today-food-pick.github.io/airfryer-guide.html 주소가 들어가요.
         </p>
@@ -544,7 +544,7 @@
         상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
       </p>
       <p class="picks__note picks__note--cross">
-        집밥 장보기 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">머니랩 연봉 실수령액 계산기</a>로, 연휴에 끼워 넣을 여행 일정은 <a href="https://airpick-kr.github.io/leave-2027.html">에어픽 2027 연차 조합 계산기</a>로 확인해 보세요.
+        집밥 장보기 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">세후지갑 연봉 실수령액 계산기</a>로, 연휴에 끼워 넣을 여행 일정은 <a href="https://airpick-kr.github.io/leave-2027.html">에어픽 2027 연차 조합 계산기</a>로 확인해 보세요.
       </p>
     </section>
 
@@ -572,7 +572,7 @@
 <footer class="site-footer">
   <div class="container footer-inner">
     <div>
-      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__brand">오늘수저 · 오늘 뭐 먹지</p>
       <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
     </div>
     <nav class="footer__links" aria-label="바닥글 메뉴">
@@ -622,7 +622,7 @@
     </nav>
     <p class="footer__sites">
       같이 쓰는 계산기:
-      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">머니랩</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">세후지갑</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
       <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">에어픽</a> (공항 운항·여행 경비 도구 52종)</span>
     </p>
     <p class="footer__note">
@@ -630,7 +630,7 @@
       계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       입력값과 기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+    <p class="footer__copy">© 2026–2027 오늘수저 · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
@@ -638,14 +638,14 @@
 
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/airfryer-data.js?v=1" defer></script>
-<script src="assets/data-manifest.js?v=26" defer></script>
-<script src="assets/picker-core.js?v=65" defer></script>
-<script src="assets/share-card.js?v=2" defer></script>
+<script src="assets/data-manifest.js?v=27" defer></script>
+<script src="assets/picker-core.js?v=66" defer></script>
+<script src="assets/share-card.js?v=3" defer></script>
 <script src="assets/compare-box.js?v=2" defer></script>
-<script src="assets/qr-share.js?v=3" defer></script>
-<script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/qr-share.js?v=4" defer></script>
+<script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=76" defer></script>
+<script src="assets/app.js?v=77" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

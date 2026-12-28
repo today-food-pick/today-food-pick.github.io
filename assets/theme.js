@@ -1,4 +1,4 @@
-/* 푸드픽 경량화 산출물 — 원본 assets/src/theme.js · python3 tools/minify.py 로 생성 (직접 수정 금지) */
+/* 오늘수저 경량화 산출물 — 원본 assets/src/theme.js · python3 tools/minify.py 로 생성 (직접 수정 금지) */
 (function(){"use strict";var THEME_KEY="theme";var FONT_KEY="fontScale";var FONTS=["normal","large","xlarge"];var FONT_LABEL={normal:"보통",large:"크게",xlarge:"아주 크게"};var FONT_PCT={normal:"100%",large:"112%",xlarge:"125%"};var THEME_COLOR={light:"#FF6B8B",dark:"#171219"};var root=document.documentElement;function readSaved(key){try{return window.localStorage?window.localStorage.getItem(key):null;}catch(e){return null;}}
 function writeSaved(key,value){try{if(window.localStorage)window.localStorage.setItem(key,value);}catch(e){}}
 function systemPrefersDark(){try{return!!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);}catch(e){return false;}}

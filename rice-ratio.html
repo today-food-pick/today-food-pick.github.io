@@ -6,7 +6,7 @@
 <style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
 <script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
-<title>쌀·잡곡 밥물 비율 계산기 — 쌀컵·물 ml·불림 | 푸드픽</title>
+<title>쌀·잡곡 밥물 비율 계산기 — 쌀컵·물 ml·불림 | 오늘수저</title>
 <meta name="description" content="백미·현미·잡곡·찹쌀·콩·오트밀·죽 12종의 인분별 쌀·물 양과 불림·취사·뜸 시간을 압력밥솥·일반밥솥·냄비·전자레인지에 맞춰 계산합니다.">
 <link rel="canonical" href="https://today-food-pick.github.io/rice-ratio.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -14,7 +14,7 @@
 <meta name="color-scheme" content="light">
 <meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:site_name" content="오늘수저">
 <meta property="og:title" content="쌀·잡곡 밥물 비율·인분 계산기 — 쌀컵·물 ml·불림">
 <meta property="og:description" content="곡물·인분·조리 도구·불림만 고르면 쌀(쌀컵·g)·물(ml)·불림·취사·뜸 시간과 완성 밥 중량을 바로 계산해요.">
 <meta property="og:url" content="https://today-food-pick.github.io/rice-ratio.html">
@@ -37,8 +37,8 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
 <link rel="stylesheet" href="assets/style.css?v=79">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=65">
-<link rel="preload" as="script" href="assets/app.js?v=76">
+<link rel="preload" as="script" href="assets/picker-core.js?v=66">
+<link rel="preload" as="script" href="assets/app.js?v=77">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -59,12 +59,12 @@
       },
       "isPartOf": {
         "@type": "WebSite",
-        "name": "오늘 뭐 먹지",
+        "name": "오늘수저",
         "url": "https://today-food-pick.github.io/"
       },
       "publisher": {
         "@type": "Organization",
-        "name": "푸드픽(FoodPick)",
+        "name": "오늘수저",
         "url": "https://today-food-pick.github.io/about.html"
       },
       "description": "쌀·잡곡 밥물 비율·인분 계산기는 백미(멥쌀)·신동진·찰진쌀(대립종)·찹쌀·현미·발아현미·잡곡밥·흑미밥·보리밥·콩밥·오트밀밥·기장밥·쌀죽 12종의 쌀·물 양과 불림·취사·뜸 시간, 완성 밥 중량을 계산하는 무료 도구입니다. 곡물마다 일반 전기밥솥 기준 쌀:물 배율(백미 1.15·찹쌀 0.95·현미 1.45·발아현미 1.40·잡곡밥 1.30·흑미밥 1.25·보리밥 1.35·콩밥 1.25·오트밀밥 1.60·기장밥 1.25·쌀죽 6.50)을 두고, 조리 도구 보정으로 전기 압력밥솥 −0.05·일반 전기밥솥 그대로·냄비 +0.15·전자레인지 +0.20배를 더합니다. 불렸다면 물 배율에 0.9(10%↓)를 곱합니다. 쌀 1인분은 쌀컵 1컵(180ml·약 150g)이라 인분 × 180ml = 물 ml × 배율로 물을 계산하고, 완성 밥은 쌀 무게 × 2.2~2.4배(쌀죽 7.5배)로 어림합니다. 예를 들어 백미 2인분 압력밥솥 불림 안 함은 1.15 − 0.05 = 1.10배로 물 396ml·쌀 300g·완성 밥 약 660g(3.3공기)·취사 12분 + 뜸 10분이고, 일반밥솥은 1.15배 414ml·31+10분, 냄비는 1.30배 468ml·16+10분, 전자레인지는 1.35배 486ml·13+3분입니다. 불리면 백미 2인분 압력밥솥은 0.99배 356ml로 줄어요. 현미 2인분은 불림 6~8시간이 필수로 1.26배 454ml·취사 25분 + 뜸 15분이고, 불리지 않으면 1.4배 504ml·35+15분이에요. 인분은 1~10인분까지 고를 수 있고, 1인분이 넘을 때마다 도구별로 압력밥솥 +0.3분·일반밥솥 +0.8분·냄비 +1.2분·전자레인지 +1.0분을 더합니다. 전자레인지는 한 번에 3인분까지라 4인분은 3인분씩 2번(1회 14분·총 28분) 나눠 돌려요. 빠른 선택 4종(백미 2인분·압력밥솥 / 현미 2인분·불림 / 잡곡밥 4인분·일반밥솥 / 쌀죽 1인분·냄비)과 물 계량 참고(내솥 눈금선·손가락 첫 마디), 조리 순서 5단계, 팁을 함께 보여 줍니다. 입력값은 브라우저 저장소(menuPicker.rice.v1)에만 저장되고, 쿠팡 추천은 곡물 갈래(subId=foodpick_rice·_white·_brown·_mixed·_oat·_juk)로 바뀝니다.",
@@ -161,7 +161,7 @@
   <div class="container header-inner">
     <a class="brand" href="index.html">
       <span class="brand__mark" aria-hidden="true">🍚</span>
-      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+      <span class="brand__text">오늘수저<span class="brand__sub">오늘 뭐 먹지</span></span>
     </a>
     <nav class="nav" aria-label="주요 메뉴">
       <a href="index.html#app">메뉴 뽑기</a>
@@ -446,7 +446,7 @@
       <div class="card prose">
         <h2 id="save-title">복사·저장·쿠팡 추천</h2>
         <p>
-          ‘📋 결과 복사’를 누르면 ‘🍚 푸드픽 쌀·밥물 계량 — 백미 (멥쌀) 2인분 · 전기 압력밥솥 · 불림 안 함’으로 시작해
+          ‘📋 결과 복사’를 누르면 ‘🍚 오늘수저 쌀·밥물 계량 — 백미 (멥쌀) 2인분 · 전기 압력밥솥 · 불림 안 함’으로 시작해
           쌀(쌀컵·종이컵·g), 물(ml·배율·계량 참고), 불림, 취사·뜸 시간, 완성 밥 중량, 물 배율 계산식을 담아요.
           맨 끝에는 https://today-food-pick.github.io/rice-ratio.html 주소가 들어가요.
         </p>
@@ -549,7 +549,7 @@
         상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
       </p>
       <p class="picks__note picks__note--cross">
-        한 달 쌀·장보기 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">머니랩 연봉 실수령액 계산기</a>로, 쌀을 사러 갈 땐 <a href="unit-price.html">마트 100g당 단가 비교기</a>로 100g당 가격을 비교해 보세요.
+        한 달 쌀·장보기 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">세후지갑 연봉 실수령액 계산기</a>로, 쌀을 사러 갈 땐 <a href="unit-price.html">마트 100g당 단가 비교기</a>로 100g당 가격을 비교해 보세요.
       </p>
     </section>
 
@@ -577,7 +577,7 @@
 <footer class="site-footer">
   <div class="container footer-inner">
     <div>
-      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__brand">오늘수저 · 오늘 뭐 먹지</p>
       <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
     </div>
     <nav class="footer__links" aria-label="바닥글 메뉴">
@@ -627,7 +627,7 @@
     </nav>
     <p class="footer__sites">
       같이 쓰는 계산기:
-      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">머니랩</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">세후지갑</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
       <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">에어픽</a> (공항 운항·여행 경비 도구 52종)</span>
     </p>
     <p class="footer__note">
@@ -635,7 +635,7 @@
       계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       입력값과 기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+    <p class="footer__copy">© 2026–2027 오늘수저 · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
@@ -643,14 +643,14 @@
 
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/rice-data.js?v=1" defer></script>
-<script src="assets/data-manifest.js?v=26" defer></script>
-<script src="assets/picker-core.js?v=65" defer></script>
-<script src="assets/share-card.js?v=2" defer></script>
+<script src="assets/data-manifest.js?v=27" defer></script>
+<script src="assets/picker-core.js?v=66" defer></script>
+<script src="assets/share-card.js?v=3" defer></script>
 <script src="assets/compare-box.js?v=2" defer></script>
-<script src="assets/qr-share.js?v=3" defer></script>
-<script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/qr-share.js?v=4" defer></script>
+<script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=76" defer></script>
+<script src="assets/app.js?v=77" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

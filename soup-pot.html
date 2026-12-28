@@ -6,7 +6,7 @@
 <style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
 <script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
-<title>겨울 국물·전골 인원별 추천 계산기 — 20종·육수 4종 | 푸드픽</title>
+<title>겨울 국물·전골 인원별 추천 계산기 — 20종·육수 4종 | 오늘수저</title>
 <meta name="description" content="인원과 맵기, 육수(사골·멸치·김치·해물)를 고르면 겨울 국물·전골 20종 중 딱 맞는 메뉴와 인원별 재료 양·국물 양·장보기 목록을 바로 계산합니다.">
 <link rel="canonical" href="https://today-food-pick.github.io/soup-pot.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -14,7 +14,7 @@
 <meta name="color-scheme" content="light">
 <meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:site_name" content="오늘수저">
 <meta property="og:title" content="겨울 국물·전골 인원별 추천·재료 계산기">
 <meta property="og:description" content="인원·맵기·육수를 고르면 겨울 국물·전골 20종 중 맞는 메뉴와 재료 양·장보기 목록을 보여 줘요.">
 <meta property="og:url" content="https://today-food-pick.github.io/soup-pot.html">
@@ -37,8 +37,8 @@
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
 <link rel="stylesheet" href="assets/style.css?v=79">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=65">
-<link rel="preload" as="script" href="assets/app.js?v=76">
+<link rel="preload" as="script" href="assets/picker-core.js?v=66">
+<link rel="preload" as="script" href="assets/app.js?v=77">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -59,12 +59,12 @@
       },
       "isPartOf": {
         "@type": "WebSite",
-        "name": "오늘 뭐 먹지",
+        "name": "오늘수저",
         "url": "https://today-food-pick.github.io/"
       },
       "publisher": {
         "@type": "Organization",
-        "name": "푸드픽(FoodPick)",
+        "name": "오늘수저",
         "url": "https://today-food-pick.github.io/about.html"
       },
       "description": "겨울 국물·전골 인원별 추천·재료 계산기는 인원(1~12명)·맵기 3단계(순한맛·보통맛·얼큰·매운맛)·육수 4종(사골·고기, 멸치·다시마, 김치·고추장, 해물·조개)을 고르면 국물·전골 20종(만두전골·사골곰탕·갈비탕·불고기전골·떡만둣국·부대찌개·감자탕·곱창전골·어묵탕·바지락칼국수·굴탕·된장찌개·청국장찌개·김치칼국수·김치찌개·참치김치찌개·순두부찌개·알탕·해물탕·대구매운탕) 중 같은 육수 안에서 맵기가 가장 가까운 메뉴를 추천하고, 1인분 기준 재료 양에 인원을 곱해 인분 총량·국물 양·장보기 체크리스트를 계산하는 무료 도구입니다. 예를 들어 기본값(2명·순한맛·사골·고기 육수)은 만두전골 2인분으로 국물 약 700ml·조리 약 15분·1인당 520kcal(총 1,040kcal), 냉동 만두 10개·배추김치 140g·두부 120g·사골·양지(육수용) 240g이 나오고, ‘4명·보통맛·김치’ 프리셋은 부대찌개 4인분(국물 1.2L·1인당 480kcal·총 1,920kcal), ‘4명·얼큰·해물’ 프리셋은 순두부찌개 4인분(국물 1.3L·1인당 290kcal)으로 안내합니다. 입력값·장본 체크는 브라우저 저장소(menuPicker.soup.v1)에만 저장되고, 쿠팡 추천은 육수별(subId=foodpick_soup·_meat·_anchovy·_kimchi·_seafood)과 인원 구간(_p2·_p4·_p6)으로 바뀝니다.",
@@ -161,7 +161,7 @@
   <div class="container header-inner">
     <a class="brand" href="index.html">
       <span class="brand__mark" aria-hidden="true">🍚</span>
-      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+      <span class="brand__text">오늘수저<span class="brand__sub">오늘 뭐 먹지</span></span>
     </a>
     <nav class="nav" aria-label="주요 메뉴">
       <a href="index.html#app">메뉴 뽑기</a>
@@ -401,7 +401,7 @@
       <div class="card prose">
         <h2 id="save-title">복사·저장·쿠팡 추천</h2>
         <p>
-          ‘📋 장보기 복사’를 누르면 ‘🍲 푸드픽 겨울 국물·전골 — 만두전골 · 2인분’으로 시작해 조건(인원·맵기·육수), 국물 양·조리 시간·열량,
+          ‘📋 장보기 복사’를 누르면 ‘🍲 오늘수저 겨울 국물·전골 — 만두전골 · 2인분’으로 시작해 조건(인원·맵기·육수), 국물 양·조리 시간·열량,
           1인분 기준 → 인원 총량 장보기 목록, 조리법 3줄, 팁을 담아요. 맨 끝에는 https://today-food-pick.github.io/soup-pot.html 주소가 들어가요.
         </p>
         <p>
@@ -502,7 +502,7 @@
         상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
       </p>
       <p class="picks__note picks__note--cross">
-        한 달 장보기 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">머니랩 연봉 실수령액 계산기</a>로, 연말연시 여행 일정은 <a href="https://airpick-kr.github.io/leave-2027.html">에어픽 2027 연차 조합 계산기</a>로 확인해 보세요.
+        한 달 장보기 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">세후지갑 연봉 실수령액 계산기</a>로, 연말연시 여행 일정은 <a href="https://airpick-kr.github.io/leave-2027.html">에어픽 2027 연차 조합 계산기</a>로 확인해 보세요.
       </p>
     </section>
 
@@ -530,7 +530,7 @@
 <footer class="site-footer">
   <div class="container footer-inner">
     <div>
-      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__brand">오늘수저 · 오늘 뭐 먹지</p>
       <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
     </div>
     <nav class="footer__links" aria-label="바닥글 메뉴">
@@ -580,7 +580,7 @@
     </nav>
     <p class="footer__sites">
       같이 쓰는 계산기:
-      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">머니랩</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">세후지갑</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
       <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">에어픽</a> (공항 운항·여행 경비 도구 52종)</span>
     </p>
     <p class="footer__note">
@@ -588,7 +588,7 @@
       계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
       입력값과 기록은 이용자 브라우저에만 저장됩니다.
     </p>
-    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+    <p class="footer__copy">© 2026–2027 오늘수저 · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
   </div>
 </footer>
 
@@ -596,14 +596,14 @@
 
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/soup-data.js?v=1" defer></script>
-<script src="assets/data-manifest.js?v=26" defer></script>
-<script src="assets/picker-core.js?v=65" defer></script>
-<script src="assets/share-card.js?v=2" defer></script>
+<script src="assets/data-manifest.js?v=27" defer></script>
+<script src="assets/picker-core.js?v=66" defer></script>
+<script src="assets/share-card.js?v=3" defer></script>
 <script src="assets/compare-box.js?v=2" defer></script>
-<script src="assets/qr-share.js?v=3" defer></script>
-<script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/qr-share.js?v=4" defer></script>
+<script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=76" defer></script>
+<script src="assets/app.js?v=77" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
