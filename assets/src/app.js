@@ -97,6 +97,7 @@
     else if (mode === "seasoning") seasoningLoad();
     else if (mode === "airfryer") afLoad();
     else if (mode === "unitprice") upLoad();
+    else if (mode === "rice") rcLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -120,7 +121,8 @@
     ramen: SITE_URL + "ramen-lab.html",
     seasoning: SITE_URL + "seasoning-ratio.html",
     airfryer: SITE_URL + "airfryer-guide.html",
-    unitprice: SITE_URL + "unit-price.html"
+    unitprice: SITE_URL + "unit-price.html",
+    rice: SITE_URL + "rice-ratio.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -151,6 +153,7 @@
   var LS_SEASONING = "menuPicker.seasoning.v1";
   var LS_AIRFRYER = "menuPicker.airfryer.v1";
   var LS_UNITPRICE = "menuPicker.unitprice.v1";
+  var LS_RICE = "menuPicker.rice.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
   var LS_RESUME = "menuPicker.resume.v1";                /* 도구별 마지막 상태(?s= 링크용) — 최근 도구만, 최대 5 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
@@ -364,6 +367,8 @@
     afText: "",
     up: Core.unitpriceNormalize(null),  /* 마트 단가 비교: 단위·상품 4칸(가격·용량·묶음·쿠폰) */
     upText: "",
+    rc: Core.riceNormalize(null),    /* 쌀·밥물 계량: 곡물·인분·도구·불림 */
+    rcText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -642,6 +647,7 @@
       if (mode === "seasoning") { var sgc = Core.seasoningCalc(state.sg); return sgc.isEmpty ? "" : sgc.dishName + " · " + sgc.people + "인분 · " + sgc.tasteLabel; }
       if (mode === "airfryer") { var afc = Core.airfryerCalc(state.af); return afc.isEmpty ? "" : afc.foodName + " · " + afc.servings + "인분 · " + afc.afTemp + "°C " + afc.afMin + "분"; }
       if (mode === "unitprice") { var upc = Core.unitpriceCalc(state.up); return upc.best ? upc.perName + "당 " + Core.comma(Math.round(upc.best.unitPrice)) + "원 · " + upc.best.name : ""; }
+      if (mode === "rice") { var rcc = Core.riceCalc(state.rc); return rcc.isEmpty ? "" : rcc.grainEmoji + " " + rcc.grainName + " · " + rcc.servings + "인분 · 물 " + Core.comma(rcc.waterMl) + "ml"; }
       return "";
     } catch (e) { return ""; }
   }
@@ -9923,6 +9929,7 @@
     var isSeasoning = state.appMode === "seasoning";
     var isAirfryer = state.appMode === "airfryer";
     var isUnitprice = state.appMode === "unitprice";
+    var isRice = state.appMode === "rice";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -9974,6 +9981,7 @@
     show($("seasoning-pane"), isSeasoning);
     show($("airfryer-pane"), isAirfryer);
     show($("unitprice-pane"), isUnitprice);
+    show($("rice-pane"), isRice);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -10028,6 +10036,7 @@
       { el: $("app-switch-seasoning"), on: isSeasoning },
       { el: $("app-switch-airfryer"), on: isAirfryer },
       { el: $("app-switch-unitprice"), on: isUnitprice },
+      { el: $("app-switch-rice"), on: isRice },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -10078,7 +10087,8 @@
       { el: $("quick-ramen"), on: isRamen },
       { el: $("quick-seasoning"), on: isSeasoning },
       { el: $("quick-airfryer"), on: isAirfryer },
-      { el: $("quick-unitprice"), on: isUnitprice }
+      { el: $("quick-unitprice"), on: isUnitprice },
+      { el: $("quick-rice"), on: isRice }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -10112,7 +10122,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 51개";
+      else label.textContent = "전체 모드 52개";
     }
   }
 
@@ -10160,7 +10170,8 @@
     giftset: "giftset-pane", sober: "sober-pane",
     charye: "charye-pane", hleft: "hleft-pane", soup: "soup-pane", ramen: "ramen-pane", seasoning: "seasoning-pane",
     airfryer: "airfryer-pane",
-    unitprice: "unitprice-pane"
+    unitprice: "unitprice-pane",
+    rice: "rice-pane"
   };
 
   function validAppMode(mode) {
@@ -10222,7 +10233,8 @@
     ramen: function () { return true; },
     seasoning: function () { return true; },
     airfryer: function () { return true; },
-    unitprice: function () { return true; }
+    unitprice: function () { return true; },
+    rice: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -10378,6 +10390,7 @@
         return { group: afd.group || "frozen", tier: afc2.servings <= 1 ? "s1" : (afc2.servings <= 2 ? "s2" : "smany"), vars: afvars };
       }
       if (mode === "unitprice") return { group: state.up && state.up.unit ? state.up.unit : "" };
+      if (mode === "rice") { var rcg = Core.riceGrainById(state.rc && state.rc.grain); return { group: rcg ? rcg.group : "" }; }
       if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
       if (mode === "timer") return { group: state.tm && state.tm.group };
       if (mode === "meatcut") return { group: state.mc && state.mc.group !== "all" ? state.mc.group : "" };
@@ -10598,6 +10611,8 @@
       renderAirfryer();
     } else if (state.appMode === "unitprice") {
       renderUnitprice();
+    } else if (state.appMode === "rice") {
+      renderRice();
     }
   }
 
@@ -11656,6 +11671,7 @@
     renderSeasoning();
     renderAirfryer();
     renderUnitprice();
+    renderRice();
     renderRecentBar();
     renderLadder();
     renderRoulette();
@@ -13250,6 +13266,182 @@
     return true;
   }
 
+  /* ---------- 쌀·잡곡 밥물 비율 & 인분 계량기 (rice 모드) ----------
+     RICE_DATA의 곡물 12종 × 인분 1~10 × 도구 4종 × 불림 여부로
+     쌀(쌀컵 180ml·종이컵·g)·물(ml)·불림 시간·취사/뜸 시간·완성 밥 중량을 계산합니다.
+     입력은 menuPicker.rice.v1 에 저장. */
+  var rcGroupFilter = "all";
+  function rcLoad() {
+    var raw = lsGet(LS_RICE);
+    if (raw != null) {
+      try { state.rc = Core.riceNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.rc = Core.riceNormalize(null);
+  }
+  function rcSave() { lsSet(LS_RICE, JSON.stringify(state.rc)); }
+  function rcNow() { return Core.riceCalc(state.rc); }
+  function rcPresetsMarkup(calc) {
+    return (calc.presets || []).map(function (p) {
+      return '<button type="button" class="rc-preset' + (p.active ? " is-active" : "") + '" data-act="rc-preset" data-id="' + esc(p.id) + '" aria-pressed="' + (p.active ? "true" : "false") + '" title="' + esc(p.label + " 조건으로 바로 바꾸기") + '">' + esc(p.short || p.label) + '</button>';
+    }).join("");
+  }
+  function rcGroupsMarkup() {
+    var all = '<button type="button" class="rc-chip' + (rcGroupFilter === "all" ? " is-active" : "") + '" data-act="rc-group" data-value="all" aria-pressed="' + (rcGroupFilter === "all" ? "true" : "false") + '">전체</button>';
+    return all + Core.riceGroups().map(function (g) {
+      var on = rcGroupFilter === g.id;
+      return '<button type="button" class="rc-chip' + (on ? " is-active" : "") + '" data-act="rc-group" data-value="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(g.emoji) + '</span> ' + esc(g.label) + '</button>';
+    }).join("");
+  }
+  function rcGrainsMarkup(calc) {
+    var list = Core.riceGrains().filter(function (g) {
+      return rcGroupFilter === "all" || g.group === rcGroupFilter || g.id === calc.grainId;
+    });
+    return list.map(function (g) {
+      var on = calc.grainId === g.id;
+      return '<button type="button" class="rc-chip rc-chip--grain' + (on ? " is-active" : "") + '" data-act="rc-grain" data-value="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(g.desc) + '"><span aria-hidden="true">' + esc(g.emoji) + '</span> ' + esc(g.name) + '</button>';
+    }).join("");
+  }
+  function rcToolsMarkup(calc) {
+    return Core.riceTools().map(function (t) {
+      var on = calc.toolId === t.id;
+      return '<button type="button" class="rc-chip' + (on ? " is-active" : "") + '" data-act="rc-tool" data-value="' + esc(t.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(t.desc) + '"><span aria-hidden="true">' + esc(t.emoji) + '</span> ' + esc(t.short || t.name) + '</button>';
+    }).join("");
+  }
+  function rcSoaksMarkup(calc) {
+    var g = Core.riceGrainById(calc.grainId) || {};
+    var label = g.soakLabel || g.soakText || "불림";
+    var off = !calc.soaked;
+    return '<button type="button" class="rc-chip' + (off ? " is-active" : "") + '" data-act="rc-soak" data-value="0" aria-pressed="' + (off ? "true" : "false") + '">불림 안 함</button>' +
+      '<button type="button" class="rc-chip' + (off ? "" : " is-active") + '" data-act="rc-soak" data-value="1" aria-pressed="' + (off ? "false" : "true") + '" title="불린 쌀은 물을 10% 줄여요"><span aria-hidden="true">💧</span> 불림 함 <small>' + esc(label) + '</small></button>';
+  }
+  function rcSummaryMarkup(calc) {
+    var kicker = calc.grainEmoji + " " + calc.grainName + " · " + calc.toolName + " · " + (calc.soaked ? "불림" : "불림 안 함");
+    var caution = calc.needSoakCaution
+      ? '<p class="rc-caution">⚠ ' + esc(calc.grainName) + '는 불림 ' + esc(calc.grainSoakText) + (calc.soakNeed >= 2 ? '이 필수예요' : '을 권장해요') + ' — 불리지 않아 취사 ' + calc.hardBonus + '분이 더해졌어요.</p>'
+      : "";
+    return '<div class="rc-verdict">' +
+      '<p class="rc-verdict__kicker">' + esc(kicker) + '</p>' +
+      '<p class="rc-verdict__main">' + esc(calc.grainEmoji + " " + calc.grainName) + ' <b>' + calc.servings + '인분</b></p>' +
+      '<p class="rc-water-big">물 ' + Core.comma(calc.waterMl) + 'ml <span>· 쌀 ' + calc.servings + '쌀컵(' + Core.comma(calc.riceMl) + 'ml)</span></p>' +
+      '<p class="rc-verdict__sub"><span class="nowrap">쌀 ' + Core.comma(calc.riceG) + 'g</span> · <span class="nowrap">완성 밥 약 ' + Core.comma(calc.cookedG) + 'g</span> · <span class="nowrap">밥 ' + calc.bowls + '공기</span></p>' +
+      '<p class="rc-verdict__sub"><span class="nowrap">취사 ' + calc.cookMin + '분 + 뜸 ' + calc.steamMin + '분</span> · <span class="nowrap">총 약 ' + calc.totalMin + '분</span> · <span class="nowrap">물 ' + esc(calc.effRatioText) + '배</span></p>' +
+      caution +
+      '</div>';
+  }
+  function rcFactsMarkup(calc) {
+    var soakVal = calc.soaked ? (calc.grainSoakText + " 불림") : (calc.soakNeed >= 1 ? (calc.grainSoakText + (calc.soakNeed >= 2 ? " · 필수" : " · 권장")) : "불림 불필요");
+    var soakSub = calc.soaked ? "불린 쌀은 물 −10% 반영" : "불리면 물 −10%로 줄여요";
+    var cookSub = "총 약 " + calc.totalMin + "분" + (calc.batchNote ? " · 나눠 돌리기 " + calc.batches + "번" : " · " + calc.toolShort);
+    return '<ul class="rc-fact-list">' +
+      '<li class="rc-fact"><span class="rc-fact__k">🍚 쌀</span><b class="rc-fact__v">' + calc.servings + '쌀컵 · ' + Core.comma(calc.riceG) + 'g</b><span class="rc-fact__s">종이컵 ' + calc.servings + '컵(180ml 기준) · 1인분=1쌀컵</span></li>' +
+      '<li class="rc-fact"><span class="rc-fact__k">💧 물</span><b class="rc-fact__v">' + Core.comma(calc.waterMl) + 'ml</b><span class="rc-fact__s">1컵당 ' + calc.waterPerCup + 'ml · ' + esc(calc.effRatioText) + '배 · ' + esc(calc.waterGuide) + '</span></li>' +
+      '<li class="rc-fact"><span class="rc-fact__k">⏳ 불림</span><b class="rc-fact__v">' + esc(soakVal) + '</b><span class="rc-fact__s">' + esc(soakSub) + '</span></li>' +
+      '<li class="rc-fact"><span class="rc-fact__k">🔥 취사·뜸</span><b class="rc-fact__v">' + calc.cookMin + '분 + 뜸 ' + calc.steamMin + '분</b><span class="rc-fact__s">' + esc(cookSub) + '</span></li>' +
+      '</ul>';
+  }
+  function rcWaterMarkup(calc) {
+    return '<div class="rc-guide__head">💧 물 계량 참고 <small>' + esc(calc.toolName + " · " + calc.waterGuide) + '</small></div>' +
+      '<p class="rc-guide__ratio">쌀 ' + calc.servings + '컵(' + Core.comma(calc.riceMl) + 'ml) : 물 <b>' + Core.comma(calc.waterMl) + 'ml</b> = 1 : ' + esc(calc.effRatioText) + '</p>' +
+      '<p class="rc-guide__note">' + esc(calc.waterHint) + '</p>' +
+      (calc.batchNote ? '<p class="rc-guide__note">' + esc(calc.batchNote) + '</p>' : '') +
+      (calc.soakSave > 0 ? '<p class="rc-guide__note">불린 쌀이라 취사 시간을 ' + calc.soakSave + '분 줄였어요.</p>' : '') +
+      (calc.hardBonus > 0 ? '<p class="rc-guide__note">불리지 않아 취사 시간에 ' + calc.hardBonus + '분을 더했어요.</p>' : '');
+  }
+  function rcStepsMarkup(calc) {
+    return '<h4 class="rc-subtitle">조리 순서 <small>' + calc.steps.length + '단계 · ' + esc(calc.toolName) + '</small></h4>' +
+      '<ol class="rc-step-list">' + (calc.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ol>';
+  }
+  function rcTipsMarkup(calc) {
+    return '<h4 class="rc-subtitle">팁 <small>' + esc(calc.grainName) + '</small></h4>' +
+      '<ul class="rc-tip-list">' + (calc.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul>';
+  }
+  function renderRice() {
+    if (!modeDataReady("rice")) return;
+    if (typeof window.RICE_DATA === "undefined") return;
+    if (!$("rice-pane")) return null;
+    var calc = rcNow();
+    if (calc.isEmpty) return null;
+    if ($("rc-presets")) html($("rc-presets"), rcPresetsMarkup(calc));
+    if ($("rc-groups")) html($("rc-groups"), rcGroupsMarkup());
+    if ($("rc-grains")) html($("rc-grains"), rcGrainsMarkup(calc));
+    if ($("rc-tools")) html($("rc-tools"), rcToolsMarkup(calc));
+    if ($("rc-soaks")) html($("rc-soaks"), rcSoaksMarkup(calc));
+    var pEl = $("rc-servings");
+    if (pEl && document.activeElement !== pEl && String(pEl.value) !== String(state.rc.servings)) pEl.value = String(state.rc.servings);
+    txt($("rc-grain-note"), calc.grainEmoji + " " + calc.grainName + " · " + calc.grainDesc);
+    txt($("rc-serv-note"), "1인분 = 쌀 1쌀컵(180ml·약 150g) · 지금 " + calc.servings + "인분 = " + calc.servings + "쌀컵(" + Core.comma(calc.riceMl) + "ml) · " + Core.comma(calc.riceG) + "g");
+    txt($("rc-count"), calc.grainName + " " + calc.servings + "인분 · " + calc.toolName + " · " + (calc.soaked ? "불림" : "불림 안 함"));
+    txt($("rc-hint"), calc.presetId
+      ? "빠른 선택 ‘" + calc.presetLabel + "’ 조건이에요. 곡물·인분·도구·불림을 바꾸면 바로 다시 계산해요."
+      : "물 배율 = " + calc.grainName + " " + calc.baseRatioText + (calc.toolDelta ? " " + calc.toolDeltaText : "") + " (" + calc.toolShort + ")" + (calc.soaked ? " × 0.9(불림 −10%)" : "") + " = " + calc.effRatioText + "배 · 물 " + Core.comma(calc.waterMl) + "ml");
+    if ($("rc-summary")) html($("rc-summary"), rcSummaryMarkup(calc));
+    if ($("rc-facts")) html($("rc-facts"), rcFactsMarkup(calc));
+    if ($("rc-water")) html($("rc-water"), rcWaterMarkup(calc));
+    if ($("rc-steps")) html($("rc-steps"), rcStepsMarkup(calc));
+    if ($("rc-tips")) html($("rc-tips"), rcTipsMarkup(calc));
+    state.rcText = Core.riceText(calc, MODE_PAGE_URL.rice);
+    var prev = $("rc-preview");
+    if (prev) { html(prev, state.rcText ? esc(state.rcText) : ""); show(prev, !!state.rcText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function rcSetPreset(id) {
+    var p = Core.ricePresetById(id);
+    if (!p) return false;
+    state.rc = Core.riceApplyPreset(id);
+    rcGroupFilter = "all";
+    rcSave(); renderRice(); syncCoupangReco();
+    var c = rcNow();
+    toast("‘" + (p.short || p.label) + "’ 조건으로 바꿨어요 — 물 " + Core.comma(c.waterMl) + "ml · " + c.cookMin + "분 + 뜸 " + c.steamMin + "분");
+    return true;
+  }
+  function rcSetGroup(id) {
+    if (id !== "all" && !Core.riceGroupById(id)) return false;
+    if (rcGroupFilter === id) return false;
+    rcGroupFilter = id; renderRice(); return true;
+  }
+  function rcSetGrain(id) {
+    if (!Core.riceGrainById(id)) return false;
+    if (state.rc.grain === id) return false;
+    state.rc = Core.riceNormalize({ grain: id, servings: state.rc.servings, tool: state.rc.tool, soaked: state.rc.soaked });
+    rcSave(); renderRice(); syncCoupangReco(); return true;
+  }
+  function rcSetTool(id) {
+    if (!Core.riceToolById(id)) return false;
+    if (state.rc.tool === id) return false;
+    state.rc = Core.riceNormalize({ grain: state.rc.grain, servings: state.rc.servings, tool: id, soaked: state.rc.soaked });
+    rcSave(); renderRice(); syncCoupangReco(); return true;
+  }
+  function rcSetSoaked(on) {
+    var v = (on === true || on === "1" || on === 1 || on === "true");
+    if (state.rc.soaked === v) return false;
+    state.rc = Core.riceNormalize({ grain: state.rc.grain, servings: state.rc.servings, tool: state.rc.tool, soaked: v });
+    rcSave(); renderRice(); syncCoupangReco(); return true;
+  }
+  function rcSetServings(raw) {
+    var n = Math.round(Number(String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n) || n < 1) n = 1;
+    if (n > 10) n = 10;
+    if (n === state.rc.servings) {
+      var el = $("rc-servings");
+      if (el && String(el.value) !== String(n)) el.value = String(n);
+      return false;
+    }
+    state.rc = Core.riceNormalize({ grain: state.rc.grain, servings: n, tool: state.rc.tool, soaked: state.rc.soaked });
+    rcSave(); renderRice(); syncCoupangReco(); return true;
+  }
+  function rcStepServings(d) { return rcSetServings(state.rc.servings + Number(d || 0)); }
+  function rcReset() {
+    state.rc = Core.riceNormalize(null); rcGroupFilter = "all"; rcSave(); renderRice(); syncCoupangReco(); return true;
+  }
+  function rcCopy() {
+    var text = state.rcText || Core.riceText(rcNow(), MODE_PAGE_URL.rice);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 공유 링크(?s=)로 입력값 복원 (22차) ----------
      · 모드별 ‘의미 있는 입력’ 상태 키를 JSON→base64url로 담아 QR·링크에 붙입니다.
      · 새 브라우저에서 그 URL을 열면 같은 조건으로 다시 계산됩니다.
@@ -13266,7 +13458,7 @@
     expiry: ["exItems", "exCustom"], monthbudget: ["mb", "mbExclude"], seasonal: ["se"], alcohol: ["al"],
     splitbill: ["dp"], foodguide: ["fg"], unitconv: ["uc"], timer: ["tm"], seollal: ["sl"], meatcut: ["mc"],
     waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"],
-    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"]
+    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"], rice: ["rc"]
   };
   function shareCloneValue(v, depth) {
     depth = depth || 0;
@@ -13387,7 +13579,8 @@
     ramen: function () { state.ra = Core.ramenNormalize(state.ra); ramenSave(); },
     seasoning: function () { state.sg = Core.seasoningNormalize(state.sg); seasoningSave(); },
     airfryer: function () { state.af = Core.airfryerNormalize(state.af); afSave(); },
-    unitprice: function () { state.up = Core.unitpriceNormalize(state.up); upSave(); }
+    unitprice: function () { state.up = Core.unitpriceNormalize(state.up); upSave(); },
+    rice: function () { state.rc = Core.riceNormalize(state.rc); rcSave(); }
   };
 
   /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
@@ -13409,7 +13602,8 @@
     ramen: { preview: "rm-preview" },
     seasoning: { preview: "se-preview" },
     airfryer: { preview: "af-preview" },
-    unitprice: { preview: "up-preview" }
+    unitprice: { preview: "up-preview" },
+    rice: { preview: "rc-preview" }
   };
 
   function compareApi() {
@@ -14392,6 +14586,22 @@
       upReset();
     } else if (act === "up-copy") {
       upCopy();
+    } else if (act === "rc-preset") {
+      rcSetPreset(el.getAttribute("data-id"));
+    } else if (act === "rc-group") {
+      rcSetGroup(el.getAttribute("data-value"));
+    } else if (act === "rc-grain") {
+      rcSetGrain(el.getAttribute("data-value"));
+    } else if (act === "rc-tool") {
+      rcSetTool(el.getAttribute("data-value"));
+    } else if (act === "rc-soak") {
+      rcSetSoaked(el.getAttribute("data-value"));
+    } else if (act === "rc-servings-step") {
+      rcStepServings(el.getAttribute("data-delta"));
+    } else if (act === "rc-reset") {
+      rcReset();
+    } else if (act === "rc-copy") {
+      rcCopy();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -14556,7 +14766,7 @@
     else if (act === "up-price" || act === "up-amount" || act === "up-bundle" || act === "up-discount") {
       upEditSlot(el.getAttribute("data-slot"), act.slice(3), el.value);
       upSyncField(el);
-    }
+    } else if (act === "rc-servings") { if (!rcSetServings(el.value)) el.value = state.rc.servings; }
     syncCoupangReco();
     syncResumeAfterAction();
   }
@@ -14618,6 +14828,7 @@
     else if (act === "af-time") afSetTime(event.target.value);
     else if (act === "up-name") upEditSlot(event.target.getAttribute("data-slot"), "name", event.target.value);
     else if (act === "up-price" || act === "up-amount" || act === "up-bundle" || act === "up-discount") upEditSlot(event.target.getAttribute("data-slot"), act.slice(3), event.target.value);
+    else if (act === "rc-servings") rcSetServings(event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -15579,6 +15790,26 @@
     upEditSlot: upEditSlot,
     upReset: upReset,
     upCopy: upCopy,
+    rcPresetsMarkup: rcPresetsMarkup,
+    rcGroupsMarkup: rcGroupsMarkup,
+    rcGrainsMarkup: rcGrainsMarkup,
+    rcToolsMarkup: rcToolsMarkup,
+    rcSoaksMarkup: rcSoaksMarkup,
+    rcSummaryMarkup: rcSummaryMarkup,
+    rcFactsMarkup: rcFactsMarkup,
+    rcWaterMarkup: rcWaterMarkup,
+    rcStepsMarkup: rcStepsMarkup,
+    rcTipsMarkup: rcTipsMarkup,
+    renderRice: renderRice,
+    rcSetPreset: rcSetPreset,
+    rcSetGroup: rcSetGroup,
+    rcSetGrain: rcSetGrain,
+    rcSetTool: rcSetTool,
+    rcSetSoaked: rcSetSoaked,
+    rcSetServings: rcSetServings,
+    rcStepServings: rcStepServings,
+    rcReset: rcReset,
+    rcCopy: rcCopy,
     shareQuery: shareQuery,
     applyShareQuery: applyShareQuery,
     SHARE_STATE_KEYS: SHARE_STATE_KEYS,

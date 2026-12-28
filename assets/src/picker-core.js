@@ -8753,12 +8753,36 @@
     }
   };
 
+  /* 33차: 쌀·잡곡 밥물 계량 — 곡물 갈래별 추천 용품 */
+  COUPANG_RECO_SETS.rice = {
+    base: { kicker: "쌀·밥물 계량", title: "쌀·잡곡·계량 용품",
+      lead: "밥 지을 때 함께 쓰면 좋은 쌀·잡곡과 계량컵·쌀통이에요.",
+      queries: ["쌀 10kg", "쌀통", "계량컵"] },
+    variants: {
+      white: { kicker: "백미·찹쌀 밥물", title: "백미·찹쌀·쌀통",
+        lead: "백미·찹쌀로 밥을 지을 때 함께 쓰는 쌀과 쌀통·계량컵이에요.",
+        queries: ["백미 10kg", "쌀통", "밥솥 계량컵"] },
+      brown: { kicker: "현미·발아현미 밥물", title: "현미·발아현미·쌀통",
+        lead: "현미·발아현미를 불려 밥 지을 때 함께 쓰는 현미와 쌀통이에요.",
+        queries: ["현미", "발아현미", "쌀통"] },
+      mixed: { kicker: "잡곡·콩·보리 밥물", title: "잡곡·보리·콩",
+        lead: "잡곡밥·콩밥·보리밥을 지을 때 함께 쓰는 잡곡과 보리·콩이에요.",
+        queries: ["잡곡", "보리쌀", "콩"] },
+      oat: { kicker: "오트밀밥", title: "오트밀·귀리",
+        lead: "귀리 오트밀로 밥을 지을 때 함께 쓰는 오트밀과 귀리예요.",
+        queries: ["오트밀", "귀리", "오트밀 용기"] },
+      juk: { kicker: "쌀죽", title: "쌀죽·죽 용품",
+        lead: "쌀죽을 끓일 때 함께 쓰는 쌀과 죽용기·계량컵이에요.",
+        queries: ["쌀죽", "죽용기", "계량컵"] }
+    }
+  };
+
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice"];
+    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice"];
 
   /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
      · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
@@ -12002,6 +12026,201 @@
     return lines.join("\n");
   }
 
+  /* ---------- 33차 신규 — 쌀·잡곡 밥물 비율 & 인분 계량기 (rice) ----------
+     · RICE_DATA의 곡물 12종 × 인분 1~10인분 × 조리 도구 4종(압력밥솥·일반밥솥·냄비·전자레인지)
+       × 불림 여부로 쌀·물의 양, 불림·취사·뜸 시간, 완성 밥 중량을 계산합니다.
+     · 물 배율 = 곡물 ratio + 도구 ratioDelta, 불림 시 × soakFactor(0.9, −10%)
+     · 물 ml = 쌀 ml(인분 × 180) × 물 배율 · 쌀 g = 인분 × 150 · 완성 밥 g = 쌀 g × cookedFactor
+     · 취사 시간 = 도구 기준 cook + (인분 − 1) × extraPerServing + (안 불림) hardBonus − (불림) soakSave
+     · 전자레인지 maxServings(3인분)를 넘으면 나눠 돌리기(batches)로 계산합니다.
+     · 입력은 menuPicker.rice.v1 에 저장합니다. */
+  function riceData() { return (typeof window !== "undefined" && window.RICE_DATA) || {}; }
+  function riceTools() { return riceData().tools || []; }
+  function riceToolById(id) {
+    var xs = riceTools();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function riceGroups() { return riceData().groups || []; }
+  function riceGroupById(id) {
+    var xs = riceGroups();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function riceGrains() { return riceData().grains || []; }
+  function riceGrainById(id) {
+    var xs = riceGrains();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function ricePresets() { return riceData().presets || []; }
+  function ricePresetById(id) {
+    var xs = ricePresets();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function riceDefaults() { return riceData().defaults || { grain: "white", servings: 2, tool: "pressure", soaked: false }; }
+  function riceLimits() {
+    var l = riceData().limits || {};
+    return { min: Number(l.servingsMin) > 0 ? Number(l.servingsMin) : 1,
+      max: Number(l.servingsMax) > 0 ? Number(l.servingsMax) : 10 };
+  }
+  function riceCupMl() { var v = Number(riceData().cupMl); return v > 0 ? v : 180; }
+  function riceCupG() { var v = Number(riceData().cupG); return v > 0 ? v : 150; }
+  function riceBowlG() { var v = Number(riceData().bowlG); return v > 0 ? v : 200; }
+  function riceSoakFactor() { var v = Number(riceData().soakFactor); return v > 0 ? v : 0.9; }
+  function riceRound2(v) { return Math.round(v * 100 + 1e-6) / 100; }
+  function riceRatioText(v) { return String(riceRound2(v)); }
+  function riceDeltaText(v) {
+    var n = riceRound2(Number(v) || 0);
+    if (n === 0) return "0";
+    return (n > 0 ? "+" : "−") + String(Math.abs(n));
+  }
+  function riceNormalize(raw) {
+    var d = riceDefaults();
+    var s = raw || {};
+    var grains = riceGrains();
+    var grain = riceGrainById(s.grain) ? s.grain : (riceGrainById(d.grain) ? d.grain : (grains[0] ? grains[0].id : "white"));
+    var tool = riceToolById(s.tool) ? s.tool : (riceToolById(d.tool) ? d.tool : "pressure");
+    var lim = riceLimits();
+    var stripped = String(s.servings == null ? d.servings : s.servings).replace(/[^0-9.-]/g, "");
+    var sn = (stripped === "" || stripped === "-") ? NaN : Number(stripped);
+    var servings = Math.round(isFinite(sn) ? sn : d.servings);
+    if (servings < lim.min) servings = lim.min;
+    if (servings > lim.max) servings = lim.max;
+    var soaked;
+    if (s.soaked === undefined || s.soaked === null) soaked = !!d.soaked;
+    else soaked = (s.soaked === true || s.soaked === "true" || s.soaked === 1 || s.soaked === "1");
+    return { grain: grain, servings: servings, tool: tool, soaked: soaked };
+  }
+  function riceKeyOf(o) { return o ? [o.grain, o.servings, o.tool, o.soaked ? 1 : 0].join("|") : ""; }
+  function ricePresetOf(st) {
+    if (!st) return "";
+    var n = riceNormalize(st);
+    var key = riceKeyOf(n);
+    var ps = ricePresets();
+    for (var i = 0; i < ps.length; i++) if (riceKeyOf(ps[i]) === key) return ps[i].id;
+    return "";
+  }
+  function riceApplyPreset(id) {
+    var p = ricePresetById(id);
+    if (!p) return null;
+    return riceNormalize({ grain: p.grain, servings: p.servings, tool: p.tool, soaked: p.soaked });
+  }
+  function riceCalc(raw) {
+    var st = riceNormalize(raw);
+    var grain = riceGrainById(st.grain) || riceGrains()[0];
+    var tool = riceToolById(st.tool) || riceTools()[0];
+    if (!grain || !tool) return { state: st, isEmpty: true, steps: [], tips: [], presets: [], presetId: "" };
+    var cupMl = riceCupMl(), cupG = riceCupG(), bowlG = riceBowlG();
+    var grp = riceGroupById(grain.group);
+    var baseRatio = Number(grain.ratio) || 1;
+    var toolDelta = Number(tool.ratioDelta) || 0;
+    var ratio = riceRound2(baseRatio + toolDelta);
+    var effRatio = st.soaked ? riceRound2(ratio * riceSoakFactor()) : ratio;
+    var riceMl = st.servings * cupMl;
+    var riceG = st.servings * cupG;
+    var waterMl = Math.round(riceMl * effRatio);
+    var waterPerCup = Math.round(cupMl * effRatio);
+    var cookedG = Math.round(riceG * (Number(grain.cookedFactor) || 2.2) / 10) * 10;
+    var bowls = Math.round(cookedG / bowlG * 10 + 1e-6) / 10;
+    var cookBase = (grain.cook && grain.cook[tool.id]) || 12;
+    var steamMin = (grain.steam && grain.steam[tool.id]) || 10;
+    var extraPer = Number(tool.extraPerServing) || 0;
+    var extraAdd = Math.round((st.servings - 1) * extraPer);
+    var hardBonus = (!st.soaked && Number(grain.hardBonus)) ? Number(grain.hardBonus) : 0;
+    var soakSave = (st.soaked && Number(tool.soakSave)) ? Number(tool.soakSave) : 0;
+    var cookRaw = cookBase + extraAdd + hardBonus - soakSave;
+    if (cookRaw < 1) cookRaw = 1;
+    var maxServ = Number(tool.maxServings) || 10;
+    var batches = 1, batchServings = st.servings, cookPerBatch = cookRaw, cookMin = cookRaw;
+    if (st.servings > maxServ) {
+      batches = Math.ceil(st.servings / maxServ);
+      batchServings = maxServ;
+      cookPerBatch = cookBase + Math.round((batchServings - 1) * extraPer) + hardBonus - soakSave;
+      if (cookPerBatch < 1) cookPerBatch = 1;
+      cookMin = cookPerBatch * batches;
+    }
+    var totalMin = cookMin + steamMin;
+    var soakNeed = Number(grain.soakNeed) || 0;
+    var grainSoakText = grain.soakText || "";
+    var soakLabel = grain.soakLabel || grainSoakText || "불림 불필요";
+    var batchNote = batches > 1
+      ? ("전자레인지는 한 번에 " + maxServ + "인분까지 — " + batchServings + "인분씩 " + batches + "번 나눠 돌려요(1회 " + cookPerBatch + "분 · 총 " + cookMin + "분)")
+      : "";
+    var waterGuide = tool.waterGuide || "";
+    var waterHint = tool.waterHint || "";
+    var ratioText = riceRatioText(ratio);
+    var effRatioText = riceRatioText(effRatio);
+    var steps = [];
+    steps.push("쌀을 가볍게 2~3번 헹궈 물이 맑아지게 해요." + (grain.id === "black" ? " 흑미는 색이 빠지니 세게 문지르지 않아요." : ""));
+    if (st.soaked) steps.push("물에 " + (grainSoakText || "30분") + " 불린 뒤 물기를 빼고 새 물 " + waterMl + "ml를 넣어요.");
+    else if (soakNeed >= 2) steps.push("불리지 않고 바로 지어요 — " + grain.name + "는 물에 " + grainSoakText + " 불리는 것이 필수예요(취사 " + hardBonus + "분 더 걸려요).");
+    else if (soakNeed === 1) steps.push("불리지 않고 바로 지어요 — 물에 " + grainSoakText + " 불리면 더 부드러워요(취사 " + hardBonus + "분 차이).");
+    else steps.push("불림 없이 바로 지어요." + (grainSoakText ? " " + grainSoakText + " 불리면 더 쫀득해져요." : ""));
+    if (tool.id === "pot") steps.push("냄비에 쌀을 넣고 물 " + waterMl + "ml(쌀 " + st.servings + "컵 기준 " + effRatioText + "배)를 부어 쌀을 평평하게 펴요. " + waterGuide + "가 기준이에요.");
+    else if (tool.id === "micro") steps.push("깊은 내열용기에 쌀과 물 " + waterMl + "ml(쌀 " + st.servings + "컵 기준 " + effRatioText + "배)를 넣고 랩(또는 뚜껑)을 덮어요." + (batches > 1 ? " " + batchServings + "인분씩 나눠 " + batches + "번 돌려요." : ""));
+    else steps.push("내솥에 쌀을 넣고 물 " + waterMl + "ml(쌀 " + st.servings + "컵 기준 " + effRatioText + "배)를 부어요." + (tool.id === "pressure" ? " 내솥 물 눈금선이 있으면 그 선까지 맞춰요." : ""));
+    if (tool.id === "pressure") steps.push("뚜껑을 닫고 압력 취사 " + cookMin + "분 — 압력이 다 빠진 뒤 뚜껑을 열어요.");
+    else if (tool.id === "cooker") steps.push("취사 버튼을 눌러 " + cookMin + "분 지어요.");
+    else if (tool.id === "pot") steps.push("뚜껑을 덮고 센 불로 끓어오르면(약 3분) 불을 줄여 약불에서 " + Math.max(1, cookMin - 3) + "분 익혀요(끓은 뒤에는 뚜껑을 열지 않아요).");
+    else if (batches > 1) steps.push(batchServings + "인분씩 나눠 " + batches + "번 — 1회 " + cookPerBatch + "분씩 전자레인지에 돌려요(700W 기준).");
+    else steps.push("전자레인지에 " + cookMin + "분 돌려요(700W 기준 · 1000W는 약 20% 짧게).");
+    if (tool.id === "pot") steps.push("불을 끄고 뚜껑을 덮은 채 " + steamMin + "분 뜸을 들인 뒤 주걱으로 위아래를 고루 섞어요.");
+    else if (tool.id === "micro") steps.push("꺼내지 말고 " + steamMin + "분 뜸을 들인 뒤 주걱으로 위아래를 고루 섞어요.");
+    else steps.push("뜸 " + steamMin + "분 들인 뒤 주걱으로 위아래를 고루 섞어요.");
+    var tips = [];
+    if (grain.tip) tips.push(grain.tip);
+    (riceData().tips || []).forEach(function (t) { tips.push(t); });
+    var presetId = ricePresetOf(st);
+    var ps = ricePresets();
+    var presetLabel = "";
+    var presets = ps.map(function (p) {
+      var on = p.id === presetId;
+      if (on) presetLabel = p.short || p.label;
+      return { id: p.id, label: p.label, short: p.short || p.label, active: on };
+    });
+    var comboLabel = grain.name + " " + st.servings + "인분 · " + tool.name + " · " + (st.soaked ? "불림" : "불림 안 함");
+    var soakNowText = st.soaked
+      ? (grainSoakText + " 불림 완료")
+      : (soakNeed >= 1 ? (grainSoakText + (soakNeed >= 2 ? " 불림 필수" : " 불림 권장")) : "불림 불필요" + (grainSoakText ? " (선택 " + grainSoakText + ")" : ""));
+    return {
+      state: st, isEmpty: false,
+      grainId: grain.id, grainName: grain.name, grainEmoji: grain.emoji, grainDesc: grain.desc || "",
+      grainTip: grain.tip || "", groupId: grain.group, groupLabel: grp ? grp.label : "",
+      servings: st.servings, toolId: tool.id, toolName: tool.name, toolShort: tool.short || tool.name, toolEmoji: tool.emoji,
+      toolDesc: tool.desc || "", toolRule: tool.rule || "", soaked: st.soaked,
+      cupMl: cupMl, cupG: cupG, bowlG: bowlG,
+      riceMl: riceMl, riceG: riceG, paperCups: st.servings, cupCount: st.servings,
+      baseRatio: baseRatio, toolDelta: toolDelta, ratio: ratio, effRatio: effRatio,
+      baseRatioText: riceRatioText(baseRatio), toolDeltaText: riceDeltaText(toolDelta),
+      ratioText: ratioText, effRatioText: effRatioText,
+      waterMl: waterMl, waterPerCup: waterPerCup,
+      cookedG: cookedG, bowls: bowls,
+      soakNeed: soakNeed, grainSoakText: grainSoakText, soakLabel: soakLabel, soakNowText: soakNowText,
+      needSoakCaution: (!st.soaked && soakNeed >= 1),
+      cookBase: cookBase, extraAdd: extraAdd, hardBonus: hardBonus, soakSave: soakSave,
+      cookMin: cookMin, steamMin: steamMin, totalMin: totalMin,
+      batches: batches, batchServings: batchServings, cookPerBatch: cookPerBatch, batchNote: batchNote,
+      waterGuide: waterGuide, waterHint: waterHint,
+      steps: steps, tips: tips,
+      presets: presets, presetId: presetId, presetLabel: presetLabel,
+      comboLabel: comboLabel
+    };
+  }
+  function riceText(result, url) {
+    if (!result || result.isEmpty) return "";
+    var lines = ["🍚 푸드픽 쌀·밥물 계량 — " + result.comboLabel];
+    lines.push("• 쌀: " + result.servings + "쌀컵(종이컵 " + result.servings + "컵 · 180ml 기준) = " + comma(result.riceG) + "g");
+    lines.push("• 물: " + comma(result.waterMl) + "ml (쌀 " + result.servings + "컵 기준 " + result.effRatioText + "배" + (result.soaked ? " · 불림 −10%" : "") + ") · " + result.waterGuide);
+    lines.push("• 불림: " + result.soakNowText);
+    lines.push("• 취사: " + result.cookMin + "분 + 뜸 " + result.steamMin + "분 = 약 " + result.totalMin + "분" + (result.batchNote ? " · " + result.batchNote : ""));
+    lines.push("• 완성 밥: 약 " + comma(result.cookedG) + "g (밥 " + result.bowls + "공기 어림)");
+    lines.push("• 물 배율: " + result.grainName + " " + result.baseRatioText + (result.toolDelta ? " " + result.toolDeltaText : "") + " = " + result.effRatioText + "배");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/rice-ratio.html"));
+    return lines.join("\n");
+  }
+
   /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
      · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
        새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
@@ -12150,6 +12369,7 @@
     { kind: "mode", ref: "seasoning", app: "seasoning", group: "calc", title: "한식 양념 비율·계량", desc: "제육·김치찌개·떡볶이 등 한식 18종의 인원별 양념 비율과 큰술·ml 계량", keywords: ["양념", "양념 비율", "비율", "계량", "큰술", "제육", "불고기", "김치찌개", "떡볶이", "잡채", "레시피", "만능장"] },
     { kind: "mode", ref: "airfryer", app: "airfryer", group: "keep", title: "에어프라이어 온도·시간", desc: "냉동·생 식품 24종의 에어프라이어 온도·시간과 오븐 레시피 변환", keywords: ["에어프라이어", "온도", "시간", "변환", "오븐", "전자레인지", "프라이팬", "냉동", "감자튀김", "만두", "삼겹살", "고구마", "연어", "예열", "뒤집기"] },
     { kind: "mode", ref: "unitprice", app: "unitprice", group: "calc", title: "마트 단가 비교", desc: "상품 4개의 100g·100ml·1개당 실단가와 최저가·절약액 비교", keywords: ["단가", "100g당", "100ml당", "개당", "가격 비교", "마트", "장보기", "가성비", "쿠폰", "묶음", "단위가격", "단가 계산기"] },
+    { kind: "mode", ref: "rice", app: "rice", group: "calc", title: "쌀·잡곡 밥물 계량", desc: "쌀·잡곡 12종의 인원별 쌀·물·불림·취사·뜸과 완성 밥 중량", keywords: ["쌀", "쌀밥", "밥물", "물 비율", "쌀 물", "현미", "잡곡", "잡곡밥", "찹쌀", "흑미", "보리밥", "콩밥", "오트밀", "죽", "쌀죽", "인분", "쌀컵", "종이컵", "밥솥", "냄비", "전자레인지"] },
     { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
     { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
     { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
@@ -12187,6 +12407,7 @@
     { kind: "page", ref: "seasoning-ratio.html", app: "seasoning", group: "calc", title: "한식 양념 비율·만능장 인원별 계량 계산기", desc: "제육볶음·김치찌개·떡볶이 등 한식 18종의 양념 비율·인원별 계량·간 맞춤", keywords: ["양념", "양념 비율", "계량", "큰술", "제육볶음", "김치찌개", "떡볶이", "불고기", "잡채", "만능장"] },
     { kind: "page", ref: "airfryer-guide.html", app: "airfryer", group: "keep", title: "에어프라이어 온도·시간 변환기 — 냉동·오븐 레시피", desc: "냉동·생 식품 24종의 에어프라이어 온도·시간·예열·뒤집기와 오븐→에어프라이어 변환", keywords: ["에어프라이어", "온도", "시간", "변환", "오븐", "전자레인지", "프라이팬", "냉동", "감자튀김", "만두", "삼겹살", "고구마", "연어", "예열", "뒤집기"] },
     { kind: "page", ref: "unit-price.html", app: "unitprice", group: "calc", title: "마트 100g당·1개당 가성비 단가 비교기", desc: "상품 4개의 가격·용량·묶음·쿠폰을 넣어 100g·100ml·1개당 실단가와 절약액 계산", keywords: ["단가", "100g당", "100ml당", "개당", "단가 계산기", "가격 계산", "마트", "장보기", "가성비", "쿠폰"] },
+    { kind: "page", ref: "rice-ratio.html", app: "rice", group: "calc", title: "쌀·잡곡 밥물 비율·인분 계산기", desc: "백미·현미·잡곡 등 12종의 인분별 쌀·물·불림·취사·뜸과 완성 밥 중량", keywords: ["쌀", "밥물", "물 비율", "쌀 물 비율", "현미", "잡곡", "찹쌀", "흑미", "보리밥", "콩밥", "오트밀", "쌀죽", "쌀컵", "종이컵", "밥솥", "냄비"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -12792,6 +13013,20 @@
     unitpriceApplyPreset: unitpriceApplyPreset,
     unitpriceCalc: unitpriceCalc,
     unitpriceText: unitpriceText,
+    riceTools: riceTools,
+    riceToolById: riceToolById,
+    riceGroups: riceGroups,
+    riceGroupById: riceGroupById,
+    riceGrains: riceGrains,
+    riceGrainById: riceGrainById,
+    ricePresets: ricePresets,
+    ricePresetById: ricePresetById,
+    riceDefaults: riceDefaults,
+    riceNormalize: riceNormalize,
+    ricePresetOf: ricePresetOf,
+    riceApplyPreset: riceApplyPreset,
+    riceCalc: riceCalc,
+    riceText: riceText,
     shareStateEncode: shareStateEncode,
     shareStateDecode: shareStateDecode,
     shareUtf8Bytes: shareUtf8Bytes,
