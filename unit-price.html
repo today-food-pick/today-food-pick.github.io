@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
+<script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
+<title>마트 단가 비교기 — 100g·100ml·1개당 가격 계산 | 푸드픽</title>
+<meta name="description" content="라면 5입·우유 1L·계란 30구처럼 묶음 상품의 100g·100ml·1개당 실단가를 비교합니다. 쿠폰 할인과 묶음 수량을 반영해 최저가와 절약액을 바로 계산하세요.">
+<link rel="canonical" href="https://today-food-pick.github.io/unit-price.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘 뭐 먹지">
+<meta property="og:title" content="마트 단가 비교기 — 100g·100ml·1개당 가성비">
+<meta property="og:description" content="상품 가격·용량·묶음 수량·쿠폰을 넣으면 100g·100ml·1개당 실단가와 최저가, 절약액을 바로 비교해요.">
+<meta property="og:url" content="https://today-food-pick.github.io/unit-price.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-unitprice.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="마트 100g당·1개당 가성비 단가 비교기 — 상품 4개 실단가와 절약액">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="마트 단가 비교기 — 100g·100ml·1개당 가성비">
+<meta name="twitter:description" content="상품 가격·용량·묶음 수량·쿠폰을 넣으면 100g·100ml·1개당 실단가와 최저가, 절약액을 바로 비교해요.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-unitprice.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=77">
+<link rel="preload" as="script" href="assets/menu-data.js?v=24">
+<link rel="preload" as="script" href="assets/picker-core.js?v=63">
+<link rel="preload" as="script" href="assets/app.js?v=74">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/unit-price.html#app",
+      "name": "마트 100g당·1개당 가성비 단가 비교기",
+      "url": "https://today-food-pick.github.io/unit-price.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘 뭐 먹지",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "푸드픽(FoodPick)",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "마트 100g당·1개당 가성비 단가 비교기는 상품 최대 4개의 가격·용량(g·ml·개)·묶음 수량·쿠폰 할인을 넣어 100g당·100ml당·1개당 실단가와 최저가·절약액을 계산하는 무료 도구입니다. 실결제액은 가격 − 쿠폰 할인, 총량은 용량 × 묶음 수량이고, 실단가는 실결제액 ÷ 총량 × 100(g·ml) 또는 ÷ 총량(개)으로 계산합니다. 예를 들어 라면 5입(120g×5) 4,280원은 총 600g이라 100g당 713원이고, 낱개(120g) 1,000원은 100g당 833원이라 5입이 100g당 120원 저렴(+17%)하며 1kg 기준 1,200원을 아낄 수 있습니다. 우유 1L 2,990원은 100ml당 299원, 900ml 2,880원은 100ml당 320원이고, 계란 30구 7,690원은 1개당 256원, 10구 3,290원은 1개당 329원입니다. 상품마다 쿠폰·할인 금액을 넣으면 실결제액 기준으로 단가를 다시 계산하고, 최저가 상품을 1위로 표시하며 최저가 대비 차이(원·%)와 최고가 대비 절약액(100g당·1kg 기준)을 보여 줍니다. 비교 기준은 무게(g·100g당)·부피(ml·100ml당)·개수(개·1개당) 3종이며, 빠른 예시 4종(라면 5입 vs 낱개 / 우유 1L vs 900ml / 계란 30구 vs 10구 / 생수 2L 6병 vs 1병)을 제공합니다. 입력값은 브라우저 저장소(menuPicker.unitprice.v1)에만 저장되고, 쿠팡 추천은 비교 기준(subId=foodpick_unitprice·_g·_ml·_ea)으로 바뀝니다.",
+      "featureList": [
+        "상품 최대 4개(상품 A~D)에 가격·용량·묶음 수량·쿠폰 할인을 넣어 100g·100ml·1개당 실단가 비교",
+        "비교 기준 3종 — 무게(g·100g당) · 부피(ml·100ml당) · 개수(개·1개당)",
+        "실결제액(가격 − 쿠폰 할인)과 총량(용량 × 묶음 수량)을 반영한 실단가 자동 계산",
+        "최저가 상품 1위 하이라이트 · 최저가 대비 차이(원·%) · 최고가 대비 절약액(1kg·1L·100개 기준)",
+        "빠른 예시 4종(라면 5입 vs 낱개 / 우유 1L vs 900ml / 계란 30구 vs 10구 / 생수 2L 6병 vs 1병) · 쿠폰 할인 합계와 정가 대비 할인율",
+        "결과 복사·이미지 저장·저장·비교·인쇄·QR·localStorage(menuPicker.unitprice.v1) · 비교 기준별 쿠팡 추천(subId=foodpick_unitprice_*)"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/unit-price.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "마트 단가 비교기",
+          "item": "https://today-food-pick.github.io/unit-price.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/unit-price.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "100g당·1개당 단가는 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "실결제액(가격 − 쿠폰 할인) ÷ 총량(용량 × 묶음 수량)으로 계산해요. 무게·부피는 100을 곱해 100g당·100ml당으로, 개수는 그대로 1개당으로 보여 줘요. 예를 들어 라면 5입(120g×5) 4,280원은 총 600g이라 100g당 713원이고, 낱개(120g) 1,000원은 100g당 833원이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "묶음 수량과 쿠폰 할인은 어떻게 넣나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "묶음으로 파는 상품은 ‘용량’에 한 개의 양, ‘묶음 수량’에 들어 있는 개수를 넣어요. 라면 5입(120g×5)이면 용량 120g·묶음 수량 5로 총 600g, 계란 30구는 용량 1개·묶음 수량 30으로 총 30개예요. 쿠폰·할인에 할인 금액(원)을 넣으면 실결제액(가격 − 할인)으로 단가를 다시 계산해요. 예: 라면 5입 4,280원에 500원 쿠폰이면 실결제 3,780원 → 100g당 630원(정가 대비 12%↓)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "라면 5입과 낱개 중 어느 쪽이 싼가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "라면 5입(120g×5) 4,280원은 총 600g이라 100g당 713원이고, 낱개(120g) 1,000원은 100g당 833원이에요. 5입이 100g당 120원 저렴(+17%)하고, 1kg 기준으로는 1,200원 차이예요. 다만 5입을 다 먹지 못하면 낱개가 나을 수 있어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "100g·100ml·1개 기준은 어떻게 바꾸나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘비교 기준’ 칩에서 무게(g)·부피(ml)·개수(개)를 고르면 돼요. 무게는 100g당, 부피는 100ml당, 개수는 1개당으로 계산돼요. g과 ml를 섞거나 무게와 개수를 섞으면 최저가 비교가 의미 없으니 같은 기준의 상품끼리 비교하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "상품은 몇 개까지 넣을 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "상품 A~D까지 최대 4개를 비교해요. 가격과 용량을 비워 둔 칸은 계산에서 빠지고, 2개 이상 채우면 최저가와 최저가 대비 차이(원·%)·절약액이 나와요. 빠른 예시 4종을 누르면 두 상품이 바로 채워져요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "입력값은 저장되나요? 공유는 어떻게 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "비교 기준·상품 가격·용량·묶음 수량·쿠폰은 이 브라우저(localStorage, menuPicker.unitprice.v1)에만 저장되고 서버로 보내지 않아요. ‘📋 결과 복사’·‘이미지 저장’·‘저장·비교’·‘인쇄·PDF’·‘QR · 공유’로 나눠 쓸 수 있어요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="unitprice">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘마트 100g당·1개당 가성비 단가 비교기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">푸드픽<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="unit-price.html" aria-current="page">마트 단가 비교</a>
+      <a href="airfryer-guide.html">에어프라이어</a>
+      <a href="seasoning-ratio.html">양념 비율</a>
+      <a href="unitconv.html">계량 변환</a>
+      <a href="giftset.html">설 선물세트</a>
+      <a href="protein.html">단백질 가성비</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">소개</a>
+    </nav>
+    <div class="prefs" role="group" aria-label="화면 설정">
+      <button type="button" class="pref-btn" id="pref-theme" aria-pressed="false" aria-label="다크 모드 켜기 (지금 라이트)" title="다크 모드 켜기"><span class="pref-btn__ico" id="pref-theme-ico" aria-hidden="true">🌙</span></button>
+      <button type="button" class="pref-btn" id="pref-font" data-size="normal" aria-label="글자 크기: 보통 (100%) — 누르면 크게" title="글자 크기 100% · 누르면 크게"><span class="pref-btn__aa" aria-hidden="true">가</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>마트 단가 비교기</li>
+      </ol>
+      <h1><span class="nowrap">마트 100g당·1개당</span> <span class="nowrap">가성비 단가 비교기</span></h1>
+      <p>상품 가격·용량·묶음 수량·쿠폰을 넣으면 100g·100ml·1개당 실단가와 최저가·절약액을 바로 계산해요.</p>
+    </div>
+
+    <!-- ===================== 마트 100g당·1개당 가성비 단가 비교기 — index.html의 unitprice 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title" tabindex="-1">
+      <h2 class="sr-only" id="app-title">마트 100g당·1개당 가성비 단가 비교기</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
+<div class="unitprice-pane" id="unitprice-pane">
+        <p class="brand-pane__lead">상품 <strong>최대 4개</strong>의 가격·용량·묶음 수량·쿠폰 할인을 넣으면 <strong>100g·100ml·1개당 실단가</strong>와 <strong>최저가·절약액</strong>을 바로 비교해 드려요.</p>
+
+        <section class="up-setup" aria-labelledby="up-setup-title">
+          <h3 class="up-setup__title" id="up-setup-title">비교할 상품을 넣어 주세요</h3>
+          <div class="up-presets" id="up-presets" role="group" aria-label="빠른 예시"><!-- 빠른 예시 4칩은 app.js가 그립니다 --></div>
+          <div class="up-opt">
+            <span class="up-opt__label" id="up-unit-label">비교 기준</span>
+            <div class="up-chips" id="up-units" role="group" aria-labelledby="up-unit-label"><!-- 단위 3칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="up-editor" id="up-editor"><!-- 상품 4칸 입력은 app.js가 그립니다 --></div>
+          <p class="up-hint" id="up-hint"></p>
+        </section>
+
+        <section class="up-result" aria-labelledby="up-count">
+          <h3 class="up-count" id="up-count">단가 비교 결과</h3>
+          <div class="up-summary" id="up-summary" role="status" aria-live="polite"><!-- 최저가 요약은 app.js가 그립니다 --></div>
+          <div class="up-list" id="up-list"><!-- 순위 카드는 app.js가 그립니다 --></div>
+          <div class="up-save" id="up-save"><!-- 절약 효과는 app.js가 그립니다 --></div>
+          <pre class="up-preview" id="up-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="up-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="up-copy" data-act="up-copy">📋 결과 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="up-image" data-act="share-image" data-share-mode="unitprice" data-share-preview="up-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="up-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--qr" id="up-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="up-reset" data-act="up-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+
+        <div class="creco" id="creco-unitprice" data-creco="unitprice" aria-label="단가 비교에 맞는 쿠팡 추천" hidden></div>
+        <p class="up-foot">단가는 실결제액(가격 − 쿠폰 할인) ÷ 총량(용량 × 묶음 수량)으로 계산해요. 100g·100ml당은 ×100, 1개당은 그대로예요. 예시 가격은 2026년 마트·편의점 기준 대략값이고 매장·시점·카드 할인에 따라 달라지니 실제 판매 조건을 확인하세요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 100g당·1개당 단가는 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">100g당·1개당 단가는 이렇게 계산합니다</h2>
+        <p>
+          위에서 <strong>비교 기준</strong>(무게 g · 부피 ml · 개수)을 고르고, 상품 <strong>A~D</strong>의
+          <strong>가격</strong>·<strong>용량</strong>·<strong>묶음 수량</strong>·<strong>쿠폰·할인</strong>을 넣으면
+          <strong>100g·100ml·1개당 실단가</strong>와 <strong>최저가·절약액</strong>이 바로 바뀌어요.
+        </p>
+        <p>
+          계산은 세 단계예요. 먼저 <strong>실결제액</strong> = 가격 − 쿠폰 할인,
+          다음 <strong>총량</strong> = 용량 × 묶음 수량,
+          마지막으로 <strong>실단가</strong> = 실결제액 ÷ 총량 × 100(무게·부피) 또는 ÷ 총량(개수)이에요.
+          예를 들어 라면 5입(120g×5) 4,280원은 총 600g이라 100g당 713원이고,
+          낱개(120g) 1,000원은 100g당 833원이에요. 5입이 100g당 120원 저렴(+17%)하고,
+          1kg 기준으로는 1,200원을 아낄 수 있어요.
+        </p>
+        <p>
+          상품마다 <strong>쿠폰·할인</strong>을 넣으면 정가가 아니라 <strong>실결제액</strong> 기준으로 단가를 다시 계산해요.
+          예를 들어 라면 5입 4,280원에 500원 쿠폰을 쓰면 실결제 3,780원 → 100g당 713원에서 <strong>630원</strong>으로 내려가요(정가 대비 12%↓).
+          반대로 낱개 1,000원에 100원 쿠폰을 쓰면 100g당 833원 → 750원이에요.
+        </p>
+        <p>
+          단가는 <strong>같은 기준끼리</strong> 비교해야 공정해요. g과 ml를 섞거나, 개수와 무게를 섞으면 최저가 비교가 의미 없어요.
+          <strong>가격·용량은 2026년 마트·편의점 기준 대략값 예시</strong>라 매장·시점·카드 할인에 따라 달라질 수 있어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 빠른 예시 4종 — 실단가와 쿠폰 전·후 비교 ===================== -->
+    <section class="section" id="examples" aria-labelledby="examples-title">
+      <div class="card prose">
+        <h2 id="examples-title">빠른 예시 4종 — 실단가와 쿠폰 전·후 비교</h2>
+        <p>
+          빠른 예시 4종을 그대로 계산기로 돌린 결과예요. 100g·100ml·1개당 단가가 <strong>더 낮은 쪽이 실속</strong>이에요.
+          ‘결과’의 %는 최저가 대비 차이(+%)예요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">빠른 예시 4종 — 라면 5입·우유 1L·계란 30구·생수 2L 6병의 실단가와 차이</caption>
+            <thead>
+              <tr><th scope="col">예시</th><th scope="col">상품 A</th><th scope="col">상품 B</th><th scope="col">결과</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">라면 5입 vs 낱개 (100g당)</th><td>5입(120g×5) 4,280원 → <b>100g당 713원</b></td><td>낱개(120g) 1,000원 → 100g당 833원</td><td>5입이 100g당 120원 저렴(+17%) · 1kg 기준 1,200원 차이</td></tr>
+              <tr><th scope="row">우유 1L vs 900ml (100ml당)</th><td>1L 2,990원 → <b>100ml당 299원</b></td><td>900ml 2,880원 → 100ml당 320원</td><td>1L가 100ml당 21원 저렴(+7%) · 1L 기준 210원 차이</td></tr>
+              <tr><th scope="row">계란 30구 vs 10구 (1개당)</th><td>30구 7,690원 → <b>1개당 256원</b></td><td>10구 3,290원 → 1개당 329원</td><td>30구가 1개당 73원 저렴(+28%) · 100개 기준 7,267원 차이</td></tr>
+              <tr><th scope="row">생수 2L 6병 vs 1병 (100ml당)</th><td>2L 6병 5,400원 → <b>100ml당 45원</b></td><td>2L 1병 1,200원 → 100ml당 60원</td><td>6병 묶음이 100ml당 15원 저렴(+33%) · 1L 기준 150원 차이</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>쿠폰·할인을 넣으면 정가가 아니라 실결제액으로 다시 계산돼요. 같은 상품이라도 쿠폰에 따라 순위가 바뀔 수 있어요.</p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">쿠폰 전·후 실결제액과 100g·100ml·1개당 단가</caption>
+            <thead>
+              <tr><th scope="col">상품</th><th scope="col">정가</th><th scope="col">쿠폰·할인</th><th scope="col">실결제</th><th scope="col">총량</th><th scope="col">실단가</th><th scope="col">정가 대비</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">라면 5입 (120g×5)</th><td>4,280원</td><td>0원</td><td>4,280원</td><td>600g</td><td><b>100g당 713원</b></td><td>—</td></tr>
+              <tr><th scope="row">라면 5입 (120g×5)</th><td>4,280원</td><td>500원</td><td>3,780원</td><td>600g</td><td><b>100g당 630원</b></td><td>−12%</td></tr>
+              <tr><th scope="row">라면 낱개 (120g)</th><td>1,000원</td><td>0원</td><td>1,000원</td><td>120g</td><td>100g당 833원</td><td>—</td></tr>
+              <tr><th scope="row">라면 낱개 (120g)</th><td>1,000원</td><td>100원</td><td>900원</td><td>120g</td><td>100g당 750원</td><td>−10%</td></tr>
+              <tr><th scope="row">우유 1L</th><td>2,990원</td><td>0원</td><td>2,990원</td><td>1,000ml</td><td>100ml당 299원</td><td>—</td></tr>
+              <tr><th scope="row">계란 30구</th><td>7,690원</td><td>0원</td><td>7,690원</td><td>30개</td><td>1개당 256원</td><td>—</td></tr>
+              <tr><th scope="row">생수 2L 6병</th><td>5,400원</td><td>0원</td><td>5,400원</td><td>12,000ml</td><td>100ml당 45원</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 단위별 공식과 묶음·증정 표기 입력법 ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">단위별 공식과 묶음·증정 표기 입력법</h2>
+        <p>
+          계산기 안에서 쓰는 공식이에요. 실결제액(가격 − 쿠폰)을 총량(용량 × 묶음 수량)으로 나누고,
+          무게·부피는 100을 곱해 100g·100ml당으로, 개수는 그대로 1개당으로 보여 줘요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">100g당·100ml당·1개당 단가와 최저가 대비 차이·절약액 공식</caption>
+            <thead>
+              <tr><th scope="col">항목</th><th scope="col">공식</th><th scope="col">예시</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">100g당 (무게)</th><td>실결제액 ÷ (용량 g × 묶음 수량) × 100</td><td>4,280원 ÷ 600g × 100 = 713원</td></tr>
+              <tr><th scope="row">100ml당 (부피)</th><td>실결제액 ÷ (용량 ml × 묶음 수량) × 100</td><td>2,990원 ÷ 1,000ml × 100 = 299원</td></tr>
+              <tr><th scope="row">1개당 (개수)</th><td>실결제액 ÷ (용량 개 × 묶음 수량)</td><td>7,690원 ÷ 30개 = 256원</td></tr>
+              <tr><th scope="row">최저가 대비 차이</th><td>(내 단가 ÷ 최저 단가 − 1) × 100</td><td>833원 ÷ 713원 − 1 = +17%</td></tr>
+              <tr><th scope="row">1kg 기준 절약</th><td>(최고 단가 − 최저 단가) ÷ 100 × 1,000</td><td>(833 − 713) ÷ 100 × 1,000 = 1,200원</td></tr>
+              <tr><th scope="row">쿠폰 정가 대비</th><td>쿠폰·할인 ÷ 가격 × 100</td><td>500원 ÷ 4,280원 = 12%↓</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          마트에서 자주 보는 표기가 계산기의 ‘용량’과 ‘묶음 수량’에 어떻게 들어가는지 정리했어요.
+          묶음 수량을 빠뜨리면 총량이 작아져 단가가 실제보다 비싸게 나와요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">자주 헷갈리는 묶음·단위 표기와 용량·묶음 수량 입력 예</caption>
+            <thead>
+              <tr><th scope="col">상품 표기</th><th scope="col">용량</th><th scope="col">묶음 수량</th><th scope="col">총량</th><th scope="col">입력 팁</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">라면 5입 (120g×5)</th><td>120g</td><td>5</td><td>600g</td><td>낱개와 비교하려면 둘 다 무게(g) 기준으로</td></tr>
+              <tr><th scope="row">계란 30구</th><td>1개</td><td>30</td><td>30개</td><td>개 기준이면 용량 1 · 묶음 30</td></tr>
+              <tr><th scope="row">생수 2L 6병</th><td>2,000ml</td><td>6</td><td>12,000ml</td><td>2L는 2,000ml로 바꿔 넣기</td></tr>
+              <tr><th scope="row">우유 900ml</th><td>900ml</td><td>1</td><td>900ml</td><td>1L와 비교하려면 둘 다 부피(ml) 기준으로</td></tr>
+              <tr><th scope="row">두부 2모 묶음 (300g×2)</th><td>300g</td><td>2</td><td>600g</td><td>묶음 수량을 꼭 곱하기</td></tr>
+              <tr><th scope="row">500g + 200g 증정</th><td>500g</td><td>1</td><td>500g</td><td>증정분까지 합쳐 용량에 넣거나 따로 비교</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 마트에서 단가를 비교할 때 팁 ===================== -->
+    <section class="section" id="tips" aria-labelledby="tips-title">
+      <div class="card prose">
+        <h2 id="tips-title">마트에서 단가를 비교할 때 팁</h2>
+        <p>
+          <strong>단위가격 표시제</strong>가 붙은 매장이라도 실제 계산과 다를 수 있어요. 쿠폰·카드 할인·묶음 구성이 바뀌면
+          단가가 달라지니, 계산기에 <strong>실결제액</strong>과 <strong>묶음 수량</strong>을 그대로 넣어 확인하세요.
+        </p>
+        <p>
+          <strong>100g당이 조금 싸도 유통기한이 짧거나 많이 남기면 손해</strong>예요. 라면 5입이 낱개보다 100g당 120원(14%) 싸도 한두 개 먹고 남길 것 같으면 낱개가 나아요.
+          재료 보관 기간은 <a href="expiry.html">냉장고 소비기한 관리</a>와 <a href="foodguide.html">재료 대체·보관 사전</a>에서 확인하고,
+          남은 재료는 <a href="leftover.html">냉장고 파먹기</a>로 이어서 쓰세요.
+        </p>
+        <p>
+          요리 단위 변환이 헷갈릴 때는 <a href="unitconv.html">요리 계량 단위 변환기</a>로 큰술·종이컵·ml·g을 바꿔 보고,
+          한 달 장보기 식비는 <a href="monthbudget.html">월 식비 페이스·예산 소진율 계산기</a>,
+          도시락 단가는 <a href="mealprep.html">밀프렙 단가·장보기 계산기</a>, 집밥과 외식 비교는 <a href="homevs.html">집밥 vs 외식 손익 비교기</a>에서 이어 보세요.
+        </p>
+        <p>
+          무게·부피 단위는 1kg = 1,000g, 1L = 1,000ml예요. 2L 생수는 2,000ml, 500ml 우유는 500ml로 넣으면 돼요.
+          단백질 위주로 고를 때는 <a href="protein.html">단백질 1g당 가성비 계산기</a>, 명절 선물세트는 <a href="giftset.html">설 선물세트 100g당 가성비 비교 계산기</a>를 함께 써 보세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 복사·저장·쿠팡 추천 ===================== -->
+    <section class="section" id="save" aria-labelledby="save-title">
+      <div class="card prose">
+        <h2 id="save-title">복사·저장·쿠팡 추천</h2>
+        <p>
+          ‘📋 결과 복사’를 누르면 ‘🛒 푸드픽 마트 단가 비교 — 100g 기준 · 라면 5입 vs 낱개’로 시작해
+          순위별 상품의 단가·실결제액·총량, 최저가 대비 차이, 쿠폰 할인 합계를 담아요.
+          맨 끝에는 https://today-food-pick.github.io/unit-price.html 주소가 들어가요.
+        </p>
+        <p>
+          비교 기준·상품 가격·용량·묶음 수량·쿠폰은 이 브라우저(localStorage, menuPicker.unitprice.v1)에만 저장돼요. 서버로 보내지 않고 새로고침해도 그대로 남아요.
+          ‘↺ 기본값으로’를 누르면 라면 5입 vs 낱개(무게 g 기준)로 돌아가요.
+        </p>
+        <p>
+          결과 아래 쿠팡 추천 상자는 비교 기준에 따라 무게(주방 저울)·부피(계량컵)·개수(보관함) 용품으로 바뀌고
+          (<strong>subId=foodpick_unitprice</strong> — _g · _ml · _ea),
+          아래 쿠팡 배너는 <strong>foodpick_unitprice</strong>로 구분돼요.
+        </p>
+        <p class="picks__note">
+          마트 장보기·계산 용품을 쿠팡에서 찾아본다면 —
+          <a href="https://www.coupang.com/np/search?q=%EC%A3%BC%EB%B0%A9%20%EC%A0%80%EC%9A%B8" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘주방 저울’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EA%B3%84%EB%9F%89%EC%BB%B5" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘계량컵’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EC%9E%A5%EB%B0%94%EA%B5%AC%EB%8B%88" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘장바구니’ 검색 ↗</a>.
+          비교 기준을 바꾸면 위 추천 상자(쿠팡 배너)도 그 기준에 맞춰 바뀌고, 가격·배송은 쿠팡에서 확인하세요.
+          이 페이지의 쿠팡 배너·추천은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>100g당·1개당 단가는 어떻게 계산하나요?</summary>
+          <p class="faq-a">실결제액(가격 − 쿠폰 할인) ÷ 총량(용량 × 묶음 수량)으로 계산해요. 무게·부피는 100을 곱해 100g당·100ml당으로, 개수는 그대로 1개당으로 보여 줘요. 예를 들어 라면 5입(120g×5) 4,280원은 총 600g이라 100g당 713원이고, 낱개(120g) 1,000원은 100g당 833원이에요.</p>
+        </details>
+        <details>
+          <summary>묶음 수량과 쿠폰 할인은 어떻게 넣나요?</summary>
+          <p class="faq-a">묶음으로 파는 상품은 ‘용량’에 한 개의 양, ‘묶음 수량’에 들어 있는 개수를 넣어요. 라면 5입(120g×5)이면 용량 120g·묶음 수량 5로 총 600g, 계란 30구는 용량 1개·묶음 수량 30으로 총 30개예요. 쿠폰·할인에 할인 금액(원)을 넣으면 실결제액(가격 − 할인)으로 단가를 다시 계산해요. 예: 라면 5입 4,280원에 500원 쿠폰이면 실결제 3,780원 → 100g당 630원(정가 대비 12%↓).</p>
+        </details>
+        <details>
+          <summary>라면 5입과 낱개 중 어느 쪽이 싼가요?</summary>
+          <p class="faq-a">라면 5입(120g×5) 4,280원은 총 600g이라 100g당 713원이고, 낱개(120g) 1,000원은 100g당 833원이에요. 5입이 100g당 120원 저렴(+17%)하고, 1kg 기준으로는 1,200원 차이예요. 다만 5입을 다 먹지 못하면 낱개가 나을 수 있어요.</p>
+        </details>
+        <details>
+          <summary>100g·100ml·1개 기준은 어떻게 바꾸나요?</summary>
+          <p class="faq-a">‘비교 기준’ 칩에서 무게(g)·부피(ml)·개수(개)를 고르면 돼요. 무게는 100g당, 부피는 100ml당, 개수는 1개당으로 계산돼요. g과 ml를 섞거나 무게와 개수를 섞으면 최저가 비교가 의미 없으니 같은 기준의 상품끼리 비교하세요.</p>
+        </details>
+        <details>
+          <summary>상품은 몇 개까지 넣을 수 있나요?</summary>
+          <p class="faq-a">상품 A~D까지 최대 4개를 비교해요. 가격과 용량을 비워 둔 칸은 계산에서 빠지고, 2개 이상 채우면 최저가와 최저가 대비 차이(원·%)·절약액이 나와요. 빠른 예시 4종을 누르면 두 상품이 바로 채워져요.</p>
+        </details>
+        <details>
+          <summary>입력값은 저장되나요? 공유는 어떻게 하나요?</summary>
+          <p class="faq-a">비교 기준·상품 가격·용량·묶음 수량·쿠폰은 이 브라우저(localStorage, menuPicker.unitprice.v1)에만 저장되고 서버로 보내지 않아요. ‘📋 결과 복사’·‘이미지 저장’·‘저장·비교’·‘인쇄·PDF’·‘QR · 공유’로 나눠 쓸 수 있어요.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 51가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="giftset.html">설 선물세트 100g당 가성비 비교 계산기</a></h3>
+          <p>한우·굴비·과일·견과 선물세트 3종을 100g당·1만원당 가격으로 비교하고 예산으로 살 수 있는 세트 수와 1개당 가격을 계산합니다.</p>
+          <p class="pick__menu">100g당 2,079원 · 예산 20만원이면 4세트</p>
+        </article>
+        <article class="pick">
+          <h3><a href="protein.html">단백질 1g당 가성비 계산기</a></h3>
+          <p>고단백 식품 30종의 단백질 1g당 가격을 싼 순으로 비교하고 체중·목표로 하루 목표 충족 비용을 계산합니다.</p>
+          <p class="pick__menu">식품 30종 · 1위 대두 27.2원/g · 65kg 78g</p>
+        </article>
+        <article class="pick">
+          <h3><a href="mealprep.html">3·5일 치 밀프렙 단가·장보기 계산기</a></h3>
+          <p>5가지 테마 25개 식단의 1끼당 단가와 장보기 재료비, 외식 대비 절약액, 보관·냉동 팁을 계산합니다.</p>
+          <p class="pick__menu">1끼 2,400~4,300원 · 5일 식단</p>
+        </article>
+        <article class="pick">
+          <h3><a href="homevs.html">집밥 vs 외식 손익 비교기</a></h3>
+          <p>재료비와 조리·설거지 시간을 시급으로 환산한 체감 손익과 주 2회 집밥 전환 절약액을 계산합니다.</p>
+          <p class="pick__menu">시간 가치 · 최저시급 10,700원</p>
+        </article>
+        <article class="pick">
+          <h3><a href="monthbudget.html">월 식비 페이스·예산 소진율 계산기</a></h3>
+          <p>월 목표와 오늘까지 쓴 식비를 넣으면 월말 예상 총식비, 남은 날 하루 권장 한도, 한도 안의 메뉴 4종을 계산합니다.</p>
+          <p class="pick__menu">목표 35·45·60만 · 하루 한도 · 한 끼 60%</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 51가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 51가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+      <p class="picks__note picks__note--cross">
+        한 달 장보기 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">머니랩 연봉 실수령액 계산기</a>로, 마트에서 고른 식재료 보관은 <a href="foodguide.html">재료 대체·보관 사전</a>에서 확인해 보세요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_unitprice&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">푸드픽 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="unitconv.html">요리 계량 단위 변환기</a>
+      <a href="timer.html">라면·파스타·계란 타이머</a>
+      <a href="seollal.html">설 명절 상차림 장보기</a>
+      <a href="meatcut.html">고기·회 부위별 가이드</a>
+      <a href="waste.html">음식물·배달 분리배출 가이드</a>
+      <a href="protein.html">단백질 1g당 가성비</a>
+      <a href="holiday-kcal.html">설 명절 음식 칼로리</a>
+      <a href="reheat.html">남은 음식 재가열 시간</a>
+      <a href="giftset.html">설 선물세트 가성비</a>
+      <a href="sober.html">한 달 금주·절주 절약</a>
+      <a href="charye.html">설 차례상 진설·배치</a>
+      <a href="holiday-leftover.html">남은 명절 음식 레시피</a>
+      <a href="soup-pot.html">겨울 국물·전골 인원별 추천</a>
+      <a href="ramen-lab.html">라면 꿀조합·칼로리·나트륨</a>
+      <a href="seasoning-ratio.html">한식 양념 비율·계량</a>
+      <a href="airfryer-guide.html">에어프라이어 온도·시간</a>
+      <a href="unit-price.html">마트 단가 비교</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__sites">
+      같이 쓰는 계산기:
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">머니랩</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">에어픽</a> (공항 운항·여행 경비 도구 52종)</span>
+    </p>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026–2027 푸드픽(FoodPick) · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=24" defer></script>
+<script src="assets/unitprice-data.js?v=1" defer></script>
+<script src="assets/data-manifest.js?v=24" defer></script>
+<script src="assets/picker-core.js?v=63" defer></script>
+<script src="assets/share-card.js?v=2" defer></script>
+<script src="assets/compare-box.js?v=2" defer></script>
+<script src="assets/qr-share.js?v=3" defer></script>
+<script src="assets/print-report.js?v=1" defer></script>
+<script src="assets/theme.js?v=1" defer></script>
+<script src="assets/app.js?v=74" defer></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

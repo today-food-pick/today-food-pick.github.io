@@ -13827,3 +13827,182 @@ html[data-theme="dark"] .brand-tab.is-active .brand-tab__n { color: #fff; }
   .af-preset { min-height: 38px; }
   .af-input { width: 78px; flex-basis: 78px; }
 }
+
+/* ============================================================
+   32차 — 마트 100g당·1개당 가성비 단가 비교기 (unitprice) · 51모드 탭 그리드
+   ------------------------------------------------------------
+   · 51개 모드 탭: 모바일 3열 17줄 · 데스크톱 4열(49번 span 2 + 50·51번 1칸 = 4칸)로 빈칸 없이 꽉 참.
+     (ROUND 21의 nth-last-child(3):nth-child(4n+1) 규칙이 그대로 적용됩니다.)
+   · 390px·글자 125%에서도 넘치지 않게 minmax(0,1fr)·wrap만 쓰고 고정 px 폭을 두지 않습니다.
+   ============================================================ */
+.nowrap { white-space: nowrap; }
+.unitprice-pane { min-width: 0; padding: 2px 0 0; }
+.up-setup, .up-result {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 16px 14px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.up-result { border-color: var(--accent-line); }
+.up-setup__title { margin: 0 0 10px; color: var(--ink); font-size: 1rem; font-weight: 850; letter-spacing: -.01em; }
+.up-count { margin: 0 0 8px; color: var(--ink-2); font-size: .82rem; font-weight: 800; }
+
+/* ---------- 빠른 예시 4칩 · 비교 기준 3칩 ---------- */
+.up-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; margin: 0 0 10px; }
+.up-preset {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: .22rem .62rem;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-family: var(--font);
+  font-size: .78rem;
+  font-weight: 850;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+.up-preset:hover { border-color: var(--accent); }
+.up-preset.is-active { border-color: var(--accent-strong); background: var(--accent-strong); color: #fff; }
+.up-opt { min-width: 0; margin-bottom: 10px; }
+.up-opt__label { display: block; margin: 0 0 6px; color: var(--ink-2); font-size: .78rem; font-weight: 800; }
+.up-chips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.up-chip {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 36px;
+  padding: .24rem .64rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: .8rem;
+  font-weight: 800;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.up-chip:hover { border-color: var(--accent); color: var(--accent-deep); }
+.up-chip.is-active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-deep); }
+.up-hint { margin: 8px 0 0; color: var(--muted); font-size: .76rem; font-weight: 750; line-height: 1.55; word-break: keep-all; }
+.up-preset:focus-visible, .up-chip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- 상품 4칸 입력 ---------- */
+.up-editor__title { margin: 4px 0 8px; color: var(--ink); font-size: .88rem; font-weight: 850; }
+.up-editor__title small { display: block; margin-top: 2px; color: var(--muted); font-size: .7rem; font-weight: 700; line-height: 1.45; word-break: keep-all; }
+.up-editor__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.up-slot { min-width: 0; padding: 10px 10px 9px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--tint-card); }
+.up-slot__head { display: flex; align-items: center; gap: 6px; min-width: 0; margin-bottom: 7px; }
+.up-slot__badge { flex: 0 0 auto; padding: .14rem .5rem; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent-deep); font-size: .72rem; font-weight: 850; white-space: nowrap; }
+.up-slot__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 36px;
+  padding: 0 9px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 800;
+}
+.up-slot__name:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.up-slot__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; min-width: 0; }
+.up-field { display: grid; gap: 2px; min-width: 0; color: var(--ink-2); font-size: .72rem; font-weight: 800; }
+.up-field__box { display: flex; align-items: center; gap: 4px; min-width: 0; height: 38px; padding: 0 8px; border: 1.5px solid var(--line-strong); border-radius: 9px; background: var(--surface); }
+.up-field__box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.up-field__box input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 850;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.up-field__box input:focus-visible { outline: none; }
+.up-field__box input::-webkit-outer-spin-button, .up-field__box input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.up-field__box span { flex: 0 0 auto; color: var(--muted); font-size: .72rem; font-weight: 800; }
+
+/* ---------- 결과: 최저가 요약 · 순위 카드 · 절약 효과 ---------- */
+.up-summary { min-width: 0; margin-bottom: 10px; }
+.up-verdict {
+  display: grid;
+  gap: 3px;
+  padding: 14px 13px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+  text-align: center;
+}
+.up-verdict--empty { background: var(--tint-card); }
+.up-verdict__kicker { margin: 0; color: var(--accent-deep); font-size: .76rem; font-weight: 800; }
+.up-verdict__main { margin: 0; color: var(--ink); font-size: 1.14rem; font-weight: 900; letter-spacing: -.01em; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+.up-verdict__badge { display: inline-block; margin-right: 5px; padding: .1rem .45rem; border-radius: var(--radius-pill); background: var(--accent-strong); color: #fff; font-size: .78rem; font-weight: 850; vertical-align: 1px; }
+.up-price { margin: 4px 0 2px; color: var(--ink); font-size: 1.9rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.up-price span { color: var(--muted); font-size: .8rem; font-weight: 750; }
+.up-verdict__sub { margin: 0; color: var(--ink-2); font-size: .78rem; font-weight: 750; line-height: 1.5; word-break: keep-all; }
+.up-verdict__msg { margin: 2px 0 0; color: var(--ink-2); font-size: .78rem; font-weight: 750; line-height: 1.5; word-break: keep-all; }
+.up-list { display: grid; gap: 8px; min-width: 0; margin-bottom: 10px; }
+.up-card { min-width: 0; padding: 11px 12px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--tint-card); }
+.up-card--best { border-color: var(--accent); background: linear-gradient(135deg, var(--accent-soft), var(--surface)); }
+.up-card--off { opacity: .74; }
+.up-card__head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.up-card__badge { padding: .12rem .48rem; border-radius: var(--radius-pill); background: var(--surface); border: 1.5px solid var(--accent-line); color: var(--accent-deep); font-size: .72rem; font-weight: 850; }
+.up-card__rank { color: var(--accent-deep); font-size: .74rem; font-weight: 850; }
+.up-card__name { margin: 5px 0 0; color: var(--ink); font-size: .95rem; font-weight: 850; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.up-card__hero { margin: 3px 0 0; color: var(--ink); font-size: 1.35rem; font-weight: 900; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.up-card__hero span { color: var(--muted); font-size: .78rem; font-weight: 750; }
+.up-card__metrics { margin: 3px 0 0; display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--ink-2); font-size: .76rem; font-weight: 750; line-height: 1.45; word-break: keep-all; }
+.up-card__metrics b { color: var(--ink); font-weight: 850; }
+.up-card__note { margin: 4px 0 0; color: var(--accent-deep); font-size: .74rem; font-weight: 850; line-height: 1.4; word-break: keep-all; }
+.up-save { margin-top: 10px; }
+.up-save__empty { margin: 0; color: var(--muted); font-size: .78rem; font-weight: 750; }
+.up-subtitle { margin: 0 0 6px; color: var(--ink); font-size: .9rem; font-weight: 850; }
+.up-subtitle small { display: block; margin-top: 2px; color: var(--muted); font-size: .72rem; font-weight: 700; }
+.up-save__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+.up-save__cell { display: grid; gap: 1px; min-width: 0; padding: 8px 7px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--tint-card); }
+.up-save__cell:last-child { grid-column: 1 / -1; }
+.up-save__k { color: var(--muted); font-size: .66rem; font-weight: 800; }
+.up-save__cell b { color: var(--ink); font-size: .84rem; font-weight: 850; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+.up-save__sub { color: var(--muted); font-size: .64rem; font-weight: 700; line-height: 1.35; word-break: keep-all; }
+.up-preview { margin: 10px 0 0; padding: 10px 11px; border: 1.5px dashed var(--line-strong); border-radius: 12px; background: var(--tint-card); color: var(--ink-2); font-family: var(--font); font-size: .74rem; font-weight: 700; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.up-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.up-actions .btn { flex: 1 1 130px; }
+.up-foot { margin: 12px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.55; word-break: keep-all; }
+
+@media (min-width: 480px) {
+  .up-save__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .up-save__cell:last-child { grid-column: auto; }
+}
+@media (min-width: 900px) {
+  /* 넓은 화면에서는 입력(왼쪽)과 결과(오른쪽)를 나란히 — 첫 화면에서 결과까지 보이게 */
+  .unitprice-pane { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .unitprice-pane > .brand-pane__lead, .unitprice-pane > .creco, .unitprice-pane > .up-foot { grid-column: 1 / -1; }
+  .up-setup, .up-result { margin: 0; }
+}
+@media (max-width: 420px) {
+  .up-setup, .up-result { padding: 14px 11px 12px; }
+  .up-verdict__main { font-size: 1.04rem; }
+  .up-price { font-size: 1.55rem; }
+  .up-preset { min-height: 38px; }
+  .up-field__box { padding: 0 6px; }
+}

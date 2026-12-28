@@ -96,6 +96,7 @@
     else if (mode === "ramen") ramenLoad();
     else if (mode === "seasoning") seasoningLoad();
     else if (mode === "airfryer") afLoad();
+    else if (mode === "unitprice") upLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -118,7 +119,8 @@
     soup: SITE_URL + "soup-pot.html",
     ramen: SITE_URL + "ramen-lab.html",
     seasoning: SITE_URL + "seasoning-ratio.html",
-    airfryer: SITE_URL + "airfryer-guide.html"
+    airfryer: SITE_URL + "airfryer-guide.html",
+    unitprice: SITE_URL + "unit-price.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -148,6 +150,7 @@
   var LS_RAMEN = "menuPicker.ramen.v1";
   var LS_SEASONING = "menuPicker.seasoning.v1";
   var LS_AIRFRYER = "menuPicker.airfryer.v1";
+  var LS_UNITPRICE = "menuPicker.unitprice.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
   var LS_RESUME = "menuPicker.resume.v1";                /* 도구별 마지막 상태(?s= 링크용) — 최근 도구만, 최대 5 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
@@ -359,6 +362,8 @@
     sgText: "",
     af: Core.airfryerNormalize(null),  /* 에어프라이어: 음식·인원·두께·기기·온도·시간 */
     afText: "",
+    up: Core.unitpriceNormalize(null),  /* 마트 단가 비교: 단위·상품 4칸(가격·용량·묶음·쿠폰) */
+    upText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -636,6 +641,7 @@
       if (mode === "ramen") { var rmc = Core.ramenCalc(state.ra); return rmc.isEmpty ? "" : rmc.baseName + " · " + Core.comma(rmc.totalKcal) + "kcal"; }
       if (mode === "seasoning") { var sgc = Core.seasoningCalc(state.sg); return sgc.isEmpty ? "" : sgc.dishName + " · " + sgc.people + "인분 · " + sgc.tasteLabel; }
       if (mode === "airfryer") { var afc = Core.airfryerCalc(state.af); return afc.isEmpty ? "" : afc.foodName + " · " + afc.servings + "인분 · " + afc.afTemp + "°C " + afc.afMin + "분"; }
+      if (mode === "unitprice") { var upc = Core.unitpriceCalc(state.up); return upc.best ? upc.perName + "당 " + Core.comma(Math.round(upc.best.unitPrice)) + "원 · " + upc.best.name : ""; }
       return "";
     } catch (e) { return ""; }
   }
@@ -9916,6 +9922,7 @@
     var isRamen = state.appMode === "ramen";
     var isSeasoning = state.appMode === "seasoning";
     var isAirfryer = state.appMode === "airfryer";
+    var isUnitprice = state.appMode === "unitprice";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -9966,6 +9973,7 @@
     show($("ramen-pane"), isRamen);
     show($("seasoning-pane"), isSeasoning);
     show($("airfryer-pane"), isAirfryer);
+    show($("unitprice-pane"), isUnitprice);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -10019,6 +10027,7 @@
       { el: $("app-switch-ramen"), on: isRamen },
       { el: $("app-switch-seasoning"), on: isSeasoning },
       { el: $("app-switch-airfryer"), on: isAirfryer },
+      { el: $("app-switch-unitprice"), on: isUnitprice },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -10068,7 +10077,8 @@
       { el: $("quick-soup"), on: isSoup },
       { el: $("quick-ramen"), on: isRamen },
       { el: $("quick-seasoning"), on: isSeasoning },
-      { el: $("quick-airfryer"), on: isAirfryer }
+      { el: $("quick-airfryer"), on: isAirfryer },
+      { el: $("quick-unitprice"), on: isUnitprice }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -10102,7 +10112,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 50개";
+      else label.textContent = "전체 모드 51개";
     }
   }
 
@@ -10149,7 +10159,8 @@
     holidaykcal: "holidaykcal-pane", reheat: "reheat-pane",
     giftset: "giftset-pane", sober: "sober-pane",
     charye: "charye-pane", hleft: "hleft-pane", soup: "soup-pane", ramen: "ramen-pane", seasoning: "seasoning-pane",
-    airfryer: "airfryer-pane"
+    airfryer: "airfryer-pane",
+    unitprice: "unitprice-pane"
   };
 
   function validAppMode(mode) {
@@ -10210,7 +10221,8 @@
     soup: function () { return true; },
     ramen: function () { return true; },
     seasoning: function () { return true; },
-    airfryer: function () { return true; }
+    airfryer: function () { return true; },
+    unitprice: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -10365,6 +10377,7 @@
         Object.keys(afvars).forEach(function (k) { afvars[k] = String(afvars[k]).slice(0, 24); });
         return { group: afd.group || "frozen", tier: afc2.servings <= 1 ? "s1" : (afc2.servings <= 2 ? "s2" : "smany"), vars: afvars };
       }
+      if (mode === "unitprice") return { group: state.up && state.up.unit ? state.up.unit : "" };
       if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
       if (mode === "timer") return { group: state.tm && state.tm.group };
       if (mode === "meatcut") return { group: state.mc && state.mc.group !== "all" ? state.mc.group : "" };
@@ -10583,6 +10596,8 @@
       renderSeasoning();
     } else if (state.appMode === "airfryer") {
       renderAirfryer();
+    } else if (state.appMode === "unitprice") {
+      renderUnitprice();
     }
   }
 
@@ -11640,6 +11655,7 @@
     renderRamen();
     renderSeasoning();
     renderAirfryer();
+    renderUnitprice();
     renderRecentBar();
     renderLadder();
     renderRoulette();
@@ -13037,6 +13053,203 @@
     return true;
   }
 
+  /* ---------- 마트 100g당·1개당 가성비 단가 비교기 (unitprice 모드) ----------
+     UNITPRICE_DATA의 단위 3종(g·ml·개)으로 상품 최대 4개의 실결제액·총량·실단가·
+     최저가·절약액·최저가 대비 차이를 계산합니다.
+     상품마다 가격·용량·묶음 수량·쿠폰 할인을 넣고, 입력은 menuPicker.unitprice.v1 에 저장. */
+  var UP_SLOT_LABELS = ["A", "B", "C", "D"];
+  function upLoad() {
+    var raw = lsGet(LS_UNITPRICE);
+    if (raw != null) {
+      try { state.up = Core.unitpriceNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.up = Core.unitpriceNormalize(null);
+  }
+  function upSave() { lsSet(LS_UNITPRICE, JSON.stringify(state.up)); }
+  function upNow() { return Core.unitpriceCalc(state.up); }
+  function upUnit() {
+    return Core.unitpriceUnitById(state.up.unit) || { id: "g", label: "무게", emoji: "⚖️", amountUnit: "g", perName: "100g", desc: "" };
+  }
+  function upPresetsMarkup(calc) {
+    return Core.unitpricePresets().map(function (p) {
+      var on = calc.preset === p.id;
+      return '<button type="button" class="up-preset' + (on ? " is-active" : "") + '" data-act="up-preset" data-id="' + esc(p.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(p.label + " 예시로 채우기") + '">' + esc(p.label) + '</button>';
+    }).join("");
+  }
+  function upUnitsMarkup() {
+    return Core.unitpriceUnits().map(function (u) {
+      var on = state.up.unit === u.id;
+      return '<button type="button" class="up-chip' + (on ? " is-active" : "") + '" data-act="up-unit" data-value="' + esc(u.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(u.desc) + '"><span aria-hidden="true">' + esc(u.emoji) + '</span> ' + esc(u.label) + " (" + esc(u.perName) + '당)</button>';
+    }).join("");
+  }
+  function upEditorMarkup() {
+    var unit = upUnit();
+    var au = unit.amountUnit || "g";
+    var slots = state.up.slots.map(function (slot, i) {
+      var L = UP_SLOT_LABELS[i];
+      var name = slot.name || "";
+      return '<div class="up-slot" data-slot="' + i + '">' +
+        '<div class="up-slot__head"><span class="up-slot__badge">상품 ' + L + '</span>' +
+          '<input class="up-slot__name" id="up-name-' + i + '" type="text" maxlength="24" value="' + esc(name) + '" placeholder="상품 이름 (선택)" data-act="up-name" data-slot="' + i + '" aria-label="상품 ' + L + ' 이름" enterkeyhint="done"></div>' +
+        '<div class="up-slot__fields">' +
+          '<label class="up-field"><span>가격</span><span class="up-field__box"><input id="up-price-' + i + '" type="number" inputmode="numeric" min="0" step="100" value="' + slot.price + '" data-act="up-price" data-slot="' + i + '" aria-label="상품 ' + L + ' 가격(원)" enterkeyhint="done"><span>원</span></span></label>' +
+          '<label class="up-field"><span>용량</span><span class="up-field__box"><input id="up-amount-' + i + '" type="number" inputmode="numeric" min="0" step="1" value="' + slot.amount + '" data-act="up-amount" data-slot="' + i + '" aria-label="상품 ' + L + ' 용량(' + esc(au) + ')" enterkeyhint="done"><span>' + esc(au) + '</span></span></label>' +
+          '<label class="up-field"><span>묶음 수량</span><span class="up-field__box"><input id="up-bundle-' + i + '" type="number" inputmode="numeric" min="1" step="1" value="' + slot.bundle + '" data-act="up-bundle" data-slot="' + i + '" aria-label="상품 ' + L + ' 묶음 수량" enterkeyhint="done"><span>개</span></span></label>' +
+          '<label class="up-field"><span>쿠폰·할인</span><span class="up-field__box"><input id="up-discount-' + i + '" type="number" inputmode="numeric" min="0" step="100" value="' + slot.discount + '" data-act="up-discount" data-slot="' + i + '" aria-label="상품 ' + L + ' 쿠폰 할인(원)" enterkeyhint="done"><span>원</span></span></label>' +
+        '</div></div>';
+    }).join("");
+    return '<h4 class="up-editor__title">상품 정보 넣기 <small>가격·용량·묶음 수량·쿠폰을 바꾸면 바로 다시 계산해요 · 빈 칸은 계산에서 빠져요</small></h4>' +
+      '<div class="up-editor__grid">' + slots + '</div>';
+  }
+  function upSummaryMarkup(calc) {
+    if (!calc.best) {
+      return '<div class="up-verdict up-verdict--empty"><p class="up-verdict__kicker">비교할 상품이 없어요</p>' +
+        '<p class="up-verdict__msg">아래 ‘상품 정보 넣기’에서 가격과 용량을 넣어 주세요.</p></div>';
+    }
+    var b = calc.best;
+    var msg = [];
+    if (calc.second) msg.push("2위(상품 " + calc.second.label + ")보다 " + calc.perName + "당 " + Core.comma(Math.round(calc.gapWon)) + "원(" + calc.gapPct + "%) 저렴");
+    if (calc.worst && calc.worst !== b) msg.push("최고가 대비 " + calc.refLabel + " 기준 " + Core.comma(calc.saveRef) + "원 차이");
+    return '<div class="up-verdict">' +
+      '<p class="up-verdict__kicker">' + esc(calc.perName + " 최저가 · " + calc.presetLabel) + '</p>' +
+      '<p class="up-verdict__main"><span class="up-verdict__badge">상품 ' + esc(b.label) + '</span>' + esc(b.name) + '</p>' +
+      '<p class="up-price">' + Core.comma(Math.round(b.unitPrice)) + '원 <span>/ ' + esc(calc.perName) + '</span></p>' +
+      '<p class="up-verdict__sub"><span class="nowrap">실결제 ' + Core.comma(b.pay) + '원</span> · <span class="nowrap">총 ' + Core.comma(b.totalAmount) + esc(calc.amountUnit) + '</span>' + (b.discountApplied > 0 ? ' · <span class="nowrap">쿠폰 ' + Core.comma(b.discountApplied) + '원 반영</span>' : '') + '</p>' +
+      '<p class="up-verdict__msg">' + esc(msg.join(" · ")) + '</p>' +
+    '</div>';
+  }
+  function upCardMarkup(row, calc) {
+    var valid = row.valid;
+    var hero = valid ? '<p class="up-card__hero"><span>' + esc(calc.perName) + '당</span> <b>' + Core.comma(Math.round(row.unitPrice)) + '원</b></p>' : "";
+    var metrics = valid
+      ? '<p class="up-card__metrics"><span>실결제 <b>' + Core.comma(row.pay) + '원</b>' + (row.discountApplied > 0 ? " (정가 " + Core.comma(row.price) + "원 · 쿠폰 " + Core.comma(row.discountApplied) + "원 −" + row.discountPct + "%)" : "") + '</span>' +
+        '<span>총 <b>' + Core.comma(row.totalAmount) + esc(calc.amountUnit) + '</b> (' + Core.comma(row.amount) + esc(calc.amountUnit) + ' × ' + row.bundle + ')</span></p>'
+      : '<p class="up-card__metrics"><span>가격과 용량을 넣으면 계산돼요</span></p>';
+    var note = "";
+    if (valid) {
+      note = row.rank === 1
+        ? '<p class="up-card__note">최저가 · 1위</p>'
+        : '<p class="up-card__note">최저가 대비 +' + Core.comma(Math.round(row.diffWon)) + '원 (+' + row.diffPct + '%)' + (calc.worst && row.index === calc.worst.index ? ' · 가장 비쌈' : '') + '</p>';
+    }
+    return '<article class="up-card' + (row.rank === 1 ? " up-card--best" : "") + (valid ? "" : " up-card--off") + '" data-slot="' + row.index + '">' +
+      '<div class="up-card__head"><span class="up-card__badge">상품 ' + esc(row.label) + '</span>' +
+        '<span class="up-card__rank">' + (valid ? row.rank + "위" : "입력 필요") + '</span></div>' +
+      '<p class="up-card__name">' + esc(row.name) + '</p>' +
+      hero + metrics + note +
+    '</article>';
+  }
+  function upSaveMarkup(calc) {
+    if (calc.validCount < 2) {
+      return '<p class="up-save__empty">상품을 2개 이상 넣으면 최저가와 절약액을 비교해 드려요.</p>';
+    }
+    var b = calc.best, w = calc.worst;
+    return '<h4 class="up-subtitle" id="up-save-title">절약 효과 <small>상품 ' + esc(b.label) + ' vs 상품 ' + esc(w.label) + '</small></h4>' +
+      '<div class="up-save__grid">' +
+        '<div class="up-save__cell"><span class="up-save__k">' + esc(calc.perName) + '당 차이</span><b>+' + Core.comma(Math.round(calc.spreadWon)) + '원</b><span class="up-save__sub">+' + calc.spreadPct + '% · 최고가는 최저가의 ' + calc.worstRatio + '배</span></div>' +
+        '<div class="up-save__cell"><span class="up-save__k">' + esc(calc.refLabel) + ' 살 때</span><b>' + Core.comma(calc.saveRef) + '원 절약</b><span class="up-save__sub">최저가 상품으로 살 경우</span></div>' +
+        '<div class="up-save__cell"><span class="up-save__k">쿠폰 할인 합계</span><b>' + Core.comma(calc.totalDiscount) + '원</b><span class="up-save__sub">정가 ' + Core.comma(calc.totalPrice) + '원 → 실결제 ' + Core.comma(calc.totalPay) + '원' + (calc.totalDiscount > 0 ? ' (' + calc.totalDiscountPct + '%↓)' : '') + '</span></div>' +
+      '</div>';
+  }
+  function renderUnitprice() {
+    if (!modeDataReady("unitprice")) return;
+    if (typeof window.UNITPRICE_DATA === "undefined") return;
+    if (!$("unitprice-pane")) return null;
+    var calc = upNow();
+    /* 칩은 한 번 만들고 활성 상태만 바꿔요 — 입력 칸을 고치다 바로 칩을 눌러도(blur→change 재렌더) 클릭이 끊기지 않게 */
+    var pbox = $("up-presets");
+    if (pbox) {
+      var pList = Core.unitpricePresets();
+      if (!pbox.querySelectorAll || pbox.querySelectorAll('[data-act="up-preset"]').length !== pList.length) html(pbox, upPresetsMarkup(calc));
+      var pbtns = pbox.querySelectorAll ? pbox.querySelectorAll('[data-act="up-preset"]') : [];
+      for (var pi = 0; pi < pbtns.length; pi++) {
+        var pon = pbtns[pi].getAttribute("data-id") === calc.preset;
+        pbtns[pi].classList.toggle("is-active", pon);
+        pbtns[pi].setAttribute("aria-pressed", pon ? "true" : "false");
+      }
+    }
+    var ubox = $("up-units");
+    if (ubox) {
+      var uList = Core.unitpriceUnits();
+      if (!ubox.querySelectorAll || ubox.querySelectorAll('[data-act="up-unit"]').length !== uList.length) html(ubox, upUnitsMarkup());
+      var ubtns = ubox.querySelectorAll ? ubox.querySelectorAll('[data-act="up-unit"]') : [];
+      for (var ui = 0; ui < ubtns.length; ui++) {
+        var uon = ubtns[ui].getAttribute("data-value") === state.up.unit;
+        ubtns[ui].classList.toggle("is-active", uon);
+        ubtns[ui].setAttribute("aria-pressed", uon ? "true" : "false");
+      }
+    }
+    var ed = $("up-editor");
+    if (ed) {
+      var a = document.activeElement;
+      var inEditor = !!(a && ed.contains && ed.contains(a) && a.getAttribute && String(a.getAttribute("data-act") || "").indexOf("up-") === 0);
+      var sig = JSON.stringify([state.up.unit, state.up.slots]);
+      if (!inEditor && ed.getAttribute("data-sig") !== sig) { html(ed, upEditorMarkup()); ed.setAttribute("data-sig", sig); }
+    }
+    txt($("up-count"), "상품 4개 중 " + calc.validCount + "개 비교 · " + calc.perName + " 기준 · " + calc.presetLabel);
+    txt($("up-hint"), calc.best
+      ? ("1위 상품 " + calc.best.label + " " + calc.best.name + " · " + calc.perName + "당 " + Core.comma(Math.round(calc.best.unitPrice)) + "원" + (calc.spreadWon > 0 ? " · " + calc.refLabel + " 기준 " + Core.comma(calc.saveRef) + "원 절약" : ""))
+      : "가격과 용량을 넣으면 실단가를 계산해요");
+    if ($("up-summary")) html($("up-summary"), upSummaryMarkup(calc));
+    if ($("up-list")) {
+      var ordered = calc.ranked.concat(calc.rows.filter(function (r) { return !r.valid; }));
+      html($("up-list"), ordered.map(function (r) { return upCardMarkup(r, calc); }).join(""));
+    }
+    if ($("up-save")) html($("up-save"), upSaveMarkup(calc));
+    state.upText = Core.unitpriceText(calc, MODE_PAGE_URL.unitprice);
+    var prev = $("up-preview");
+    if (prev) { html(prev, state.upText ? esc(state.upText) : ""); show(prev, !!state.upText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function upSetPreset(id) {
+    var p = Core.unitpricePresetById(id);
+    if (!p) return false;
+    state.up = Core.unitpriceApplyPreset(id) || Core.unitpriceNormalize({ unit: p.unit, slots: p.slots });
+    upSave(); renderUnitprice(); syncCoupangReco();
+    var c = upNow();
+    toast("‘" + p.label + "’ 예시로 채웠어요" + (c.best ? " — " + c.perName + "당 " + Core.comma(Math.round(c.best.unitPrice)) + "원" : ""));
+    return true;
+  }
+  function upSetUnit(id) {
+    if (!Core.unitpriceUnitById(id)) return false;
+    if (state.up.unit === id) return false;
+    state.up = Core.unitpriceNormalize({ unit: id, slots: state.up.slots });
+    upSave(); renderUnitprice(); syncCoupangReco(); return true;
+  }
+  function upEditSlot(idx, key, raw) {
+    idx = parseInt(idx, 10);
+    if (!(idx >= 0 && idx < 4) || !state.up.slots[idx]) return false;
+    var slots = state.up.slots.map(function (s, i) {
+      return i === idx ? { name: s.name, price: s.price, amount: s.amount, bundle: s.bundle, discount: s.discount } : s;
+    });
+    if (key === "name") slots[idx].name = raw;
+    else {
+      var n = Math.round(Number(String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "")));
+      slots[idx][key] = isFinite(n) ? n : (key === "bundle" ? 1 : 0);
+    }
+    state.up = Core.unitpriceNormalize({ unit: state.up.unit, slots: slots });
+    upSave(); renderUnitprice(); return true;
+  }
+  function upSyncField(el) {
+    if (!el || !el.getAttribute) return;
+    var act = el.getAttribute("data-act");
+    if (!act || act.indexOf("up-") !== 0 || act === "up-name") return;
+    var slot = parseInt(el.getAttribute("data-slot"), 10);
+    var key = act.slice(3);
+    if (!(slot >= 0 && slot < 4) || !state.up.slots[slot]) return;
+    if (String(el.value) !== String(state.up.slots[slot][key])) el.value = String(state.up.slots[slot][key]);
+  }
+  function upReset() {
+    state.up = Core.unitpriceNormalize(null); upSave(); renderUnitprice(); syncCoupangReco(); return true;
+  }
+  function upCopy() {
+    var text = state.upText || Core.unitpriceText(upNow(), MODE_PAGE_URL.unitprice);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 공유 링크(?s=)로 입력값 복원 (22차) ----------
      · 모드별 ‘의미 있는 입력’ 상태 키를 JSON→base64url로 담아 QR·링크에 붙입니다.
      · 새 브라우저에서 그 URL을 열면 같은 조건으로 다시 계산됩니다.
@@ -13053,7 +13266,7 @@
     expiry: ["exItems", "exCustom"], monthbudget: ["mb", "mbExclude"], seasonal: ["se"], alcohol: ["al"],
     splitbill: ["dp"], foodguide: ["fg"], unitconv: ["uc"], timer: ["tm"], seollal: ["sl"], meatcut: ["mc"],
     waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"],
-    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"]
+    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"]
   };
   function shareCloneValue(v, depth) {
     depth = depth || 0;
@@ -13173,7 +13386,8 @@
     soup: function () { state.su = Core.soupNormalize(state.su); soupSave(); },
     ramen: function () { state.ra = Core.ramenNormalize(state.ra); ramenSave(); },
     seasoning: function () { state.sg = Core.seasoningNormalize(state.sg); seasoningSave(); },
-    airfryer: function () { state.af = Core.airfryerNormalize(state.af); afSave(); }
+    airfryer: function () { state.af = Core.airfryerNormalize(state.af); afSave(); },
+    unitprice: function () { state.up = Core.unitpriceNormalize(state.up); upSave(); }
   };
 
   /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
@@ -13194,7 +13408,8 @@
     soup: { preview: "so-preview" },
     ramen: { preview: "rm-preview" },
     seasoning: { preview: "se-preview" },
-    airfryer: { preview: "af-preview" }
+    airfryer: { preview: "af-preview" },
+    unitprice: { preview: "up-preview" }
   };
 
   function compareApi() {
@@ -14169,6 +14384,14 @@
       afReset();
     } else if (act === "af-copy") {
       afCopy();
+    } else if (act === "up-preset") {
+      upSetPreset(el.getAttribute("data-id"));
+    } else if (act === "up-unit") {
+      upSetUnit(el.getAttribute("data-value"));
+    } else if (act === "up-reset") {
+      upReset();
+    } else if (act === "up-copy") {
+      upCopy();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -14329,6 +14552,11 @@
     else if (act === "af-servings") { if (!afSetServings(el.value)) el.value = state.af.servings; }
     else if (act === "af-temp") { if (!afSetTemp(el.value)) el.value = state.af.temp; }
     else if (act === "af-time") { if (!afSetTime(el.value)) el.value = state.af.time; }
+    else if (act === "up-name") upEditSlot(el.getAttribute("data-slot"), "name", el.value);
+    else if (act === "up-price" || act === "up-amount" || act === "up-bundle" || act === "up-discount") {
+      upEditSlot(el.getAttribute("data-slot"), act.slice(3), el.value);
+      upSyncField(el);
+    }
     syncCoupangReco();
     syncResumeAfterAction();
   }
@@ -14388,6 +14616,8 @@
     else if (act === "af-servings") afSetServings(event.target.value);
     else if (act === "af-temp") afSetTemp(event.target.value);
     else if (act === "af-time") afSetTime(event.target.value);
+    else if (act === "up-name") upEditSlot(event.target.getAttribute("data-slot"), "name", event.target.value);
+    else if (act === "up-price" || act === "up-amount" || act === "up-bundle" || act === "up-discount") upEditSlot(event.target.getAttribute("data-slot"), act.slice(3), event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -15337,6 +15567,18 @@
     afDraw: afDraw,
     afReset: afReset,
     afCopy: afCopy,
+    upPresetsMarkup: upPresetsMarkup,
+    upUnitsMarkup: upUnitsMarkup,
+    upEditorMarkup: upEditorMarkup,
+    upSummaryMarkup: upSummaryMarkup,
+    upCardMarkup: upCardMarkup,
+    upSaveMarkup: upSaveMarkup,
+    renderUnitprice: renderUnitprice,
+    upSetPreset: upSetPreset,
+    upSetUnit: upSetUnit,
+    upEditSlot: upEditSlot,
+    upReset: upReset,
+    upCopy: upCopy,
     shareQuery: shareQuery,
     applyShareQuery: applyShareQuery,
     SHARE_STATE_KEYS: SHARE_STATE_KEYS,

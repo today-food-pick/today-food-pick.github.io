@@ -8735,12 +8735,30 @@
     }
   };
 
+  /* 32차: 마트 단가 비교 — 비교 기준(단위)별 추천 용품 */
+  COUPANG_RECO_SETS.unitprice = {
+    base: { kicker: "마트 단가 비교", title: "마트 장보기·계산 용품",
+      lead: "단가를 비교하며 장볼 때 함께 쓰면 좋은 주방 저울·계량컵·장바구니예요.",
+      queries: ["주방 저울", "계량컵", "장바구니"] },
+    variants: {
+      g: { kicker: "100g당 무게 비교", title: "주방 저울·계량 도구",
+        lead: "무게로 단가를 비교할 때 함께 쓰는 주방 저울과 계량 도구예요.",
+        queries: ["주방 저울", "계량컵", "밀폐용기"] },
+      ml: { kicker: "100ml당 부피 비교", title: "계량컵·보관 용기",
+        lead: "부피로 단가를 비교할 때 함께 쓰는 계량컵과 보관 용기예요.",
+        queries: ["계량컵", "주방 저울", "밀폐용기"] },
+      ea: { kicker: "1개당 개수 비교", title: "보관함·소분 용품",
+        lead: "낱개로 사서 나눠 담을 때 함께 쓰는 보관함과 지퍼백이에요.",
+        queries: ["계란 보관함", "지퍼백", "밀폐용기"] }
+    }
+  };
+
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer"];
+    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice"];
 
   /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
      · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
@@ -11819,6 +11837,171 @@
     return lines.join("\n");
   }
 
+  /* ---------- 32차 신규 — 마트 100g당·1개당 가성비 단가 비교기 (unitprice) ----------
+     · 상품 최대 4개(상품 A~D)의 가격·용량(g·ml·개)·묶음 수량·쿠폰 할인을 받아
+       실단가(100g당·100ml당·1개당)와 최저가·절약액·최저가 대비 차이(%)를 계산합니다.
+     · 실결제액 = 가격 − 쿠폰 할인(가격을 넘지 않게) · 총량 = 용량 × 묶음 수량
+     · 실단가 = 실결제액 ÷ 총량 × perUnit(g·ml 100, 개 1)
+     · 입력은 menuPicker.unitprice.v1 에 저장합니다. */
+  var UNITPRICE_LABELS = ["A", "B", "C", "D"];
+  function unitpriceData() { return (typeof window !== "undefined" && window.UNITPRICE_DATA) || {}; }
+  function unitpriceUnits() { return unitpriceData().units || []; }
+  function unitpriceUnitById(id) {
+    var xs = unitpriceUnits();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function unitpricePresets() { return unitpriceData().presets || []; }
+  function unitpricePresetById(id) {
+    var xs = unitpricePresets();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function unitpriceDefaults() { return unitpriceData().defaults || { unit: "g", slots: [] }; }
+  function unitpriceLimits() { return unitpriceData().limits || {}; }
+  function unitpriceInt(v, min, max) {
+    var str = String(v == null ? "" : v).replace(/[^0-9.-]/g, "");
+    if (str === "" || str === "-" || str === ".") return null;
+    var n = Number(str);
+    if (!isFinite(n)) return null;
+    n = Math.round(n);
+    if (min != null && n < min) n = min;
+    if (max != null && n > max) n = max;
+    return n;
+  }
+  function unitpriceSlotName(raw) {
+    var max = unitpriceLimits().nameMax || 24;
+    var s = String(raw == null ? "" : raw).replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    if (s.length > max) s = s.slice(0, max);
+    return s;
+  }
+  function unitpriceSlotNameOf(slot, i) {
+    var n = slot && slot.name ? unitpriceSlotName(slot.name) : "";
+    return n || ("상품 " + UNITPRICE_LABELS[i]);
+  }
+  /* slots 배열을 항상 4칸으로 맞춥니다. 빠진 칸은 빈 상품(가격 0)으로 채웁니다. */
+  function unitpricePadSlots(list) {
+    var src = Array.isArray(list) ? list : [];
+    var out = [];
+    for (var i = 0; i < 4; i++) {
+      var s = src[i] || {};
+      var b = unitpriceInt(s.bundle, 1, 999);
+      out.push({
+        name: unitpriceSlotName(s.name),
+        price: unitpriceInt(s.price, 0, (unitpriceLimits().price || 9999999)) || 0,
+        amount: unitpriceInt(s.amount, 0, (unitpriceLimits().amount || 999999)) || 0,
+        bundle: (b == null ? 1 : b),
+        discount: unitpriceInt(s.discount, 0, (unitpriceLimits().discount || 9999999)) || 0
+      });
+    }
+    return out;
+  }
+  function unitpriceSlotsKey(slots) {
+    return (slots || []).map(function (x) { return [x.price, x.amount, x.bundle, x.discount].join(":"); }).join("|");
+  }
+  function unitpriceNormalize(raw) {
+    var d = unitpriceDefaults();
+    var s = raw || {};
+    var unit = unitpriceUnitById(s.unit) ? s.unit : (unitpriceUnitById(d.unit) ? d.unit : "g");
+    var inSlots = Array.isArray(s.slots) ? s.slots : d.slots;
+    var slots = unitpricePadSlots(inSlots);
+    var preset = "custom";
+    var ps = unitpricePresets();
+    var key = unitpriceSlotsKey(slots);
+    for (var i = 0; i < ps.length; i++) {
+      if (ps[i].unit === unit && unitpriceSlotsKey(unitpricePadSlots(ps[i].slots)) === key) { preset = ps[i].id; break; }
+    }
+    return { unit: unit, preset: preset, slots: slots };
+  }
+  function unitpricePresetOf(st) {
+    if (!st) return "";
+    var n = unitpriceNormalize(st);
+    return n.preset === "custom" ? "" : n.preset;
+  }
+  function unitpriceApplyPreset(id) {
+    var p = unitpricePresetById(id);
+    if (!p) return null;
+    return unitpriceNormalize({ unit: p.unit, slots: p.slots });
+  }
+
+  /* 계산: 실결제액·총량·실단가·순위·최저가 대비 차이·절약액 */
+  function unitpriceCalc(raw) {
+    var st = unitpriceNormalize(raw);
+    var unit = unitpriceUnitById(st.unit) || unitpriceUnits()[0] || { id: "g", label: "무게", emoji: "⚖️", amountUnit: "g", perUnit: 100, perName: "100g", refAmount: 1000, refLabel: "1kg" };
+    var per = unit.perUnit || 100;
+    var rows = [];
+    for (var i = 0; i < 4; i++) {
+      var slot = st.slots[i];
+      var discountApplied = Math.min(slot.discount, slot.price);
+      var pay = Math.max(0, slot.price - discountApplied);
+      var totalAmount = slot.amount * slot.bundle;
+      var valid = slot.price > 0 && slot.amount > 0 && slot.bundle > 0 && pay > 0;
+      var unitPrice = (valid && totalAmount > 0) ? (pay / totalAmount * per) : 0;
+      rows.push({
+        index: i, label: UNITPRICE_LABELS[i], name: unitpriceSlotNameOf(slot, i), named: !!slot.name,
+        price: slot.price, amount: slot.amount, bundle: slot.bundle, discount: slot.discount,
+        discountApplied: discountApplied, discountPct: slot.price > 0 ? Math.round(discountApplied / slot.price * 100) : 0,
+        pay: pay, totalAmount: totalAmount, unitPrice: unitPrice, valid: valid,
+        rank: 0, diffWon: 0, diffPct: 0
+      });
+    }
+    var ranked = rows.filter(function (r) { return r.valid; }).slice().sort(function (a, b) { return a.unitPrice - b.unitPrice; });
+    ranked.forEach(function (r, idx) { r.rank = idx + 1; });
+    var best = ranked[0] || null;
+    var second = ranked[1] || null;
+    var worst = ranked.length ? ranked[ranked.length - 1] : null;
+    if (best) {
+      rows.forEach(function (r) {
+        if (!r.valid) return;
+        r.diffWon = r.unitPrice - best.unitPrice;
+        r.diffPct = best.unitPrice > 0 ? Math.round((r.unitPrice / best.unitPrice - 1) * 100) : 0;
+      });
+    }
+    var gapWon = (best && second) ? (second.unitPrice - best.unitPrice) : 0;
+    var gapPct = (best && second && second.unitPrice > 0) ? Math.round((1 - best.unitPrice / second.unitPrice) * 100) : 0;
+    var spreadWon = (best && worst) ? (worst.unitPrice - best.unitPrice) : 0;
+    var spreadPct = (best && worst && best.unitPrice > 0) ? Math.round((worst.unitPrice / best.unitPrice - 1) * 100) : 0;
+    var worstRatio = (best && worst && best.unitPrice > 0) ? Math.round(worst.unitPrice / best.unitPrice * 10) / 10 : 0;
+    var refAmount = unit.refAmount || (per === 1 ? 100 : 1000);
+    var saveRef = Math.round(spreadWon / per * refAmount);
+    var totalPrice = 0, totalPay = 0;
+    ranked.forEach(function (r) { totalPrice += r.price; totalPay += r.pay; });
+    var totalDiscount = totalPrice - totalPay;
+    var totalDiscountPct = totalPrice > 0 ? Math.round(totalDiscount / totalPrice * 100) : 0;
+    var preset = unitpricePresetById(st.preset);
+    return {
+      state: st, unitId: unit.id, unitLabel: unit.label || "", unitEmoji: unit.emoji || "",
+      amountUnit: unit.amountUnit || "g", perUnit: per, perName: unit.perName || "100g", perLabel: (unit.perName || "100g") + "당",
+      refLabel: unit.refLabel || "1kg", refAmount: refAmount,
+      preset: st.preset, presetLabel: preset ? preset.label : "직접 입력",
+      rows: rows, ranked: ranked, validCount: ranked.length,
+      best: best, second: second, worst: worst,
+      gapWon: gapWon, gapPct: gapPct, spreadWon: spreadWon, spreadPct: spreadPct, worstRatio: worstRatio, saveRef: saveRef,
+      totalPrice: totalPrice, totalPay: totalPay, totalDiscount: totalDiscount, totalDiscountPct: totalDiscountPct
+    };
+  }
+  function unitpriceText(result, url) {
+    if (!result) return "";
+    var lines = ["🛒 푸드픽 마트 단가 비교 — " + result.perName + " 기준 · " + result.presetLabel];
+    if (!result.validCount) {
+      lines.push("• 가격과 용량을 넣은 상품이 없어요. 상품을 1개 이상 채워 보세요.");
+      lines.push("👉 " + (url || "https://today-food-pick.github.io/unit-price.html"));
+      return lines.join("\n");
+    }
+    result.ranked.forEach(function (r) {
+      lines.push("• " + r.rank + "위 · 상품 " + r.label + " " + r.name + " — " + result.perName + "당 " + comma(Math.round(r.unitPrice)) + "원 (실결제 " + comma(r.pay) + "원 · 총 " + comma(r.totalAmount) + result.amountUnit +
+        (r.discountApplied > 0 ? " · 쿠폰 " + comma(r.discountApplied) + "원 반영" : "") + ")");
+    });
+    if (result.best && result.worst && result.worst !== result.best) {
+      lines.push("• 최저가 대비 최고가: " + result.perName + "당 +" + comma(Math.round(result.spreadWon)) + "원 (+" + result.spreadPct + "%) · " + result.refLabel + " 기준 " + comma(result.saveRef) + "원 차이");
+    }
+    if (result.best && result.second) lines.push("• 2위보다 " + result.perName + "당 " + comma(Math.round(result.gapWon)) + "원 (" + result.gapPct + "%) 저렴");
+    if (result.totalDiscount > 0) lines.push("• 쿠폰 할인 합계: " + comma(result.totalDiscount) + "원 (정가 " + comma(result.totalPrice) + "원 → 실결제 " + comma(result.totalPay) + "원, " + result.totalDiscountPct + "%↓)");
+    lines.push("• 공식: 실단가 = (가격 − 쿠폰) ÷ (용량 × 묶음) × " + result.perUnit + (result.perUnit === 1 ? " (1개당)" : ""));
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/unit-price.html"));
+    return lines.join("\n");
+  }
+
   /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
      · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
        새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
@@ -11966,6 +12149,7 @@
     { kind: "mode", ref: "ramen", app: "ramen", group: "calc", title: "라면 꿀조합·나트륨", desc: "라면 8종·토핑 14종으로 칼로리·나트륨 계산과 꿀조합", keywords: ["라면", "꿀조합", "토핑", "나트륨", "칼로리", "컵라면", "짜장", "비빔면", "계란", "치즈", "국물"] },
     { kind: "mode", ref: "seasoning", app: "seasoning", group: "calc", title: "한식 양념 비율·계량", desc: "제육·김치찌개·떡볶이 등 한식 18종의 인원별 양념 비율과 큰술·ml 계량", keywords: ["양념", "양념 비율", "비율", "계량", "큰술", "제육", "불고기", "김치찌개", "떡볶이", "잡채", "레시피", "만능장"] },
     { kind: "mode", ref: "airfryer", app: "airfryer", group: "keep", title: "에어프라이어 온도·시간", desc: "냉동·생 식품 24종의 에어프라이어 온도·시간과 오븐 레시피 변환", keywords: ["에어프라이어", "온도", "시간", "변환", "오븐", "전자레인지", "프라이팬", "냉동", "감자튀김", "만두", "삼겹살", "고구마", "연어", "예열", "뒤집기"] },
+    { kind: "mode", ref: "unitprice", app: "unitprice", group: "calc", title: "마트 단가 비교", desc: "상품 4개의 100g·100ml·1개당 실단가와 최저가·절약액 비교", keywords: ["단가", "100g당", "100ml당", "개당", "가격 비교", "마트", "장보기", "가성비", "쿠폰", "묶음", "단위가격", "단가 계산기"] },
     { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
     { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
     { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
@@ -12002,6 +12186,7 @@
     { kind: "page", ref: "ramen-lab.html", app: "ramen", group: "calc", title: "라면 꿀조합·칼로리·나트륨 계산기", desc: "라면 8종과 토핑 14종의 칼로리·나트륨 배분과 꿀조합 3종", keywords: ["라면", "꿀조합", "토핑", "나트륨", "칼로리", "컵라면", "짜장", "비빔면", "계란", "치즈"] },
     { kind: "page", ref: "seasoning-ratio.html", app: "seasoning", group: "calc", title: "한식 양념 비율·만능장 인원별 계량 계산기", desc: "제육볶음·김치찌개·떡볶이 등 한식 18종의 양념 비율·인원별 계량·간 맞춤", keywords: ["양념", "양념 비율", "계량", "큰술", "제육볶음", "김치찌개", "떡볶이", "불고기", "잡채", "만능장"] },
     { kind: "page", ref: "airfryer-guide.html", app: "airfryer", group: "keep", title: "에어프라이어 온도·시간 변환기 — 냉동·오븐 레시피", desc: "냉동·생 식품 24종의 에어프라이어 온도·시간·예열·뒤집기와 오븐→에어프라이어 변환", keywords: ["에어프라이어", "온도", "시간", "변환", "오븐", "전자레인지", "프라이팬", "냉동", "감자튀김", "만두", "삼겹살", "고구마", "연어", "예열", "뒤집기"] },
+    { kind: "page", ref: "unit-price.html", app: "unitprice", group: "calc", title: "마트 100g당·1개당 가성비 단가 비교기", desc: "상품 4개의 가격·용량·묶음·쿠폰을 넣어 100g·100ml·1개당 실단가와 절약액 계산", keywords: ["단가", "100g당", "100ml당", "개당", "단가 계산기", "가격 계산", "마트", "장보기", "가성비", "쿠폰"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -12597,6 +12782,16 @@
     airfryerCalc: airfryerCalc,
     airfryerCustomCalc: airfryerCustomCalc,
     airfryerText: airfryerText,
+    unitpriceUnits: unitpriceUnits,
+    unitpriceUnitById: unitpriceUnitById,
+    unitpricePresets: unitpricePresets,
+    unitpricePresetById: unitpricePresetById,
+    unitpriceDefaults: unitpriceDefaults,
+    unitpriceNormalize: unitpriceNormalize,
+    unitpricePresetOf: unitpricePresetOf,
+    unitpriceApplyPreset: unitpriceApplyPreset,
+    unitpriceCalc: unitpriceCalc,
+    unitpriceText: unitpriceText,
     shareStateEncode: shareStateEncode,
     shareStateDecode: shareStateDecode,
     shareUtf8Bytes: shareUtf8Bytes,
