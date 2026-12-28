@@ -95,6 +95,7 @@
     else if (mode === "soup") soupLoad();
     else if (mode === "ramen") ramenLoad();
     else if (mode === "seasoning") seasoningLoad();
+    else if (mode === "airfryer") afLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -116,7 +117,8 @@
     hleft: SITE_URL + "holiday-leftover.html",
     soup: SITE_URL + "soup-pot.html",
     ramen: SITE_URL + "ramen-lab.html",
-    seasoning: SITE_URL + "seasoning-ratio.html"
+    seasoning: SITE_URL + "seasoning-ratio.html",
+    airfryer: SITE_URL + "airfryer-guide.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -145,6 +147,7 @@
   var LS_SOUP = "menuPicker.soup.v1";
   var LS_RAMEN = "menuPicker.ramen.v1";
   var LS_SEASONING = "menuPicker.seasoning.v1";
+  var LS_AIRFRYER = "menuPicker.airfryer.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
   var LS_RESUME = "menuPicker.resume.v1";                /* 도구별 마지막 상태(?s= 링크용) — 최근 도구만, 최대 5 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
@@ -354,6 +357,8 @@
     raText: "",
     sg: Core.seasoningNormalize(null),  /* 한식 양념 비율: 요리·인원·간·단위·체크 */
     sgText: "",
+    af: Core.airfryerNormalize(null),  /* 에어프라이어: 음식·인원·두께·기기·온도·시간 */
+    afText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -630,6 +635,7 @@
       if (mode === "soup") { var spc = Core.soupCalc(state.su); return spc.menu ? spc.menu.name + " · " + spc.people + "인분" : ""; }
       if (mode === "ramen") { var rmc = Core.ramenCalc(state.ra); return rmc.isEmpty ? "" : rmc.baseName + " · " + Core.comma(rmc.totalKcal) + "kcal"; }
       if (mode === "seasoning") { var sgc = Core.seasoningCalc(state.sg); return sgc.isEmpty ? "" : sgc.dishName + " · " + sgc.people + "인분 · " + sgc.tasteLabel; }
+      if (mode === "airfryer") { var afc = Core.airfryerCalc(state.af); return afc.isEmpty ? "" : afc.foodName + " · " + afc.servings + "인분 · " + afc.afTemp + "°C " + afc.afMin + "분"; }
       return "";
     } catch (e) { return ""; }
   }
@@ -9909,6 +9915,7 @@
     var isSoup = state.appMode === "soup";
     var isRamen = state.appMode === "ramen";
     var isSeasoning = state.appMode === "seasoning";
+    var isAirfryer = state.appMode === "airfryer";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -9958,6 +9965,7 @@
     show($("soup-pane"), isSoup);
     show($("ramen-pane"), isRamen);
     show($("seasoning-pane"), isSeasoning);
+    show($("airfryer-pane"), isAirfryer);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -10010,6 +10018,7 @@
       { el: $("app-switch-soup"), on: isSoup },
       { el: $("app-switch-ramen"), on: isRamen },
       { el: $("app-switch-seasoning"), on: isSeasoning },
+      { el: $("app-switch-airfryer"), on: isAirfryer },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -10058,7 +10067,8 @@
       { el: $("quick-hleft"), on: isHleft },
       { el: $("quick-soup"), on: isSoup },
       { el: $("quick-ramen"), on: isRamen },
-      { el: $("quick-seasoning"), on: isSeasoning }
+      { el: $("quick-seasoning"), on: isSeasoning },
+      { el: $("quick-airfryer"), on: isAirfryer }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -10092,7 +10102,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 49개";
+      else label.textContent = "전체 모드 50개";
     }
   }
 
@@ -10138,7 +10148,8 @@
     waste: "waste-pane", protein: "protein-pane",
     holidaykcal: "holidaykcal-pane", reheat: "reheat-pane",
     giftset: "giftset-pane", sober: "sober-pane",
-    charye: "charye-pane", hleft: "hleft-pane", soup: "soup-pane", ramen: "ramen-pane", seasoning: "seasoning-pane"
+    charye: "charye-pane", hleft: "hleft-pane", soup: "soup-pane", ramen: "ramen-pane", seasoning: "seasoning-pane",
+    airfryer: "airfryer-pane"
   };
 
   function validAppMode(mode) {
@@ -10198,7 +10209,8 @@
     hleft: function () { return true; },
     soup: function () { return true; },
     ramen: function () { return true; },
-    seasoning: function () { return true; }
+    seasoning: function () { return true; },
+    airfryer: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -10345,6 +10357,13 @@
         var sgvars = { dish: sgc2.dishName || "", people: sgc2.people, taste: sgc2.tasteLabel };
         Object.keys(sgvars).forEach(function (k) { sgvars[k] = String(sgvars[k]).slice(0, 24); });
         return { group: sgd.family || "stirfry", tier: state.sg.taste || "basic", vars: sgvars };
+      }
+      if (mode === "airfryer") {
+        var afc2 = Core.airfryerCalc(state.af);
+        var afd = Core.airfryerFoodById(state.af.food) || {};
+        var afvars = { food: afc2.foodName || "", temp: afc2.afTemp, minutes: afc2.afMin, people: afc2.servings };
+        Object.keys(afvars).forEach(function (k) { afvars[k] = String(afvars[k]).slice(0, 24); });
+        return { group: afd.group || "frozen", tier: afc2.servings <= 1 ? "s1" : (afc2.servings <= 2 ? "s2" : "smany"), vars: afvars };
       }
       if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
       if (mode === "timer") return { group: state.tm && state.tm.group };
@@ -10562,6 +10581,8 @@
       renderRamen();
     } else if (state.appMode === "seasoning") {
       renderSeasoning();
+    } else if (state.appMode === "airfryer") {
+      renderAirfryer();
     }
   }
 
@@ -11618,6 +11639,7 @@
     renderSoup();
     renderRamen();
     renderSeasoning();
+    renderAirfryer();
     renderRecentBar();
     renderLadder();
     renderRoulette();
@@ -12810,6 +12832,211 @@
     return true;
   }
 
+  /* ---------- 에어프라이어 온도·시간 변환기 (airfryer 모드) ----------
+     AIRFRYER_DATA의 생·냉동 음식 24종 × 인원 1~4명 × 두께 3단계로
+     에어프라이어 권장 온도·시간·예열·뒤집기·첫 확인 시점을 계산하고,
+     오븐·컨벡션·전자레인지·프라이팬 레시피는 변환 공식으로 환산합니다.
+     입력은 menuPicker.airfryer.v1 에 저장. */
+  function afLoad() {
+    var raw = lsGet(LS_AIRFRYER);
+    if (raw != null) {
+      try { state.af = Core.airfryerNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.af = Core.airfryerNormalize(null);
+  }
+  function afSave() { lsSet(LS_AIRFRYER, JSON.stringify(state.af)); }
+  function afNow() { return Core.airfryerCalc(state.af); }
+  function afCustomNow() { return Core.airfryerCustomCalc(state.af); }
+  function afPresetsMarkup(calc) {
+    return (calc.presets || []).map(function (p) {
+      return '<button type="button" class="af-preset' + (p.active ? " is-active" : "") + '" data-act="af-preset" data-id="' + esc(p.id) + '" aria-pressed="' + (p.active ? "true" : "false") + '" title="' + esc(p.label + " 조건으로 바로 바꾸기") + '">' + esc(p.short || p.label) + '</button>';
+    }).join("");
+  }
+  function afGroupsMarkup() {
+    return Core.airfryerGroups().map(function (g) {
+      var on = state.af.group === g.id;
+      return '<button type="button" class="af-chip' + (on ? " is-active" : "") + '" data-act="af-group" data-value="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(g.emoji) + '</span> ' + esc(g.label) + '</button>';
+    }).join("");
+  }
+  function afFoodsMarkup(calc) {
+    var group = state.af.group || "all";
+    return Core.airfryerFoods().filter(function (f) { return group === "all" || f.group === group; }).map(function (f) {
+      var on = calc.foodId === f.id;
+      return '<button type="button" class="af-chip' + (on ? " is-active" : "") + '" data-act="af-food" data-value="' + esc(f.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(f.servingText) + '"><span aria-hidden="true">' + esc(f.emoji) + '</span> ' + esc(f.name) + '</button>';
+    }).join("");
+  }
+  function afThicknessesMarkup(calc) {
+    return Core.airfryerThicknesses().map(function (t) {
+      var on = calc.thicknessId === t.id;
+      return '<button type="button" class="af-chip' + (on ? " is-active" : "") + '" data-act="af-thickness" data-value="' + esc(t.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(t.desc) + '">' + esc(t.label) + '</button>';
+    }).join("");
+  }
+  function afDevicesMarkup() {
+    return Core.airfryerDevices().map(function (d) {
+      var on = state.af.device === d.id;
+      return '<button type="button" class="af-chip' + (on ? " is-active" : "") + '" data-act="af-device" data-value="' + esc(d.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(d.rule) + '"><span aria-hidden="true">' + esc(d.emoji) + '</span> ' + esc(d.label) + '</button>';
+    }).join("");
+  }
+  function afSummaryMarkup(calc) {
+    return '<div class="af-verdict">' +
+      '<p class="af-verdict__kicker">' + esc(calc.groupEmoji + " " + calc.groupLabel + " · " + calc.servingText) + '</p>' +
+      '<p class="af-verdict__main">' + esc(calc.foodEmoji + " " + calc.foodName) + ' <b>' + calc.servings + '인분</b></p>' +
+      '<p class="af-temp">' + calc.afTemp + '°C <span aria-hidden="true">·</span> ' + calc.afMin + '분</p>' +
+      '<p class="af-verdict__sub"><span class="nowrap">기준 ' + esc(calc.baseLabel) + '</span> → <span class="nowrap">' + esc(calc.baseRule) + '</span></p>' +
+      '<p class="af-verdict__sub"><span class="nowrap">보정: ' + esc(calc.adjustNote) + '</span></p>' +
+      '</div>';
+  }
+  function afFactsMarkup(calc) {
+    var turnLabel = calc.turn === "없음" ? "뒤집기" : calc.turn;
+    var turnText = calc.turn === "없음" ? "뒤집기 없이 그대로" : calc.turnMin + "분 시점";
+    return '<li><span class="af-fact__k">🔥 예열</span><b>' + calc.afTemp + '°C ' + calc.preheatMin + '분</b></li>' +
+      '<li><span class="af-fact__k">🔄 ' + esc(turnLabel) + '</span><b>' + esc(turnText) + '</b></li>' +
+      '<li><span class="af-fact__k">👀 첫 확인</span><b>' + calc.checkMin + '분 시점</b></li>' +
+      '<li><span class="af-fact__k">⚖️ 보정</span><b>' + esc(calc.adjustNote) + '</b></li>';
+  }
+  function afStepsMarkup(calc) {
+    return (calc.adjustSteps || []).map(function (s) {
+      return '<li>' + esc(s.label) + ' — <b>' + s.min + '분</b></li>';
+    }).join("");
+  }
+  function afTipsMarkup(calc) {
+    var all = [];
+    if (calc.tip) all.push(calc.tip);
+    if (calc.batchNote) all.push(calc.batchNote);
+    (calc.generalTips || []).forEach(function (t) { all.push(t); });
+    return all.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("");
+  }
+  function afCustomMarkup(c) {
+    return '<p class="af-conv-out__head">' + esc(c.deviceEmoji + " " + c.srcLabel + " → 에어프라이어") + '</p>' +
+      '<p class="af-conv-out__main">' + c.afTemp + '°C <span aria-hidden="true">·</span> ' + c.afMin + '분</p>' +
+      '<p class="af-conv-out__sub">' + esc(c.ruleShort) + ' · 예열 ' + c.preheatMin + '분 · 뒤집기 ' + c.turnMin + '분 시점 · 첫 확인 ' + c.checkMin + '분 시점</p>' +
+      '<p class="af-conv-out__desc">' + esc(c.deviceDesc) + '</p>';
+  }
+  function renderAirfryer() {
+    if (!modeDataReady("airfryer")) return;
+    if (typeof window.AIRFRYER_DATA === "undefined") return;
+    if (!$("airfryer-pane")) return null;
+    var calc = afNow();
+    if (calc.isEmpty) return null;
+    var custom = afCustomNow();
+    if ($("af-presets")) html($("af-presets"), afPresetsMarkup(calc));
+    if ($("af-groups")) html($("af-groups"), afGroupsMarkup());
+    if ($("af-foods")) html($("af-foods"), afFoodsMarkup(calc));
+    if ($("af-thicknesses")) html($("af-thicknesses"), afThicknessesMarkup(calc));
+    if ($("af-devices")) html($("af-devices"), afDevicesMarkup());
+    var sEl = $("af-servings");
+    if (sEl && document.activeElement !== sEl && String(sEl.value) !== String(state.af.servings)) sEl.value = String(state.af.servings);
+    var tEl = $("af-temp");
+    if (tEl && document.activeElement !== tEl && String(tEl.value) !== String(state.af.temp)) tEl.value = String(state.af.temp);
+    var mEl = $("af-time");
+    if (mEl && document.activeElement !== mEl && String(mEl.value) !== String(state.af.time)) mEl.value = String(state.af.time);
+    show($("af-thickness-row"), !!calc.thickSupported);
+    show($("af-temp-field"), !!custom.hasTemp);
+    txt($("af-food-note"), calc.foodEmoji + " " + calc.foodName + " · " + calc.servingText);
+    txt($("af-serving-note"), calc.servings + "인분 · " + calc.adjustNote);
+    txt($("af-count"), calc.foodName + " " + calc.servings + "인분 · " + calc.afTemp + "°C " + calc.afMin + "분");
+    txt($("af-hint"), calc.presetId
+      ? "빠른 선택 ‘" + (Core.airfryerPresetById(calc.presetId) || {}).short + "’ 조건이에요. 인분·두께를 바꿔 볼 수 있어요."
+      : "기준 " + calc.baseLabel + "을 공식(" + calc.baseRule + ")대로 환산한 참고값이에요.");
+    if ($("af-summary")) html($("af-summary"), afSummaryMarkup(calc));
+    if ($("af-facts")) html($("af-facts"), afFactsMarkup(calc));
+    if ($("af-steps")) html($("af-steps"), afStepsMarkup(calc));
+    if ($("af-tips")) html($("af-tips"), afTipsMarkup(calc));
+    if ($("af-conv-out")) html($("af-conv-out"), afCustomMarkup(custom));
+    var drawBtn = $("af-draw");
+    if (drawBtn) drawBtn.textContent = "🎲 다른 음식 뽑기 (" + Core.airfryerFoods().length + "종)";
+    state.afText = Core.airfryerText(calc, MODE_PAGE_URL.airfryer, custom);
+    var prev = $("af-preview");
+    if (prev) { html(prev, state.afText ? esc(state.afText) : ""); show(prev, !!state.afText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function afSetPreset(id) {
+    var p = Core.airfryerPresetById(id);
+    if (!p) return false;
+    var f = Core.airfryerFoodById(p.food);
+    state.af = Core.airfryerNormalize({ food: p.food, group: f ? f.group : "all", servings: p.servings, thickness: p.thickness, device: state.af.device, temp: state.af.temp, time: state.af.time });
+    afSave(); renderAirfryer(); syncCoupangReco();
+    var c = afNow();
+    toast("‘" + (p.short || p.label) + "’ 조건으로 바꿨어요 — " + c.afTemp + "°C " + c.afMin + "분");
+    return true;
+  }
+  function afSetGroup(id) {
+    if (!Core.airfryerGroupById(id)) return false;
+    var patchFood = state.af.food;
+    var food = Core.airfryerFoodById(state.af.food);
+    if (id !== "all" && (!food || food.group !== id)) {
+      var first = null;
+      Core.airfryerFoods().forEach(function (f) { if (!first && f.group === id) first = f; });
+      if (first) patchFood = first.id;
+    }
+    state.af = Core.airfryerNormalize({ food: patchFood, group: id, servings: state.af.servings, thickness: state.af.thickness, device: state.af.device, temp: state.af.temp, time: state.af.time });
+    afSave(); renderAirfryer(); syncCoupangReco(); return true;
+  }
+  function afSetFood(id) {
+    if (!Core.airfryerFoodById(id)) return false;
+    if (state.af.food === id) return false;
+    state.af = Core.airfryerNormalize({ food: id, group: state.af.group, servings: state.af.servings, thickness: state.af.thickness, device: state.af.device, temp: state.af.temp, time: state.af.time });
+    afSave(); renderAirfryer(); syncCoupangReco(); return true;
+  }
+  function afSetThickness(id) {
+    if (!Core.airfryerThicknessById(id)) return false;
+    if (state.af.thickness === id) return false;
+    state.af = Core.airfryerNormalize({ food: state.af.food, group: state.af.group, servings: state.af.servings, thickness: id, device: state.af.device, temp: state.af.temp, time: state.af.time });
+    afSave(); renderAirfryer(); syncCoupangReco(); return true;
+  }
+  function afSetServings(raw) {
+    var n = Math.round(Number(String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n) || n < 1) n = 1;
+    if (n > 4) n = 4;
+    if (n === state.af.servings) return false;
+    state.af = Core.airfryerNormalize({ food: state.af.food, group: state.af.group, servings: n, thickness: state.af.thickness, device: state.af.device, temp: state.af.temp, time: state.af.time });
+    afSave(); renderAirfryer(); syncCoupangReco(); return true;
+  }
+  function afStepServings(d) { return afSetServings(state.af.servings + d); }
+  function afSetDevice(id) {
+    if (!Core.airfryerDeviceById(id)) return false;
+    if (state.af.device === id) return false;
+    state.af = Core.airfryerNormalize({ food: state.af.food, group: state.af.group, servings: state.af.servings, thickness: state.af.thickness, device: id, temp: state.af.temp, time: state.af.time });
+    afSave(); renderAirfryer(); return true;
+  }
+  function afSetTemp(raw) {
+    var n = Math.round(Number(String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n) || n < 80) n = 80;
+    if (n > 280) n = 280;
+    if (n === state.af.temp) return false;
+    state.af = Core.airfryerNormalize({ food: state.af.food, group: state.af.group, servings: state.af.servings, thickness: state.af.thickness, device: state.af.device, temp: n, time: state.af.time });
+    afSave(); renderAirfryer(); return true;
+  }
+  function afSetTime(raw) {
+    var n = Math.round(Number(String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n) || n < 1) n = 1;
+    if (n > 180) n = 180;
+    if (n === state.af.time) return false;
+    state.af = Core.airfryerNormalize({ food: state.af.food, group: state.af.group, servings: state.af.servings, thickness: state.af.thickness, device: state.af.device, temp: state.af.temp, time: n });
+    afSave(); renderAirfryer(); return true;
+  }
+  function afDraw() {
+    var foods = Core.airfryerFoods();
+    if (!foods.length) return false;
+    var pool = foods.filter(function (f) { return f.id !== state.af.food; });
+    var pick = pool[Math.floor(Math.random() * pool.length)] || foods[0];
+    state.af = Core.airfryerNormalize({ food: pick.id, group: pick.group, servings: state.af.servings, thickness: state.af.thickness, device: state.af.device, temp: state.af.temp, time: state.af.time });
+    afSave(); renderAirfryer(); syncCoupangReco();
+    toast("‘" + pick.name + "’ " + state.af.servings + "인분으로 바꿨어요");
+    return true;
+  }
+  function afReset() {
+    state.af = Core.airfryerNormalize(null); afSave(); renderAirfryer(); syncCoupangReco(); return true;
+  }
+  function afCopy() {
+    var text = state.afText || Core.airfryerText(afNow(), MODE_PAGE_URL.airfryer, afCustomNow());
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 공유 링크(?s=)로 입력값 복원 (22차) ----------
      · 모드별 ‘의미 있는 입력’ 상태 키를 JSON→base64url로 담아 QR·링크에 붙입니다.
      · 새 브라우저에서 그 URL을 열면 같은 조건으로 다시 계산됩니다.
@@ -12826,7 +13053,7 @@
     expiry: ["exItems", "exCustom"], monthbudget: ["mb", "mbExclude"], seasonal: ["se"], alcohol: ["al"],
     splitbill: ["dp"], foodguide: ["fg"], unitconv: ["uc"], timer: ["tm"], seollal: ["sl"], meatcut: ["mc"],
     waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"],
-    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"]
+    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"]
   };
   function shareCloneValue(v, depth) {
     depth = depth || 0;
@@ -12945,7 +13172,8 @@
     hleft: function () { state.hl = Core.hlNormalize(state.hl); hlSave(); },
     soup: function () { state.su = Core.soupNormalize(state.su); soupSave(); },
     ramen: function () { state.ra = Core.ramenNormalize(state.ra); ramenSave(); },
-    seasoning: function () { state.sg = Core.seasoningNormalize(state.sg); seasoningSave(); }
+    seasoning: function () { state.sg = Core.seasoningNormalize(state.sg); seasoningSave(); },
+    airfryer: function () { state.af = Core.airfryerNormalize(state.af); afSave(); }
   };
 
   /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
@@ -12965,7 +13193,8 @@
     charye: { preview: "cy-preview" }, hleft: { preview: "hl-preview" },
     soup: { preview: "so-preview" },
     ramen: { preview: "rm-preview" },
-    seasoning: { preview: "se-preview" }
+    seasoning: { preview: "se-preview" },
+    airfryer: { preview: "af-preview" }
   };
 
   function compareApi() {
@@ -13920,6 +14149,26 @@
       seasoningReset();
     } else if (act === "sg-copy") {
       seasoningCopy();
+    } else if (act === "af-preset") {
+      afSetPreset(el.getAttribute("data-id"));
+    } else if (act === "af-group") {
+      afSetGroup(el.getAttribute("data-value"));
+    } else if (act === "af-food") {
+      afSetFood(el.getAttribute("data-value"));
+    } else if (act === "af-thickness") {
+      afSetThickness(el.getAttribute("data-value"));
+    } else if (act === "af-servings-minus") {
+      afStepServings(-1);
+    } else if (act === "af-servings-plus") {
+      afStepServings(1);
+    } else if (act === "af-device") {
+      afSetDevice(el.getAttribute("data-value"));
+    } else if (act === "af-draw") {
+      afDraw();
+    } else if (act === "af-reset") {
+      afReset();
+    } else if (act === "af-copy") {
+      afCopy();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -14077,6 +14326,9 @@
     else if (act === "cy-people") { if (!setCyPeople(el.value)) el.value = state.cy.people; }
     else if (act === "so-people") { if (!soupSetPeople(el.value)) el.value = state.su.people; }
     else if (act === "sg-people") { if (!seasoningSetPeople(el.value)) el.value = state.sg.people; }
+    else if (act === "af-servings") { if (!afSetServings(el.value)) el.value = state.af.servings; }
+    else if (act === "af-temp") { if (!afSetTemp(el.value)) el.value = state.af.temp; }
+    else if (act === "af-time") { if (!afSetTime(el.value)) el.value = state.af.time; }
     syncCoupangReco();
     syncResumeAfterAction();
   }
@@ -14133,6 +14385,9 @@
     else if (act === "cy-people") setCyPeople(event.target.value);
     else if (act === "so-people") soupSetPeople(event.target.value);
     else if (act === "sg-people") seasoningSetPeople(event.target.value);
+    else if (act === "af-servings") afSetServings(event.target.value);
+    else if (act === "af-temp") afSetTemp(event.target.value);
+    else if (act === "af-time") afSetTime(event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -14292,6 +14547,7 @@
     soupLoad();
     ramenLoad();
     seasoningLoad();
+    afLoad();
     compareInit();
     syncDietInputs();
 
@@ -15056,6 +15312,31 @@
     seasoningDraw: seasoningDraw,
     seasoningReset: seasoningReset,
     seasoningCopy: seasoningCopy,
+    afNow: afNow,
+    afCustomNow: afCustomNow,
+    afPresetsMarkup: afPresetsMarkup,
+    afGroupsMarkup: afGroupsMarkup,
+    afFoodsMarkup: afFoodsMarkup,
+    afThicknessesMarkup: afThicknessesMarkup,
+    afDevicesMarkup: afDevicesMarkup,
+    afSummaryMarkup: afSummaryMarkup,
+    afFactsMarkup: afFactsMarkup,
+    afStepsMarkup: afStepsMarkup,
+    afTipsMarkup: afTipsMarkup,
+    afCustomMarkup: afCustomMarkup,
+    renderAirfryer: renderAirfryer,
+    afSetPreset: afSetPreset,
+    afSetGroup: afSetGroup,
+    afSetFood: afSetFood,
+    afSetThickness: afSetThickness,
+    afSetServings: afSetServings,
+    afStepServings: afStepServings,
+    afSetDevice: afSetDevice,
+    afSetTemp: afSetTemp,
+    afSetTime: afSetTime,
+    afDraw: afDraw,
+    afReset: afReset,
+    afCopy: afCopy,
     shareQuery: shareQuery,
     applyShareQuery: applyShareQuery,
     SHARE_STATE_KEYS: SHARE_STATE_KEYS,

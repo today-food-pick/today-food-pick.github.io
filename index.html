@@ -35,10 +35,10 @@
 <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=75">
+<link rel="stylesheet" href="assets/style.css?v=76">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=61">
-<link rel="preload" as="script" href="assets/app.js?v=72">
+<link rel="preload" as="script" href="assets/picker-core.js?v=62">
+<link rel="preload" as="script" href="assets/app.js?v=73">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -105,7 +105,7 @@
         "쿠팡에서 밀키트·재료 검색",
         "최근 결정 기록 저장"
       ],
-      "dateModified": "2026-12-27"
+      "dateModified": "2026-12-28"
     },
     {
       "@type": "WebSite",
@@ -723,6 +723,7 @@
           <button type="button" class="quick-chip" id="quick-soup" data-act="quick-mode" data-app="soup" aria-pressed="false">겨울 국물·전골</button>
           <button type="button" class="quick-chip" id="quick-ramen" data-act="quick-mode" data-app="ramen" aria-pressed="false">라면 꿀조합</button>
           <button type="button" class="quick-chip" id="quick-seasoning" data-act="quick-mode" data-app="seasoning" aria-pressed="false">양념 비율</button>
+          <button type="button" class="quick-chip" id="quick-airfryer" data-act="quick-mode" data-app="airfryer" aria-pressed="false">에어프라이어</button>
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
@@ -876,9 +877,11 @@
                   aria-selected="false" data-act="app-mode" data-app="ramen">라면 꿀조합</button>
           <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-seasoning" role="tab"
                   aria-selected="false" data-act="app-mode" data-app="seasoning">양념 비율</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-airfryer" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="airfryer">에어프라이어</button>
         </div>
         <button type="button" class="app-switch-more" id="app-switch-more" data-act="app-more" aria-expanded="false" aria-controls="app-switch">
-          <span id="app-switch-more-label">전체 모드 49개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
+          <span id="app-switch-more-label">전체 모드 50개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
         </button>
         <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
       </div>
@@ -980,10 +983,10 @@
       <!-- 결과 카드: 뽑기 버튼(또는 월드컵 결승) 바로 아래에 뜹니다 -->
       <div class="result-slot" id="result-slot" aria-live="polite"></div>
 
-      <!-- 도구 빠른 검색·필터: 49모드 + 전용 페이지 35종 (접힌 상태가 기본 · 뽑기 시작 버튼 아래라 첫 화면 좌표에 영향 없음) -->
+      <!-- 도구 빠른 검색·필터: 50모드 + 전용 페이지 36종 (접힌 상태가 기본 · 뽑기 시작 버튼 아래라 첫 화면 좌표에 영향 없음) -->
       <section class="finder" id="tool-finder" aria-labelledby="finder-title">
         <div class="finder__bar">
-          <p class="finder__title" id="finder-title"><span aria-hidden="true">🔎</span> 모드·도구 찾기 <small>49가지 도구 + 전용 35종</small></p>
+          <p class="finder__title" id="finder-title"><span aria-hidden="true">🔎</span> 모드·도구 찾기 <small>50가지 도구 + 전용 36종</small></p>
           <button type="button" class="finder__toggle" id="finder-toggle" data-act="finder-toggle" aria-expanded="false" aria-controls="finder-body">모드 찾기 ▾</button>
         </div>
         <div class="finder__body" id="finder-body" hidden>
@@ -3331,6 +3334,76 @@
         <div class="creco" id="creco-seasoning" data-creco="seasoning" aria-label="이 요리에 맞는 쿠팡 추천" hidden></div>
         <p class="sg-foot">양념 양은 일반 가정 조리 기준의 어림 비율이에요. 큰술은 밥숟가락 기준 15ml이고, 간장은 진간장 기준이라 국간장·조선간장은 짜기가 달라요. 덜 짜게는 간장·소금 80%·된장·고추장 85%·고춧가루 80%, 칼칼하게는 고춧가루 1.5배·고추장 1.3배·청양고추 1.5배로 계산했습니다. 입력값과 체크는 이 브라우저에 저장됩니다.</p>
       </div>
+      <!-- 에어프라이어 온도·시간 변환기 (쉰 번째 모드) -->
+      <div class="airfryer-pane" id="airfryer-pane" hidden>
+        <p class="brand-pane__lead">음식과 <strong>인분·두께</strong>를 고르면 <strong>에어프라이어 온도·시간</strong>을, 오븐 레시피는 변환 공식으로 바로 계산해 드려요.</p>
+
+        <section class="af-setup" aria-labelledby="af-setup-title">
+          <h3 class="af-setup__title" id="af-setup-title">무엇을 조리할까요?</h3>
+          <div class="af-presets" id="af-presets" role="group" aria-label="빠른 선택"><!-- 빠른 선택 4칩은 app.js가 그립니다 --></div>
+          <div class="af-opt">
+            <span class="af-opt__label" id="af-group-label">음식 갈래</span>
+            <div class="af-chips" id="af-groups" role="group" aria-labelledby="af-group-label"><!-- 갈래 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="af-opt">
+            <span class="af-opt__label" id="af-food-label">음식 <small id="af-food-note"></small></span>
+            <div class="af-chips" id="af-foods" role="group" aria-labelledby="af-food-label"><!-- 음식 24종 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="af-row">
+            <div class="af-servings">
+              <span class="af-servings__label">인분</span>
+              <div class="af-servings__ctrl" role="group" aria-label="인분 바꾸기">
+                <button type="button" class="af-step" id="af-servings-minus" data-act="af-servings-minus" aria-label="한 인분 빼기">−</button>
+                <input class="af-servings-input" id="af-servings" type="number" inputmode="numeric" min="1" max="4" step="1" value="1" data-act="af-servings" aria-label="인분" enterkeyhint="done">
+                <span class="af-servings-unit">인분</span>
+                <button type="button" class="af-step" id="af-servings-plus" data-act="af-servings-plus" aria-label="한 인분 더하기">+</button>
+              </div>
+              <span class="af-servings__note" id="af-serving-note"></span>
+            </div>
+            <div class="af-opt" id="af-thickness-row">
+              <span class="af-opt__label" id="af-thickness-label">두께</span>
+              <div class="af-chips" id="af-thicknesses" role="group" aria-labelledby="af-thickness-label"><!-- 두께 3칩은 app.js가 그립니다 --></div>
+            </div>
+          </div>
+          <p class="af-hint" id="af-hint"></p>
+        </section>
+
+        <section class="af-result" aria-labelledby="af-count">
+          <h3 class="af-count" id="af-count">에어프라이어 온도·시간</h3>
+          <div class="af-summary" id="af-summary" role="status" aria-live="polite"><!-- 요약은 app.js가 그립니다 --></div>
+          <ul class="af-facts" id="af-facts" aria-label="예열·뒤집기·첫 확인·보정"></ul>
+          <h4 class="af-subtitle" id="af-steps-title">보정 계산 <small>기본 → 인분 → 두께 순서로 곱해요</small></h4>
+          <ol class="af-steps" id="af-steps"></ol>
+          <h4 class="af-subtitle" id="af-tips-title">조리 팁</h4>
+          <ul class="af-tips" id="af-tips"></ul>
+          <pre class="af-preview" id="af-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="af-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="af-draw" data-act="af-draw">🎲 다른 음식 뽑기</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="af-copy" data-act="af-copy">📋 결과 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="af-image" data-act="share-image" data-share-mode="airfryer" data-share-preview="af-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="af-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--qr" id="af-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="af-reset" data-act="af-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+
+        <section class="af-convert" aria-labelledby="af-convert-title">
+          <h3 class="af-convert__title" id="af-convert-title">오븐 레시피 → 에어프라이어 변환</h3>
+          <div class="af-opt">
+            <span class="af-opt__label" id="af-device-label">원래 조리 기기</span>
+            <div class="af-chips" id="af-devices" role="group" aria-labelledby="af-device-label"><!-- 기기 4칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="af-fields">
+            <label class="af-field" id="af-temp-field" for="af-temp">온도 <input class="af-input" id="af-temp" type="number" inputmode="numeric" min="80" max="280" step="5" value="200" data-act="af-temp" aria-label="원래 레시피 온도(°C)" enterkeyhint="done"> <span>°C</span></label>
+            <label class="af-field" for="af-time">시간 <input class="af-input" id="af-time" type="number" inputmode="numeric" min="1" max="180" step="1" value="20" data-act="af-time" aria-label="원래 레시피 시간(분)" enterkeyhint="done"> <span>분</span></label>
+          </div>
+          <div class="af-conv-out" id="af-conv-out" role="status" aria-live="polite"><!-- 변환 결과는 app.js가 그립니다 --></div>
+        </section>
+
+        <div class="creco" id="creco-airfryer" data-creco="airfryer" aria-label="에어프라이어에 맞는 쿠팡 추천" hidden></div>
+        <p class="af-foot">온도·시간은 시중·일반 가정용 에어프라이어 기준 참고값이에요. 오븐 → 에어프라이어는 온도 −20°C·시간 −20%, 컨벡션 오븐은 −10°C·−15%, 전자레인지는 180°C·시간 ×2.5, 프라이팬은 190°C·시간 그대로로 환산했어요. 기종·용량·재료 두께·초기 온도에 따라 달라지니 70% 시점에 상태를 보며 조절하고, 생고기·생선은 속까지 익었는지 확인하세요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
 
     </section>
 
@@ -3819,6 +3892,11 @@
           <p>제육볶음·김치찌개·떡볶이 등 한식 18종의 양념 비율을 인원과 간 맞춤(덜 짜게·기본·칼칼하게)에 맞춰 큰술·ml로 계산합니다.</p>
           <p class="pick__menu">한식 18종 · 인원 1~10명 · 제육볶음 2인분 간장 2 : 고춧가루 2 : 고추장 1 : 설탕 1.5</p>
         </article>
+        <article class="pick">
+          <h3><a href="airfryer-guide.html">에어프라이어 온도·시간 변환기 — 냉동식품 24종·오븐 레시피</a></h3>
+          <p>냉동 감자튀김·군만두·삼겹살·고구마·연어 등 24종의 에어프라이어 권장 온도·시간과 예열·뒤집기 시점을 인분·두께에 맞춰 계산하고, 오븐 레시피는 온도 −20°C·시간 −20%로 환산합니다.</p>
+          <p class="pick__menu">음식 24종 · 오븐 200°C 20분 → 180°C 16분 · 인분 1~4 · 두께 3단계</p>
+        </article>
       </div>
     </section>
 
@@ -4157,6 +4235,7 @@
       <a href="soup-pot.html">겨울 국물·전골 인원별 추천</a>
       <a href="ramen-lab.html">라면 꿀조합·칼로리</a>
       <a href="seasoning-ratio.html">한식 양념 비율·계량</a>
+      <a href="airfryer-guide.html">에어프라이어 온도·시간</a>
     </nav>
     <p class="footer__sites">
       같이 쓰는 계산기:
@@ -4178,14 +4257,14 @@
 <script src="assets/nutrition-data.js?v=3" defer></script>
 <script src="assets/shopping-data.js?v=2" defer></script>
 <script src="assets/course-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=22" defer></script>
-<script src="assets/picker-core.js?v=61" defer></script>
+<script src="assets/data-manifest.js?v=23" defer></script>
+<script src="assets/picker-core.js?v=62" defer></script>
 <script src="assets/share-card.js?v=2" defer></script>
 <script src="assets/compare-box.js?v=2" defer></script>
 <script src="assets/qr-share.js?v=3" defer></script>
 <script src="assets/print-report.js?v=1" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=72" defer></script>
+<script src="assets/app.js?v=73" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

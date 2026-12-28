@@ -8714,13 +8714,33 @@
           queries: ["간장", "물엿", "통깨"] }
       } }
   };
+  /* 31차: 에어프라이어 온도·시간 변환기 — 갈래별 추천 용품 */
+  COUPANG_RECO_SETS.airfryer = {
+    base: { kicker: "에어프라이어", title: "에어프라이어 용품",
+      lead: "에어프라이어 조리에 함께 쓰면 좋은 종이호일·실리콘 용기·집게예요.",
+      queries: ["에어프라이어 종이호일", "실리콘 용기", "에어프라이어 집게"] },
+    variants: {
+      frozen: { kicker: "냉동식품 에어프라이어", title: "냉동식품 조리 용품",
+        lead: "냉동식품을 바삭하게 구울 때 함께 쓰는 종이호일과 실리콘 용기예요.",
+        queries: ["에어프라이어 종이호일", "실리콘 용기", "에어프라이어 바구니"] },
+      meat: { kicker: "고기·생선 에어프라이어", title: "구이용 용품·집게",
+        lead: "고기·생선을 뒤집기 좋게 구울 때 함께 쓰는 종이호일과 집게예요.",
+        queries: ["에어프라이어 종이호일", "고기 집게", "에어프라이어 그릴"] },
+      veg: { kicker: "채소 구이 에어프라이어", title: "채소 구이 용품",
+        lead: "채소를 기름 적게 구울 때 함께 쓰는 오일 스프레이와 종이호일이에요.",
+        queries: ["에어프라이어 종이호일", "오일 스프레이", "실리콘 용기"] },
+      etc: { kicker: "두부·떡 에어프라이어", title: "구이용 용품·키친타월",
+        lead: "두부·떡 물기를 닦고 구울 때 함께 쓰는 키친타월과 종이호일이에요.",
+        queries: ["에어프라이어 종이호일", "키친타월", "실리콘 용기"] }
+    }
+  };
 
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning"];
+    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer"];
 
   /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
      · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
@@ -8871,6 +8891,11 @@
       mild: { kicker: "덜 짜게", lead: "{dish} {people}인분을 덜 짜게 만드는 양념이에요. 저염 간장·국간장과 향이 좋은 채소를 함께 찾아보세요." },
       basic: { kicker: "기본 간", lead: "{dish} {people}인분의 기본 양념 비율이에요. 간장·고춧가루·설탕 같은 기본 양념을 넉넉히 준비해 보세요." },
       spicy: { kicker: "칼칼하게", lead: "{dish} {people}인분을 칼칼하게 만드는 양념이에요. 고춧가루·청양고추·고추장을 함께 찾아보세요." }
+    },
+    airfryer: {
+      s1: { kicker: "1인분 조리", lead: "{food} 1인분이에요. {temp}°C {minutes}분 기준으로 종이호일과 실리콘 용기를 함께 챙겨 보세요." },
+      s2: { kicker: "2인분 조리", lead: "{food} 2인분이에요. {temp}°C {minutes}분, 바구니에 펼쳐 담을 용기와 집게를 함께 준비해 보세요." },
+      smany: { kicker: "3~4인분 조리", lead: "{food} {people}인분이에요. 바구니가 차면 나눠 조리하고 종이호일·실리콘 용기를 넉넉히 준비하세요." }
     }
   };
 
@@ -11569,6 +11594,231 @@
     return lines.join("\n");
   }
 
+  /* ---------- 31차 신규 — 에어프라이어 온도·시간 변환기 (airfryer) ----------
+     · AIRFRYER_DATA의 생·냉동 음식 24종 × 인원 1~4명 × 두께 3단계(얇게·보통·두껍게)로
+       에어프라이어 권장 온도·시간을 계산합니다.
+     · 기준 조리(오븐·컨벡션 오븐·전자레인지·프라이팬)를 airfryerConvert 공식으로 환산하고
+       인분 배율(1·1.15·1.3·1.45)과 두께 배율(0.85·1·1.2)을 이어 곱합니다.
+     · 기기·온도·시간을 직접 넣는 변환은 airfryerCustomCalc 로 따로 계산합니다.
+     · 입력은 menuPicker.airfryer.v1 에 저장합니다. */
+  function airfryerData() { return (typeof window !== "undefined" && window.AIRFRYER_DATA) || {}; }
+  function airfryerFoods() { return airfryerData().foods || []; }
+  function airfryerFoodById(id) {
+    var xs = airfryerFoods();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function airfryerGroups() { return airfryerData().groups || []; }
+  function airfryerGroupById(id) {
+    var xs = airfryerGroups();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function airfryerThicknesses() { return airfryerData().thicknesses || []; }
+  function airfryerThicknessById(id) {
+    var xs = airfryerThicknesses();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function airfryerDevices() { return airfryerData().devices || []; }
+  function airfryerDeviceById(id) {
+    var xs = airfryerDevices();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function airfryerPresets() { return airfryerData().presets || []; }
+  function airfryerPresetById(id) {
+    var xs = airfryerPresets();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function airfryerDefaults() {
+    return airfryerData().defaults || { food: "frozen-fries", group: "all", servings: 1, thickness: "normal", device: "oven", temp: 200, time: 20 };
+  }
+  function airfryerServingFactor(servings) {
+    var sv = airfryerData().servings || {};
+    var f = sv.factors || [1, 1.15, 1.3, 1.45];
+    var n = Math.round(Number(servings) || 1);
+    if (n < 1) n = 1;
+    if (n > f.length) n = f.length;
+    return f[n - 1];
+  }
+  function airfryerClampNum(v, min, max, fallback) {
+    var n = Math.round(Number(String(v == null ? "" : v).replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n)) n = fallback;
+    if (n < min) n = min;
+    if (n > max) n = max;
+    return n;
+  }
+  function airfryerRound5(v) { return Math.round(v / 5) * 5; }
+  function airfryerNum(v) {
+    var r = Math.round(v * 100) / 100;
+    if (Math.abs(r - Math.round(r)) < 0.0001) return String(Math.round(r));
+    return String(r);
+  }
+
+  /* 기준 조리 기기·온도·시간 → 에어프라이어 권장 온도·시간.
+     · oven: 온도 −20°C, 시간 ×0.8 · convection: 온도 −10°C, 시간 ×0.85
+     · microwave: 180°C 고정, 시간 ×2.5 · pan: 190°C 고정, 시간 그대로
+     · 온도는 5°C 단위로 반올리고 120~220°C 범위로 맞춥니다. */
+  function airfryerConvert(deviceId, temp, time) {
+    var d = airfryerDeviceById(deviceId) || airfryerDeviceById("oven") || { id: "oven", label: "일반 오븐", emoji: "🔥", hasTemp: true, tempDelta: -20, timeFactor: 0.8, rule: "온도 −20°C · 시간 −20%" };
+    var data = airfryerData();
+    var tMin = (typeof data.tempMin === "number") ? data.tempMin : 120;
+    var tMax = (typeof data.tempMax === "number") ? data.tempMax : 220;
+    var srcTime = Math.max(1, Math.round(Number(time) || 1));
+    var srcTemp = 0;
+    var afTemp, afMin;
+    if (d.hasTemp) {
+      srcTemp = airfryerClampNum(temp, 80, 280, 200);
+      afTemp = airfryerRound5(srcTemp + (d.tempDelta || -20));
+      if (afTemp < tMin) afTemp = tMin;
+      if (afTemp > tMax) afTemp = tMax;
+      afMin = Math.max(1, Math.round(srcTime * (d.timeFactor || 0.8)));
+    } else {
+      afTemp = d.tempSet || 180;
+      afMin = Math.max(d.id === "microwave" ? 3 : 1, Math.round(srcTime * (d.timeFactor || 1)));
+    }
+    return {
+      deviceId: d.id, deviceLabel: d.label, deviceEmoji: d.emoji || "", hasTemp: !!d.hasTemp,
+      srcTemp: srcTemp, srcTime: srcTime, afTemp: afTemp, afMin: afMin,
+      ruleShort: d.rule || "", deviceDesc: d.desc || "",
+      preheatMin: (typeof data.preheatMin === "number") ? data.preheatMin : 3,
+      turnMin: Math.max(1, Math.round(afMin * ((typeof data.turnRatio === "number") ? data.turnRatio : 0.5))),
+      checkMin: Math.max(1, Math.round(afMin * ((typeof data.checkRatio === "number") ? data.checkRatio : 0.7)))
+    };
+  }
+  function airfryerSourceLabel(deviceId, temp, time) {
+    var d = airfryerDeviceById(deviceId) || airfryerDeviceById("oven");
+    var t = Math.max(1, Math.round(Number(time) || 1));
+    if (!d) return "";
+    if (d.hasTemp) return d.label + " " + airfryerClampNum(temp, 80, 280, 200) + "°C " + t + "분";
+    if (d.id === "pan") return "프라이팬 중불 " + t + "분";
+    return d.label + " " + t + "분";
+  }
+  function airfryerNormalize(raw) {
+    var d = airfryerDefaults();
+    var s = raw || {};
+    var food = airfryerFoodById(s.food) ? airfryerFoodById(s.food) : airfryerFoodById(d.food);
+    if (!food) food = airfryerFoods()[0];
+    var foodId = food ? food.id : d.food;
+    var gid = s.group == null ? d.group : s.group;
+    var group = airfryerGroupById(gid) ? gid : "all";
+    var sv = airfryerData().servings || {};
+    var servings = airfryerClampNum(s.servings == null ? d.servings : s.servings, sv.min || 1, sv.max || 4, d.servings || 1);
+    var thickness = airfryerThicknessById(s.thickness) ? s.thickness : (d.thickness || "normal");
+    if (food && food.thick === false) thickness = "normal";
+    var device = airfryerDeviceById(s.device) ? s.device : (d.device || "oven");
+    var temp = airfryerClampNum(s.temp == null ? d.temp : s.temp, 80, 280, d.temp || 200);
+    var time = airfryerClampNum(s.time == null ? d.time : s.time, 1, 180, d.time || 20);
+    return { food: foodId, group: group, servings: servings, thickness: thickness, device: device, temp: temp, time: time };
+  }
+  function airfryerKeyOf(st) {
+    if (!st) return "";
+    return [st.food, st.servings, st.thickness].join("|");
+  }
+  function airfryerPresetOf(st) {
+    if (!st) return "";
+    var key = airfryerKeyOf(st);
+    var ps = airfryerPresets();
+    for (var i = 0; i < ps.length; i++) {
+      if ([ps[i].food, ps[i].servings, ps[i].thickness].join("|") === key) return ps[i].id;
+    }
+    return "";
+  }
+  function airfryerApplyPreset(id) {
+    var p = airfryerPresetById(id);
+    if (!p) return null;
+    var f = airfryerFoodById(p.food);
+    return airfryerNormalize({ food: p.food, group: f ? f.group : "all", servings: p.servings, thickness: p.thickness, device: "oven", temp: 200, time: 20 });
+  }
+
+  function airfryerCalc(raw) {
+    var st = airfryerNormalize(raw);
+    var food = airfryerFoodById(st.food);
+    if (!food) return { state: st, isEmpty: true, items: [], presets: [], presetId: "" };
+    var grp = airfryerGroupById(food.group) || { id: food.group, label: "", emoji: "" };
+    var base = food.base || { device: "oven", temp: 200, time: 15 };
+    var baseConv = airfryerConvert(base.device, base.temp, base.time);
+    var servingFactor = airfryerServingFactor(st.servings);
+    var thickSupported = food.thick !== false;
+    var th = thickSupported ? (airfryerThicknessById(st.thickness) || airfryerThicknessById("normal")) : airfryerThicknessById("normal");
+    var thickFactor = th ? th.factor : 1;
+    var baseMin = baseConv.afMin;
+    var stepServing = Math.max(1, Math.round(baseMin * servingFactor));
+    var finalMin = Math.max(1, Math.round(stepServing * thickFactor));
+    var adjustSteps = [{ label: "기본 1인분 · 보통", min: baseMin }];
+    var adjustShort = [];
+    if (st.servings !== 1) {
+      adjustSteps.push({ label: st.servings + "인분 ×" + airfryerNum(servingFactor) + " (+" + Math.round((servingFactor - 1) * 100) + "%)", min: stepServing });
+      adjustShort.push(st.servings + "인분 +" + Math.round((servingFactor - 1) * 100) + "%");
+    }
+    if (thickSupported && thickFactor !== 1) {
+      var tp = Math.round(Math.abs(thickFactor - 1) * 100);
+      adjustSteps.push({ label: th.label + " 두께 ×" + airfryerNum(thickFactor) + " (" + (thickFactor > 1 ? "+" : "−") + tp + "%)", min: finalMin });
+      adjustShort.push(th.label + " " + (thickFactor > 1 ? "+" : "−") + tp + "%");
+    }
+    var adjustNote = adjustShort.length ? adjustShort.join(" · ") : "1인분 · 보통 두께 그대로";
+    var turn = food.turn || "뒤집기";
+    var turnMin = (turn === "없음") ? 0 : Math.max(1, Math.round(finalMin * 0.5));
+    var checkMin = Math.max(1, Math.round(finalMin * 0.7));
+    var presetId = airfryerPresetOf(st);
+    var presetLabel = "";
+    var presets = airfryerPresets().map(function (p) {
+      if (p.id === presetId) presetLabel = p.short || p.label;
+      return { id: p.id, label: p.label, short: p.short || p.label, active: p.id === presetId };
+    });
+    var thicknessLabel = thickSupported ? (th ? th.label : "보통") : "보통";
+    return {
+      state: st, isEmpty: false,
+      foodId: food.id, foodName: food.name, foodEmoji: food.emoji, foodGroup: food.group,
+      groupLabel: grp.label, groupEmoji: grp.emoji,
+      servingText: food.servingText || "",
+      baseDeviceId: base.device, baseDeviceLabel: baseConv.deviceLabel,
+      baseTemp: base.temp, baseTime: base.time,
+      baseLabel: airfryerSourceLabel(base.device, base.temp, base.time),
+      baseRule: baseConv.ruleShort,
+      afTemp: baseConv.afTemp, afBaseMin: baseMin, afMin: finalMin,
+      tempRule: baseConv.ruleShort,
+      servings: st.servings, servingFactor: servingFactor,
+      thickSupported: thickSupported, thicknessId: thickSupported ? st.thickness : "normal",
+      thicknessLabel: thicknessLabel, thicknessFactor: thickFactor,
+      adjustSteps: adjustSteps, adjustNote: adjustNote,
+      preheatMin: baseConv.preheatMin,
+      turn: turn, turnMin: turnMin, checkMin: checkMin,
+      batchNote: st.servings >= 3 ? "3~4인분은 바구니가 차면 겹치지 않게 나눠 2번 조리하세요." : "",
+      tip: food.tip || "", generalTips: airfryerData().tips || [],
+      presets: presets, presetId: presetId, presetLabel: presetLabel,
+      comboLabel: food.name + " " + st.servings + "인분 · " + thicknessLabel + " 두께"
+    };
+  }
+
+  function airfryerCustomCalc(raw) {
+    var st = airfryerNormalize(raw);
+    var conv = airfryerConvert(st.device, st.temp, st.time);
+    return {
+      state: st, deviceId: conv.deviceId, deviceLabel: conv.deviceLabel, deviceEmoji: conv.deviceEmoji,
+      hasTemp: conv.hasTemp, srcTemp: conv.srcTemp, srcTime: conv.srcTime,
+      srcLabel: airfryerSourceLabel(st.device, st.temp, st.time),
+      afTemp: conv.afTemp, afMin: conv.afMin, ruleShort: conv.ruleShort, deviceDesc: conv.deviceDesc,
+      preheatMin: conv.preheatMin, turnMin: conv.turnMin, checkMin: conv.checkMin,
+      changed: !(st.device === "oven" && st.temp === 200 && st.time === 20)
+    };
+  }
+
+  function airfryerText(result, url, custom) {
+    if (!result || result.isEmpty) return "";
+    var lines = ["🍟 푸드픽 에어프라이어 가이드 — " + result.comboLabel];
+    lines.push("• 기준: " + result.baseLabel + " → 에어프라이어 " + result.afTemp + "°C " + result.afMin + "분 (" + result.baseRule + ")");
+    lines.push("• 보정: " + result.adjustNote + (result.afMin !== result.afBaseMin ? " → " + result.afBaseMin + "분이 " + result.afMin + "분" : ""));
+    lines.push("• 예열 " + result.preheatMin + "분 · " + (result.turn === "없음" ? "뒤집기 없이 그대로" : result.turn + " " + result.turnMin + "분 시점") + " · 첫 확인 " + result.checkMin + "분 시점");
+    if (result.batchNote) lines.push("• " + result.batchNote);
+    if (result.tip) lines.push("• 팁: " + result.tip);
+    if (custom && custom.changed) lines.push("• 레시피 변환: " + custom.srcLabel + " → " + custom.afTemp + "°C " + custom.afMin + "분 (" + custom.ruleShort + ")");
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/airfryer-guide.html"));
+    return lines.join("\n");
+  }
+
   /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
      · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
        새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
@@ -11715,6 +11965,7 @@
     { kind: "mode", ref: "soup", app: "soup", group: "calc", title: "겨울 국물·전골 인원별 추천", desc: "인원·맵기·육수로 국물·전골 20종 추천과 재료 양·장보기", keywords: ["겨울", "국물", "전골", "찌개", "탕", "냄비", "육수", "사골", "인원", "장보기", "만두전골", "부대찌개", "김치찌개"] },
     { kind: "mode", ref: "ramen", app: "ramen", group: "calc", title: "라면 꿀조합·나트륨", desc: "라면 8종·토핑 14종으로 칼로리·나트륨 계산과 꿀조합", keywords: ["라면", "꿀조합", "토핑", "나트륨", "칼로리", "컵라면", "짜장", "비빔면", "계란", "치즈", "국물"] },
     { kind: "mode", ref: "seasoning", app: "seasoning", group: "calc", title: "한식 양념 비율·계량", desc: "제육·김치찌개·떡볶이 등 한식 18종의 인원별 양념 비율과 큰술·ml 계량", keywords: ["양념", "양념 비율", "비율", "계량", "큰술", "제육", "불고기", "김치찌개", "떡볶이", "잡채", "레시피", "만능장"] },
+    { kind: "mode", ref: "airfryer", app: "airfryer", group: "keep", title: "에어프라이어 온도·시간", desc: "냉동·생 식품 24종의 에어프라이어 온도·시간과 오븐 레시피 변환", keywords: ["에어프라이어", "온도", "시간", "변환", "오븐", "전자레인지", "프라이팬", "냉동", "감자튀김", "만두", "삼겹살", "고구마", "연어", "예열", "뒤집기"] },
     { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
     { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
     { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
@@ -11750,6 +12001,7 @@
     { kind: "page", ref: "soup-pot.html", app: "soup", group: "calc", title: "겨울 국물·전골 인원별 추천·재료 계산기", desc: "인원·맵기·육수로 국물·전골 20종 추천과 인원별 재료 양·장보기", keywords: ["겨울", "국물", "전골", "찌개", "탕", "냄비", "육수", "사골", "인원", "장보기", "부대찌개", "김치찌개"] },
     { kind: "page", ref: "ramen-lab.html", app: "ramen", group: "calc", title: "라면 꿀조합·칼로리·나트륨 계산기", desc: "라면 8종과 토핑 14종의 칼로리·나트륨 배분과 꿀조합 3종", keywords: ["라면", "꿀조합", "토핑", "나트륨", "칼로리", "컵라면", "짜장", "비빔면", "계란", "치즈"] },
     { kind: "page", ref: "seasoning-ratio.html", app: "seasoning", group: "calc", title: "한식 양념 비율·만능장 인원별 계량 계산기", desc: "제육볶음·김치찌개·떡볶이 등 한식 18종의 양념 비율·인원별 계량·간 맞춤", keywords: ["양념", "양념 비율", "계량", "큰술", "제육볶음", "김치찌개", "떡볶이", "불고기", "잡채", "만능장"] },
+    { kind: "page", ref: "airfryer-guide.html", app: "airfryer", group: "keep", title: "에어프라이어 온도·시간 변환기 — 냉동·오븐 레시피", desc: "냉동·생 식품 24종의 에어프라이어 온도·시간·예열·뒤집기와 오븐→에어프라이어 변환", keywords: ["에어프라이어", "온도", "시간", "변환", "오븐", "전자레인지", "프라이팬", "냉동", "감자튀김", "만두", "삼겹살", "고구마", "연어", "예열", "뒤집기"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -12324,6 +12576,27 @@
     seasoningApplyPreset: seasoningApplyPreset,
     seasoningCalc: seasoningCalc,
     seasoningText: seasoningText,
+    airfryerData: airfryerData,
+    airfryerFoods: airfryerFoods,
+    airfryerFoodById: airfryerFoodById,
+    airfryerGroups: airfryerGroups,
+    airfryerGroupById: airfryerGroupById,
+    airfryerThicknesses: airfryerThicknesses,
+    airfryerThicknessById: airfryerThicknessById,
+    airfryerDevices: airfryerDevices,
+    airfryerDeviceById: airfryerDeviceById,
+    airfryerPresets: airfryerPresets,
+    airfryerPresetById: airfryerPresetById,
+    airfryerDefaults: airfryerDefaults,
+    airfryerServingFactor: airfryerServingFactor,
+    airfryerConvert: airfryerConvert,
+    airfryerSourceLabel: airfryerSourceLabel,
+    airfryerNormalize: airfryerNormalize,
+    airfryerPresetOf: airfryerPresetOf,
+    airfryerApplyPreset: airfryerApplyPreset,
+    airfryerCalc: airfryerCalc,
+    airfryerCustomCalc: airfryerCustomCalc,
+    airfryerText: airfryerText,
     shareStateEncode: shareStateEncode,
     shareStateDecode: shareStateDecode,
     shareUtf8Bytes: shareUtf8Bytes,
