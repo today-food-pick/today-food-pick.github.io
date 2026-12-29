@@ -12050,7 +12050,7 @@ html.qr-open { overflow: hidden; }
   .finder, .mypanel, .game-bar, .ladder-bar, .roulette-bar, .vote-bar, .course-bar, .settle-bar, .vote-link-bar,
   .ladder-slot, .roulette-slot, .vote-slot, .course-slot, .vote-link-slot, .settle-slot,
   #category-panel, .filter-head, .filters, .filter-foot, .cat-desc,
-  .creco, .promo-card, .coupang-banner, iframe, ins.adsbygoogle, .adsbygoogle,
+  .creco, .promo-card, .coupang-banner, iframe, ins.adsbygoogle, .adsbygoogle, .ad-unit,
   #promo, #more, #faq, .guide-toc,
   .qr-overlay, .qr-modal, #qr-modal, #toast, .toast,
   .compare-box__head, .compare-box__hint, .compare-box__note, .compare-list, .compare-box__need,
@@ -14356,4 +14356,19 @@ html[data-theme="dark"] .brand-tab.is-active .brand-tab__n { color: #fff; }
   .br-fact__v { font-size: .8rem; }
   .br-ing { padding: 9px 8px 8px; }
   .br-ing-item { padding: 6px 8px; }
+}
+
+/* ---------- 애드센스 수동 반응형 광고 단위 (2026-12-29 · pub-2802554156227715) ----------
+   · AdSense에서 만든 반응형 디스플레이 단위 2종:
+     oneulsujeo-home-mid(6474373880 · 홈 중간) · oneulsujeo-result-bottom(4725131767 · 본문·결과 하단).
+   · 광고가 늦게 떠도 위·아래 내용이 밀리지 않도록 광고 자리에 높이를 미리 비워 둡니다(CLS 방어).
+   · 작은 회색 "광고" 라벨로 콘텐츠와 정직하게 구분합니다. 광고를 숨기거나 위장하지 않습니다. */
+.ad-unit { max-width: 100%; margin: 40px auto 0; }
+.ad-unit__label { margin: 0 0 4px; padding: 0 4px; color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .06em; line-height: 1.3; }
+.ad-unit__box { min-height: 280px; }              /* 500px 이상: 반응형 가로형(높이 280px) 자리 예약 */
+@media (max-width: 499px) {
+  .ad-unit__box { min-height: 100vw; }            /* 좁은 화면: 전폭 정사각형(폭 = 높이, 390px이면 390px) 자리 예약 */
+}
+@media (min-width: 900px) {
+  .ad-unit { margin-top: 48px; }                  /* 데스크톱 섹션 여백(48px)과 맞춤 */
 }
