@@ -11703,6 +11703,7 @@
     renderUnitprice();
     renderRice();
     renderBroth();
+    renderDefrost();
     renderRecentBar();
     renderLadder();
     renderRoulette();
