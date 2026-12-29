@@ -99,6 +99,7 @@
     else if (mode === "unitprice") upLoad();
     else if (mode === "rice") rcLoad();
     else if (mode === "broth") brLoad();
+    else if (mode === "defrost") dfLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -124,7 +125,8 @@
     airfryer: SITE_URL + "airfryer-guide.html",
     unitprice: SITE_URL + "unit-price.html",
     rice: SITE_URL + "rice-ratio.html",
-    broth: SITE_URL + "broth-ratio.html"
+    broth: SITE_URL + "broth-ratio.html",
+    defrost: SITE_URL + "defrost-guide.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -157,6 +159,7 @@
   var LS_UNITPRICE = "menuPicker.unitprice.v1";
   var LS_RICE = "menuPicker.rice.v1";
   var LS_BROTH = "menuPicker.broth.v1";
+  var LS_DEFROST = "menuPicker.defrost.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
   var LS_RESUME = "menuPicker.resume.v1";                /* 도구별 마지막 상태(?s= 링크용) — 최근 도구만, 최대 5 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
@@ -374,6 +377,8 @@
     rcText: "",
     br: Core.brothNormalize(null),   /* 육수 비율: 육수·인분·진하기 */
     brText: "",
+    df: Core.defrostNormalize(null), /* 냉동 해동 가이드: 식재료·중량·방법 */
+    dfText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -654,6 +659,7 @@
       if (mode === "unitprice") { var upc = Core.unitpriceCalc(state.up); return upc.best ? upc.perName + "당 " + Core.comma(Math.round(upc.best.unitPrice)) + "원 · " + upc.best.name : ""; }
       if (mode === "rice") { var rcc = Core.riceCalc(state.rc); return rcc.isEmpty ? "" : rcc.grainEmoji + " " + rcc.grainName + " · " + rcc.servings + "인분 · 물 " + Core.comma(rcc.waterMl) + "ml"; }
       if (mode === "broth") { var brc = Core.brothCalc(state.br); return brc.isEmpty ? "" : brc.brothEmoji + " " + brc.brothName + " · " + brc.servings + "인분 · 물 " + Core.comma(brc.waterMl) + "ml"; }
+      if (mode === "defrost") { var dfc = Core.defrostCalc(state.df); return dfc.isEmpty ? "" : dfc.foodEmoji + " " + dfc.foodName + " · " + dfc.weightText + " · " + dfc.timeText; }
       return "";
     } catch (e) { return ""; }
   }
@@ -9937,6 +9943,7 @@
     var isUnitprice = state.appMode === "unitprice";
     var isRice = state.appMode === "rice";
     var isBroth = state.appMode === "broth";
+    var isDefrost = state.appMode === "defrost";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -9990,6 +9997,7 @@
     show($("unitprice-pane"), isUnitprice);
     show($("rice-pane"), isRice);
     show($("broth-pane"), isBroth);
+    show($("defrost-pane"), isDefrost);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -10046,6 +10054,7 @@
       { el: $("app-switch-unitprice"), on: isUnitprice },
       { el: $("app-switch-rice"), on: isRice },
       { el: $("app-switch-broth"), on: isBroth },
+      { el: $("app-switch-defrost"), on: isDefrost },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -10098,7 +10107,8 @@
       { el: $("quick-airfryer"), on: isAirfryer },
       { el: $("quick-unitprice"), on: isUnitprice },
       { el: $("quick-rice"), on: isRice },
-      { el: $("quick-broth"), on: isBroth }
+      { el: $("quick-broth"), on: isBroth },
+      { el: $("quick-defrost"), on: isDefrost }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -10116,7 +10126,7 @@
   }
 
   /* ---------- 모드 탭: 핵심 3탭 + '전체 모드' 펼치기 ----------
-     처음에는 핵심 3탭만 보이고, 나머지 31개는 '전체 모드 34개' 버튼으로 펼칩니다.
+     처음에는 핵심 3탭만 보이고, 나머지 51개는 '전체 모드 54개' 버튼으로 펼칩니다.
      다른 경로(빠른 칩·딥링크·결과 카드 버튼)로 숨은 모드를 켜면 버튼에 그 모드 이름을 보여 줍니다. */
   function syncAppSwitchMore() {
     var box = $("app-switch");
@@ -10132,7 +10142,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 53개";
+      else label.textContent = "전체 모드 54개";
     }
   }
 
@@ -10182,7 +10192,8 @@
     airfryer: "airfryer-pane",
     unitprice: "unitprice-pane",
     rice: "rice-pane",
-    broth: "broth-pane"
+    broth: "broth-pane",
+    defrost: "defrost-pane"
   };
 
   function validAppMode(mode) {
@@ -10246,7 +10257,8 @@
     airfryer: function () { return true; },
     unitprice: function () { return true; },
     rice: function () { return true; },
-    broth: function () { return true; }
+    broth: function () { return true; },
+    defrost: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -10404,6 +10416,7 @@
       if (mode === "unitprice") return { group: state.up && state.up.unit ? state.up.unit : "" };
       if (mode === "rice") { var rcg = Core.riceGrainById(state.rc && state.rc.grain); return { group: rcg ? rcg.group : "" }; }
       if (mode === "broth") { var brg = Core.brothById(state.br && state.br.broth); return { group: brg ? brg.group : "" }; }
+      if (mode === "defrost") { var dfg = Core.defrostFoodById(state.df && state.df.food); return { group: dfg ? dfg.group : "", tier: state.df && state.df.method }; }
       if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
       if (mode === "timer") return { group: state.tm && state.tm.group };
       if (mode === "meatcut") return { group: state.mc && state.mc.group !== "all" ? state.mc.group : "" };
@@ -10628,6 +10641,8 @@
       renderRice();
     } else if (state.appMode === "broth") {
       renderBroth();
+    } else if (state.appMode === "defrost") {
+      renderDefrost();
     }
   }
 
@@ -13619,6 +13634,174 @@
     return true;
   }
 
+  /* ---------- 냉동 해동 가이드 (defrost 모드) ----------
+     DEFROST_DATA의 식재료 12종 × 중량 100~2,000g × 해동 방법 3종(냉장·찬물·전자레인지)으로
+     예상 해동 시간(범위)·안전 체크리스트·재냉동 주의·바로 조리 팁을 계산합니다.
+     입력은 menuPicker.defrost.v1 에 저장. */
+  var dfGroupFilter = "all";
+  var DF_WEIGHT_QUICK = [300, 500, 1000, 2000];
+  function dfLoad() {
+    var raw = lsGet(LS_DEFROST);
+    if (raw != null) {
+      try { state.df = Core.defrostNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.df = Core.defrostNormalize(null);
+  }
+  function dfSave() { lsSet(LS_DEFROST, JSON.stringify(state.df)); }
+  function dfNow() { return Core.defrostCalc(state.df); }
+  function dfPresetsMarkup(calc) {
+    return (calc.presets || []).map(function (p) {
+      return '<button type="button" class="df-preset' + (p.active ? " is-active" : "") + '" data-act="df-preset" data-id="' + esc(p.id) + '" aria-pressed="' + (p.active ? "true" : "false") + '" title="' + esc(p.label + " 조건으로 바로 바꾸기") + '">' + esc(p.short || p.label) + '</button>';
+    }).join("");
+  }
+  function dfGroupsMarkup() {
+    var all = '<button type="button" class="df-chip' + (dfGroupFilter === "all" ? " is-active" : "") + '" data-act="df-group" data-value="all" aria-pressed="' + (dfGroupFilter === "all" ? "true" : "false") + '">전체</button>';
+    return all + Core.defrostGroups().map(function (g) {
+      var on = dfGroupFilter === g.id;
+      return '<button type="button" class="df-chip' + (on ? " is-active" : "") + '" data-act="df-group" data-value="' + esc(g.id) + '" aria-pressed="' + (on ? "true" : "false") + '"><span aria-hidden="true">' + esc(g.emoji) + '</span> ' + esc(g.label) + '</button>';
+    }).join("");
+  }
+  function dfFoodsMarkup(calc) {
+    var list = Core.defrostFoods().filter(function (f) {
+      return dfGroupFilter === "all" || f.group === dfGroupFilter || f.id === calc.foodId;
+    });
+    return list.map(function (f) {
+      var on = calc.foodId === f.id;
+      return '<button type="button" class="df-chip df-chip--food' + (on ? " is-active" : "") + '" data-act="df-food" data-value="' + esc(f.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(f.desc) + '"><span aria-hidden="true">' + esc(f.emoji) + '</span> ' + esc(f.name) + '</button>';
+    }).join("");
+  }
+  function dfMethodsMarkup(calc) {
+    return Core.defrostMethods().map(function (m) {
+      var on = calc.methodId === m.id;
+      return '<button type="button" class="df-chip df-chip--method' + (on ? " is-active" : "") + '" data-act="df-method" data-value="' + esc(m.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(m.desc) + '"><span aria-hidden="true">' + esc(m.emoji) + '</span> ' + esc(m.short || m.label) + '</button>';
+    }).join("");
+  }
+  function dfWeightQuickMarkup(calc) {
+    return DF_WEIGHT_QUICK.map(function (g) {
+      var on = calc.weight === g;
+      return '<button type="button" class="df-chip df-chip--weight' + (on ? " is-active" : "") + '" data-act="df-weight-quick" data-value="' + g + '" aria-pressed="' + (on ? "true" : "false") + '">' + Core.defrostWeightText(g) + '</button>';
+    }).join("");
+  }
+  function dfSummaryMarkup(calc) {
+    var kicker = calc.foodEmoji + " " + calc.foodName + " · " + calc.weightText + " · " + calc.methodLabel;
+    return '<div class="df-verdict">' +
+      '<p class="df-verdict__kicker">' + esc(kicker) + '</p>' +
+      '<p class="df-verdict__main">' + esc(calc.methodEmoji + " " + calc.methodLabel) + ' <b>' + esc(calc.weightText) + '</b></p>' +
+      '<p class="df-time-big">' + esc(calc.timeText) + '</p>' +
+      '<p class="df-verdict__sub"><span class="nowrap">' + esc(calc.methodWhere) + '</span> · <span class="nowrap">' + esc(calc.methodDesc) + '</span></p>' +
+      '<p class="df-verdict__sub"><span class="nowrap">해동 후 냉장 ' + esc(calc.afterThaw) + ' 안에 조리</span> · <span class="nowrap">' + esc(calc.refreezeShort) + '</span></p>' +
+      (calc.caution ? '<p class="df-caution">⚠ ' + esc(calc.caution) + '</p>' : '') +
+      '</div>';
+  }
+  function dfFactsMarkup(calc) {
+    return '<ul class="df-fact-list">' +
+      '<li class="df-fact"><span class="df-fact__k">⏱ 예상 해동 시간</span><b class="df-fact__v">' + esc(calc.timeText) + '</b><span class="df-fact__s">' + esc(calc.methodWhere) + ' · ' + esc(calc.methodBasis) + '</span></li>' +
+      '<li class="df-fact"><span class="df-fact__k">🍳 조리 기준</span><b class="df-fact__v">' + esc(calc.cookTemp) + '</b><span class="df-fact__s">해동 후 냉장 ' + esc(calc.afterThaw) + ' 안에 조리</span></li>' +
+      '<li class="df-fact"><span class="df-fact__k">♻ 재냉동</span><b class="df-fact__v">' + esc(calc.methodId === "fridge" ? "냉장 해동 직후만 가능(권장 안 함)" : "조리 후에만 가능") + '</b><span class="df-fact__s">' + esc(calc.refreeze) + '</span></li>' +
+      '<li class="df-fact"><span class="df-fact__k">🌡 위험 온도대</span><b class="df-fact__v">5~60°C</b><span class="df-fact__s">실온 2시간 넘게 두지 않기(32°C 이상이면 1시간)</span></li>' +
+      '</ul>';
+  }
+  function dfCheckMarkup(calc) {
+    return '<h4 class="df-subtitle">안전 체크리스트 <small>' + calc.checklist.length + '단계 · ' + esc(calc.methodLabel) + '</small></h4>' +
+      '<ol class="df-check-list">' + (calc.checklist || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join("") + '</ol>';
+  }
+  function dfWarnMarkup(calc) {
+    return '<h4 class="df-subtitle">주의사항 <small>' + esc(calc.foodName) + ' · ' + esc(calc.methodShort) + '</small></h4>' +
+      '<ul class="df-warn-list">' + (calc.warnings || []).map(function (w) { return '<li>' + esc(w) + '</li>'; }).join("") + '</ul>';
+  }
+  function dfTipsMarkup(calc) {
+    return '<h4 class="df-subtitle">바로 조리 팁 <small>' + esc(calc.foodName) + '</small></h4>' +
+      '<ul class="df-tip-list">' + (calc.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul>';
+  }
+  function renderDefrost() {
+    if (!modeDataReady("defrost")) return;
+    if (typeof window.DEFROST_DATA === "undefined") return;
+    if (!$("defrost-pane")) return null;
+    var calc = dfNow();
+    if (calc.isEmpty) return null;
+    if ($("df-presets")) html($("df-presets"), dfPresetsMarkup(calc));
+    if ($("df-groups")) html($("df-groups"), dfGroupsMarkup());
+    if ($("df-foods")) html($("df-foods"), dfFoodsMarkup(calc));
+    if ($("df-methods")) html($("df-methods"), dfMethodsMarkup(calc));
+    if ($("df-weight-quick")) html($("df-weight-quick"), dfWeightQuickMarkup(calc));
+    var wEl = $("df-weight");
+    if (wEl && document.activeElement !== wEl && String(wEl.value) !== String(state.df.weight)) wEl.value = String(state.df.weight);
+    txt($("df-food-note"), calc.foodEmoji + " " + calc.foodName + " · " + calc.foodDesc);
+    txt($("df-weight-note"), "예상 해동 시간은 " + calc.methodLabel + " 기준 " + calc.timeText + " · 100g~2,000g(50g 단위)");
+    txt($("df-count"), calc.comboLabel + " — " + calc.timeText);
+    txt($("df-hint"), calc.presetId
+      ? "빠른 선택 ‘" + calc.presetLabel + "’ 조건이에요. 식재료·중량·방법을 바꾸면 바로 다시 계산해요."
+      : "시간은 " + calc.methodBasis + " 기준으로 중량에 맞춰 계산해요. 제품 포장의 해동 안내가 있으면 그 방법을 먼저 따라요.");
+    if ($("df-summary")) html($("df-summary"), dfSummaryMarkup(calc));
+    if ($("df-facts")) html($("df-facts"), dfFactsMarkup(calc));
+    if ($("df-check")) html($("df-check"), dfCheckMarkup(calc));
+    if ($("df-warn")) html($("df-warn"), dfWarnMarkup(calc));
+    if ($("df-tips")) html($("df-tips"), dfTipsMarkup(calc));
+    state.dfText = Core.defrostText(calc, MODE_PAGE_URL.defrost);
+    var prev = $("df-preview");
+    if (prev) { html(prev, state.dfText ? esc(state.dfText) : ""); show(prev, !!state.dfText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function dfSetPreset(id) {
+    var p = Core.defrostPresetById(id);
+    if (!p) return false;
+    state.df = Core.defrostApplyPreset(id);
+    dfGroupFilter = "all";
+    dfSave(); renderDefrost(); syncCoupangReco();
+    var c = dfNow();
+    toast("‘" + (p.short || p.label) + "’ 조건으로 바꿨어요 — " + c.timeText);
+    return true;
+  }
+  function dfSetGroup(id) {
+    if (id !== "all" && !Core.defrostGroupById(id)) return false;
+    if (dfGroupFilter === id) return false;
+    dfGroupFilter = id; renderDefrost(); return true;
+  }
+  function dfSetFood(id) {
+    if (!Core.defrostFoodById(id)) return false;
+    if (state.df.food === id) return false;
+    state.df = Core.defrostNormalize({ food: id, weight: state.df.weight, method: state.df.method });
+    dfSave(); renderDefrost(); syncCoupangReco(); return true;
+  }
+  function dfSetMethod(id) {
+    if (!Core.defrostMethodById(id)) return false;
+    if (state.df.method === id) return false;
+    state.df = Core.defrostNormalize({ food: state.df.food, weight: state.df.weight, method: id });
+    dfSave(); renderDefrost(); syncCoupangReco(); return true;
+  }
+  function dfSetWeight(raw) {
+    var lim = Core.defrostLimits();
+    var stripped = String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "");
+    var n = (stripped === "" || stripped === "-") ? NaN : Number(stripped);
+    if (!isFinite(n)) {
+      var elBad = $("df-weight");
+      if (elBad) elBad.value = String(state.df.weight);
+      return false;
+    }
+    var w = Math.round(n / lim.step) * lim.step;
+    if (w < lim.min) w = lim.min;
+    if (w > lim.max) w = lim.max;
+    if (w === state.df.weight) {
+      var elSame = $("df-weight");
+      if (elSame && String(elSame.value) !== String(w)) elSame.value = String(w);
+      return false;
+    }
+    state.df = Core.defrostNormalize({ food: state.df.food, weight: w, method: state.df.method });
+    dfSave(); renderDefrost(); syncCoupangReco(); return true;
+  }
+  function dfStepWeight(d) { return dfSetWeight(state.df.weight + Number(d || 0) * Core.defrostLimits().step); }
+  function dfReset() {
+    state.df = Core.defrostNormalize(null); dfGroupFilter = "all"; dfSave(); renderDefrost(); syncCoupangReco(); return true;
+  }
+  function dfCopy() {
+    var text = state.dfText || Core.defrostText(dfNow(), MODE_PAGE_URL.defrost);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 공유 링크(?s=)로 입력값 복원 (22차) ----------
      · 모드별 ‘의미 있는 입력’ 상태 키를 JSON→base64url로 담아 QR·링크에 붙입니다.
      · 새 브라우저에서 그 URL을 열면 같은 조건으로 다시 계산됩니다.
@@ -13635,7 +13818,7 @@
     expiry: ["exItems", "exCustom"], monthbudget: ["mb", "mbExclude"], seasonal: ["se"], alcohol: ["al"],
     splitbill: ["dp"], foodguide: ["fg"], unitconv: ["uc"], timer: ["tm"], seollal: ["sl"], meatcut: ["mc"],
     waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"],
-    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"], rice: ["rc"], broth: ["br"]
+    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"], rice: ["rc"], broth: ["br"], defrost: ["df"]
   };
   function shareCloneValue(v, depth) {
     depth = depth || 0;
@@ -13758,7 +13941,8 @@
     airfryer: function () { state.af = Core.airfryerNormalize(state.af); afSave(); },
     unitprice: function () { state.up = Core.unitpriceNormalize(state.up); upSave(); },
     rice: function () { state.rc = Core.riceNormalize(state.rc); rcSave(); },
-    broth: function () { state.br = Core.brothNormalize(state.br); brSave(); }
+    broth: function () { state.br = Core.brothNormalize(state.br); brSave(); },
+    defrost: function () { state.df = Core.defrostNormalize(state.df); dfSave(); }
   };
 
   /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
@@ -13782,7 +13966,8 @@
     airfryer: { preview: "af-preview" },
     unitprice: { preview: "up-preview" },
     rice: { preview: "rc-preview" },
-    broth: { preview: "br-preview" }
+    broth: { preview: "br-preview" },
+    defrost: { preview: "df-preview" }
   };
 
   function compareApi() {
@@ -14795,6 +14980,22 @@
       brReset();
     } else if (act === "br-copy") {
       brCopy();
+    } else if (act === "df-preset") {
+      dfSetPreset(el.getAttribute("data-id"));
+    } else if (act === "df-group") {
+      dfSetGroup(el.getAttribute("data-value"));
+    } else if (act === "df-food") {
+      dfSetFood(el.getAttribute("data-value"));
+    } else if (act === "df-method") {
+      dfSetMethod(el.getAttribute("data-value"));
+    } else if (act === "df-weight-step") {
+      dfStepWeight(el.getAttribute("data-delta"));
+    } else if (act === "df-weight-quick") {
+      dfSetWeight(el.getAttribute("data-value"));
+    } else if (act === "df-reset") {
+      dfReset();
+    } else if (act === "df-copy") {
+      dfCopy();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -14961,6 +15162,7 @@
       upSyncField(el);
     } else if (act === "rc-servings") { if (!rcSetServings(el.value)) el.value = state.rc.servings; }
     else if (act === "br-servings") { if (!brSetServings(el.value)) el.value = state.br.servings; }
+    else if (act === "df-weight") { if (!dfSetWeight(el.value)) el.value = state.df.weight; }
     syncCoupangReco();
     syncResumeAfterAction();
   }
@@ -15024,6 +15226,7 @@
     else if (act === "up-price" || act === "up-amount" || act === "up-bundle" || act === "up-discount") upEditSlot(event.target.getAttribute("data-slot"), act.slice(3), event.target.value);
     else if (act === "rc-servings") rcSetServings(event.target.value);
     else if (act === "br-servings") brSetServings(event.target.value);
+    else if (act === "df-weight") dfSetWeight(event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -16023,6 +16226,25 @@
     brStepServings: brStepServings,
     brReset: brReset,
     brCopy: brCopy,
+    dfPresetsMarkup: dfPresetsMarkup,
+    dfGroupsMarkup: dfGroupsMarkup,
+    dfFoodsMarkup: dfFoodsMarkup,
+    dfMethodsMarkup: dfMethodsMarkup,
+    dfWeightQuickMarkup: dfWeightQuickMarkup,
+    dfSummaryMarkup: dfSummaryMarkup,
+    dfFactsMarkup: dfFactsMarkup,
+    dfCheckMarkup: dfCheckMarkup,
+    dfWarnMarkup: dfWarnMarkup,
+    dfTipsMarkup: dfTipsMarkup,
+    renderDefrost: renderDefrost,
+    dfSetPreset: dfSetPreset,
+    dfSetGroup: dfSetGroup,
+    dfSetFood: dfSetFood,
+    dfSetMethod: dfSetMethod,
+    dfSetWeight: dfSetWeight,
+    dfStepWeight: dfStepWeight,
+    dfReset: dfReset,
+    dfCopy: dfCopy,
     shareQuery: shareQuery,
     applyShareQuery: applyShareQuery,
     SHARE_STATE_KEYS: SHARE_STATE_KEYS,

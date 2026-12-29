@@ -8798,12 +8798,36 @@
     }
   };
 
+  /* 35차: 냉동 해동 가이드 — 식재료 갈래별 추천 용품 + 방법별(tier) 추가 안내 */
+  COUPANG_RECO_SETS.defrost = {
+    base: { kicker: "냉동 해동", title: "해동 트레이·실리콘 보관백",
+      lead: "해동할 때 함께 쓰면 좋은 해동 트레이와 실리콘 보관백이에요.",
+      queries: ["해동 트레이", "실리콘 보관백", "중심온도계"] },
+    variants: {
+      meat: { kicker: "고기 해동", title: "해동 트레이·고기용 밀폐용기",
+        lead: "고기를 안전하게 녹일 때 함께 쓰는 해동 트레이와 밀폐용기예요.",
+        queries: ["해동 트레이", "실리콘 보관백", "중심온도계"] },
+      poultry: { kicker: "닭·가금 해동", title: "해동 트레이·중심온도계",
+        lead: "닭가슴살·통닭을 녹이고 익힘을 확인할 때 함께 쓰는 용품이에요.",
+        queries: ["해동 트레이", "중심온도계", "실리콘 보관백"] },
+      seafood: { kicker: "해산물 해동", title: "해동 트레이·채반",
+        lead: "생선·새우 해동에 함께 쓰는 트레이와 채반이에요.",
+        queries: ["해동 트레이", "채반", "실리콘 보관백"] },
+      cooked: { kicker: "밥·찌개 해동", title: "전자레인지 용기·덮개",
+        lead: "냉동밥·국 용기를 데울 때 함께 쓰는 전자레인지 용기예요.",
+        queries: ["전자레인지 용기", "전자레인지 덮개", "중심온도계"] },
+      bakery: { kicker: "빵 해동", title: "지퍼백·토스터",
+        lead: "빵을 소분 보관하고 구울 때 함께 쓰는 용품이에요.",
+        queries: ["지퍼백", "토스터", "에어프라이어 용기"] }
+    }
+  };
+
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice", "broth"];
+    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice", "broth", "defrost"];
 
   /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
      · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
@@ -8959,6 +8983,11 @@
       s1: { kicker: "1인분 조리", lead: "{food} 1인분이에요. {temp}°C {minutes}분 기준으로 종이호일과 실리콘 용기를 함께 챙겨 보세요." },
       s2: { kicker: "2인분 조리", lead: "{food} 2인분이에요. {temp}°C {minutes}분, 바구니에 펼쳐 담을 용기와 집게를 함께 준비해 보세요." },
       smany: { kicker: "3~4인분 조리", lead: "{food} {people}인분이에요. 바구니가 차면 나눠 조리하고 종이호일·실리콘 용기를 넉넉히 준비하세요." }
+    },
+    defrost: {
+      fridge: { kicker: "냉장 해동", lead: "냉장실에서 천천히 녹이는 동안 함께 쓰는 해동 트레이·실리콘 보관백·중심온도계예요." },
+      coldwater: { kicker: "찬물 해동", lead: "찬물에 담가 녹일 때 물이 새지 않게 잡아 주는 실리콘 보관백과 지퍼백이에요." },
+      microwave: { kicker: "전자레인지 해동", lead: "전자레인지 해동·재가열 후 익힘을 확인할 중심온도계와 전자레인지 용기예요." }
     }
   };
 
@@ -12402,6 +12431,210 @@
     return lines.join("\n");
   }
 
+  /* ---------- 35차 신규 — 냉동 해동 가이드 (defrost) ----------
+     · DEFROST_DATA의 식재료 12종 × 중량 100~2,000g × 해동 방법 3종(냉장·찬물·전자레인지)으로
+       예상 해동 시간(범위)·안전 체크리스트·재냉동 주의·바로 조리 팁을 계산합니다.
+     · 냉장: max(12시간, kg×10.6시간) ~ max(24시간, kg×13.2시간) — USDA 24시간/4~5파운드 · 식약처 100g 12시간
+     · 찬물: max(30분, kg×66분) ~ max(60분, kg×90분) — USDA 0.45kg 1시간 이내 · 통닭 0.45kg당 30분
+     · 전자레인지: 식재료별 100g당 분(기본 0.8~1.15분 = 700W 해동 모드 300g 2~3분·600g 5~7분) × 중량/100
+     · 입력은 menuPicker.defrost.v1 에 저장합니다. */
+  function defrostData() { return (typeof window !== "undefined" && window.DEFROST_DATA) || {}; }
+  function defrostMethods() { return defrostData().methods || []; }
+  function defrostMethodById(id) {
+    var xs = defrostMethods();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function defrostGroups() { return defrostData().groups || []; }
+  function defrostGroupById(id) {
+    var xs = defrostGroups();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function defrostFoods() { return defrostData().foods || []; }
+  function defrostFoodById(id) {
+    var xs = defrostFoods();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function defrostPresets() { return defrostData().presets || []; }
+  function defrostPresetById(id) {
+    var xs = defrostPresets();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function defrostDefaults() { return defrostData().defaults || { food: "chicken_breast", weight: 500, method: "fridge" }; }
+  function defrostLimits() {
+    var l = defrostData().limits || {};
+    return {
+      min: Number(l.weightMin) > 0 ? Number(l.weightMin) : 100,
+      max: Number(l.weightMax) > 0 ? Number(l.weightMax) : 2000,
+      step: Number(l.weightStep) > 0 ? Number(l.weightStep) : 50
+    };
+  }
+  function defrostWeightText(g) { return comma(Math.round(Number(g) || 0)) + "g"; }
+  function defrostDurText(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    if (s < 60) return s + "초";
+    if (s < 3600) {
+      var m = Math.floor(s / 60), r = s % 60;
+      return r ? m + "분 " + r + "초" : m + "분";
+    }
+    var h = Math.floor(s / 3600), mm = Math.round((s % 3600) / 60);
+    if (mm === 60) { h += 1; mm = 0; }
+    if (h < 24) return mm ? h + "시간 " + mm + "분" : h + "시간";
+    var d = Math.floor(h / 24), hh = h % 24;
+    if (hh === 24) { d += 1; hh = 0; }
+    var out = d + "일";
+    if (hh) out += " " + hh + "시간";
+    if (mm) out += " " + mm + "분";
+    return out;
+  }
+  function defrostRangeText(loSec, hiSec) {
+    var a = defrostDurText(loSec), b = defrostDurText(hiSec);
+    return a === b ? ("약 " + a) : ("약 " + a + " ~ " + b);
+  }
+  function defrostTimes(food, weightG, methodId) {
+    var r = defrostData().rates || {};
+    var kg = (Number(weightG) || 0) / 1000;
+    if (methodId === "fridge") {
+      var fr = r.fridge || {};
+      var fLo = (Number(fr.floorMinH) > 0 ? Number(fr.floorMinH) : 12) * 3600;
+      var fHi = (Number(fr.floorMaxH) > 0 ? Number(fr.floorMaxH) : 24) * 3600;
+      var rLo = Number(fr.minHPerKg) > 0 ? Number(fr.minHPerKg) : 10.6;
+      var rHi = Number(fr.maxHPerKg) > 0 ? Number(fr.maxHPerKg) : 13.2;
+      var lo = Math.max(fLo, kg * rLo * 3600);
+      var hi = Math.max(fHi, kg * rHi * 3600);
+      lo = Math.round(lo / 1800) * 1800;   /* 30분 단위 */
+      hi = Math.round(hi / 1800) * 1800;
+      return { lo: lo, hi: hi };
+    }
+    if (methodId === "coldwater") {
+      var cw = r.coldwater || {};
+      var cLo = (Number(cw.floorMinMin) > 0 ? Number(cw.floorMinMin) : 30) * 60;
+      var cHi = (Number(cw.floorMaxMin) > 0 ? Number(cw.floorMaxMin) : 60) * 60;
+      var mLo = Number(cw.minMinPerKg) > 0 ? Number(cw.minMinPerKg) : 66;
+      var mHi = Number(cw.maxMinPerKg) > 0 ? Number(cw.maxMinPerKg) : 90;
+      var lo2 = Math.max(cLo, kg * mLo * 60);
+      var hi2 = Math.max(cHi, kg * mHi * 60);
+      lo2 = Math.round(lo2 / 300) * 300;   /* 5분 단위 */
+      hi2 = Math.round(hi2 / 300) * 300;
+      return { lo: lo2, hi: hi2 };
+    }
+    var mw = r.microwave || {};
+    var pair = (food && food.mw) ? food.mw : [Number(mw.minPer100) || 0.8, Number(mw.maxPer100) || 1.15];
+    var unit = (Number(weightG) || 0) / 100;
+    var rs = Number(mw.roundSec) > 0 ? Number(mw.roundSec) : 10;
+    var lo3 = Math.round((unit * pair[0] * 60) / rs) * rs;
+    var hi3 = Math.round((unit * pair[1] * 60) / rs) * rs;
+    if (lo3 < rs) lo3 = rs;
+    if (hi3 < lo3) hi3 = lo3;
+    return { lo: lo3, hi: hi3 };
+  }
+  function defrostNormalize(raw) {
+    var d = defrostDefaults();
+    var s = raw || {};
+    var fs = defrostFoods();
+    var food = defrostFoodById(s.food) ? s.food : (defrostFoodById(d.food) ? d.food : (fs[0] ? fs[0].id : "chicken_breast"));
+    var method = defrostMethodById(s.method) ? s.method : (defrostMethodById(d.method) ? d.method : "fridge");
+    var lim = defrostLimits();
+    var stripped = String(s.weight == null ? d.weight : s.weight).replace(/[^0-9.-]/g, "");
+    var wn = (stripped === "" || stripped === "-") ? NaN : Number(stripped);
+    var weight = isFinite(wn) ? wn : (Number(d.weight) || 500);
+    weight = Math.round(weight / lim.step) * lim.step;
+    if (weight < lim.min) weight = lim.min;
+    if (weight > lim.max) weight = lim.max;
+    return { food: food, weight: weight, method: method };
+  }
+  function defrostKeyOf(o) { return o ? [o.food, o.weight, o.method].join("|") : ""; }
+  function defrostPresetOf(st) {
+    if (!st) return "";
+    var n = defrostNormalize(st);
+    var key = defrostKeyOf(n);
+    var ps = defrostPresets();
+    for (var i = 0; i < ps.length; i++) if (defrostKeyOf(ps[i]) === key) return ps[i].id;
+    return "";
+  }
+  function defrostApplyPreset(id) {
+    var p = defrostPresetById(id);
+    if (!p) return null;
+    return defrostNormalize({ food: p.food, weight: p.weight, method: p.method });
+  }
+  function defrostCalc(raw) {
+    var st = defrostNormalize(raw);
+    var food = defrostFoodById(st.food) || defrostFoods()[0];
+    var method = defrostMethodById(st.method) || defrostMethods()[0];
+    if (!food || !method) return { state: st, isEmpty: true, checklist: [], warnings: [], extraWarnings: [], tips: [], presets: [], presetId: "" };
+    var data = defrostData();
+    var r = data.rates || {};
+    var grp = defrostGroupById(food.group);
+    var t = defrostTimes(food, st.weight, method.id);
+    var timeText = defrostRangeText(t.lo, t.hi);
+    var weightText = defrostWeightText(st.weight);
+    var refreeze = (data.refreeze || {})[method.id] || "";
+    var dangerNote = data.dangerNote || "";
+    var checklist = ((data.checklists || {})[method.id] || []).map(function (line) {
+      return String(line).replace(/\{weight\}/g, weightText).replace(/\{time\}/g, timeText)
+        .replace(/\{after\}/g, food.useAfter || "").replace(/\{cook\}/g, food.cook || "");
+    });
+    var extraWarnings = [];
+    var fnote = (food.notes || {})[method.id];
+    if (fnote) extraWarnings.push(fnote);
+    var cwLimit = (r.coldwater && Number(r.coldwater.limitH) > 0) ? Number(r.coldwater.limitH) : 4;
+    if (method.id === "coldwater" && t.hi > cwLimit * 3600) {
+      extraWarnings.push("찬물 해동 예상 시간이 " + cwLimit + "시간을 넘어요 — 국내 위생 기준(흐르는 물 해동 4시간 이내)에 맞게 500g 이하로 나눠 해동하거나 냉장 해동으로 바꾸세요.");
+    }
+    var maxG = (r.microwave && Number(r.microwave.maxRecommendedG) > 0) ? Number(r.microwave.maxRecommendedG) : 600;
+    if (method.id === "microwave" && st.weight > maxG) {
+      extraWarnings.push("전자레인지 해동은 " + comma(maxG) + "g 이하 소량만 권장 — 700W 기준 300g 2~3분·600g 5~7분(제조사 매뉴얼). 큰 덩어리는 나눠 해동하거나 냉장·찬물 해동으로.");
+    }
+    var warnings = extraWarnings.slice();
+    if (refreeze) warnings.push(refreeze);
+    if (dangerNote) warnings.push(dangerNote);
+    var caution = extraWarnings.length ? extraWarnings[0] : "";
+    var tips = (food.tips || []).slice();
+    (data.tips || []).forEach(function (tp) { if (tp) tips.push(tp); });
+    var presetId = defrostPresetOf(st);
+    var presetLabel = "";
+    var presets = defrostPresets().map(function (p) {
+      var on = p.id === presetId;
+      if (on) presetLabel = p.short || p.label;
+      return { id: p.id, label: p.label, short: p.short || p.label, active: on };
+    });
+    var refreezeShort = method.id === "fridge"
+      ? "냉장 해동 직후만 조리 전 재냉동 가능(USDA) — 국내 식품공전은 재냉동 금지 · 해동한 만큼 조리"
+      : "조리 후에만 재냉동 가능(USDA) — 그냥 다시 얼리지 마세요";
+    var comboLabel = food.name + " " + weightText + " · " + method.label;
+    return {
+      state: st, isEmpty: false,
+      foodId: food.id, foodName: food.name, foodEmoji: food.emoji || "🧊", foodDesc: food.desc || "",
+      groupId: food.group, groupLabel: grp ? grp.label : "",
+      weight: st.weight, weightText: weightText,
+      methodId: method.id, methodLabel: method.label, methodShort: method.short || method.label, methodEmoji: method.emoji || "",
+      methodWhere: method.where || "", methodDesc: method.desc || "", methodBasis: method.basis || "",
+      timeLo: t.lo, timeHi: t.hi, timeText: timeText, timeNote: method.basis || "",
+      afterThaw: food.useAfter || "", cookTemp: food.cook || "",
+      refreeze: refreeze, refreezeShort: refreezeShort, dangerNote: dangerNote,
+      caution: caution, checklist: checklist, extraWarnings: extraWarnings, warnings: warnings, tips: tips,
+      presets: presets, presetId: presetId, presetLabel: presetLabel,
+      comboLabel: comboLabel
+    };
+  }
+  function defrostText(result, url) {
+    if (!result || result.isEmpty) return "";
+    var lines = ["🧊 오늘수저 냉동 해동 가이드 — " + result.comboLabel];
+    lines.push("• 예상 해동 시간: " + result.timeText + " (" + result.methodWhere + ")");
+    lines.push("• 해동 후 냉장 보관: " + result.afterThaw + " 안에 조리 · 조리 기준 " + result.cookTemp);
+    lines.push("• 재냉동: " + result.refreeze);
+    (result.extraWarnings || []).forEach(function (w) { lines.push("• 주의: " + w); });
+    lines.push("• 공통 주의: " + result.dangerNote);
+    lines.push("• 안전 체크:");
+    (result.checklist || []).forEach(function (c, i) { lines.push("  " + (i + 1) + ") " + c); });
+    lines.push("• 팁: " + (result.tips || []).slice(0, 2).join(" "));
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/defrost-guide.html"));
+    return lines.join("\n");
+  }
+
   /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
      · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
        새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
@@ -12552,6 +12785,7 @@
     { kind: "mode", ref: "unitprice", app: "unitprice", group: "calc", title: "마트 단가 비교", desc: "상품 4개의 100g·100ml·1개당 실단가와 최저가·절약액 비교", keywords: ["단가", "100g당", "100ml당", "개당", "가격 비교", "마트", "장보기", "가성비", "쿠폰", "묶음", "단위가격", "단가 계산기"] },
     { kind: "mode", ref: "rice", app: "rice", group: "calc", title: "쌀·잡곡 밥물 계량", desc: "쌀·잡곡 12종의 인원별 쌀·물·불림·취사·뜸과 완성 밥 중량", keywords: ["쌀", "쌀밥", "밥물", "물 비율", "쌀 물", "현미", "잡곡", "잡곡밥", "찹쌀", "흑미", "보리밥", "콩밥", "오트밀", "죽", "쌀죽", "인분", "쌀컵", "종이컵", "밥솥", "냄비", "전자레인지"] },
     { kind: "mode", ref: "broth", app: "broth", group: "calc", title: "국·찌개 육수 비율", desc: "멸치·다시마·사골·채소·우동·칼국수 12종 육수의 인분별 물·재료·시간·보관", keywords: ["육수", "육수 비율", "육수 황금 비율", "멸치", "다시마", "사골", "멸치 육수", "다시마 육수", "채소 육수", "우동 육수", "칼국수 육수", "가쓰오", "닭 육수", "바지락", "국물", "찌개", "인분", "멸치 마리"] },
+    { kind: "mode", ref: "defrost", app: "defrost", group: "keep", title: "냉동 해동 시간", desc: "냉동 고기·해산물·밥·빵 12종의 냉장·찬물·전자레인지 해동 시간과 안전 체크", keywords: ["해동", "냉동", "해동 시간", "냉장 해동", "찬물 해동", "전자레인지 해동", "고기", "닭가슴살", "삼겹살", "생선", "새우", "냉동밥", "떡", "식빵", "재냉동", "위험 온도대"] },
     { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
     { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
     { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
@@ -12591,6 +12825,7 @@
     { kind: "page", ref: "unit-price.html", app: "unitprice", group: "calc", title: "마트 100g당·1개당 가성비 단가 비교기", desc: "상품 4개의 가격·용량·묶음·쿠폰을 넣어 100g·100ml·1개당 실단가와 절약액 계산", keywords: ["단가", "100g당", "100ml당", "개당", "단가 계산기", "가격 계산", "마트", "장보기", "가성비", "쿠폰"] },
     { kind: "page", ref: "rice-ratio.html", app: "rice", group: "calc", title: "쌀·잡곡 밥물 비율·인분 계산기", desc: "백미·현미·잡곡 등 12종의 인분별 쌀·물·불림·취사·뜸과 완성 밥 중량", keywords: ["쌀", "밥물", "물 비율", "쌀 물 비율", "현미", "잡곡", "찹쌀", "흑미", "보리밥", "콩밥", "오트밀", "쌀죽", "쌀컵", "종이컵", "밥솥", "냄비"] },
     { kind: "page", ref: "broth-ratio.html", app: "broth", group: "calc", title: "국·찌개 육수 황금 비율·인분 계산기", desc: "멸치·다시마·사골·채소·우동·칼국수 12종 육수의 인분별 물·재료·우리 시간·보관", keywords: ["육수", "육수 비율", "멸치 육수", "다시마 육수", "사골 육수", "채소 육수", "우동 육수", "칼국수 육수", "가쓰오", "닭 육수", "바지락", "국물", "찌개"] },
+    { kind: "page", ref: "defrost-guide.html", app: "defrost", group: "keep", title: "냉동 해동 시간 가이드 — 고기·해산물·밥·빵", desc: "냉동 고기·닭·해산물·냉동밥·떡·빵 12종을 중량과 냉장·찬물·전자레인지 방법에 맞춰 해동 시간·안전 체크·재냉동 주의까지 계산", keywords: ["해동", "냉동", "해동 시간", "냉장 해동", "찬물 해동", "전자레인지 해동", "고기 해동", "닭가슴살 해동", "삼겹살 해동", "생선 해동", "새우 해동", "냉동밥", "떡 해동", "식빵 해동", "재냉동", "위험 온도대"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -13224,6 +13459,25 @@
     brothApplyPreset: brothApplyPreset,
     brothCalc: brothCalc,
     brothText: brothText,
+    defrostMethods: defrostMethods,
+    defrostMethodById: defrostMethodById,
+    defrostGroups: defrostGroups,
+    defrostGroupById: defrostGroupById,
+    defrostFoods: defrostFoods,
+    defrostFoodById: defrostFoodById,
+    defrostPresets: defrostPresets,
+    defrostPresetById: defrostPresetById,
+    defrostDefaults: defrostDefaults,
+    defrostLimits: defrostLimits,
+    defrostWeightText: defrostWeightText,
+    defrostDurText: defrostDurText,
+    defrostRangeText: defrostRangeText,
+    defrostTimes: defrostTimes,
+    defrostNormalize: defrostNormalize,
+    defrostPresetOf: defrostPresetOf,
+    defrostApplyPreset: defrostApplyPreset,
+    defrostCalc: defrostCalc,
+    defrostText: defrostText,
     shareStateEncode: shareStateEncode,
     shareStateDecode: shareStateDecode,
     shareUtf8Bytes: shareUtf8Bytes,

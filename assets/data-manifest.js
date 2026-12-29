@@ -7,7 +7,7 @@
    · modes    : 모드별로 추가로 필요한 데이터 파일.
                 index.html 은 modes.menu(첫 화면 공통 데이터)만 정적으로 싣고
                 나머지 데이터는 그 모드를 처음 열 때 <script> 로 불러옵니다.
-                전용 페이지(20종)는 menu-data.js + 그 모드의 modes 목록만 정적으로 싣습니다.
+                전용 페이지(40종)는 menu-data.js + 그 모드의 modes 목록만 정적으로 싣습니다.
    · 데이터 파일을 고치면 tools/minify.py 로 경량화 빌드하고 versions 를 올린 뒤
      python3 tools/build_seo_pages.py 로 전용 페이지를 다시 만들어 주세요.
    ========================================================= */
@@ -53,14 +53,15 @@ window.FOODPICK_DATA_MANIFEST = {
     "unitprice-data.js": 1,
     "rice-data.js": 1,
     "broth-data.js": 1,
-    "picker-core.js": 66,
-    "share-card.js": 3,
-    "compare-box.js": 2,
+    "defrost-data.js": 1,
+    "picker-core.js": 67,
+    "share-card.js": 4,
+    "compare-box.js": 3,
     "qr-share.js": 4,
     "print-report.js": 2,
     "theme.js": 1,
-    "app.js": 77,
-    "data-manifest.js": 27
+    "app.js": 78,
+    "data-manifest.js": 28
   },
   "globals": {
     "menu-data.js": "MENU_DATA",
@@ -102,7 +103,8 @@ window.FOODPICK_DATA_MANIFEST = {
     "airfryer-data.js": "AIRFRYER_DATA",
     "unitprice-data.js": "UNITPRICE_DATA",
     "rice-data.js": "RICE_DATA",
-    "broth-data.js": "BROTH_DATA"
+    "broth-data.js": "BROTH_DATA",
+    "defrost-data.js": "DEFROST_DATA"
   },
   "modes": {
     "menu": ["nutrition-data.js", "shopping-data.js", "course-data.js"],
@@ -157,6 +159,7 @@ window.FOODPICK_DATA_MANIFEST = {
     "airfryer": ["airfryer-data.js"],
     "unitprice": ["unitprice-data.js"],
     "rice": ["rice-data.js"],
-    "broth": ["broth-data.js"]
+    "broth": ["broth-data.js"],
+    "defrost": ["defrost-data.js"]
   }
 };
