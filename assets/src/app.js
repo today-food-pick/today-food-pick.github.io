@@ -13689,8 +13689,8 @@
       '<p class="df-verdict__kicker">' + esc(kicker) + '</p>' +
       '<p class="df-verdict__main">' + esc(calc.methodEmoji + " " + calc.methodLabel) + ' <b>' + esc(calc.weightText) + '</b></p>' +
       '<p class="df-time-big">' + esc(calc.timeText) + '</p>' +
-      '<p class="df-verdict__sub"><span class="nowrap">' + esc(calc.methodWhere) + '</span> · <span class="nowrap">' + esc(calc.methodDesc) + '</span></p>' +
-      '<p class="df-verdict__sub"><span class="nowrap">해동 후 냉장 ' + esc(calc.afterThaw) + ' 안에 조리</span> · <span class="nowrap">' + esc(calc.refreezeShort) + '</span></p>' +
+      '<p class="df-verdict__sub">' + esc(calc.methodWhere) + ' · ' + esc(calc.methodDesc) + '</p>' +
+      '<p class="df-verdict__sub">해동 후 냉장 ' + esc(calc.afterThaw) + ' 안에 조리 · ' + esc(calc.refreezeShort) + '</p>' +
       (calc.caution ? '<p class="df-caution">⚠ ' + esc(calc.caution) + '</p>' : '') +
       '</div>';
   }
