@@ -10146,7 +10146,7 @@
   }
 
   /* ---------- 모드 탭: 핵심 3탭 + '전체 모드' 펼치기 ----------
-     처음에는 핵심 3탭만 보이고, 나머지 52개는 '전체 모드 55개' 버튼으로 펼칩니다.
+     처음에는 핵심 3탭만 보이고, 나머지 53개는 '전체 모드 56개' 버튼으로 펼칩니다.
      다른 경로(빠른 칩·딥링크·결과 카드 버튼)로 숨은 모드를 켜면 버튼에 그 모드 이름을 보여 줍니다. */
   function syncAppSwitchMore() {
     var box = $("app-switch");
@@ -10162,7 +10162,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 55개";
+      else label.textContent = "전체 모드 56개";
     }
   }
 
