@@ -8867,12 +8867,30 @@
     }
   };
 
+  /* 38차: 파스타 면 계량·삶기 — 면 갈래(긴 면·짧은 면·생면)별 추천 용품 + 익힘별(tier) 안내 */
+  COUPANG_RECO_SETS.pasta = {
+    base: { kicker: "파스타", title: "파스타 면·소스·냄비",
+      lead: "파스타를 삶을 때 함께 쓰는 면과 소스, 넉넉한 냄비예요.",
+      queries: ["파스타 면", "파스타 소스", "파스타 냄비"] },
+    variants: {
+      long: { kicker: "긴 면", title: "스파게티·링귀니·오일",
+        lead: "스파게티·링귀니 같은 긴 면을 삶을 때 함께 쓰는 면과 올리브오일이에요.",
+        queries: ["스파게티", "링귀니", "올리브오일"] },
+      short: { kicker: "짧은 면", title: "펜네·리가토니·파마산",
+        lead: "펜네·푸실리·리가토니 같은 짧은 면에 함께 쓰는 면과 치즈·소스예요.",
+        queries: ["펜네", "푸실리", "파마산 치즈"] },
+      fresh: { kicker: "생면", title: "생면 파스타·세몰리나·소스",
+        lead: "생면·탈리아텔레를 삶을 때 함께 쓰는 생면과 세몰리나, 소스예요.",
+        queries: ["생면 파스타", "세몰리나", "파스타 소스"] }
+    }
+  };
+
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice", "broth", "defrost", "mwatt", "coffeebrew"];
+    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice", "broth", "defrost", "mwatt", "coffeebrew", "pasta"];
 
   /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
      · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
@@ -9043,6 +9061,11 @@
       light: { kicker: "연하게", lead: "물 비율을 늘린 연한 조건이에요. 카페인을 줄이고 싶다면 디카페인 원두도 함께 찾아보세요.", extra: ["디카페인 원두"] },
       normal: { kicker: "표준 비율", lead: "SCA 골든컵 기준(1:15~1:18)에 맞춘 표준 비율이에요. 원두와 드리퍼를 함께 준비해 보세요." },
       rich: { kicker: "진하게", lead: "물 비율을 줄여 진하게 내는 조건이에요. 진한 맛을 위한 다크 로스팅 원두도 함께 찾아보세요.", extra: ["다크 로스팅 원두"] }
+    },
+    pasta: {
+      aldente: { kicker: "알덴테", lead: "포장 시간 그대로의 알덴테 조건이에요. 포장 시간보다 1분 일찍 맛보고 소스에 버무리며 마무리해 보세요." },
+      standard: { kicker: "표준", lead: "알덴테 + 1분의 무난한 식감이에요. 타이머를 켜고 면수를 한 국자 남겨 두세요." },
+      soft: { kicker: "부드럽게", lead: "알덴테 + 2분의 부드러운 식감이에요. 아이·어르신 식사에 맞춰 소스와 듬뿍 버무려 보세요.", extra: ["파스타 소스"] }
     }
   };
 
@@ -13075,6 +13098,216 @@
     return lines.join("\n");
   }
 
+  /* ---------- 38차 신규 — 파스타 면 계량·삶기 타이머 (pasta) ----------
+     · PASTA_DATA의 면 9종 × 인원(1~6) × 스타일(보통 100g·넉넉히 125g·사이드 75g) × 익힘(알덴테·표준 +1분·부드럽게 +2분)
+       × 물·소금 방식(전통 1L·1% / 바릴라 7g/L / 원팬 1:7)으로 건면(g)·물(ml)·소금(g·큰술)·삶기 시간(초)·
+       예상 삶은 무게·소스 양(g)을 계산합니다.
+     · 물은 10ml, 소금은 0.5g, 삶은 무게·소스는 5g 단위로 반올림합니다.
+     · 입력은 menuPicker.pasta.v1 에 저장합니다. */
+  function paData() { return (typeof window !== "undefined" && window.PASTA_DATA) || {}; }
+  function paShapes() { return paData().shapes || []; }
+  function paShapeById(id) {
+    var xs = paShapes();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function paStyles() { return paData().styles || []; }
+  function paStyleById(id) {
+    var xs = paStyles();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function paDonenesses() { return paData().doneness || []; }
+  function paDonenessById(id) {
+    var xs = paDonenesses();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function paWaterModes() { return paData().waterModes || []; }
+  function paWaterModeById(id) {
+    var xs = paWaterModes();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function paPresets() { return paData().presets || []; }
+  function paPresetById(id) {
+    var xs = paPresets();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function paDefaults() { return paData().defaults || { shape: "spaghetti", servings: 2, style: "normal", doneness: "aldente", water: "traditional" }; }
+  function paLimits() {
+    var l = paData().limits || {};
+    function num(v, fb) { var n = Number(v); return (isFinite(n) && n > 0) ? n : fb; }
+    return { servingsMin: num(l.servingsMin, 1), servingsMax: num(l.servingsMax, 6) };
+  }
+  function paNumOf(v, fb) {
+    var str = String(v == null ? "" : v).replace(/[^0-9.-]/g, "");
+    if (str === "" || str === "-" || str === ".") return fb;
+    var n = Number(str);
+    return isFinite(n) ? n : fb;
+  }
+  function paNormalize(raw) {
+    var d = paDefaults();
+    var s = raw || {};
+    var lim = paLimits();
+    var ss = paShapes();
+    var shape = paShapeById(s.shape) ? s.shape : (paShapeById(d.shape) ? d.shape : (ss[0] ? ss[0].id : "spaghetti"));
+    var style = paStyleById(s.style) ? s.style : (paStyleById(d.style) ? d.style : "normal");
+    var doneness = paDonenessById(s.doneness) ? s.doneness : (paDonenessById(d.doneness) ? d.doneness : "aldente");
+    var water = paWaterModeById(s.water) ? s.water : (paWaterModeById(d.water) ? d.water : "traditional");
+    var servings = Math.round(paNumOf(s.servings, Number(d.servings) || 2));
+    if (servings < lim.servingsMin) servings = lim.servingsMin;
+    if (servings > lim.servingsMax) servings = lim.servingsMax;
+    return { shape: shape, servings: servings, style: style, doneness: doneness, water: water };
+  }
+  function paKeyOf(o) {
+    if (!o) return "";
+    return [o.shape, o.style, o.doneness, o.water, o.servings].join("|");
+  }
+  function paPresetOf(st) {
+    if (!st) return "";
+    var n = paNormalize(st);
+    var key = paKeyOf(n);
+    var ps = paPresets();
+    for (var i = 0; i < ps.length; i++) if (paKeyOf(paNormalize(ps[i])) === key) return ps[i].id;
+    return "";
+  }
+  function paApplyPreset(id) {
+    var p = paPresetById(id);
+    if (!p) return null;
+    return paNormalize(p);
+  }
+  function paCookText(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    var m = Math.floor(s / 60), r = s % 60;
+    if (m <= 0) return r + "초";
+    return r ? (m + "분 " + r + "초") : (m + "분");
+  }
+  function paGramsText(g) {
+    var n = Math.round((Number(g) || 0) * 10) / 10;
+    if (Math.abs(n - Math.round(n)) < 1e-9) return comma(Math.round(n)) + "g";
+    return n.toFixed(1) + "g";
+  }
+  function paSaltText(g) {
+    var n = Math.round((Number(g) || 0) * 10) / 10;
+    if (Math.abs(n - Math.round(n)) < 1e-9) return comma(Math.round(n)) + "g";
+    return n.toFixed(1) + "g";
+  }
+  function paTbspText(g) {
+    var per = Number(paData().saltTbspG) > 0 ? Number(paData().saltTbspG) : 15;
+    var n = Math.round(((Number(g) || 0) / per) * 10) / 10;
+    return (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(1)) + "큰술";
+  }
+  function paTspText(g) {
+    var n = Math.round(((Number(g) || 0) / 5) * 10) / 10;
+    return (Math.abs(n - Math.round(n)) < 1e-9 ? String(Math.round(n)) : n.toFixed(1)) + "작은술";
+  }
+  function paCalc(raw) {
+    var st = paNormalize(raw);
+    var data = paData();
+    var sh = paShapeById(st.shape);
+    if (!sh) return { state: st, isEmpty: true, steps: [], tips: [], warnings: [], presets: [], compare: [] };
+    var style = paStyleById(st.style) || { id: st.style, label: st.style, short: st.style, emoji: "", perPersonG: 100, desc: "" };
+    var done = paDonenessById(st.doneness) || { id: st.doneness, label: st.doneness, short: st.doneness, emoji: "", addMin: 0, desc: "" };
+    var wm = paWaterModeById(st.water) || { id: st.water, label: st.water, short: st.water, emoji: "", mlPer100g: 1000, saltGPerL: 10, desc: "", note: "" };
+    var perG = Number(style.perPersonG) > 0 ? Number(style.perPersonG) : 100;
+    var dryG = Math.round(perG * st.servings);
+    var wmL = Number(wm.mlPer100g) > 0 ? Number(wm.mlPer100g) : 1000;
+    var waterMl = Math.max(100, Math.round(dryG * wmL / 100 / 10) * 10);
+    var waterL = waterMl / 1000;
+    var saltPerL = Number(wm.saltGPerL) >= 0 ? Number(wm.saltGPerL) : 10;
+    var saltG = Math.round(waterL * saltPerL * 2) / 2;
+    var baseMin = Number(sh.alDenteMin) > 0 ? Number(sh.alDenteMin) : 9;
+    var addMin = Number(done.addMin) || 0;
+    var cookMin = baseMin + addMin;
+    var cookSec = Math.round(cookMin * 60);
+    var factor = Number(sh.cookFactor) > 0 ? Number(sh.cookFactor) : 2.2;
+    var cookedG = Math.round(dryG * factor / 5) * 5;
+    var sf = Number(sh.sauceFactor) > 0 ? Number(sh.sauceFactor) : 1;
+    if (style.id === "side") sf *= 0.85;
+    var sauceStd = Math.round(dryG * sf / 5) * 5;
+    var sauceLight = Math.round(dryG * sf * (Number(data.sauceLight) > 0 ? Number(data.sauceLight) : 0.7) / 5) * 5;
+    var sauceRich = Math.round(dryG * sf * (Number(data.sauceRich) > 0 ? Number(data.sauceRich) : 1.4) / 5) * 5;
+    var compare = paWaterModes().map(function (w) {
+      var wml = Number(w.mlPer100g) > 0 ? Number(w.mlPer100g) : 1000;
+      var w2 = Math.max(100, Math.round(dryG * wml / 100 / 10) * 10);
+      var s2 = Math.round((w2 / 1000) * (Number(w.saltGPerL) >= 0 ? Number(w.saltGPerL) : 0) * 2) / 2;
+      return { id: w.id, label: w.label, short: w.short || w.label, emoji: w.emoji || "", note: w.note || "", waterMl: w2, waterText: comma(w2) + "ml", saltG: s2, saltText: paSaltText(s2), active: w.id === wm.id };
+    });
+    var potL = Math.max(2, Math.ceil(waterL * 1.25));
+    var warnings = [];
+    if (sh.group === "fresh" && wm.id === "onepan") warnings.push("생면은 원팬 1:7보다 넉넉한 물(100g당 1L)에서 2~3분 짧게 끓이는 게 좋아요 — 물이 적으면 면이 서로 붙어요.");
+    if (sh.group !== "fresh" && wm.id === "onepan") warnings.push("원팬 1:7은 물이 적어 전분이 진해져요 — 끓는 동안 자주 저어 붙지 않게 하고, 긴 면은 냄비가 좁으면 끓어넘칠 수 있어요.");
+    if (st.servings >= 5) warnings.push("5~6인분은 물 " + comma(waterMl) + "ml예요 — 약 " + potL + "L 냄비를 쓰거나 두 번에 나눠 삶으세요.");
+    if (sh.id === "capellini") warnings.push("카펠리니는 3분이면 익어요 — 면을 넣고 자리를 뜨지 말고 면이 풀리면 바로 건지세요.");
+    if (sh.id === "fresh") warnings.push("생면은 2~3분이면 익어요. 건조 달걀 탈리아텔레(패키지)는 포장 표기 6~7분을 따르세요.");
+    var fill = function (tpl) {
+      return String(tpl == null ? "" : tpl)
+        .replace(/\{shape\}/g, sh.short || sh.name || "")
+        .replace(/\{drys\}/g, comma(dryG))
+        .replace(/\{water\}/g, comma(waterMl) + "ml")
+        .replace(/\{waterL\}/g, String(waterL) + "L")
+        .replace(/\{salt\}/g, paSaltText(saltG))
+        .replace(/\{saltTbsp\}/g, paTbspText(saltG))
+        .replace(/\{saltTsp\}/g, paTspText(saltG))
+        .replace(/\{cook\}/g, paCookText(cookSec))
+        .replace(/\{cooked\}/g, comma(cookedG) + "g")
+        .replace(/\{sauce\}/g, comma(sauceStd) + "g")
+        .replace(/\{pot\}/g, "약 " + potL + "L 냄비");
+    };
+    var stepTpls = [
+      "냄비에 물 {water}을 붓고 센 불로 끓여요 — " + (wm.id === "onepan" ? "원팬 1:7은 물이 적은 대신 전분이 진해요. 냄비는 넓게, 물이 끓으면 소금 {salt}(약 {saltTbsp} · {saltTsp})을 넣고 녹여요." : "물 1L당 건면 100g 기준이에요. 물이 끓으면 소금 {salt}(약 {saltTbsp} · {saltTsp})을 넣고 녹여요."),
+      "물이 다시 힘차게 끓으면 건면 {drys}g을 넣고 1~2분간 잘 저어요 — 면이 서로 붙지 않게 해요." + (sh.group === "fresh" ? " 생면은 풀리기 시작하면 금방 익어요." : ""),
+      "타이머를 켜고 " + cookMin + "분을 재요 — " + done.label + (addMin ? "(알덴테 " + baseMin + "분 + " + addMin + "분)" : "(포장 시간 기준)") + ". 끓는 물이 넘치지 않게 불을 조절하고 중간에 한 번 저어요.",
+      "끝나기 1분 전에 한 가닥 건져 맛을 봐요 — 중심에 살짝 힘이 남았으면 불을 끄고, 아직 딱딱하면 30초~1분 더 끓여요.",
+      "면수 한 국자(약 120ml)를 남기고 물기를 빼요 — 헹구지 말고 뜨거운 소스 " + fill("{sauce}") + "과 버무려요. 예상 삶은 무게는 약 " + fill("{cooked}") + "이에요."
+    ];
+    var steps = stepTpls.map(fill);
+    var tips = [sh.tip || ""].filter(function (t) { return !!t; }).concat(data.commonTips || []);
+    var presetId = paPresetOf(st);
+    var pobj = presetId ? paPresetById(presetId) : null;
+    var presets = paPresets().map(function (p) {
+      return { id: p.id, emoji: p.emoji || "", label: p.label, short: p.short || p.label, active: p.id === presetId };
+    });
+    var cookText = paCookText(cookSec);
+    return {
+      state: st, isEmpty: false,
+      shapeId: sh.id, shapeName: sh.name, shapeShort: sh.short || sh.name, shapeEmoji: sh.emoji || "",
+      shapeGroup: sh.group || "long", shapeGroupLabel: sh.groupLabel || "", shapeBest: sh.best || "", shapeTip: sh.tip || "", shapeMaker: sh.maker || "",
+      diameterMm: Number(sh.diameterMm) || 0,
+      styleId: style.id, styleLabel: style.label, styleShort: style.short || style.label, styleEmoji: style.emoji || "", styleDesc: style.desc || "",
+      donenessId: done.id, donenessLabel: done.label, donenessShort: done.short || done.label, donenessEmoji: done.emoji || "", donenessDesc: done.desc || "", addMin: addMin,
+      waterId: wm.id, waterLabel: wm.label, waterShort: wm.short || wm.label, waterEmoji: wm.emoji || "", waterDesc: wm.desc || "", waterNote: wm.note || "",
+      servings: st.servings, perPersonG: perG, dryG: dryG, dryText: comma(dryG) + "g",
+      waterMl: waterMl, waterText: comma(waterMl) + "ml", waterL: waterL, waterLText: waterL + "L",
+      saltG: saltG, saltText: paSaltText(saltG), saltTbspText: "약 " + paTbspText(saltG), saltTspText: "약 " + paTspText(saltG),
+      alDenteMin: baseMin, cookMin: cookMin, cookSec: cookSec, cookText: cookText,
+      cookedG: cookedG, cookedText: comma(cookedG) + "g",
+      sauceStd: sauceStd, sauceStdText: comma(sauceStd) + "g", sauceLight: sauceLight, sauceLightText: comma(sauceLight) + "g", sauceRich: sauceRich, sauceRichText: comma(sauceRich) + "g",
+      compare: compare, potL: potL, potText: "약 " + potL + "L 냄비",
+      presetId: presetId, presetLabel: pobj ? pobj.label : "", presetShort: pobj ? (pobj.short || pobj.label) : "", presets: presets,
+      steps: steps, tips: tips, warnings: warnings,
+      timerLabel: sh.short + " " + cookText,
+      comboLabel: sh.emoji + " " + (sh.short || sh.name) + " " + st.servings + "인분 · " + (style.short || style.label) + " · " + done.label + " " + cookText + " · 건면 " + comma(dryG) + "g"
+    };
+  }
+  function paText(result, url) {
+    if (!result || result.isEmpty) return "";
+    var lines = ["🍝 오늘수저 파스타 계량·삶기 — " + result.shapeShort + " " + result.servings + "인분 · " + result.donenessLabel + " " + result.cookText];
+    lines.push("• 건면 " + result.dryText + " (1인 " + comma(result.perPersonG) + "g × " + result.servings + "인분 · " + result.styleShort + ")");
+    lines.push("• 물 " + result.waterText + " (" + result.waterShort + ") · 소금 " + result.saltText + " (" + result.saltTbspText + " · " + result.saltTspText + ")");
+    lines.push("• 삶기 시간 " + result.cookText + " (알덴테 " + result.alDenteMin + "분" + (result.addMin ? " + " + result.addMin + "분" : "") + ") · 예상 삶은 무게 " + result.cookedText);
+    lines.push("• 소스 " + result.sauceStdText + " (가볍게 " + result.sauceLightText + " · 넉넉히 " + result.sauceRichText + ") · 잘 어울리는 소스: " + result.shapeBest);
+    lines.push("• 물·소금 비교: " + (result.compare || []).map(function (c) { return c.short + " 물 " + c.waterText + "·소금 " + c.saltText; }).join(" / "));
+    lines.push("• 순서:");
+    (result.steps || []).forEach(function (s, i) { lines.push("  " + (i + 1) + ") " + s); });
+    if (result.warnings && result.warnings.length) lines.push("• 주의: " + result.warnings[0]);
+    lines.push("• 팁: " + (result.tips || []).slice(0, 2).join(" "));
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/pasta-guide.html"));
+    return lines.join("\n");
+  }
+
   /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
      · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
        새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
@@ -13228,6 +13461,7 @@
     { kind: "mode", ref: "defrost", app: "defrost", group: "keep", title: "냉동 해동 시간", desc: "냉동 고기·해산물·밥·빵 12종의 냉장·찬물·전자레인지 해동 시간과 안전 체크", keywords: ["해동", "냉동", "해동 시간", "냉장 해동", "찬물 해동", "전자레인지 해동", "고기", "닭가슴살", "삼겹살", "생선", "새우", "냉동밥", "떡", "식빵", "재냉동", "위험 온도대"] },
     { kind: "mode", ref: "mwatt", app: "mwatt", group: "keep", title: "전자레인지 와트 변환", desc: "포장에 적힌 700W·1000W 조리 시간을 내 전자레인지 출력(600~1200W)으로 환산", keywords: ["전자레인지", "와트", "W", "700W", "1000W", "1200W", "출력", "조리시간", "환산", "변환", "도시락", "즉석밥", "냉동만두", "냉동피자", "데우기"] },
     { kind: "mode", ref: "coffeebrew", app: "coffeebrew", group: "keep", title: "커피 원두·물 비율", desc: "핸드드립·아이스 급랭·콜드브루·프렌치프레스·에어로프레스·모카포트의 원두(g)·물(ml)·얼음(g) 비율", keywords: ["커피", "원두", "물 비율", "커피 비율", "홈카페", "핸드드립", "푸어오버", "아이스커피", "급랭", "콜드브루", "더치커피", "프렌치프레스", "에어로프레스", "모카포트", "원두 물", "물 온도", "분쇄도", "블루밍", "카페인"] },
+    { kind: "mode", ref: "pasta", app: "pasta", group: "keep", title: "파스타 면 계량·삶기 타이머", desc: "면 9종의 인원별 건면(g)·물·소금(1%)·알덴테 삶기 시간과 실시간 카운트다운 타이머", keywords: ["파스타", "스파게티", "링귀니", "페투치니", "카펠리니", "펜네", "푸실리", "리가토니", "파르팔레", "생면", "탈리아텔레", "알덴테", "파스타 삶기", "파스타 면", "면 양", "소금", "타이머", "파스타 물"] },
     { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
     { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
     { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
@@ -13270,6 +13504,7 @@
     { kind: "page", ref: "defrost-guide.html", app: "defrost", group: "keep", title: "냉동 해동 시간 가이드 — 고기·해산물·밥·빵", desc: "냉동 고기·닭·해산물·냉동밥·떡·빵 12종을 중량과 냉장·찬물·전자레인지 방법에 맞춰 해동 시간·안전 체크·재냉동 주의까지 계산", keywords: ["해동", "냉동", "해동 시간", "냉장 해동", "찬물 해동", "전자레인지 해동", "고기 해동", "닭가슴살 해동", "삼겹살 해동", "생선 해동", "새우 해동", "냉동밥", "떡 해동", "식빵 해동", "재냉동", "위험 온도대"] },
     { kind: "page", ref: "microwave-watt.html", app: "mwatt", group: "keep", title: "전자레인지 와트(W) 시간 변환기 — 700W·1000W·1200W", desc: "포장의 700W 기준 조리 시간을 내 전자레인지 출력(600~1200W)으로 바꾸고 안전 체크까지", keywords: ["전자레인지", "와트", "W", "700W", "1000W", "1200W", "출력", "조리시간", "환산", "변환", "도시락", "즉석밥", "냉동만두", "냉동피자", "데우기"] },
     { kind: "page", ref: "coffee-brew.html", app: "coffeebrew", group: "keep", title: "커피 원두·물 비율 계산기 — 핸드드립·콜드브루·프렌치프레스", desc: "추출 방식 6종과 잔 수·원두 g·완성량으로 물 ml·얼음 g·분쇄도·물 온도·붓기 순서·카페인까지 계산", keywords: ["커피", "원두", "물 비율", "커피 비율", "홈카페", "핸드드립", "푸어오버", "아이스커피", "급랭", "콜드브루", "더치커피", "프렌치프레스", "에어로프레스", "모카포트", "원두 물", "물 온도", "분쇄도", "블루밍", "카페인"] },
+    { kind: "page", ref: "pasta-guide.html", app: "pasta", group: "keep", title: "파스타 면 계량·삶기 타이머 — 인원별 건면·물·소금·알덴테 시간", desc: "면 9종과 인원·식사 스타일·익힘으로 건면 g·물 ml·소금 g·삶기 시간과 실시간 타이머까지", keywords: ["파스타", "스파게티", "링귀니", "페투치니", "카펠리니", "펜네", "푸실리", "리가토니", "파르팔레", "생면", "탈리아텔레", "알덴테", "파스타 삶기", "파스타 면", "면 양", "소금", "타이머", "파스타 물"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -13957,6 +14192,28 @@
     cbApplyPreset: cbApplyPreset,
     cbCalc: cbCalc,
     cbText: cbText,
+    paShapes: paShapes,
+    paShapeById: paShapeById,
+    paStyles: paStyles,
+    paStyleById: paStyleById,
+    paDonenesses: paDonenesses,
+    paDonenessById: paDonenessById,
+    paWaterModes: paWaterModes,
+    paWaterModeById: paWaterModeById,
+    paQuick: function () { return paData().quick || {}; },
+    paPresets: paPresets,
+    paPresetById: paPresetById,
+    paDefaults: paDefaults,
+    paLimits: paLimits,
+    paNormalize: paNormalize,
+    paPresetOf: paPresetOf,
+    paApplyPreset: paApplyPreset,
+    paCookText: paCookText,
+    paSaltText: paSaltText,
+    paTbspText: paTbspText,
+    paTspText: paTspText,
+    paCalc: paCalc,
+    paText: paText,
     shareStateEncode: shareStateEncode,
     shareStateDecode: shareStateDecode,
     shareUtf8Bytes: shareUtf8Bytes,

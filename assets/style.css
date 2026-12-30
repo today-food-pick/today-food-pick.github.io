@@ -14826,6 +14826,190 @@ html[data-theme="dark"] .brand-tab.is-active .brand-tab__n { color: #fff; }
   .cb-fact__v { font-size: .8rem; }
 }
 
+/* ============================================================
+   ROUND 38 — 파스타 면 계량·삶기 타이머 (pasta · pasta-guide.html)
+   ------------------------------------------------------------
+   · 면 9종 × 인원(1~6) × 스타일 3종 × 익힘 3종 × 물·소금 3종.
+   · coffeebrew-pane(.cb-*)과 같은 카드 구성을 pc- 접두사로 씁니다.
+   · 타이머는 .pc-timer — 큰 숫자·진행 바·시작/일시정지/초기화 버튼.
+   · 색·테두리는 전부 var(--…) 토큰이라 다크 모드에서도 그대로 맞습니다.
+   ============================================================ */
+.pasta-pane { min-width: 0; padding: 2px 0 0; }
+.pc-setup, .pc-result {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 16px 14px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.pc-result { border-color: var(--accent-line); }
+.pc-setup__title { margin: 0 0 10px; color: var(--ink); font-size: 1rem; font-weight: 850; letter-spacing: -.01em; }
+.pc-count { margin: 0 0 8px; color: var(--ink-2); font-size: .82rem; font-weight: 800; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 빠른 선택 5칩 */
+.pc-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; margin: 0 0 10px; }
+.pc-preset {
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--tint-card);
+  color: var(--ink-2);
+  font-size: .76rem;
+  font-weight: 800;
+  line-height: 1.3;
+  cursor: pointer;
+  word-break: keep-all;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+.pc-preset:hover { border-color: var(--accent); }
+.pc-preset.is-active { border-color: var(--accent-strong); background: var(--accent-strong); color: #fff; }
+
+/* 칩 묶음 */
+.pc-opt { min-width: 0; margin-bottom: 10px; }
+.pc-opt__label { display: block; margin: 0 0 6px; color: var(--ink-2); font-size: .78rem; font-weight: 800; word-break: keep-all; }
+.pc-chips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.pc-chip {
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: .78rem;
+  font-weight: 800;
+  line-height: 1.3;
+  cursor: pointer;
+  word-break: keep-all;
+  font-variant-numeric: tabular-nums;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+.pc-chip:hover { border-color: var(--accent); color: var(--accent-deep); }
+.pc-chip.is-active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-deep); }
+.pc-chip--shape { font-weight: 800; }
+.pc-note { margin: 6px 0 2px; color: var(--muted); font-size: .74rem; font-weight: 750; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.pc-hint { margin: 8px 0 0; color: var(--muted); font-size: .76rem; font-weight: 750; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.pc-preset:focus-visible, .pc-chip:focus-visible, .pc-step:focus-visible, .pc-num-input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* 인원 스테퍼 */
+.pc-stepper { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.pc-step {
+  flex: 0 0 auto;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.08rem;
+  font-weight: 850;
+  line-height: 1;
+  cursor: pointer;
+}
+.pc-step:hover { border-color: var(--accent); }
+.pc-num-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 9.5rem;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 850;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.pc-num-input::-webkit-outer-spin-button, .pc-num-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.pc-num-unit { flex: 0 0 auto; color: var(--ink-2); font-size: .84rem; font-weight: 800; }
+.pc-chips--quick { margin-top: 6px; }
+
+/* 결과 요약 */
+.pc-summary { min-width: 0; margin-bottom: 10px; }
+.pc-verdict {
+  padding: 11px 11px 10px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  text-align: center;
+}
+.pc-verdict__kicker { margin: 0; color: var(--accent-deep); font-size: .74rem; font-weight: 800; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.pc-main-big { margin: 4px 0 2px; color: var(--ink); font-size: 1.24rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.24; font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; }
+.pc-verdict__sub { margin: 0; color: var(--ink-2); font-size: .78rem; font-weight: 750; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 사실 6칸 */
+.pc-facts { min-width: 0; margin-bottom: 10px; }
+.pc-fact-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+.pc-fact { display: grid; gap: 1px; min-width: 0; padding: 9px 8px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--tint-card); }
+.pc-fact__k { color: var(--muted); font-size: .66rem; font-weight: 800; }
+.pc-fact__v { color: var(--ink); font-size: .9rem; font-weight: 850; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.pc-fact__s { color: var(--muted); font-size: .64rem; font-weight: 700; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 삶기 타이머 */
+.pc-timer {
+  min-width: 0;
+  margin-bottom: 10px;
+  padding: 12px 11px 11px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: 12px;
+  background: var(--tint-card);
+  text-align: center;
+}
+.pc-timer__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 8px; min-width: 0; }
+.pc-timer__label { color: var(--accent-deep); font-size: .74rem; font-weight: 850; }
+.pc-timer__name { color: var(--ink-2); font-size: .74rem; font-weight: 800; word-break: keep-all; overflow-wrap: anywhere; }
+.pc-timer__time { margin: 4px 0 4px; color: var(--ink); font-size: 2.25rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pc-timer__bar { height: 10px; min-width: 0; border-radius: 999px; background: var(--line); overflow: hidden; }
+.pc-timer__fill { display: block; width: 0; height: 100%; border-radius: 999px; background: var(--accent-strong); transition: width .25s linear; }
+.pc-timer__meta { margin: 6px 0 8px; color: var(--muted); font-size: .74rem; font-weight: 750; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.pc-timer__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.pc-timer__btns .btn { flex: 1 1 92px; max-width: 150px; }
+.pc-timer__btns .btn:disabled { opacity: .55; cursor: default; }
+
+/* 물·소금 비교·순서·주의·팁 */
+.pc-compare, .pc-steps, .pc-warn, .pc-tips { min-width: 0; margin-bottom: 10px; }
+.pc-subtitle { margin: 0 0 6px; color: var(--ink); font-size: .88rem; font-weight: 850; word-break: keep-all; }
+.pc-subtitle small { margin-left: 4px; color: var(--muted); font-size: .68rem; font-weight: 700; }
+.pc-cmp-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; min-width: 0; }
+.pc-cmp-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; padding: 8px 9px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--tint-card); }
+.pc-cmp-item.is-active { border-color: var(--accent-line); background: var(--accent-soft); }
+.pc-cmp-item__k { color: var(--ink); font-size: .78rem; font-weight: 850; word-break: keep-all; }
+.pc-cmp-item.is-active .pc-cmp-item__k { color: var(--accent-deep); }
+.pc-cmp-item__amt { color: var(--ink); font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; }
+.pc-cmp-item__note { flex: 1 1 100%; color: var(--muted); font-size: .7rem; font-weight: 700; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.pc-step-list { list-style: none; margin: 0; padding: 0; counter-reset: pcstep; display: grid; gap: 5px; min-width: 0; }
+.pc-step-list li { position: relative; min-width: 0; padding: 8px 9px 8px 30px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--tint-card); color: var(--ink-2); font-size: .76rem; font-weight: 750; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; counter-increment: pcstep; }
+.pc-step-list li::before { content: counter(pcstep); position: absolute; left: 8px; top: 8px; width: 17px; height: 17px; border-radius: 50%; background: var(--accent-strong); color: #fff; font-size: .64rem; font-weight: 850; line-height: 17px; text-align: center; }
+.pc-warn-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; min-width: 0; }
+.pc-warn-list li { min-width: 0; padding: 8px 9px; border: 1.5px solid var(--butter-line, #ffe082); border-radius: 10px; background: var(--butter, #fff3c4); color: var(--butter-ink, #7a5a05); font-size: .74rem; font-weight: 800; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.pc-tip-list { margin: 0; padding: 0 0 0 16px; display: grid; gap: 4px; min-width: 0; color: var(--ink-2); font-size: .74rem; font-weight: 700; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.pc-preview { margin: 10px 0 0; padding: 10px 11px; border: 1.5px dashed var(--line-strong); border-radius: 12px; background: var(--tint-card); color: var(--ink-2); font-family: var(--font); font-size: .74rem; font-weight: 700; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pc-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.pc-actions .btn { flex: 1 1 130px; }
+.pc-foot { margin: 12px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+
+@media (min-width: 900px) {
+  /* 넓은 화면에서는 입력(왼쪽)과 결과(오른쪽)를 나란히 — 첫 화면에서 결과까지 보이게 */
+  .pasta-pane { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .pasta-pane > .brand-pane__lead, .pasta-pane > .creco, .pasta-pane > .pc-foot { grid-column: 1 / -1; }
+  .pc-setup, .pc-result { margin: 0; }
+}
+@media (max-width: 420px) {
+  .pc-setup, .pc-result { padding: 14px 11px 12px; }
+  .pc-main-big { font-size: 1.06rem; }
+  .pc-timer__time { font-size: 2rem; }
+  .pc-preset { min-height: 38px; }
+  .pc-chip { min-height: 38px; }
+  .pc-fact { padding: 8px 7px; }
+  .pc-fact__v { font-size: .82rem; }
+}
+
 /* ---------- 애드센스 수동 반응형 광고 단위 (2026-12-29 · pub-2802554156227715) ----------
    · AdSense에서 만든 반응형 디스플레이 단위 2종:
      oneulsujeo-home-mid(6474373880 · 홈 중간) · oneulsujeo-result-bottom(4725131767 · 본문·결과 하단).

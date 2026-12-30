@@ -92,7 +92,8 @@
       giftset: "giftset.html", sober: "sober.html",
       charye: "charye.html", hleft: "holiday-leftover.html",
       soup: "soup-pot.html", ramen: "ramen-lab.html", seasoning: "seasoning-ratio.html", airfryer: "airfryer-guide.html", unitprice: "unit-price.html", rice: "rice-ratio.html", broth: "broth-ratio.html", defrost: "defrost-guide.html", mwatt: "microwave-watt.html",
-      coffeebrew: "coffee-brew.html"
+      coffeebrew: "coffee-brew.html",
+      pasta: "pasta-guide.html"
     };
     return BASE + (map[mode] || "");
   }

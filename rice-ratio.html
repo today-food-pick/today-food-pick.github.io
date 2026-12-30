@@ -6,8 +6,8 @@
 <style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
 <script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
-<title>쌀·잡곡 밥물 비율 계산기 — 쌀컵·물 ml·불림 | 오늘수저</title>
-<meta name="description" content="백미·현미·잡곡·찹쌀·콩·오트밀·죽 12종의 인분별 쌀·물 양과 불림·취사·뜸 시간을 압력밥솥·일반밥솥·냄비·전자레인지에 맞춰 계산합니다.">
+<title>쌀·잡곡 밥물·파스타 면 계량 — 쌀컵·물 ml·불림 | 오늘수저</title>
+<meta name="description" content="백미·현미·잡곡·죽 12종의 인분별 쌀·물 양과 불림·취사·뜸 시간을 밥솥·냄비·전자레인지에 맞춰 계산합니다. 파스타 면은 파스타 계량·삶기 타이머에서.">
 <link rel="canonical" href="https://today-food-pick.github.io/rice-ratio.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -35,10 +35,10 @@
 <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=83">
+<link rel="stylesheet" href="assets/style.css?v=84">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=69">
-<link rel="preload" as="script" href="assets/app.js?v=82">
+<link rel="preload" as="script" href="assets/picker-core.js?v=70">
+<link rel="preload" as="script" href="assets/app.js?v=83">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -437,6 +437,7 @@
         <p>
           밥 짓는 도구가 아직 없다면 <a href="airfryer-guide.html">에어프라이어 온도·시간 변환기</a>와
           <a href="reheat.html">재가열 시간 계산기</a>도 함께 써 보세요. 콩·보리·쌀 가격은 <a href="unit-price.html">마트 단가 비교기</a>로 100g당을 비교해 볼 수 있어요.
+          밥과 함께 차리는 파스타 면의 건면(g)·물·소금(1%)·알덴테 시간은 <a href="pasta-guide.html">파스타 면 계량·삶기 타이머</a>에서 이어서 확인해 보세요.
         </p>
       </div>
     </section>
@@ -519,9 +520,14 @@
       <div class="section-head">
         <p class="section-kicker">전용 계산기</p>
         <h2 id="more-title">다른 상황이면 이 계산기</h2>
-        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 56가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 57가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
       </div>
       <div class="picks">
+        <article class="pick">
+          <h3><a href="pasta-guide.html">파스타 면 계량·삶기 타이머 — 인원별 건면·물·소금·알덴테 시간</a></h3>
+          <p>스파게티·링귀니·페투치니·펜네·리가토니·생면까지 9종의 인원별 건면(g)·물·소금(1%)·알덴테 삶기 시간을 계산하고, 실시간 카운트다운 타이머로 삶는 시간까지 재 줍니다.</p>
+          <p class="pick__menu">스파게티 1인 100g·물 1L·소금 10g·9분 · 2인 200g·2L · 생면 2~3분</p>
+        </article>
         <article class="pick">
           <h3><a href="unitconv.html">요리 계량 단위 변환기</a></h3>
           <p>큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz를 재료 14종 밀도로 서로 바꾸고 기준 인분→만들 인분만큼 자동으로 배수합니다.</p>
@@ -543,14 +549,9 @@
           <p class="pick__menu">음식 24종 · 기기 4종 · 냉장·냉동·실온</p>
         </article>
         <article class="pick">
-          <h3><a href="foodguide.html">재료 대체·보관·손질 사전</a></h3>
-          <p>없는 재료 35종의 대체 비율과 채소·과일·고기·생선·유제품·곡물 38종의 냉장·냉동·실온 보관법을 검색합니다.</p>
-          <p class="pick__menu">대체재 35종 · 보관·손질 38종 · 인기 검색어 8</p>
-        </article>
-        <article class="pick">
           <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
-          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 56가지 도구를 한 화면에서 써 보세요.</p>
-          <p class="pick__menu">메뉴 273종 · 56가지 도구 · 랜덤 뽑기 · 월드컵</p>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 57가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 57가지 도구 · 랜덤 뽑기 · 월드컵</p>
         </article>
       </div>
       <p class="picks__note">
@@ -633,6 +634,7 @@
       <a href="defrost-guide.html">냉동 해동 가이드</a>
       <a href="microwave-watt.html">전자레인지 와트 변환</a>
       <a href="coffee-brew.html">커피 원두·물 비율</a>
+      <a href="pasta-guide.html">파스타 면 계량·삶기</a>
       <a href="guide.html">메뉴 가이드</a>
       <a href="about.html">사이트 소개</a>
       <a href="privacy.html">개인정보처리방침</a>
@@ -655,14 +657,14 @@
 
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/rice-data.js?v=1" defer></script>
-<script src="assets/data-manifest.js?v=32" defer></script>
-<script src="assets/picker-core.js?v=69" defer></script>
-<script src="assets/share-card.js?v=4" defer></script>
-<script src="assets/compare-box.js?v=3" defer></script>
+<script src="assets/data-manifest.js?v=33" defer></script>
+<script src="assets/picker-core.js?v=70" defer></script>
+<script src="assets/share-card.js?v=5" defer></script>
+<script src="assets/compare-box.js?v=4" defer></script>
 <script src="assets/qr-share.js?v=4" defer></script>
 <script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=82" defer></script>
+<script src="assets/app.js?v=83" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

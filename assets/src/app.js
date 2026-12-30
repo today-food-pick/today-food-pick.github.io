@@ -102,6 +102,7 @@
     else if (mode === "defrost") dfLoad();
     else if (mode === "mwatt") mwLoad();
     else if (mode === "coffeebrew") cbLoad();
+    else if (mode === "pasta") paLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -130,7 +131,8 @@
     broth: SITE_URL + "broth-ratio.html",
     defrost: SITE_URL + "defrost-guide.html",
     mwatt: SITE_URL + "microwave-watt.html",
-    coffeebrew: SITE_URL + "coffee-brew.html"
+    coffeebrew: SITE_URL + "coffee-brew.html",
+    pasta: SITE_URL + "pasta-guide.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -166,6 +168,7 @@
   var LS_DEFROST = "menuPicker.defrost.v1";
   var LS_MWATT = "menuPicker.mwatt.v1";
   var LS_COFFEEBREW = "menuPicker.coffeebrew.v1";
+  var LS_PASTA = "menuPicker.pasta.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
   var LS_RESUME = "menuPicker.resume.v1";                /* 도구별 마지막 상태(?s= 링크용) — 최근 도구만, 최대 5 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
@@ -389,6 +392,9 @@
     mwText: "",
     cb: Core.cbNormalize(null),      /* 커피 원두·물 비율: 추출 방식·진하기·입력 기준·잔 수·원두 g·완성량 ml */
     cbText: "",
+    ps: Core.paNormalize(null),      /* 파스타 면 계량·삶기: 면·인원·스타일·익힘·물·소금 방식 */
+    paText: "",
+    paRun: { status: "idle", endAt: 0, remaining: 0, total: 0, timerId: null },   /* 삶기 타이머 상태 */
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -672,6 +678,7 @@
       if (mode === "defrost") { var dfc = Core.defrostCalc(state.df); return dfc.isEmpty ? "" : dfc.foodEmoji + " " + dfc.foodName + " · " + dfc.weightText + " · " + dfc.timeText; }
       if (mode === "mwatt") { var mwc = Core.mwattCalc(state.mw); return mwc.isEmpty ? "" : mwc.fromLabel + " " + mwc.inText + " → " + mwc.toLabel + " " + mwc.outText; }
       if (mode === "coffeebrew") { var cbc = Core.cbCalc(state.cb); return cbc.isEmpty ? "" : cbc.methodEmoji + " " + cbc.methodShort + " · 원두 " + cbc.beansText + " · 물 " + cbc.waterText; }
+      if (mode === "pasta") { var pac = Core.paCalc(state.ps); return pac.isEmpty ? "" : pac.shapeEmoji + " " + pac.shapeShort + " · " + pac.servings + "인분 · 건면 " + pac.dryText + " · " + pac.cookText; }
       return "";
     } catch (e) { return ""; }
   }
@@ -9958,6 +9965,7 @@
     var isDefrost = state.appMode === "defrost";
     var isMwatt = state.appMode === "mwatt";
     var isCoffeebrew = state.appMode === "coffeebrew";
+    var isPasta = state.appMode === "pasta";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -10014,6 +10022,7 @@
     show($("defrost-pane"), isDefrost);
     show($("mwatt-pane"), isMwatt);
     show($("coffeebrew-pane"), isCoffeebrew);
+    show($("pasta-pane"), isPasta);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -10073,6 +10082,7 @@
       { el: $("app-switch-defrost"), on: isDefrost },
       { el: $("app-switch-mwatt"), on: isMwatt },
       { el: $("app-switch-coffeebrew"), on: isCoffeebrew },
+      { el: $("app-switch-pasta"), on: isPasta },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -10128,7 +10138,8 @@
       { el: $("quick-broth"), on: isBroth },
       { el: $("quick-defrost"), on: isDefrost },
       { el: $("quick-mwatt"), on: isMwatt },
-      { el: $("quick-coffeebrew"), on: isCoffeebrew }
+      { el: $("quick-coffeebrew"), on: isCoffeebrew },
+      { el: $("quick-pasta"), on: isPasta }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -10146,7 +10157,7 @@
   }
 
   /* ---------- 모드 탭: 핵심 3탭 + '전체 모드' 펼치기 ----------
-     처음에는 핵심 3탭만 보이고, 나머지 53개는 '전체 모드 56개' 버튼으로 펼칩니다.
+     처음에는 핵심 3탭만 보이고, 나머지 54개는 '전체 모드 57개' 버튼으로 펼칩니다.
      다른 경로(빠른 칩·딥링크·결과 카드 버튼)로 숨은 모드를 켜면 버튼에 그 모드 이름을 보여 줍니다. */
   function syncAppSwitchMore() {
     var box = $("app-switch");
@@ -10162,7 +10173,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 56개";
+      else label.textContent = "전체 모드 57개";
     }
   }
 
@@ -10215,7 +10226,8 @@
     broth: "broth-pane",
     defrost: "defrost-pane",
     mwatt: "mwatt-pane",
-    coffeebrew: "coffeebrew-pane"
+    coffeebrew: "coffeebrew-pane",
+    pasta: "pasta-pane"
   };
 
   function validAppMode(mode) {
@@ -10282,7 +10294,8 @@
     broth: function () { return true; },
     defrost: function () { return true; },
     mwatt: function () { return true; },
-    coffeebrew: function () { return true; }
+    coffeebrew: function () { return true; },
+    pasta: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -10443,6 +10456,7 @@
       if (mode === "defrost") { var dfg = Core.defrostFoodById(state.df && state.df.food); return { group: dfg ? dfg.group : "", tier: state.df && state.df.method }; }
       if (mode === "mwatt") { var mwc2 = Core.mwattCalc(state.mw); return { group: mwc2.groupId || "", tier: mwc2.direction || "" }; }
       if (mode === "coffeebrew") { var cbc2 = Core.cbCalc(state.cb); return { group: cbc2.methodId || "", tier: cbc2.strengthId || "" }; }
+      if (mode === "pasta") { var pac2 = Core.paCalc(state.ps); return { group: pac2.shapeGroup || "", tier: pac2.donenessId || "" }; }
       if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
       if (mode === "timer") return { group: state.tm && state.tm.group };
       if (mode === "meatcut") return { group: state.mc && state.mc.group !== "all" ? state.mc.group : "" };
@@ -10673,6 +10687,8 @@
       renderMwatt();
     } else if (state.appMode === "coffeebrew") {
       renderCoffeebrew();
+    } else if (state.appMode === "pasta") {
+      renderPasta();
     }
   }
 
@@ -11737,6 +11753,7 @@
     renderMwatt();
     renderRecentBar();
     renderCoffeebrew();
+    renderPasta();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -14236,6 +14253,290 @@
     return true;
   }
 
+  /* ---------- 파스타 면 계량·삶기 타이머 (pasta 모드 · 38차) ----------
+     PASTA_DATA의 면 9종 × 인원(1~6) × 스타일(보통 100g·넉넉히 125g·사이드 75g) × 익힘 3종 × 물·소금 3종으로
+     건면(g)·물(ml)·소금(g·큰술)·삶기 시간·예상 삶은 무게·소스 양(g)을 계산하고
+     실시간 카운트다운 타이머(시작·일시정지·초기화)를 돌립니다.
+     입력은 menuPicker.pasta.v1 에 저장. */
+  function paLoad() {
+    var raw = lsGet(LS_PASTA);
+    if (raw != null) {
+      try { state.ps = Core.paNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.ps = Core.paNormalize(null);
+  }
+  function paSave() { lsSet(LS_PASTA, JSON.stringify(state.ps)); }
+  function paNow() { return Core.paCalc(state.ps); }
+  function paIdleRun() { return { status: "idle", endAt: 0, remaining: 0, total: 0, timerId: null }; }
+  function paStopTimer() {
+    var run = state.psRun;
+    if (run && run.timerId != null && typeof window !== "undefined" && typeof window.clearInterval === "function") {
+      try { window.clearInterval(run.timerId); } catch (e) { /* 무시 */ }
+    }
+    if (run) run.timerId = null;
+  }
+  function paResetTimer() { paStopTimer(); state.psRun = paIdleRun(); }
+  function paNowLeft(calc) {
+    var run = state.psRun || paIdleRun();
+    if (run.status === "running") return Math.max(0, Math.ceil((run.endAt - Date.now()) / 1000));
+    if (run.status === "paused") return Math.max(0, Math.ceil(run.remaining));
+    if (run.status === "done") return 0;
+    return calc.cookSec;
+  }
+  function paPresetsMarkup(calc) {
+    return (calc.presets || []).map(function (p) {
+      return '<button type="button" class="pc-preset' + (p.active ? " is-active" : "") + '" data-act="pa-preset" data-id="' + esc(p.id) + '" aria-pressed="' + (p.active ? "true" : "false") + '" title="' + esc(p.label + " 조건으로 바로 바꾸기") + '">' + esc((p.emoji ? p.emoji + " " : "") + (p.short || p.label)) + '</button>';
+    }).join("");
+  }
+  function paShapesMarkup(calc) {
+    return Core.paShapes().map(function (s) {
+      var on = calc.shapeId === s.id;
+      return '<button type="button" class="pc-chip pc-chip--shape' + (on ? " is-active" : "") + '" data-act="pa-shape" data-value="' + esc(s.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(s.best + " · " + s.maker) + '"><span aria-hidden="true">' + esc(s.emoji || "") + '</span> ' + esc(s.short || s.name) + '</button>';
+    }).join("");
+  }
+  function paStylesMarkup(calc) {
+    return Core.paStyles().map(function (x) {
+      var on = calc.styleId === x.id;
+      return '<button type="button" class="pc-chip' + (on ? " is-active" : "") + '" data-act="pa-style" data-value="' + esc(x.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(x.desc) + '"><span aria-hidden="true">' + esc(x.emoji || "") + '</span> ' + esc(x.short || x.label) + '</button>';
+    }).join("");
+  }
+  function paDonenessMarkup(calc) {
+    return Core.paDonenesses().map(function (x) {
+      var on = calc.donenessId === x.id;
+      var add = x.addMin > 0 ? " +" + x.addMin + "분" : "";
+      return '<button type="button" class="pc-chip' + (on ? " is-active" : "") + '" data-act="pa-doneness" data-value="' + esc(x.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(x.desc) + '"><span aria-hidden="true">' + esc(x.emoji || "") + '</span> ' + esc((x.short || x.label) + add) + '</button>';
+    }).join("");
+  }
+  function paWaterMarkup(calc) {
+    return Core.paWaterModes().map(function (x) {
+      var on = calc.waterId === x.id;
+      return '<button type="button" class="pc-chip pc-chip--water' + (on ? " is-active" : "") + '" data-act="pa-water" data-value="' + esc(x.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(x.desc) + '"><span aria-hidden="true">' + esc(x.emoji || "") + '</span> ' + esc(x.short || x.label) + '</button>';
+    }).join("");
+  }
+  function paQuickMarkup(kind, calc) {
+    var q = Core.paQuick()[kind] || [];
+    return q.map(function (v) {
+      var on = calc.state.servings === v;
+      return '<button type="button" class="pc-chip pc-chip--quick' + (on ? " is-active" : "") + '" data-act="pa-servings-quick" data-value="' + v + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(v + "인분") + '</button>';
+    }).join("");
+  }
+  function paSummaryMarkup(calc) {
+    var kicker = calc.shapeEmoji + " " + calc.shapeShort + " · " + calc.styleShort + " · " + calc.donenessLabel;
+    var mainLine = "건면 " + calc.dryText + " · 물 " + calc.waterText + " · 소금 " + calc.saltText;
+    return '<div class="pc-verdict">' +
+      '<p class="pc-verdict__kicker">' + esc(kicker) + '</p>' +
+      '<p class="pc-main-big">' + esc(mainLine) + '</p>' +
+      '<p class="pc-verdict__sub">' + esc("1인 " + Core.comma(calc.perPersonG) + "g × " + calc.servings + "인분 = " + calc.dryText + " · " + calc.waterShort + " · 소금 " + calc.saltTbspText + "(" + calc.saltTspText + ")") + '</p>' +
+      '<p class="pc-verdict__sub">' + esc("⏱ " + calc.donenessLabel + " " + calc.cookText + " · 삶은 무게 약 " + calc.cookedText + " · 소스 " + calc.sauceStdText) + '</p>' +
+      '</div>';
+  }
+  function paFactsMarkup(calc) {
+    var cookSub = "알덴테 " + calc.alDenteMin + "분" + (calc.addMin ? " + " + calc.addMin + "분" : "") + " · " + calc.shapeMaker;
+    return '<ul class="pc-fact-list">' +
+      '<li class="pc-fact"><span class="pc-fact__k">🍝 건면</span><b class="pc-fact__v">' + esc(calc.dryText) + '</b><span class="pc-fact__s">' + esc("1인 " + Core.comma(calc.perPersonG) + "g × " + calc.servings + "인분") + '</span></li>' +
+      '<li class="pc-fact"><span class="pc-fact__k">💧 물</span><b class="pc-fact__v">' + esc(calc.waterText) + '</b><span class="pc-fact__s">' + esc(calc.waterShort + " · " + calc.potText) + '</span></li>' +
+      '<li class="pc-fact"><span class="pc-fact__k">🧂 소금</span><b class="pc-fact__v">' + esc(calc.saltText) + '</b><span class="pc-fact__s">' + esc(calc.saltTbspText + " · " + calc.saltTspText) + '</span></li>' +
+      '<li class="pc-fact"><span class="pc-fact__k">⏱ 삶기 시간</span><b class="pc-fact__v">' + esc(calc.cookText) + '</b><span class="pc-fact__s">' + esc(cookSub) + '</span></li>' +
+      '<li class="pc-fact"><span class="pc-fact__k">⚖️ 삶은 무게</span><b class="pc-fact__v">' + esc("약 " + calc.cookedText) + '</b><span class="pc-fact__s">' + esc("물을 먹어 불어난 무게 어림값") + '</span></li>' +
+      '<li class="pc-fact"><span class="pc-fact__k">🥫 소스</span><b class="pc-fact__v">' + esc(calc.sauceStdText) + '</b><span class="pc-fact__s">' + esc("가볍게 " + calc.sauceLightText + " · 넉넉히 " + calc.sauceRichText) + '</span></li>' +
+      '</ul>';
+  }
+  function paCompareMarkup(calc) {
+    var rows = (calc.compare || []).map(function (c) {
+      return '<li class="pc-cmp-item' + (c.active ? " is-active" : "") + '"><span class="pc-cmp-item__k">' + esc((c.emoji ? c.emoji + " " : "") + c.short) + '</span>' +
+        '<span class="pc-cmp-item__amt">물 ' + esc(c.waterText) + ' · 소금 ' + esc(c.saltText) + '</span>' +
+        '<span class="pc-cmp-item__note">' + esc(c.note) + '</span></li>';
+    }).join("");
+    return '<h4 class="pc-subtitle">물·소금 방식 비교 <small>건면 ' + esc(calc.dryText) + ' 기준 · 지금 고른 방식 강조</small></h4>' +
+      '<ul class="pc-cmp-list">' + rows + '</ul>';
+  }
+  function paStepsMarkup(calc) {
+    return '<h4 class="pc-subtitle">' + esc(calc.shapeShort + " 삶기 순서") + ' <small>' + calc.steps.length + '단계 · ' + esc(calc.cookText) + '</small></h4>' +
+      '<ol class="pc-step-list">' + (calc.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ol>';
+  }
+  function paWarnMarkup(calc) {
+    if (!calc.warnings || !calc.warnings.length) return "";
+    return '<h4 class="pc-subtitle">주의 <small>' + esc(calc.shapeShort + " · " + calc.donenessLabel) + '</small></h4>' +
+      '<ul class="pc-warn-list">' + calc.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join("") + '</ul>';
+  }
+  function paTipsMarkup(calc) {
+    return '<h4 class="pc-subtitle">팁 <small>' + esc(calc.shapeShort) + ' + 공통</small></h4>' +
+      '<ul class="pc-tip-list">' + (calc.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul>';
+  }
+  function paRenderTimer(calc) {
+    if (!calc) calc = paNow();
+    if (calc.isEmpty) return;
+    var run = state.psRun || paIdleRun();
+    var total = calc.cookSec;
+    var left = paNowLeft(calc);
+    txt($("pa-timer-time"), Core.paCookText(left));
+    txt($("pa-timer-name"), calc.shapeEmoji + " " + calc.timerLabel + " · " + calc.donenessLabel);
+    var pct = total ? Math.max(0, Math.min(100, Math.round((1 - left / total) * 100))) : 0;
+    if (run.status === "idle") pct = 0;
+    if (run.status === "done") pct = 100;
+    var fillEl = $("pa-timer-bar-fill");
+    if (fillEl && fillEl.style) fillEl.style.width = pct + "%";
+    var bar = $("pa-timer-bar");
+    if (bar && bar.setAttribute) bar.setAttribute("aria-valuenow", String(pct));
+    var statusText = run.status === "running" ? "⏳ 남은 시간 " + Core.paCookText(left)
+      : run.status === "paused" ? "⏸ 일시정지 · 남은 시간 " + Core.paCookText(left)
+      : run.status === "done" ? "🔔 시간이 다 됐어요! 면수 한 국자 남기고 건지세요."
+      : "▶ 시작을 누르면 " + Core.paCookText(total) + " 카운트다운이 시작돼요";
+    txt($("pa-timer-meta"), statusText);
+    var startBtn = $("pa-timer-start");
+    if (startBtn) {
+      startBtn.textContent = run.status === "running" ? "▶ 진행 중" : (run.status === "paused" ? "▶ 계속" : "▶ 시작");
+      startBtn.disabled = run.status === "running";
+    }
+    var pauseBtn = $("pa-timer-pause");
+    if (pauseBtn) pauseBtn.disabled = run.status !== "running";
+  }
+  function renderPasta() {
+    if (!modeDataReady("pasta")) return;
+    if (typeof window.PASTA_DATA === "undefined") return;
+    if (!$("pasta-pane")) return null;
+    var calc = paNow();
+    if (calc.isEmpty) return null;
+    if ($("pa-presets")) html($("pa-presets"), paPresetsMarkup(calc));
+    if ($("pa-shapes")) html($("pa-shapes"), paShapesMarkup(calc));
+    if ($("pa-styles")) html($("pa-styles"), paStylesMarkup(calc));
+    if ($("pa-doneness")) html($("pa-doneness"), paDonenessMarkup(calc));
+    if ($("pa-waters")) html($("pa-waters"), paWaterMarkup(calc));
+    if ($("pa-servings-quick")) html($("pa-servings-quick"), paQuickMarkup("servings", calc));
+    var sEl = $("pa-servings");
+    if (sEl && document.activeElement !== sEl && String(sEl.value) !== String(calc.state.servings)) sEl.value = String(calc.state.servings);
+    txt($("pa-shape-note"), calc.shapeEmoji + " " + calc.shapeName + " · " + calc.shapeMaker + " · 잘 어울리는 소스: " + calc.shapeBest);
+    txt($("pa-water-note"), calc.waterEmoji + " " + calc.waterLabel + " · " + calc.waterDesc);
+    txt($("pa-count"), calc.comboLabel);
+    txt($("pa-hint"), calc.presetId
+      ? "빠른 선택 ‘" + calc.presetShort + "’ 조건이에요. 면·인원·스타일·익힘·물 방식을 바꾸면 바로 다시 계산해요."
+      : "건면 " + calc.dryText + " = 1인 " + Core.comma(calc.perPersonG) + "g × " + calc.servings + "인분 · 물 " + calc.waterText + " = 건면 × " + Math.round(calc.waterMl / calc.dryG * 100) / 100 + "ml · 소금 " + calc.saltText);
+    if ($("pa-summary")) html($("pa-summary"), paSummaryMarkup(calc));
+    if ($("pa-facts")) html($("pa-facts"), paFactsMarkup(calc));
+    if ($("pa-water-compare")) html($("pa-water-compare"), paCompareMarkup(calc));
+    if ($("pa-steps")) html($("pa-steps"), paStepsMarkup(calc));
+    if ($("pa-warn")) { html($("pa-warn"), paWarnMarkup(calc)); show($("pa-warn"), (calc.warnings || []).length > 0); }
+    if ($("pa-tips")) html($("pa-tips"), paTipsMarkup(calc));
+    state.psText = Core.paText(calc, MODE_PAGE_URL.pasta);
+    var prev = $("pa-preview");
+    if (prev) { html(prev, state.psText ? esc(state.psText) : ""); show(prev, !!state.psText); }
+    paRenderTimer(calc);
+    syncCoupangReco();
+    return calc;
+  }
+  function paAfterChange() {
+    paResetTimer();
+    paSave(); renderPasta(); syncCoupangReco();
+  }
+  function paSetPreset(id) {
+    var p = Core.paPresetById(id);
+    if (!p) return false;
+    state.ps = Core.paApplyPreset(id);
+    paAfterChange();
+    var c = paNow();
+    toast("‘" + (p.short || p.label) + "’ 조건으로 바꿨어요 — 건면 " + c.dryText + " · 물 " + c.waterText + " · 소금 " + c.saltText + " · " + c.cookText);
+    return true;
+  }
+  function paSetShape(id) {
+    if (!Core.paShapeById(id)) return false;
+    if (state.ps.shape === id) return false;
+    state.ps = Core.paNormalize({ shape: id, servings: state.ps.servings, style: state.ps.style, doneness: state.ps.doneness, water: state.ps.water });
+    paAfterChange(); return true;
+  }
+  function paSetStyle(id) {
+    if (!Core.paStyleById(id)) return false;
+    if (state.ps.style === id) return false;
+    state.ps = Core.paNormalize({ shape: state.ps.shape, servings: state.ps.servings, style: id, doneness: state.ps.doneness, water: state.ps.water });
+    paAfterChange(); return true;
+  }
+  function paSetDoneness(id) {
+    if (!Core.paDonenessById(id)) return false;
+    if (state.ps.doneness === id) return false;
+    state.ps = Core.paNormalize({ shape: state.ps.shape, servings: state.ps.servings, style: state.ps.style, doneness: id, water: state.ps.water });
+    paAfterChange(); return true;
+  }
+  function paSetWater(id) {
+    if (!Core.paWaterModeById(id)) return false;
+    if (state.ps.water === id) return false;
+    state.ps = Core.paNormalize({ shape: state.ps.shape, servings: state.ps.servings, style: state.ps.style, doneness: state.ps.doneness, water: id });
+    paAfterChange(); return true;
+  }
+  function paSetServings(raw) {
+    var n = Math.round(Number(String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n) || String(raw == null ? "" : raw).trim() === "") return false;
+    var lim = Core.paLimits();
+    if (n < lim.servingsMin) n = lim.servingsMin;
+    if (n > lim.servingsMax) n = lim.servingsMax;
+    if (n === state.ps.servings) {
+      var el = $("pa-servings");
+      if (el && String(el.value) !== String(n)) el.value = String(n);
+      return false;
+    }
+    state.ps = Core.paNormalize({ shape: state.ps.shape, servings: n, style: state.ps.style, doneness: state.ps.doneness, water: state.ps.water });
+    paAfterChange(); return true;
+  }
+  function paStepServings(d) { return paSetServings(state.ps.servings + Number(d || 0)); }
+  function paReset() {
+    state.ps = Core.paNormalize(null);
+    paAfterChange(); return true;
+  }
+  function paCopy() {
+    var text = state.psText || Core.paText(paNow(), MODE_PAGE_URL.pasta);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+  function paTimerStart() {
+    var run = state.psRun || paIdleRun();
+    if (run.status === "running") return false;
+    var calc = paNow();
+    if (calc.isEmpty) return false;
+    if (run.status === "idle" || run.status === "done") {
+      run.total = calc.cookSec;
+      run.remaining = calc.cookSec;
+    }
+    run.endAt = Date.now() + Math.max(0, run.remaining) * 1000;
+    run.status = "running";
+    paStopTimer();
+    state.psRun = run;
+    if (typeof window !== "undefined" && typeof window.setInterval === "function") {
+      state.psRun.timerId = window.setInterval(paTimerTick, 250);
+    }
+    renderPasta();
+    return true;
+  }
+  function paTimerPause() {
+    var run = state.psRun;
+    if (!run || run.status !== "running") return false;
+    run.remaining = Math.max(0, Math.ceil((run.endAt - Date.now()) / 1000));
+    run.status = "paused";
+    paStopTimer();
+    renderPasta();
+    return true;
+  }
+  function paTimerReset() {
+    paResetTimer();
+    renderPasta();
+    return true;
+  }
+  function paTimerTick() {
+    var run = state.psRun;
+    if (!run || run.status !== "running") return;
+    var left = Math.max(0, Math.ceil((run.endAt - Date.now()) / 1000));
+    if (left <= 0) {
+      run.remaining = 0;
+      run.status = "done";
+      paStopTimer();
+      var calc = paNow();
+      tmBeep(3);
+      toast("🔔 " + calc.timerLabel + " 끝! 면수 한 국자 남기고 건지세요");
+      renderPasta();
+      return;
+    }
+    paRenderTimer(paNow());
+  }
+
   /* ---------- 공유 링크(?s=)로 입력값 복원 (22차) ----------
      · 모드별 ‘의미 있는 입력’ 상태 키를 JSON→base64url로 담아 QR·링크에 붙입니다.
      · 새 브라우저에서 그 URL을 열면 같은 조건으로 다시 계산됩니다.
@@ -14252,7 +14553,7 @@
     expiry: ["exItems", "exCustom"], monthbudget: ["mb", "mbExclude"], seasonal: ["se"], alcohol: ["al"],
     splitbill: ["dp"], foodguide: ["fg"], unitconv: ["uc"], timer: ["tm"], seollal: ["sl"], meatcut: ["mc"],
     waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"],
-    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"], rice: ["rc"], broth: ["br"], defrost: ["df"], mwatt: ["mw"], coffeebrew: ["cb"]
+    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"], rice: ["rc"], broth: ["br"], defrost: ["df"], mwatt: ["mw"], coffeebrew: ["cb"], pasta: ["ps"]
   };
   function shareCloneValue(v, depth) {
     depth = depth || 0;
@@ -14378,7 +14679,8 @@
     broth: function () { state.br = Core.brothNormalize(state.br); brSave(); },
     defrost: function () { state.df = Core.defrostNormalize(state.df); dfSave(); },
     mwatt: function () { state.mw = Core.mwattNormalize(state.mw); mwSave(); },
-    coffeebrew: function () { state.cb = Core.cbNormalize(state.cb); cbSave(); }
+    coffeebrew: function () { state.cb = Core.cbNormalize(state.cb); cbSave(); },
+    pasta: function () { state.ps = Core.paNormalize(state.ps); paSave(); }
   };
 
   /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
@@ -14405,7 +14707,8 @@
     broth: { preview: "br-preview" },
     defrost: { preview: "df-preview" },
     mwatt: { preview: "mw-preview" },
-    coffeebrew: { preview: "cb-preview" }
+    coffeebrew: { preview: "cb-preview" },
+    pasta: { preview: "pa-preview" }
   };
 
   function compareApi() {
@@ -15472,6 +15775,30 @@
       cbReset();
     } else if (act === "cb-copy") {
       cbCopy();
+    } else if (act === "pa-preset") {
+      paSetPreset(el.getAttribute("data-id"));
+    } else if (act === "pa-shape") {
+      paSetShape(el.getAttribute("data-value"));
+    } else if (act === "pa-style") {
+      paSetStyle(el.getAttribute("data-value"));
+    } else if (act === "pa-doneness") {
+      paSetDoneness(el.getAttribute("data-value"));
+    } else if (act === "pa-water") {
+      paSetWater(el.getAttribute("data-value"));
+    } else if (act === "pa-servings-step") {
+      paStepServings(el.getAttribute("data-delta"));
+    } else if (act === "pa-servings-quick") {
+      paSetServings(el.getAttribute("data-value"));
+    } else if (act === "pa-timer-start") {
+      paTimerStart();
+    } else if (act === "pa-timer-pause") {
+      paTimerPause();
+    } else if (act === "pa-timer-reset") {
+      paTimerReset();
+    } else if (act === "pa-reset") {
+      paReset();
+    } else if (act === "pa-copy") {
+      paCopy();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -15644,6 +15971,7 @@
     else if (act === "cb-servings") { if (!cbSetServings(el.value)) el.value = state.cb.servings; }
     else if (act === "cb-beans") { if (!cbSetBeans(el.value)) el.value = state.cb.beans; }
     else if (act === "cb-yield") { if (!cbSetYield(el.value)) el.value = state.cb.yieldMl; }
+    else if (act === "pa-servings") { if (!paSetServings(el.value)) el.value = state.ps.servings; }
     syncCoupangReco();
     syncResumeAfterAction();
   }
@@ -15713,6 +16041,7 @@
     else if (act === "cb-servings") cbSetServings(event.target.value);
     else if (act === "cb-beans") cbSetBeans(event.target.value);
     else if (act === "cb-yield") cbSetYield(event.target.value);
+    else if (act === "pa-servings") paSetServings(event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -16774,6 +17103,32 @@
     cbStepYield: cbStepYield,
     cbReset: cbReset,
     cbCopy: cbCopy,
+    paPresetsMarkup: paPresetsMarkup,
+    paShapesMarkup: paShapesMarkup,
+    paStylesMarkup: paStylesMarkup,
+    paDonenessMarkup: paDonenessMarkup,
+    paWaterMarkup: paWaterMarkup,
+    paQuickMarkup: paQuickMarkup,
+    paSummaryMarkup: paSummaryMarkup,
+    paFactsMarkup: paFactsMarkup,
+    paCompareMarkup: paCompareMarkup,
+    paStepsMarkup: paStepsMarkup,
+    paWarnMarkup: paWarnMarkup,
+    paTipsMarkup: paTipsMarkup,
+    renderPasta: renderPasta,
+    paSetPreset: paSetPreset,
+    paSetShape: paSetShape,
+    paSetStyle: paSetStyle,
+    paSetDoneness: paSetDoneness,
+    paSetWater: paSetWater,
+    paSetServings: paSetServings,
+    paStepServings: paStepServings,
+    paReset: paReset,
+    paCopy: paCopy,
+    paTimerStart: paTimerStart,
+    paTimerPause: paTimerPause,
+    paTimerReset: paTimerReset,
+    paTimerTick: paTimerTick,
     shareQuery: shareQuery,
     applyShareQuery: applyShareQuery,
     SHARE_STATE_KEYS: SHARE_STATE_KEYS,
