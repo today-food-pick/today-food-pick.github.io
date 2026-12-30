@@ -7,7 +7,7 @@
    · modes    : 모드별로 추가로 필요한 데이터 파일.
                 index.html 은 modes.menu(첫 화면 공통 데이터)만 정적으로 싣고
                 나머지 데이터는 그 모드를 처음 열 때 <script> 로 불러옵니다.
-                전용 페이지(43종)는 menu-data.js + 그 모드의 modes 목록만 정적으로 싣습니다.
+                전용 페이지(44종)는 menu-data.js + 그 모드의 modes 목록만 정적으로 싣습니다.
    · 데이터 파일을 고치면 tools/minify.py 로 경량화 빌드하고 versions 를 올린 뒤
      python3 tools/build_seo_pages.py 로 전용 페이지를 다시 만들어 주세요.
    ========================================================= */
@@ -57,14 +57,15 @@ window.FOODPICK_DATA_MANIFEST = {
     "mwatt-data.js": 1,
     "coffeebrew-data.js": 1,
     "pasta-data.js": 1,
-    "picker-core.js": 70,
-    "share-card.js": 5,
-    "compare-box.js": 4,
+    "pickle-data.js": 1,
+    "picker-core.js": 71,
+    "share-card.js": 6,
+    "compare-box.js": 5,
     "qr-share.js": 4,
     "print-report.js": 2,
     "theme.js": 1,
-    "app.js": 83,
-    "data-manifest.js": 33
+    "app.js": 84,
+    "data-manifest.js": 34
   },
   "globals": {
     "menu-data.js": "MENU_DATA",
@@ -110,7 +111,8 @@ window.FOODPICK_DATA_MANIFEST = {
     "defrost-data.js": "DEFROST_DATA",
     "mwatt-data.js": "MWATT_DATA",
     "coffeebrew-data.js": "COFFEEBREW_DATA",
-    "pasta-data.js": "PASTA_DATA"
+    "pasta-data.js": "PASTA_DATA",
+    "pickle-data.js": "PICKLE_DATA"
   },
   "modes": {
     "menu": ["nutrition-data.js", "shopping-data.js", "course-data.js"],
@@ -169,6 +171,7 @@ window.FOODPICK_DATA_MANIFEST = {
     "defrost": ["defrost-data.js"],
     "mwatt": ["mwatt-data.js"],
     "coffeebrew": ["coffeebrew-data.js"],
-    "pasta": ["pasta-data.js"]
+    "pasta": ["pasta-data.js"],
+    "pickle": ["pickle-data.js"]
   }
 };

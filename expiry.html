@@ -7,7 +7,7 @@
 <script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
 <title>냉장고 소비기한 관리 — 임박 재료·장보기 주기 알림 | 오늘수저</title>
-<meta name="description" content="냉장고 재료의 소비기한을 입력하면 임박한 재료부터 알려 주고, 남은 기한에 맞는 장보기 주기와 메뉴를 제안합니다.">
+<meta name="description" content="냉장고 재료의 소비기한을 입력하면 임박한 재료부터 알려 주고, 남은 기한에 맞는 장보기 주기와 메뉴를 제안합니다. 피클·장아찌 보관 기한도 확인하세요.">
 <link rel="canonical" href="https://today-food-pick.github.io/expiry.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -35,10 +35,10 @@
 <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=84">
+<link rel="stylesheet" href="assets/style.css?v=85">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=70">
-<link rel="preload" as="script" href="assets/app.js?v=83">
+<link rel="preload" as="script" href="assets/picker-core.js?v=71">
+<link rel="preload" as="script" href="assets/app.js?v=84">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -384,6 +384,7 @@
         <p>
           표에 있는 12종을 포함해 30종 중 23종이 냉장고 파먹기 레시피 71가지와 연결돼 있어, 소비기한이 지나지 않은 재료만 모아 바로 되는 메뉴를 곧 만료되는 순으로 추천합니다.
           30종을 모두 오늘 산 걸로 등록하면 노랑(곧 만료) 5종·초록(여유) 25종, 바로 가능한 메뉴 50가지가 나와요.
+          피클·장아찌처럼 직접 담근 절임의 냉장 보관 기한은 <a href="pickle-brine.html">피클·장아찌·소금물 염도 계산기</a>의 식품안전·보관 가이드에서 확인하세요.
         </p>
       </div>
     </section>
@@ -436,9 +437,14 @@
       <div class="section-head">
         <p class="section-kicker">전용 계산기</p>
         <h2 id="more-title">다른 상황이면 이 계산기</h2>
-        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 57가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 58가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
       </div>
       <div class="picks">
+        <article class="pick">
+          <h3><a href="pickle-brine.html">피클·장아찌·소금물 염도 계산기 — 단촛물 비율·브라이닝</a></h3>
+          <p>물:식초:설탕 단촛물 비율과 식초 산도(5%·6%·10%·15%) 보정, 간장 장아찌 절임장 ml·g, 소금물 염도별 천일염·꽃소금 g·큰술과 역산까지 계산합니다.</p>
+          <p class="pick__menu">피클 1:1:1 물 200ml·식초 200ml·설탕 170g · 양파장아찌 간장 200ml · 5% 소금물 50g</p>
+        </article>
         <article class="pick">
           <h3><a href="leftover.html">냉장고 파먹기 — 남은 재료 레시피</a></h3>
           <p>냉장고 재료 27종을 체크하면 71가지 레시피를 매칭률 순으로 보여 주고, 부족한 재료와 3줄 조리법을 알려 줍니다.</p>
@@ -455,19 +461,14 @@
           <p class="pick__menu">목표 35·45·60만 · 하루 한도 · 한 끼 60%</p>
         </article>
         <article class="pick">
-          <h3><a href="unit-price.html">마트 100g당·1개당 가성비 단가 비교기</a></h3>
-          <p>상품 4개의 가격·용량(g·ml·개)·묶음 수량·쿠폰 할인을 넣어 100g·100ml·1개당 실단가와 최저가·절약액을 비교합니다.</p>
-          <p class="pick__menu">라면 5입 713원/100g · 우유 1L 299원/100ml · 계란 30구 256원/개</p>
-        </article>
-        <article class="pick">
           <h3><a href="foodguide.html">재료 대체·보관·손질 사전</a></h3>
           <p>없는 재료 35종의 대체 비율과 채소·과일·고기·생선·유제품·곡물 38종의 냉장·냉동·실온 보관법을 검색합니다.</p>
           <p class="pick__menu">대체재 35종 · 보관·손질 38종 · 인기 검색어 8</p>
         </article>
         <article class="pick">
           <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
-          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 57가지 도구를 한 화면에서 써 보세요.</p>
-          <p class="pick__menu">메뉴 273종 · 57가지 도구 · 랜덤 뽑기 · 월드컵</p>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 58가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 58가지 도구 · 랜덤 뽑기 · 월드컵</p>
         </article>
       </div>
       <p class="picks__note">
@@ -548,6 +549,7 @@
       <a href="microwave-watt.html">전자레인지 와트 변환</a>
       <a href="coffee-brew.html">커피 원두·물 비율</a>
       <a href="pasta-guide.html">파스타 면 계량·삶기</a>
+      <a href="pickle-brine.html">피클·장아찌·소금물 염도</a>
       <a href="guide.html">메뉴 가이드</a>
       <a href="about.html">사이트 소개</a>
       <a href="privacy.html">개인정보처리방침</a>
@@ -571,14 +573,14 @@
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/expiry-data.js?v=2" defer></script>
 <script src="assets/leftover-data.js?v=2" defer></script>
-<script src="assets/data-manifest.js?v=33" defer></script>
-<script src="assets/picker-core.js?v=70" defer></script>
-<script src="assets/share-card.js?v=5" defer></script>
-<script src="assets/compare-box.js?v=4" defer></script>
+<script src="assets/data-manifest.js?v=34" defer></script>
+<script src="assets/picker-core.js?v=71" defer></script>
+<script src="assets/share-card.js?v=6" defer></script>
+<script src="assets/compare-box.js?v=5" defer></script>
 <script src="assets/qr-share.js?v=4" defer></script>
 <script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=83" defer></script>
+<script src="assets/app.js?v=84" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

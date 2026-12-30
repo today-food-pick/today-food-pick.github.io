@@ -35,10 +35,10 @@
 <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=84">
+<link rel="stylesheet" href="assets/style.css?v=85">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=70">
-<link rel="preload" as="script" href="assets/app.js?v=83">
+<link rel="preload" as="script" href="assets/picker-core.js?v=71">
+<link rel="preload" as="script" href="assets/app.js?v=84">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -731,6 +731,7 @@
           <button type="button" class="quick-chip" id="quick-mwatt" data-act="quick-mode" data-app="mwatt" aria-pressed="false">전자레인지 W</button>
           <button type="button" class="quick-chip" id="quick-coffeebrew" data-act="quick-mode" data-app="coffeebrew" aria-pressed="false">커피 비율</button>
           <button type="button" class="quick-chip" id="quick-pasta" data-act="quick-mode" data-app="pasta" aria-pressed="false">파스타 삶기</button>
+          <button type="button" class="quick-chip" id="quick-pickle" data-act="quick-mode" data-app="pickle" aria-pressed="false">피클·장아찌</button>
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
@@ -900,9 +901,11 @@
                   aria-selected="false" data-act="app-mode" data-app="coffeebrew">커피 비율</button>
           <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-pasta" role="tab"
                   aria-selected="false" data-act="app-mode" data-app="pasta">파스타 삶기</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-pickle" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="pickle">피클·장아찌</button>
         </div>
         <button type="button" class="app-switch-more" id="app-switch-more" data-act="app-more" aria-expanded="false" aria-controls="app-switch">
-          <span id="app-switch-more-label">전체 모드 57개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
+          <span id="app-switch-more-label">전체 모드 58개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
         </button>
         <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
       </div>
@@ -1004,10 +1007,10 @@
       <!-- 결과 카드: 뽑기 버튼(또는 월드컵 결승) 바로 아래에 뜹니다 -->
       <div class="result-slot" id="result-slot" aria-live="polite"></div>
 
-      <!-- 도구 빠른 검색·필터: 57모드 + 전용 페이지 43종 (접힌 상태가 기본 · 뽑기 시작 버튼 아래라 첫 화면 좌표에 영향 없음) -->
+      <!-- 도구 빠른 검색·필터: 58모드 + 전용 페이지 44종 (접힌 상태가 기본 · 뽑기 시작 버튼 아래라 첫 화면 좌표에 영향 없음) -->
       <section class="finder" id="tool-finder" aria-labelledby="finder-title">
         <div class="finder__bar">
-          <p class="finder__title" id="finder-title"><span aria-hidden="true">🔎</span> 모드·도구 찾기 <small>57가지 도구 + 전용 43종</small></p>
+          <p class="finder__title" id="finder-title"><span aria-hidden="true">🔎</span> 모드·도구 찾기 <small>58가지 도구 + 전용 44종</small></p>
           <button type="button" class="finder__toggle" id="finder-toggle" data-act="finder-toggle" aria-expanded="false" aria-controls="finder-body">모드 찾기 ▾</button>
         </div>
         <div class="finder__body" id="finder-body" hidden>
@@ -3841,6 +3844,135 @@
         <p class="pc-foot">건면은 1인당 보통 100g·넉넉히 125g·사이드 75g을 기준으로 하고, 알덴테 시간은 Barilla·De Cecco 공식 표기에서 출발했어요. 물·소금은 전통 10-100-1000 규칙(100g에 물 1L·소금 10g=1%), Barilla(7g/L), 절수법 1:7(100g에 600~700ml)을 비교한 값이에요. 삶은 무게·소스 양은 어림값이라 브랜드·굵기·화력에 따라 달라질 수 있어요. 입력값은 이 브라우저에 저장됩니다.</p>
       </div>
 
+      <div class="pickle-pane" id="pickle-pane" hidden>
+        <p class="brand-pane__lead">피클 <strong>단촛물</strong>(물:식초:설탕 비율·식초 산도 보정), <strong>간장 장아찌</strong>(비율·재료 무게), <strong>소금물 염도</strong>(목표 염도→천일염·꽃소금, 소금 무게→염도 역산)를 한 화면에서 계산해요.</p>
+
+        <section class="pc-setup" aria-labelledby="pk-setup-title">
+          <h3 class="pc-setup__title" id="pk-setup-title">무엇을 절일까요?</h3>
+          <div class="pc-presets" id="pk-presets" role="group" aria-label="빠른 선택"><!-- 빠른 선택 5칩은 app.js가 그립니다 --></div>
+          <div class="pk-tabs" id="pk-tabs" role="tablist" aria-label="계산기 종류"><!-- 탭 3칩은 app.js가 그립니다 --></div>
+
+          <div class="pk-panel" id="pk-panel-pickle" role="tabpanel" aria-labelledby="pk-tab-btn-pickle">
+            <div class="pc-opt">
+              <span class="pc-opt__label" id="pk-pratio-label">단촛물 비율 (물 : 식초 : 설탕)</span>
+              <div class="pc-chips" id="pk-pratios" role="group" aria-labelledby="pk-pratio-label"><!-- 비율 4칩은 app.js가 그립니다 --></div>
+              <p class="pc-note" id="pk-pratio-note"></p>
+            </div>
+            <div class="pc-opt">
+              <span class="pc-opt__label" id="pk-pwater-label">물 양 (ml)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="pk-pwater-label">
+                <button type="button" class="pc-step" id="pk-pwater-minus" data-act="pk-pwater-step" data-delta="-50" aria-label="물 50ml 줄이기">−</button>
+                <input class="pc-num-input" id="pk-pwater" type="number" inputmode="numeric" min="100" max="2000" step="10" value="200" data-act="pk-pwater" aria-label="물 양 (ml)" enterkeyhint="done">
+                <span class="pc-num-unit">ml</span>
+                <button type="button" class="pc-step" id="pk-pwater-plus" data-act="pk-pwater-step" data-delta="50" aria-label="물 50ml 늘리기">+</button>
+              </div>
+              <div class="pc-chips pc-chips--quick" id="pk-pwater-quick" role="group" aria-label="자주 쓰는 물 양"><!-- 200~800ml 칩은 app.js가 그립니다 --></div>
+            </div>
+            <div class="pc-opt">
+              <span class="pc-opt__label" id="pk-pacid-label">식초 산도 (라벨 확인)</span>
+              <div class="pc-chips" id="pk-pacids" role="group" aria-labelledby="pk-pacid-label"><!-- 산도 4칩은 app.js가 그립니다 --></div>
+              <p class="pc-note" id="pk-pacid-note"></p>
+            </div>
+            <p class="pc-hint" id="pk-phint"></p>
+          </div>
+
+          <div class="pk-panel" id="pk-panel-jang" role="tabpanel" aria-labelledby="pk-tab-btn-jang" hidden>
+            <div class="pc-opt">
+              <span class="pc-opt__label" id="pk-jratio-label">장아찌 절임장 비율 (간장 : 물 : 식초 : 설탕)</span>
+              <div class="pc-chips" id="pk-jratios" role="group" aria-labelledby="pk-jratio-label"><!-- 비율 3칩은 app.js가 그립니다 --></div>
+              <p class="pc-note" id="pk-jratio-note"></p>
+            </div>
+            <div class="pc-opt">
+              <span class="pc-opt__label" id="pk-jweight-label">재료(양파·오이·마늘·깻잎 등) 무게 (g)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="pk-jweight-label">
+                <button type="button" class="pc-step" id="pk-jweight-minus" data-act="pk-jweight-step" data-delta="-100" aria-label="재료 100g 줄이기">−</button>
+                <input class="pc-num-input" id="pk-jweight" type="number" inputmode="numeric" min="100" max="3000" step="50" value="1000" data-act="pk-jweight" aria-label="재료 무게 (g)" enterkeyhint="done">
+                <span class="pc-num-unit">g</span>
+                <button type="button" class="pc-step" id="pk-jweight-plus" data-act="pk-jweight-step" data-delta="100" aria-label="재료 100g 늘리기">+</button>
+              </div>
+              <div class="pc-chips pc-chips--quick" id="pk-jweight-quick" role="group" aria-label="자주 쓰는 재료 무게"><!-- 300~2000g 칩은 app.js가 그립니다 --></div>
+            </div>
+            <p class="pc-hint" id="pk-jhint"></p>
+          </div>
+
+          <div class="pk-panel" id="pk-panel-brine" role="tabpanel" aria-labelledby="pk-tab-btn-brine" hidden>
+            <div class="pc-opt">
+              <span class="pc-opt__label" id="pk-bmode-label">계산 방향</span>
+              <div class="pc-chips" id="pk-bmodes" role="group" aria-labelledby="pk-bmode-label"><!-- 방향 2칩은 app.js가 그립니다 --></div>
+            </div>
+            <div class="pc-opt" id="pk-bsalinity-wrap">
+              <span class="pc-opt__label" id="pk-bsalinity-label">목표 염도 (%) — 물 대비 0.5~20%</span>
+              <div class="pc-chips" id="pk-bsalinity" role="group" aria-labelledby="pk-bsalinity-label"><!-- 염도 6칩은 app.js가 그립니다 --></div>
+            </div>
+            <div class="pc-opt" id="pk-bsalt-wrap" hidden>
+              <span class="pc-opt__label" id="pk-bsalt-label">넣는 소금 무게 (g)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="pk-bsalt-label">
+                <button type="button" class="pc-step" id="pk-bsalt-minus" data-act="pk-bsalt-step" data-delta="-5" aria-label="소금 5g 줄이기">−</button>
+                <input class="pc-num-input" id="pk-bsalt" type="number" inputmode="decimal" min="0.5" max="1000" step="0.5" value="50" data-act="pk-bsalt" aria-label="소금 무게 (g)" enterkeyhint="done">
+                <span class="pc-num-unit">g</span>
+                <button type="button" class="pc-step" id="pk-bsalt-plus" data-act="pk-bsalt-step" data-delta="5" aria-label="소금 5g 늘리기">+</button>
+              </div>
+            </div>
+            <div class="pc-opt">
+              <span class="pc-opt__label" id="pk-bwater-label">물 양 (ml)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="pk-bwater-label">
+                <button type="button" class="pc-step" id="pk-bwater-minus" data-act="pk-bwater-step" data-delta="-100" aria-label="물 100ml 줄이기">−</button>
+                <input class="pc-num-input" id="pk-bwater" type="number" inputmode="numeric" min="100" max="10000" step="100" value="1000" data-act="pk-bwater" aria-label="물 양 (ml)" enterkeyhint="done">
+                <span class="pc-num-unit">ml</span>
+                <button type="button" class="pc-step" id="pk-bwater-plus" data-act="pk-bwater-step" data-delta="100" aria-label="물 100ml 늘리기">+</button>
+              </div>
+              <div class="pc-chips pc-chips--quick" id="pk-bwater-quick" role="group" aria-label="자주 쓰는 물 양"><!-- 500ml~5L 칩은 app.js가 그립니다 --></div>
+            </div>
+            <p class="pc-note" id="pk-brine-note"></p>
+            <p class="pc-hint" id="pk-bhint"></p>
+          </div>
+        </section>
+
+        <section class="pc-result" aria-labelledby="pk-count">
+          <h3 class="pc-count" id="pk-count">피클·장아찌 계량 결과</h3>
+          <div class="pc-summary" id="pk-summary" role="status" aria-live="polite"><!-- 결과 요약은 app.js가 그립니다 --></div>
+          <div class="pc-facts" id="pk-facts"><!-- 6칸 사실은 app.js가 그립니다 --></div>
+          <div class="pc-compare" id="pk-compare"><!-- 비율·염도 구간 비교는 app.js가 그립니다 --></div>
+          <div class="pc-steps" id="pk-steps"><!-- 담그는 순서는 app.js가 그립니다 --></div>
+          <div class="pc-warn" id="pk-warn"><!-- 주의사항은 app.js가 그립니다 --></div>
+          <div class="pc-tips" id="pk-tips"><!-- 팁은 app.js가 그립니다 --></div>
+          <pre class="pc-preview" id="pk-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="pc-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="pk-copy" data-act="pk-copy">📋 결과 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="pk-image" data-act="share-image" data-share-mode="pickle" data-share-preview="pk-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="pk-compare-save" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" id="pk-print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--qr" id="pk-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="pk-reset" data-act="pk-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+
+        <div class="pk-guide" id="pk-guide">
+          <h4 class="pc-subtitle">식품안전·보관 가이드 <small>USDA·NCHFP·OSU Extension·CDC·식품안전나라</small></h4>
+          <div class="table-scroll">
+            <table class="guide-table guide-table--dense pk-guide__table">
+              <caption class="sr-only">피클·장아찌 식초 산도 보정, 붓기 온도, 유리병 소독, 냉장 숙성·권장 소비기한, 주의사항</caption>
+              <thead>
+                <tr><th scope="col">항목</th><th scope="col">기준</th><th scope="col">이렇게 해요</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">식초 산도</th><td>5%가 기준 (USDA·NCHFP)</td><td>6% 양조식초는 5/6만 + 물 보충 · 10%(2배)는 절반 + 물 절반 · 15%(3배)는 1/3 + 물 2/3. 산도를 모르는 식초·집에서 만든 식초는 쓰지 않아요.</td></tr>
+                <tr><th scope="row">식초와 물 비율</th><td>식초 ≥ 물 (OSU Extension)</td><td>물이 식초보다 많은 2:1:1·3:2:1은 냉장 전용(2주 내). 상온 병조림에는 쓰지 말고, 덜 시게 하려면 식초 대신 설탕을 늘려요.</td></tr>
+                <tr><th scope="row">끓여 붓기</th><td>뜨거운 절임물 vs 찬 절임물</td><td>뜨거운 절임물: 빨리 절고 아삭(열탕 소독 병에만, 냉장 1개월 안에) · 찬 절임물: 천천히 절고 오래 아삭(냉장 2주 안에).</td></tr>
+                <tr><th scope="row">유리병 소독</th><td>열탕 10분</td><td>병·뚜껑을 끓는 물에 10분 끓이고 엎어 물기를 말려요. 채소는 물기 없이, 꺼낼 땐 깨끗한 집게로.</td></tr>
+                <tr><th scope="row">냉장 숙성·소비기한</th><td>냉장 2주~6개월</td><td>빠른 냉장 피클 2주(고위험군 3일) · 열탕 병+뜨거운 절임물 냉장 1개월 · 병조림 개봉 전 1년·개봉 후 냉장 1~3개월 · 발효 피클 냉장 4~6개월 · 간장 장아찌 냉장 1~2개월(저염 1~2주).</td></tr>
+                <tr><th scope="row">보툴리눔 예방</th><td>산도 pH 4.6 아래·냉장</td><td>저염·묽은 장아찌는 밀봉 상온 보관 금지, 반드시 냉장. 뚜껑 부풂·거품·흐린 액·곰팡이는 버려요.</td></tr>
+                <tr><th scope="row">마늘·기름 절임</th><td>냉장 4일</td><td>기름은 산소를 막아 보툴리눔균이 자라기 쉬워요 — 냉장 보관하고 4일이 지나면 버려요(CDC·NCHFP).</td></tr>
+                <tr><th scope="row">고나트륨</th><td>하루 2,000mg 미만</td><td>WHO·식약처 권장 기준이에요. 절임류는 국물을 털고 작게 드세요.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="creco" id="creco-pickle" data-creco="pickle" aria-label="피클·장아찌에 맞는 쿠팡 추천" hidden></div>
+        <p class="pc-foot">식초는 5% 산도(USDA·NCHFP 기준)를 바탕으로 하고, 물이 식초보다 많은 비율은 냉장 전용으로 표시해요. 염도는 소금(g) ÷ 물(g) × 100(물 대비)으로 계산하고 염도계 기준(용액 전체)도 함께 보여 줘요. 소금 숟가락은 계량스푼(15ml) 기준 천일염 약 12g·꽃소금 약 15g이고, 밥숟가락이나 소금 종류에 따라 달라요. 수치는 어림값이라 재료 상태와 기호에 맞춰 조절하세요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+
     </section>
 
     <!-- ===================== 사용법 ===================== -->
@@ -4159,7 +4291,7 @@
       <div class="section-head">
         <p class="section-kicker">전용 페이지</p>
         <h2 id="tools-pages-title">계산기만 따로 꺼내 둔 페이지</h2>
-        <p>모임 주문량·편의점 조합·배달 vs 포장·밀프렙·카페인·집밥 vs 외식부터 냉장고 파먹기·야식·해장·혈당·나트륨·직장인 점심·혼밥·운동 환산, 7일 식단·배달 쿠폰·소비기한 관리·월 식비 페이스·제철 식재료·술 깨는 시간·회식·술자리 정산·재료 대체·보관·요리 계량 단위 변환·라면·파스타·계란 조리 타이머·설 명절 상차림 장보기·고기·회 부위별 가이드·음식물·배달 용기 분리배출 가이드·단백질 1g당 가성비·설 선물세트·한 달 금주 절약·설 차례상 진설·남은 명절 음식 레시피·겨울 국물·전골 인원별 추천·라면 꿀조합 칼로리·나트륨·한식 양념 비율 계량·커피 원두·물 비율·파스타 면 계량까지, 검색용 전용 페이지에서도 같은 계산기를 바로 쓸 수 있어요.</p>
+        <p>모임 주문량·편의점 조합·배달 vs 포장·밀프렙·카페인·집밥 vs 외식부터 냉장고 파먹기·야식·해장·혈당·나트륨·직장인 점심·혼밥·운동 환산, 7일 식단·배달 쿠폰·소비기한 관리·월 식비 페이스·제철 식재료·술 깨는 시간·회식·술자리 정산·재료 대체·보관·요리 계량 단위 변환·라면·파스타·계란 조리 타이머·설 명절 상차림 장보기·고기·회 부위별 가이드·음식물·배달 용기 분리배출 가이드·단백질 1g당 가성비·설 선물세트·한 달 금주 절약·설 차례상 진설·남은 명절 음식 레시피·겨울 국물·전골 인원별 추천·라면 꿀조합 칼로리·나트륨·한식 양념 비율 계량·커피 원두·물 비율·파스타 면 계량·피클·장아찌·소금물 염도까지, 검색용 전용 페이지에서도 같은 계산기를 바로 쓸 수 있어요.</p>
       </div>
       <div class="picks">
         <article class="pick">
@@ -4376,6 +4508,11 @@
           <h3><a href="pasta-guide.html">파스타 면 계량·삶기 타이머 — 인원별 건면·물·소금·알덴테 시간</a></h3>
           <p>스파게티·링귀니·페투치니·펜네·리가토니·생면까지 9종의 인원별 건면(g)·물·소금(1%)·알덴테 삶기 시간을 계산하고, 실시간 카운트다운 타이머로 삶는 시간까지 재 줍니다.</p>
           <p class="pick__menu">스파게티 1인 100g·물 1L·소금 10g·9분 · 2인 200g·2L · 생면 2~3분</p>
+        </article>
+        <article class="pick">
+          <h3><a href="pickle-brine.html">피클·장아찌·소금물 염도 계산기 — 단촛물 비율·브라이닝</a></h3>
+          <p>물:식초:설탕 단촛물 비율과 식초 산도(5%·6%·10%·15%) 보정, 간장:물:식초:설탕 장아찌 절임장 ml·g, 소금물 염도별 천일염·꽃소금 g·큰술과 역산까지 계산합니다.</p>
+          <p class="pick__menu">피클 1:1:1 물 200ml·식초 200ml·설탕 170g · 양파장아찌 간장 200ml · 5% 소금물 50g</p>
         </article>
       </div>
     </section>
@@ -4732,6 +4869,7 @@
       <a href="microwave-watt.html">전자레인지 와트 변환</a>
       <a href="coffee-brew.html">커피 원두·물 비율</a>
       <a href="pasta-guide.html">파스타 면 계량·삶기</a>
+      <a href="pickle-brine.html">피클·장아찌·소금물</a>
     </nav>
     <p class="footer__sites">
       같이 쓰는 계산기:
@@ -4753,14 +4891,14 @@
 <script src="assets/nutrition-data.js?v=3" defer></script>
 <script src="assets/shopping-data.js?v=2" defer></script>
 <script src="assets/course-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=33" defer></script>
-<script src="assets/picker-core.js?v=70" defer></script>
-<script src="assets/share-card.js?v=5" defer></script>
-<script src="assets/compare-box.js?v=4" defer></script>
+<script src="assets/data-manifest.js?v=34" defer></script>
+<script src="assets/picker-core.js?v=71" defer></script>
+<script src="assets/share-card.js?v=6" defer></script>
+<script src="assets/compare-box.js?v=5" defer></script>
 <script src="assets/qr-share.js?v=4" defer></script>
 <script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=83" defer></script>
+<script src="assets/app.js?v=84" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

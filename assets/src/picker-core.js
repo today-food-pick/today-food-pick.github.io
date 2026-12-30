@@ -8885,12 +8885,30 @@
     }
   };
 
+  /* 39차: 피클·장아찌·소금물 — 탭 갈래(pickle·jang·brine)별 추천 용품 + 결과 구간(tier) 안내 */
+  COUPANG_RECO_SETS.pickle = {
+    base: { kicker: "피클·장아찌", title: "피클·장아찌 준비물",
+      lead: "피클·장아찌를 담글 때 함께 쓰는 유리 밀폐병과 피클링 스파이스, 주방저울이에요.",
+      queries: ["유리 밀폐병", "피클링 스파이스", "주방저울"] },
+    variants: {
+      pickle: { kicker: "피클 단촛물", title: "피클 단촛물 준비물",
+        lead: "수제 피클 단촛물에 쓰는 유리 밀폐병·피클링 스파이스·굵은소금이에요.",
+        queries: ["유리 밀폐병", "피클링 스파이스", "굵은소금"] },
+      jang: { kicker: "간장 장아찌", title: "장아찌 절임장 재료",
+        lead: "간장 장아찌 절임장에 쓰는 진간장·식초·유리 밀폐병이에요.",
+        queries: ["진간장", "식초", "유리 밀폐병"] },
+      brine: { kicker: "소금물 염도", title: "소금물·브라이닝 준비물",
+        lead: "소금물 절임·브라이닝에 쓰는 천일염과 주방저울, 밀폐 용기예요.",
+        queries: ["천일염", "주방저울", "밀폐 용기"] }
+    }
+  };
+
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice", "broth", "defrost", "mwatt", "coffeebrew", "pasta"];
+    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice", "broth", "defrost", "mwatt", "coffeebrew", "pasta", "pickle"];
 
   /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
      · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
@@ -9066,6 +9084,15 @@
       aldente: { kicker: "알덴테", lead: "포장 시간 그대로의 알덴테 조건이에요. 포장 시간보다 1분 일찍 맛보고 소스에 버무리며 마무리해 보세요." },
       standard: { kicker: "표준", lead: "알덴테 + 1분의 무난한 식감이에요. 타이머를 켜고 면수를 한 국자 남겨 두세요." },
       soft: { kicker: "부드럽게", lead: "알덴테 + 2분의 부드러운 식감이에요. 아이·어르신 식사에 맞춰 소스와 듬뿍 버무려 보세요.", extra: ["파스타 소스"] }
+    },
+    pickle: {
+      ok: { kicker: "안전 비율", lead: "식초가 물 이상인 안전 비율이에요. 열탕 소독한 유리병과 피클링 스파이스를 준비해 보세요." },
+      caution: { kicker: "냉장 전용", lead: "물이 식초보다 많은 비율이에요 — 냉장 보관 전용으로 담그고 2주 안에 드세요.", extra: ["냉장용 밀폐 용기"] },
+      normal: { kicker: "기본 장아찌", lead: "1:1:1:1 기본 비율이에요. 진간장과 식초, 열탕 소독한 유리병을 준비해 보세요." },
+      salty: { kicker: "짠맛 장아찌", lead: "간장을 두 배로 넣은 짠맛 조건이에요. 오래 두는 마늘·깻잎에 맞고, 드실 땐 물에 헹궈요." },
+      low: { kicker: "저염·저염도", lead: "소금·간장이 적은 조건이에요 — 반드시 냉장 보관하고 빨리 드세요. 소금은 주방저울로 재면 정확해요.", extra: ["주방저울"] },
+      mid: { kicker: "절임·브라이닝", lead: "채소 절임·고기 브라이닝 구간이에요. 천일염과 밀폐 용기를 준비해 보세요." },
+      high: { kicker: "김장·발효", lead: "배추 절임·발효 소금물 구간이에요. 천일염과 큰 절임 통·밀폐 용기를 준비해 보세요.", extra: ["김장용 천일염"] }
     }
   };
 
@@ -13308,6 +13335,472 @@
     return lines.join("\n");
   }
 
+  /* ---------- 39차 신규 — 피클·장아찌·소금물 염도 계산기 (pickle) ----------
+     · PICKLE_DATA 의 세 계산기를 다룹니다.
+         ① 피클 단촛물: 물:식초:설탕 비율 4종 × 식초 산도(5·6·10·15%) 보정 × 부재료(굵은소금·피클링 스파이스·월계수잎·통후추)
+         ② 간장 장아찌: 간장:물:식초:설탕 비율 3종 × 재료 무게(100~3,000g) → 절임장 ml·g
+         ③ 소금물 염도: 목표 염도(0.5~20%) × 물(ml) → 천일염·꽃소금(g·큰술), 소금 무게로 역산(염도 %)
+     · 염도는 ‘소금(g) ÷ 물(g) × 100’으로 계산하고, 용액 전체(소금+물) 기준 염도도 함께 돌려줍니다.
+     · 입력은 menuPicker.pickle.v1 에 저장합니다. */
+  function pkData() { return (typeof window !== "undefined" && window.PICKLE_DATA) || {}; }
+  function pkTabs() { return pkData().tabs || []; }
+  function pkTabById(id) {
+    var xs = pkTabs();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function pkPickleRatios() { return pkData().pickleRatios || []; }
+  function pkPickleRatioById(id) {
+    var xs = pkPickleRatios();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function pkAcids() { return pkData().acids || []; }
+  function pkAcidByPct(pct) {
+    var xs = pkAcids();
+    for (var i = 0; i < xs.length; i++) if (Number(xs[i].pct) === Number(pct)) return xs[i];
+    return null;
+  }
+  function pkJangRatios() { return pkData().jangRatios || []; }
+  function pkJangRatioById(id) {
+    var xs = pkJangRatios();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function pkSaltTypes() { return pkData().saltTypes || []; }
+  function pkSalinityRanges() { return pkData().salinityRanges || []; }
+  function pkSalinityRangeById(id) {
+    var xs = pkSalinityRanges();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function pkPresets() { return pkData().presets || []; }
+  function pkPresetById(id) {
+    var xs = pkPresets();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function pkQuick() { return pkData().quick || {}; }
+  function pkDefaults() {
+    return pkData().defaults || { tab: "pickle", pRatio: "1:1:1", pWater: 200, pAcid: 5, jRatio: "1:1:1:1", jWeight: 1000, bReverse: false, bSalinity: 5, bWater: 1000, bSalt: 50 };
+  }
+  function pkLimits() {
+    var l = pkData().limits || {};
+    function num(v, fb) { var n = Number(v); return (isFinite(n) && n > 0) ? n : fb; }
+    return {
+      pWaterMin: num(l.pWaterMin, 100), pWaterMax: num(l.pWaterMax, 2000),
+      jWeightMin: num(l.jWeightMin, 100), jWeightMax: num(l.jWeightMax, 3000),
+      bWaterMin: num(l.bWaterMin, 100), bWaterMax: num(l.bWaterMax, 10000),
+      bSalinityMin: num(l.bSalinityMin, 0.5), bSalinityMax: num(l.bSalinityMax, 20),
+      bSaltMin: num(l.bSaltMin, 0.5), bSaltMax: num(l.bSaltMax, 1000)
+    };
+  }
+  function pkNumOf(v, fb) {
+    var str = String(v == null ? "" : v).replace(/[^0-9.-]/g, "");
+    if (str === "" || str === "-" || str === ".") return fb;
+    var n = Number(str);
+    return isFinite(n) ? n : fb;
+  }
+  function pkRoundTo(n, step) {
+    if (!(step > 0)) return Math.round(n);
+    return Math.round(n / step) * step;
+  }
+  function pkNumStr(v) {
+    var n = Math.round((Number(v) || 0) * 10) / 10;
+    var neg = n < 0;
+    n = Math.abs(n);
+    var parts = String(n).split(".");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + parts.join(".");
+  }
+  function pkUnitText(v, unit) { return pkNumStr(v) + unit; }
+  function pkTbspText(g, tbspG) {
+    var per = Number(tbspG) > 0 ? Number(tbspG) : 15;
+    return "약 " + pkNumStr(Math.round(((Number(g) || 0) / per) * 10) / 10) + "큰술";
+  }
+  function pkTspText(g, tspG) {
+    var per = Number(tspG) > 0 ? Number(tspG) : 5;
+    return "약 " + pkNumStr(Math.round(((Number(g) || 0) / per) * 10) / 10) + "작은술";
+  }
+  function pkNormalize(raw) {
+    var d = pkDefaults();
+    var s = raw || {};
+    var lim = pkLimits();
+    var tab = pkTabById(s.tab) ? s.tab : (pkTabById(d.tab) ? d.tab : "pickle");
+    var pRatio = pkPickleRatioById(s.pRatio) ? s.pRatio : (pkPickleRatioById(d.pRatio) ? d.pRatio : (pkPickleRatios()[0] ? pkPickleRatios()[0].id : "1:1:1"));
+    var pAcid = pkAcidByPct(s.pAcid) ? Number(s.pAcid) : (pkAcidByPct(d.pAcid) ? Number(d.pAcid) : 5);
+    var pWater = Math.round(pkNumOf(s.pWater, Number(d.pWater) || 200));
+    if (pWater < lim.pWaterMin) pWater = lim.pWaterMin;
+    if (pWater > lim.pWaterMax) pWater = lim.pWaterMax;
+    var jRatio = pkJangRatioById(s.jRatio) ? s.jRatio : (pkJangRatioById(d.jRatio) ? d.jRatio : (pkJangRatios()[0] ? pkJangRatios()[0].id : "1:1:1:1"));
+    var jWeight = Math.round(pkNumOf(s.jWeight, Number(d.jWeight) || 1000));
+    if (jWeight < lim.jWeightMin) jWeight = lim.jWeightMin;
+    if (jWeight > lim.jWeightMax) jWeight = lim.jWeightMax;
+    var bReverse = s.bReverse === true || s.bReverse === "true" || s.bReverse === 1 || s.bReverse === "1";
+    var bSalinity = Math.round(pkNumOf(s.bSalinity, Number(d.bSalinity) || 5) * 10) / 10;
+    if (bSalinity < lim.bSalinityMin) bSalinity = lim.bSalinityMin;
+    if (bSalinity > lim.bSalinityMax) bSalinity = lim.bSalinityMax;
+    var bWater = Math.round(pkNumOf(s.bWater, Number(d.bWater) || 1000));
+    if (bWater < lim.bWaterMin) bWater = lim.bWaterMin;
+    if (bWater > lim.bWaterMax) bWater = lim.bWaterMax;
+    var bSalt = Math.round(pkNumOf(s.bSalt, Number(d.bSalt) || 50) * 10) / 10;
+    if (bSalt < lim.bSaltMin) bSalt = lim.bSaltMin;
+    if (bSalt > lim.bSaltMax) bSalt = lim.bSaltMax;
+    return { tab: tab, pRatio: pRatio, pWater: pWater, pAcid: pAcid, jRatio: jRatio, jWeight: jWeight, bReverse: bReverse, bSalinity: bSalinity, bWater: bWater, bSalt: bSalt };
+  }
+  function pkPresetKey(p) {
+    if (!p) return "";
+    if (p.tab === "pickle") return ["pickle", p.pRatio, p.pWater, p.pAcid].join("|");
+    if (p.tab === "jang") return ["jang", p.jRatio, p.jWeight].join("|");
+    if (p.tab === "brine") return ["brine", p.bReverse ? "rev" : "fwd", p.bSalinity, p.bWater].join("|");
+    return "";
+  }
+  function pkPresetOf(st) {
+    if (!st) return "";
+    var n = pkNormalize(st);
+    var key = pkPresetKey(n);
+    var ps = pkPresets();
+    for (var i = 0; i < ps.length; i++) {
+      if (pkPresetKey(pkNormalize(ps[i])) === key) return ps[i].id;
+    }
+    return "";
+  }
+  function pkApplyPreset(id) {
+    var p = pkPresetById(id);
+    if (!p) return null;
+    var base = pkDefaults();
+    var merged = {
+      tab: p.tab, pRatio: p.pRatio != null ? p.pRatio : base.pRatio, pWater: p.pWater != null ? p.pWater : base.pWater, pAcid: p.pAcid != null ? p.pAcid : base.pAcid,
+      jRatio: p.jRatio != null ? p.jRatio : base.jRatio, jWeight: p.jWeight != null ? p.jWeight : base.jWeight,
+      bReverse: p.bReverse != null ? p.bReverse : false, bSalinity: p.bSalinity != null ? p.bSalinity : base.bSalinity, bWater: p.bWater != null ? p.bWater : base.bWater, bSalt: base.bSalt
+    };
+    var out = pkNormalize(merged);
+    if (out.tab === "brine" && !out.bReverse) out.bSalt = Math.round((out.bWater * out.bSalinity / 100) * 2) / 2;
+    return out;
+  }
+  function pkSalinityMatch(p, ranges) {
+    var out = [];
+    var xs = ranges || pkSalinityRanges();
+    for (var i = 0; i < xs.length; i++) {
+      if (p >= Number(xs[i].min) - 0.05 && p <= Number(xs[i].max) + 0.05) out.push(xs[i]);
+    }
+    return out;
+  }
+  function pkBrineTier(p) {
+    if (p <= 2.5) return "low";
+    if (p <= 7.5) return "mid";
+    return "high";
+  }
+
+  function pkCalcPickle(st, data) {
+    var ratio = pkPickleRatioById(st.pRatio) || pkPickleRatios()[0];
+    if (!ratio) return null;
+    var acid = pkAcidByPct(st.pAcid) || { pct: 5, label: "5% 표준", short: "5% 표준", emoji: "🍶" };
+    var acidPct = Number(acid.pct) || 5;
+    var std = Number(data.pickleVinegarStandard) > 0 ? Number(data.pickleVinegarStandard) : 5;
+    var perL = data.picklePerL || {};
+    var sugarD = Number(data.sugarDensity) > 0 ? Number(data.sugarDensity) : 0.85;
+    var vegF = Number(data.pickleVegFactor) > 0 ? Number(data.pickleVegFactor) : 0.8;
+    var water = st.pWater;
+    var w = Number(ratio.water) || 1, v = Number(ratio.vinegar) || 1, s = Number(ratio.sugar) || 1;
+    var vinegar5 = water * v / w;
+    var vinegarMl = Math.max(1, Math.round(vinegar5 * std / acidPct));
+    var extraWater = Math.max(0, Math.round(vinegar5 - vinegarMl));
+    var waterTotal = water + extraWater;
+    var sugarMl = Math.round(water * s / w);
+    var sugarG = Math.round(sugarMl * sugarD);
+    var totalLiquidMl = waterTotal + vinegarMl + sugarMl;
+    var totalL = totalLiquidMl / 1000;
+    var saltG = pkRoundTo(totalL * (Number(perL.saltG) || 12), 0.5);
+    var spiceG = pkRoundTo(totalL * (Number(perL.spiceG) || 4), 0.5);
+    var pepperG = pkRoundTo(totalL * (Number(perL.pepperG) || 2), 0.5);
+    var bayEvery = Number(perL.bayEveryMl) || 500;
+    var bayLeaves = Math.max(1, Math.ceil(totalLiquidMl / bayEvery));
+    var vegG = Math.max(50, Math.round(totalLiquidMl * vegF / 10) * 10);
+    var jarMl = Math.round((totalLiquidMl + vegG) / 50) * 50;
+    var safe = vinegar5 >= water - 1e-9 && ratio.safe !== false;
+    var acidShare = Math.round((vinegar5 / totalLiquidMl) * 1000) / 10;   /* 완성 절임물의 5% 식초 비율(%) */
+    var tier = safe ? "ok" : "caution";
+    var warnings = [];
+    if (!safe) warnings.push("물이 식초보다 많은 비율(물 " + pkNumStr(water) + "ml : 식초 " + pkNumStr(vinegar5) + "ml)이에요 — 산도가 낮아 상온 병조림에는 안전하지 않아요. 반드시 냉장 보관하고 2주 안에 드세요.");
+    if (acidPct > std) warnings.push("식초 산도 " + acidPct + "% 기준으로 " + std + "% 기준 양의 " + pkNumStr(Math.round(std / acidPct * 100) / 100) + "배만 넣고 물 " + pkNumStr(extraWater) + "ml를 보충했어요 — 라벨의 산도를 꼭 확인하세요.");
+    if (totalLiquidMl > 1500) warnings.push("절임물이 " + pkNumStr(totalLiquidMl) + "ml로 1.5L가 넘어요 — 큰 병은 열탕 소독이 어려우니 작은 병에 나눠 담으세요.");
+    if (ratio.id === "1:1:2") warnings.push("설탕을 두 배로 넣은 새콤달콤 비율이에요 — 단맛이 강하니 취향에 맞게 설탕을 1:1:1로 줄여도 좋아요.");
+    var saltTbsp = pkTbspText(saltG, 12);
+    var compare = pkPickleRatios().map(function (r) {
+      var rv = water * (Number(r.vinegar) || 1) / (Number(r.water) || 1);
+      var rvMl = Math.max(1, Math.round(rv * std / acidPct));
+      var rsMl = Math.round(water * (Number(r.sugar) || 1) / (Number(r.water) || 1));
+      var rTotal = water + Math.max(0, Math.round(rv - rvMl)) + rvMl + rsMl;
+      var rSafe = rv >= water - 1e-9 && r.safe !== false;
+      return {
+        id: r.id, k: (r.emoji ? r.emoji + " " : "") + (r.short || r.name || r.id),
+        amt: "식초 " + pkNumStr(rvMl) + "ml · 설탕 " + pkNumStr(Math.round(rsMl * sugarD)) + "g",
+        note: (rSafe ? "안전(식초 ≥ 물)" : "냉장 전용(식초 < 물)") + " · 절임물 " + pkNumStr(rTotal) + "ml · " + (r.best || ""),
+        active: r.id === ratio.id
+      };
+    });
+    var stepTpls = [
+      "채소는 깨끗이 씻어 물기를 완전히 털어내요. 오이는 꽃이 달렸던 끝쪽을 1/16인치(약 1.5mm) 잘라내요 — 꽃의 효소가 피클을 물러지게 해요.",
+      "유리병과 뚜껑은 끓는 물에 10분간 열탕 소독하고 물기를 말려요.",
+      "냄비에 물 " + pkNumStr(waterTotal) + "ml와 설탕 " + pkNumStr(sugarG) + "g(약 " + pkNumStr(sugarMl) + "ml)을 넣고 설탕이 녹을 때까지 끓인 뒤 불을 끄고 식초 " + pkNumStr(vinegarMl) + "ml를 넣어요 — 식초는 오래 끓이면 향이 날아가요." + (acidPct > std ? " (" + acidPct + "% 식초는 5% 기준 " + pkNumStr(Math.round(vinegar5)) + "ml에서 줄이고 물 " + pkNumStr(extraWater) + "ml를 더했어요.)" : ""),
+      "소독한 병에 채소 약 " + pkNumStr(vegG) + "g을 꽉 차게 담고 절임물을 재료가 잠기도록 가득 부어요. 채소가 떠오르면 소독한 작은 접시·비닐로 눌러요.",
+      "뚜껑을 닫아 한 김 식힌 뒤 냉장고에 넣어요 — 2~3일 뒤부터 먹을 수 있어요. " + (ratio.shelf || "") + ". 남은 절임물은 2~3cm 위까지 채워 두세요."
+    ];
+    var tips = [
+      "굵은소금 " + pkNumStr(saltG) + "g(" + saltTbsp + ") · 피클링 스파이스 " + pkNumStr(spiceG) + "g · 월계수잎 " + bayLeaves + "장 · 통후추 " + pkNumStr(pepperG) + "g은 절임물 1L 기준(굵은소금 12g · 스파이스 4g · 통후추 2g · 월계수잎 1장/500ml)으로 자동 계량했어요.",
+      "5% 식초가 기준이에요 — 2배 식초(10%)는 절반만 넣고 물 절반, 3배 식초(15%)는 1/3만 넣고 물 2/3를 채워요.",
+      "덜 시게 하고 싶으면 식초를 줄이지 말고 설탕을 늘리세요 (NCHFP·OSU Extension).",
+      "설탕은 부피(컵) 비율을 1ml≈0.85g으로 무게 환산했어요 — 저울이 있으면 g으로 재는 게 정확해요."
+    ].concat(data.commonTips || []);
+    var facts = [
+      { k: "💧 물", v: pkUnitText(waterTotal, "ml"), s: acidPct > std ? ("처음 물 " + pkNumStr(water) + "ml + 산도 보정 " + pkNumStr(extraWater) + "ml") : ("물 " + pkNumStr(water) + "ml 기준") },
+      { k: "🍶 식초", v: pkUnitText(vinegarMl, "ml"), s: acidPct === std ? (std + "% 기준") : (acidPct + "% 기준 · 5% 환산 " + pkUnitText(Math.round(vinegar5), "ml")) },
+      { k: "🍯 설탕", v: pkUnitText(sugarG, "g"), s: pkNumStr(sugarMl) + "ml · 1ml≈0.85g" },
+      { k: "🧂 부재료", v: "굵은소금 " + pkUnitText(saltG, "g"), s: "스파이스 " + pkNumStr(spiceG) + "g · 월계수잎 " + bayLeaves + "장 · 통후추 " + pkNumStr(pepperG) + "g" },
+      { k: "🥒 재료·병", v: "재료 약 " + pkUnitText(vegG, "g"), s: "유리병 약 " + pkUnitText(jarMl, "ml") + " · 절임물 " + pkUnitText(totalLiquidMl, "ml") },
+      { k: "🗓 보관", v: safe ? (ratio.id === "1:1:1" || ratio.id === "1:1:2" ? "냉장 약 2주" : "냉장 보관") : "냉장 2주 이내", s: safe ? "식초 ≥ 물 · 안전 비율 통과" : "식초 < 물 · 상온 병조림 금지" }
+    ];
+    return {
+      tab: "pickle", tabLabel: "피클 단촛물", tabEmoji: "🥒", isEmpty: false,
+      ratioId: ratio.id, ratioName: ratio.name, ratioShort: ratio.short || ratio.name, ratioDesc: ratio.desc || "", ratioBest: ratio.best || "",
+      acidPct: acidPct, acidShort: acid.short || acid.label, acidLabel: acid.label, acidNote: acid.note || "",
+      pWater: water, waterTotalMl: waterTotal, extraWaterMl: extraWater, vinegar5Ml: Math.round(vinegar5), vinegarMl: vinegarMl,
+      sugarMl: sugarMl, sugarG: sugarG, totalLiquidMl: totalLiquidMl, acidShare: acidShare,
+      saltG: saltG, saltTbspText: saltTbsp, spiceG: spiceG, pepperG: pepperG, bayLeaves: bayLeaves,
+      vegG: vegG, jarMl: jarMl, safe: safe,
+      kicker: "🥒 수제 피클 단촛물 · " + (ratio.name || ratio.id) + " · 식초 " + acidPct + "%",
+      mainLine: "물 " + pkNumStr(waterTotal) + "ml · 식초 " + pkNumStr(vinegarMl) + "ml · 설탕 " + pkNumStr(sugarG) + "g",
+      subLines: [
+        "굵은소금 " + pkNumStr(saltG) + "g · 피클링 스파이스 " + pkNumStr(spiceG) + "g · 월계수잎 " + bayLeaves + "장 · 통후추 " + pkNumStr(pepperG) + "g",
+        "재료 약 " + pkNumStr(vegG) + "g · 유리병 약 " + pkNumStr(jarMl) + "ml · " + (safe ? "식초 ≥ 물 안전 비율" : "식초 < 물 냉장 전용")
+      ],
+      facts: facts,
+      compareTitle: "단촛물 비율 4종 비교", compareSub: "물 " + pkNumStr(water) + "ml 기준 · 식초 " + acidPct + "% 보정 · 지금 고른 비율 강조",
+      compare: compare,
+      stepsTitle: (ratio.short || ratio.name) + " 단촛물 담그기", stepsSub: "5단계 · 절임물 " + pkNumStr(totalLiquidMl) + "ml",
+      steps: stepTpls, warnings: warnings,
+      tipsTitle: "피클 부재료·식초 산도 팁", tipsSub: "절임물 1L 기준", tips: tips,
+      coupangGroup: "pickle", coupangTier: tier,
+      comboLabel: "🥒 피클 단촛물 · " + (ratio.short || ratio.name) + " · 물 " + pkNumStr(waterTotal) + "ml · 식초 " + pkNumStr(vinegarMl) + "ml · 설탕 " + pkNumStr(sugarG) + "g"
+    };
+  }
+
+  function pkCalcJang(st, data) {
+    var ratio = pkJangRatioById(st.jRatio) || pkJangRatios()[0];
+    if (!ratio) return null;
+    var soyD = Number(data.soyDensity) > 0 ? Number(data.soyDensity) : 1.15;
+    var vinD = Number(data.vinegarDensity) > 0 ? Number(data.vinegarDensity) : 1;
+    var watD = Number(data.waterDensity) > 0 ? Number(data.waterDensity) : 1;
+    var sugarD = Number(data.sugarDensity) > 0 ? Number(data.sugarDensity) : 0.85;
+    var perKg = Number(data.jangBrinePerKgMl) > 0 ? Number(data.jangBrinePerKgMl) : 800;
+    var weight = st.jWeight;
+    var brineTotal = Math.max(50, Math.round(weight * perKg / 1000 / 10) * 10);
+    var so = Number(ratio.soy) || 1, wa = Number(ratio.water) || 1, vi = Number(ratio.vinegar) || 1, su = Number(ratio.sugar) || 1;
+    var sum = so + wa + vi + su;
+    var unit = brineTotal / sum;
+    var soyMl = Math.round(unit * so), waterMl = Math.round(unit * wa), vinegarMl = Math.round(unit * vi), sugarMl = Math.round(unit * su);
+    var soyG = Math.round(soyMl * soyD), waterG = Math.round(waterMl * watD), vinegarG = Math.round(vinegarMl * vinD), sugarG = Math.round(sugarMl * sugarD);
+    var soyPct = Math.round(so / sum * 100);
+    var tier = soyPct >= 35 ? "salty" : (soyPct <= 22 ? "low" : "normal");
+    var warnings = [];
+    if (tier === "low") warnings.push("간장 비중이 " + soyPct + "%로 낮은 저염 장아찌예요 — 산도·염도가 낮아 보툴리눔균이 자랄 수 있어요. 반드시 냉장 보관하고 1~2주 안에 드세요. 밀봉 상온 보관 금지.");
+    if (tier === "salty") warnings.push("간장 비중이 " + soyPct + "%로 짠 편이에요 — 먹기 전 물에 가볍게 헹구거나 양을 줄여 드세요.");
+    if (weight > 2000) warnings.push("재료가 " + pkNumStr(weight) + "g으로 2kg이 넘어요 — 절임장을 한 번에 끓이기 어려우면 나눠서 끓여 부으세요.");
+    var compare = pkJangRatios().map(function (r) {
+      var rs = (Number(r.soy) || 1) + (Number(r.water) || 1) + (Number(r.vinegar) || 1) + (Number(r.sugar) || 1);
+      var ru = brineTotal / rs;
+      var rSoy = Math.round(ru * (Number(r.soy) || 1));
+      var rSug = Math.round(Math.round(ru * (Number(r.sugar) || 1)) * sugarD);
+      var pct = Math.round((Number(r.soy) || 1) / rs * 100);
+      return {
+        id: r.id, k: (r.emoji ? r.emoji + " " : "") + (r.short || r.name || r.id),
+        amt: "간장 " + pkNumStr(rSoy) + "ml · 설탕 " + pkNumStr(rSug) + "g",
+        note: "간장 비중 " + pct + "% · " + (r.level === "저염" ? "냉장 전용·1~2주" : (r.level === "짠맛" ? "짠맛·오래 보관" : "기본")) + " · " + (r.best || ""),
+        active: r.id === ratio.id
+      };
+    });
+    var steps = [
+      "양파·오이·고추·마늘·깻잎은 씻어 물기를 완전히 닦아요 — 물기가 남으면 상해요.",
+      "유리병과 뚜껑은 끓는 물에 10분간 열탕 소독하고 물기를 말려요.",
+      "냄비에 간장 " + pkNumStr(soyMl) + "ml · 물 " + pkNumStr(waterMl) + "ml · 설탕 " + pkNumStr(sugarG) + "g을 넣고 한 번 끓여요. 불을 끄고 식초 " + pkNumStr(vinegarMl) + "ml를 넣어요 — 식초는 마지막에 넣어야 향이 날아가지 않아요.",
+      "소독한 병에 재료 약 " + pkNumStr(weight) + "g을 담고 한 김 식힌 절임장을 부어요. 재료가 떠오르면 무거운 접시로 눌러요.",
+      "실온에서 하루 두었다가 냉장고로 옮겨 3~4일 뒤부터 먹어요. " + (ratio.shelf || "") + "."
+    ];
+    var tips = [
+      "간장은 진간장·양조간장이 기본이에요 — 국간장은 짜고 색이 옅어 장아찌에 맞지 않아요.",
+      "설탕은 단맛뿐 아니라 보존 역할도 해요 — 너무 줄이면 오래 못 가요.",
+      "재료 무게의 0.8배를 절임장 양으로 잡았어요 (" + pkNumStr(weight) + "g → " + pkNumStr(brineTotal) + "ml). 재료가 숨이 죽으면 절임장이 더 들어가요.",
+      "절임장을 다시 끓여 식혀 붓으면 부족한 병을 채우거나 재사용할 수 있어요 — 단, 한 번 쓴 절임장은 한 번만.",
+      "마늘·기름 절임은 냉장 필수, 기름에 담근 마늘은 냉장 4일 안에 드세요(CDC·NCHFP)."
+    ].concat(data.commonTips || []);
+    var facts = [
+      { k: "🍶 간장", v: pkUnitText(soyMl, "ml"), s: "약 " + pkUnitText(soyG, "g") + " · 진간장 기준" },
+      { k: "💧 물", v: pkUnitText(waterMl, "ml"), s: "약 " + pkUnitText(waterG, "g") },
+      { k: "🥫 식초", v: pkUnitText(vinegarMl, "ml"), s: "약 " + pkUnitText(vinegarG, "g") + " · 5% 기준" },
+      { k: "🍯 설탕", v: pkUnitText(sugarG, "g"), s: pkNumStr(sugarMl) + "ml · 1ml≈0.85g" },
+      { k: "🧅 재료·절임장", v: "재료 " + pkUnitText(weight, "g"), s: "절임장 약 " + pkUnitText(brineTotal, "ml") + " · 재료의 0.8배" },
+      { k: "🧂 간장 비중", v: soyPct + "%", s: tier === "low" ? "저염 · 냉장 1~2주" : (tier === "salty" ? "짠맛 · 냉장 2~3개월" : "보통 · 냉장 1~2개월") }
+    ];
+    return {
+      tab: "jang", tabLabel: "간장 장아찌", tabEmoji: "🧅", isEmpty: false,
+      ratioId: ratio.id, ratioName: ratio.name, ratioShort: ratio.short || ratio.name, ratioDesc: ratio.desc || "", ratioBest: ratio.best || "",
+      jWeight: weight, brineTotalMl: brineTotal, soyMl: soyMl, soyG: soyG, waterMl: waterMl, waterG: waterG, vinegarMl: vinegarMl, vinegarG: vinegarG,
+      sugarMl: sugarMl, sugarG: sugarG, soyPct: soyPct,
+      kicker: "🧅 간장 장아찌 · " + (ratio.name || ratio.id) + " · 간장 비중 " + soyPct + "%",
+      mainLine: "간장 " + pkNumStr(soyMl) + "ml · 물 " + pkNumStr(waterMl) + "ml · 식초 " + pkNumStr(vinegarMl) + "ml · 설탕 " + pkNumStr(sugarG) + "g",
+      subLines: [
+        "재료 " + pkNumStr(weight) + "g → 절임장 약 " + pkNumStr(brineTotal) + "ml (무게 환산: 간장 " + pkNumStr(soyG) + "g · 설탕 " + pkNumStr(sugarG) + "g · 식초 " + pkNumStr(vinegarG) + "g · 물 " + pkNumStr(waterG) + "g)",
+        (ratio.shelf || "") + " · " + (ratio.best || "")
+      ],
+      facts: facts,
+      compareTitle: "장아찌 비율 3종 비교", compareSub: "재료 " + pkNumStr(weight) + "g 기준 · 지금 고른 비율 강조",
+      compare: compare,
+      stepsTitle: (ratio.short || ratio.name) + " 절임장 만들기", stepsSub: "5단계 · 절임장 " + pkNumStr(brineTotal) + "ml",
+      steps: steps, warnings: warnings,
+      tipsTitle: "간장 장아찌 팁", tipsSub: "간장·설탕·보관", tips: tips,
+      coupangGroup: "jang", coupangTier: tier,
+      comboLabel: "🧅 간장 장아찌 · " + (ratio.short || ratio.name) + " · 재료 " + pkNumStr(weight) + "g · 간장 " + pkNumStr(soyMl) + "ml · 물 " + pkNumStr(waterMl) + "ml · 식초 " + pkNumStr(vinegarMl) + "ml · 설탕 " + pkNumStr(sugarG) + "g"
+    };
+  }
+
+  function pkCalcBrine(st, data) {
+    var water = st.bWater;
+    var reverse = !!st.bReverse;
+    var saltG, pWaterPct, pSolPct;
+    if (reverse) {
+      saltG = Math.round(st.bSalt * 10) / 10;
+      pWaterPct = Math.round((saltG / water * 100) * 10) / 10;
+      pSolPct = Math.round((saltG / (water + saltG) * 100) * 10) / 10;
+    } else {
+      var sal = Number(st.bSalinity) || 5;
+      saltG = Math.round((water * sal / 100) * 2) / 2;
+      pWaterPct = Math.round((saltG / water * 100) * 10) / 10;
+      pSolPct = Math.round((saltG / (water + saltG) * 100) * 10) / 10;
+    }
+    var types = pkSaltTypes();
+    var solar = types[0] || { name: "천일염(굵은)", short: "천일염", tbspG: 12, nacl: "70~85%" };
+    var flower = types[1] || { name: "꽃소금(고운)", short: "꽃소금", tbspG: 15, nacl: "88% 이상" };
+    var solarTbspG = Number(solar.tbspG) || 12, flowerTbspG = Number(flower.tbspG) || 15;
+    var solarTbsp = Math.round((saltG / solarTbspG) * 10) / 10;
+    var flowerTbsp = Math.round((saltG / flowerTbspG) * 10) / 10;
+    var matches = pkSalinityMatch(pWaterPct);
+    var rangeLabels = matches.map(function (r) { return r.label; });
+    var rangeLabel = rangeLabels.length ? rangeLabels.join(" · ") : "해당 구간 없음";
+    var timeText = matches.length ? matches.map(function (r) { return r.time; }).join(" / ") : "용도에 맞게 조절";
+    var tier = pkBrineTier(pWaterPct);
+    var warnings = [];
+    if (pWaterPct < 1) warnings.push("1% 미만은 간이 거의 배지 않아요 — 밑간용으로는 조금 더 넣어 보세요.");
+    if (pWaterPct > 15) warnings.push("15%를 넘는 소금물은 절임·발효 저장용이에요 — 그대로 마시거나 밑간용으로 쓰지 마세요.");
+    if (matches.some(function (r) { return r.id === "brine" || r.id === "fish" || r.id === "meat"; })) warnings.push("고기·생선 소금물은 반드시 냉장(4°C 이하)에서 재우고, 쓴 소금물은 다시 쓰지 말고 버려요.");
+    if (matches.some(function (r) { return r.id === "cabbage"; })) warnings.push("배추 절임은 10~12% 소금물에 약 12~20시간이에요 — 절인 뒤 3번 씻고 2~3시간 물을 빼요 (배추 1포기 2.5~3kg에 물 2L·소금 200g = 10%).");
+    if (reverse) warnings.push("소금 무게로 역산했어요 — 염도는 소금 ÷ 물 × 100(물 대비) 기준이고, 소금까지 포함한 용액 전체 기준은 " + pkNumStr(pSolPct) + "%예요.");
+    var compare = pkSalinityRanges().map(function (r) {
+      var saltLo = Math.round(water * r.min / 100 * 10) / 10;
+      var saltHi = Math.round(water * r.max / 100 * 10) / 10;
+      var active = pWaterPct >= Number(r.min) - 0.05 && pWaterPct <= Number(r.max) + 0.05;
+      return {
+        id: r.id, k: (r.emoji ? r.emoji + " " : "") + r.label + " (" + r.note + ")",
+        amt: "물 " + pkNumStr(water) + "ml에 소금 " + pkNumStr(saltLo) + "~" + pkNumStr(saltHi) + "g",
+        note: r.use + " · " + r.time,
+        active: active
+      };
+    });
+    var steps = [
+      "물 " + pkNumStr(water) + "ml를 계량해 그릇에 담아요 (물 1ml ≈ 1g).",
+      "소금 " + pkNumStr(saltG) + "g을 넣고 완전히 녹을 때까지 저어요 — 잘 안 녹으면 소금물이 끓지 않게 살짝 데워 녹인 뒤 완전히 식혀요.",
+      "완성된 소금물은 물 대비 " + pkNumStr(pWaterPct) + "% · 용액 전체(염도계) 기준 " + pkNumStr(pSolPct) + "%예요.",
+      "용도: " + rangeLabel + " — " + timeText + ".",
+      "쓴 소금물은 다시 쓰지 말고 버려요 — 고기·생선은 반드시 냉장에서 재워요."
+    ];
+    var tips = [
+      "염도 = 소금(g) ÷ 물(g) × 100으로 계산했어요. 염도계는 소금을 포함한 용액 전체 기준이라 조금 낮게 나와요 (" + pkNumStr(pWaterPct) + "% → " + pkNumStr(pSolPct) + "%).",
+      "소금 1큰술은 계량스푼(15ml) 기준 천일염 약 " + pkNumStr(solarTbspG) + "g · 꽃소금 약 " + pkNumStr(flowerTbspG) + "g이에요. 밥숟가락(10~12ml)은 더 적게 들어가니 저울(g)로 재는 게 정확해요.",
+      "소금 종류를 바꾸면 같은 무게라도 짠맛이 달라요 — 천일염은 염화나트륨 " + (solar.nacl || "70~85%") + ", 꽃소금·정제염은 " + (flower.nacl || "88% 이상") + "이에요.",
+      "고기 브라이닝은 USDA FSIS 기준 물 1갤런에 소금 3/4컵 ≈ 5.7%예요 — 닭가슴살은 3~5%에서 냉장 30분~1시간이면 충분해요.",
+      "배추 절임은 10~12% 소금물이 표준이에요 — 배추 무게의 2배 물에 물 무게의 10% 소금(배추 5포기·물 12L·소금 1.2kg)."
+    ].concat(data.commonTips || []);
+    var facts = [
+      { k: "💧 물", v: pkUnitText(water, "ml"), s: "물 1ml ≈ 1g" },
+      { k: "🧂 소금", v: pkUnitText(saltG, "g"), s: "물 대비 " + pkNumStr(pWaterPct) + "% · 용액 기준 " + pkNumStr(pSolPct) + "%" },
+      { k: "🌊 천일염", v: pkUnitText(saltG, "g"), s: "약 " + pkNumStr(solarTbsp) + "큰술 (1큰술≈" + solarTbspG + "g)" },
+      { k: "🌸 꽃소금", v: pkUnitText(saltG, "g"), s: "약 " + pkNumStr(flowerTbsp) + "큰술 (1큰술≈" + flowerTbspG + "g)" },
+      { k: "📏 염도(용액 기준)", v: pkNumStr(pSolPct) + "%", s: "염도계가 읽는 값 · 물 대비 " + pkNumStr(pWaterPct) + "%" },
+      { k: "🍽 용도", v: rangeLabels.length ? rangeLabels[0] : "직접 정한 농도", s: rangeLabels.length > 1 ? rangeLabels.slice(1).join(" · ") : timeText }
+    ];
+    var mainLine = reverse
+      ? "물 대비 " + pkNumStr(pWaterPct) + "% · 용액 기준 " + pkNumStr(pSolPct) + "%"
+      : "소금 " + pkNumStr(saltG) + "g (천일염 " + pkNumStr(solarTbsp) + "큰술 · 꽃소금 " + pkNumStr(flowerTbsp) + "큰술)";
+    return {
+      tab: "brine", tabLabel: "소금물 염도", tabEmoji: "🧂", isEmpty: false,
+      reverse: reverse, waterMl: water, saltG: saltG, salinity: pWaterPct, pWaterPct: pWaterPct, pSolPct: pSolPct,
+      solarTbsp: solarTbsp, flowerTbsp: flowerTbsp, solarTbspG: solarTbspG, flowerTbspG: flowerTbspG,
+      rangeLabels: rangeLabels, rangeLabel: rangeLabel, timeText: timeText,
+      kicker: reverse ? ("🧂 소금물 역산 · 소금 " + pkNumStr(saltG) + "g + 물 " + pkNumStr(water) + "ml") : ("🧂 소금물 " + pkNumStr(pWaterPct) + "% · 물 " + pkNumStr(water) + "ml"),
+      mainLine: mainLine,
+      subLines: [
+        "천일염 " + pkNumStr(saltG) + "g ≈ " + pkNumStr(solarTbsp) + "큰술 · 꽃소금 " + pkNumStr(saltG) + "g ≈ " + pkNumStr(flowerTbsp) + "큰술 · 염도계 기준 " + pkNumStr(pSolPct) + "%",
+        "용도: " + rangeLabel + " · " + timeText
+      ],
+      facts: facts,
+      compareTitle: "용도별 소금물 염도 6구간", compareSub: "물 " + pkNumStr(water) + "ml 기준 · 지금 농도가 드는 구간 강조",
+      compare: compare,
+      stepsTitle: "소금물 만들기", stepsSub: "5단계 · 물 대비 " + pkNumStr(pWaterPct) + "%",
+      steps: steps, warnings: warnings,
+      tipsTitle: "염도·소금 계량 팁", tipsSub: "물 대비 % vs 용액 기준", tips: tips,
+      coupangGroup: "brine", coupangTier: tier,
+      comboLabel: "🧂 소금물 염도 · 물 " + pkNumStr(water) + "ml · 소금 " + pkNumStr(saltG) + "g · 물 대비 " + pkNumStr(pWaterPct) + "% (용액 " + pkNumStr(pSolPct) + "%)"
+    };
+  }
+
+  function pkCalc(raw) {
+    var st = pkNormalize(raw);
+    var data = pkData();
+    var res = st.tab === "jang" ? pkCalcJang(st, data) : (st.tab === "brine" ? pkCalcBrine(st, data) : pkCalcPickle(st, data));
+    if (!res) return { state: st, tab: st.tab, isEmpty: true, steps: [], tips: [], warnings: [], compare: [], facts: [], presets: [] };
+    res.state = st;
+    var presetId = pkPresetOf(st);
+    var pobj = presetId ? pkPresetById(presetId) : null;
+    res.presetId = presetId;
+    res.presetLabel = pobj ? pobj.label : "";
+    res.presetShort = pobj ? (pobj.short || pobj.label) : "";
+    res.presets = pkPresets().map(function (p) {
+      return { id: p.id, emoji: p.emoji || "", label: p.label, short: p.short || p.label, active: p.id === presetId, tab: p.tab };
+    });
+    return res;
+  }
+
+  function pkText(result, url) {
+    if (!result || result.isEmpty) return "";
+    var lines = [];
+    if (result.tab === "pickle") {
+      lines.push("🥒 오늘수저 피클 단촛물 — " + result.ratioShort + " · 물 " + pkNumStr(result.waterTotalMl) + "ml : 식초 " + pkNumStr(result.vinegarMl) + "ml : 설탕 " + pkNumStr(result.sugarG) + "g");
+      lines.push("• 물 " + pkNumStr(result.waterTotalMl) + "ml" + (result.acidPct > 5 ? " (산도 " + result.acidPct + "% 보정: 식초 " + pkNumStr(result.vinegarMl) + "ml + 물 " + pkNumStr(result.extraWaterMl) + "ml)" : "") + " · 식초 " + pkNumStr(result.vinegarMl) + "ml (" + result.acidPct + "% · 5% 환산 " + pkNumStr(result.vinegar5Ml) + "ml) · 설탕 " + pkNumStr(result.sugarG) + "g (" + pkNumStr(result.sugarMl) + "ml, 1ml≈0.85g)");
+      lines.push("• 부재료: 굵은소금 " + pkNumStr(result.saltG) + "g(" + result.saltTbspText + ") · 피클링 스파이스 " + pkNumStr(result.spiceG) + "g · 월계수잎 " + result.bayLeaves + "장 · 통후추 " + pkNumStr(result.pepperG) + "g");
+      lines.push("• 재료 약 " + pkNumStr(result.vegG) + "g · 유리병 약 " + pkNumStr(result.jarMl) + "ml · 절임물 " + pkNumStr(result.totalLiquidMl) + "ml · " + (result.safe ? "식초 ≥ 물 안전 비율" : "식초 < 물 냉장 전용(2주 내)"));
+      lines.push("• 보관: " + (result.safe ? "냉장 약 2주(열처리 없이) · 뜨거운 절임물은 냉장 1개월" : "냉장 2주 이내 — 상온 병조림 금지"));
+    } else if (result.tab === "jang") {
+      lines.push("🧅 오늘수저 간장 장아찌 — " + result.ratioShort + " · 재료 " + pkNumStr(result.jWeight) + "g");
+      lines.push("• 간장 " + pkNumStr(result.soyMl) + "ml(약 " + pkNumStr(result.soyG) + "g) · 물 " + pkNumStr(result.waterMl) + "ml(약 " + pkNumStr(result.waterG) + "g) · 식초 " + pkNumStr(result.vinegarMl) + "ml(약 " + pkNumStr(result.vinegarG) + "g) · 설탕 " + pkNumStr(result.sugarG) + "g(" + pkNumStr(result.sugarMl) + "ml)");
+      lines.push("• 절임장 약 " + pkNumStr(result.brineTotalMl) + "ml (재료 무게의 0.8배) · 간장 비중 " + result.soyPct + "%");
+      lines.push("• 보관: " + (result.soyPct <= 22 ? "냉장 1~2주 안에 (저염 — 상온 보관 금지)" : (result.soyPct >= 35 ? "냉장 2~3개월 권장" : "냉장 1~2개월 권장")));
+    } else {
+      lines.push("🧂 오늘수저 소금물 염도 — 물 " + pkNumStr(result.waterMl) + "ml · 소금 " + pkNumStr(result.saltG) + "g");
+      lines.push("• 염도: 물 대비 " + pkNumStr(result.pWaterPct) + "% · 용액 전체(염도계) 기준 " + pkNumStr(result.pSolPct) + "%");
+      lines.push("• 천일염 " + pkNumStr(result.saltG) + "g ≈ " + pkNumStr(result.solarTbsp) + "큰술(1큰술≈" + result.solarTbspG + "g) · 꽃소금 " + pkNumStr(result.saltG) + "g ≈ " + pkNumStr(result.flowerTbsp) + "큰술(1큰술≈" + result.flowerTbspG + "g)");
+      lines.push("• 용도: " + result.rangeLabel + " · " + result.timeText);
+    }
+    if (result.compare && result.compare.length) {
+      lines.push("• 비교: " + result.compare.map(function (c) { return c.k + " → " + c.amt; }).join(" / "));
+    }
+    lines.push("• 순서:");
+    (result.steps || []).forEach(function (s, i) { lines.push("  " + (i + 1) + ") " + s); });
+    if (result.warnings && result.warnings.length) lines.push("• 주의: " + result.warnings[0]);
+    lines.push("• 팁: " + (result.tips || []).slice(0, 2).join(" "));
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/pickle-brine.html"));
+    return lines.join("\n");
+  }
+
   /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
      · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
        새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
@@ -13462,6 +13955,7 @@
     { kind: "mode", ref: "mwatt", app: "mwatt", group: "keep", title: "전자레인지 와트 변환", desc: "포장에 적힌 700W·1000W 조리 시간을 내 전자레인지 출력(600~1200W)으로 환산", keywords: ["전자레인지", "와트", "W", "700W", "1000W", "1200W", "출력", "조리시간", "환산", "변환", "도시락", "즉석밥", "냉동만두", "냉동피자", "데우기"] },
     { kind: "mode", ref: "coffeebrew", app: "coffeebrew", group: "keep", title: "커피 원두·물 비율", desc: "핸드드립·아이스 급랭·콜드브루·프렌치프레스·에어로프레스·모카포트의 원두(g)·물(ml)·얼음(g) 비율", keywords: ["커피", "원두", "물 비율", "커피 비율", "홈카페", "핸드드립", "푸어오버", "아이스커피", "급랭", "콜드브루", "더치커피", "프렌치프레스", "에어로프레스", "모카포트", "원두 물", "물 온도", "분쇄도", "블루밍", "카페인"] },
     { kind: "mode", ref: "pasta", app: "pasta", group: "keep", title: "파스타 면 계량·삶기 타이머", desc: "면 9종의 인원별 건면(g)·물·소금(1%)·알덴테 삶기 시간과 실시간 카운트다운 타이머", keywords: ["파스타", "스파게티", "링귀니", "페투치니", "카펠리니", "펜네", "푸실리", "리가토니", "파르팔레", "생면", "탈리아텔레", "알덴테", "파스타 삶기", "파스타 면", "면 양", "소금", "타이머", "파스타 물"] },
+    { kind: "mode", ref: "pickle", app: "pickle", group: "keep", title: "피클·장아찌·소금물 염도 계산기", desc: "피클 단촛물·간장 장아찌 비율과 소금물 염도별 천일염·꽃소금 양, 소금 무게 역산", keywords: ["피클", "피클물", "단촛물", "장아찌", "간장 장아찌", "양파 장아찌", "소금물", "염도", "염도 계산", "브라이닝", "배추 절임", "절임", "김장", "물식초설탕", "식초 산도", "천일염", "꽃소금"] },
     { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
     { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
     { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
@@ -13505,6 +13999,7 @@
     { kind: "page", ref: "microwave-watt.html", app: "mwatt", group: "keep", title: "전자레인지 와트(W) 시간 변환기 — 700W·1000W·1200W", desc: "포장의 700W 기준 조리 시간을 내 전자레인지 출력(600~1200W)으로 바꾸고 안전 체크까지", keywords: ["전자레인지", "와트", "W", "700W", "1000W", "1200W", "출력", "조리시간", "환산", "변환", "도시락", "즉석밥", "냉동만두", "냉동피자", "데우기"] },
     { kind: "page", ref: "coffee-brew.html", app: "coffeebrew", group: "keep", title: "커피 원두·물 비율 계산기 — 핸드드립·콜드브루·프렌치프레스", desc: "추출 방식 6종과 잔 수·원두 g·완성량으로 물 ml·얼음 g·분쇄도·물 온도·붓기 순서·카페인까지 계산", keywords: ["커피", "원두", "물 비율", "커피 비율", "홈카페", "핸드드립", "푸어오버", "아이스커피", "급랭", "콜드브루", "더치커피", "프렌치프레스", "에어로프레스", "모카포트", "원두 물", "물 온도", "분쇄도", "블루밍", "카페인"] },
     { kind: "page", ref: "pasta-guide.html", app: "pasta", group: "keep", title: "파스타 면 계량·삶기 타이머 — 인원별 건면·물·소금·알덴테 시간", desc: "면 9종과 인원·식사 스타일·익힘으로 건면 g·물 ml·소금 g·삶기 시간과 실시간 타이머까지", keywords: ["파스타", "스파게티", "링귀니", "페투치니", "카펠리니", "펜네", "푸실리", "리가토니", "파르팔레", "생면", "탈리아텔레", "알덴테", "파스타 삶기", "파스타 면", "면 양", "소금", "타이머", "파스타 물"] },
+    { kind: "page", ref: "pickle-brine.html", app: "pickle", group: "keep", title: "피클·장아찌·소금물 염도 계산기 — 단촛물 비율·간장 장아찌·브라이닝", desc: "피클 단촛물 비율과 식초 산도 보정, 간장 장아찌 절임장 ml, 소금물 염도별 천일염·꽃소금 g·큰술까지", keywords: ["피클", "피클물", "단촛물", "장아찌", "간장 장아찌", "양파 장아찌", "소금물", "염도", "염도 계산", "브라이닝", "배추 절임", "절임", "김장", "식초 산도", "천일염", "꽃소금"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -14214,6 +14709,31 @@
     paTspText: paTspText,
     paCalc: paCalc,
     paText: paText,
+    pkTabs: pkTabs,
+    pkTabById: pkTabById,
+    pkPickleRatios: pkPickleRatios,
+    pkPickleRatioById: pkPickleRatioById,
+    pkAcids: pkAcids,
+    pkAcidByPct: pkAcidByPct,
+    pkJangRatios: pkJangRatios,
+    pkJangRatioById: pkJangRatioById,
+    pkSaltTypes: pkSaltTypes,
+    pkSalinityRanges: pkSalinityRanges,
+    pkSalinityRangeById: pkSalinityRangeById,
+    pkQuick: pkQuick,
+    pkPresets: pkPresets,
+    pkPresetById: pkPresetById,
+    pkDefaults: pkDefaults,
+    pkLimits: pkLimits,
+    pkNormalize: pkNormalize,
+    pkPresetOf: pkPresetOf,
+    pkApplyPreset: pkApplyPreset,
+    pkSalinityMatch: pkSalinityMatch,
+    pkTbspText: pkTbspText,
+    pkTspText: pkTspText,
+    pkNumStr: pkNumStr,
+    pkCalc: pkCalc,
+    pkText: pkText,
     shareStateEncode: shareStateEncode,
     shareStateDecode: shareStateDecode,
     shareUtf8Bytes: shareUtf8Bytes,

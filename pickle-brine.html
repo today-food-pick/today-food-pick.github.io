@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
+<script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
+<title>피클·장아찌·소금물 염도 계산기 — 단촛물·브라이닝 | 오늘수저</title>
+<meta name="description" content="피클 단촛물(물:식초:설탕) 비율과 식초 산도 보정, 간장 장아찌 절임장 ml·g, 소금물 염도별 천일염·꽃소금 g·큰술과 역산까지 계산합니다.">
+<link rel="canonical" href="https://today-food-pick.github.io/pickle-brine.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘수저">
+<meta property="og:title" content="피클·장아찌·소금물 염도 계산기 — 단촛물·간장 장아찌·염도">
+<meta property="og:description" content="피클 단촛물 비율·식초 산도 보정, 간장 장아찌 절임장, 소금물 염도별 천일염·꽃소금 양을 바로 계산해요.">
+<meta property="og:url" content="https://today-food-pick.github.io/pickle-brine.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-pickle-brine.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="피클·장아찌·소금물 염도 계산기 — 피클 1:1:1 물 200ml·식초 200ml·설탕 170g · 5% 소금물 50g">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="피클·장아찌·소금물 염도 계산기 — 단촛물·간장 장아찌·염도">
+<meta name="twitter:description" content="피클 단촛물 비율·식초 산도 보정, 간장 장아찌 절임장, 소금물 염도별 천일염·꽃소금 양을 바로 계산해요.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-pickle-brine.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=85">
+<link rel="preload" as="script" href="assets/menu-data.js?v=24">
+<link rel="preload" as="script" href="assets/picker-core.js?v=71">
+<link rel="preload" as="script" href="assets/app.js?v=84">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/pickle-brine.html#app",
+      "name": "피클·장아찌·소금물 염도 계산기",
+      "url": "https://today-food-pick.github.io/pickle-brine.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘수저",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "오늘수저",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "피클·장아찌·소금물 염도 계산기는 한 화면 세 탭에서 ① 수제 피클 단촛물(물:식초:설탕 비율 1:1:1 정석 아삭 · 2:1:1 순한 맛 · 1:1:2 새콤달콤 · 3:2:1 양배추·무, 식초 산도 5%·6%·10%(2배)·15%(3배) 보정, 굵은소금·피클링 스파이스·월계수잎·통후추 자동 계량, 담그는 채소 무게와 유리병 용량), ② 간장 장아찌(간장:물:식초:설탕 1:1:1:1 기본 · 2:1:1:1 짠맛 · 1:2:1:1 저염, 재료 무게 100~3,000g을 절임장 ml·g로 환산), ③ 소금물 염도(목표 염도 0.5~20% × 물 양 ml → 소금 g과 천일염·꽃소금 큰술, 소금 무게로 염도 % 역산)를 계산합니다. 기본값은 피클 1:1:1 정석·물 200ml·식초 5%로 물 200ml·식초 200ml·설탕 170g(200ml)·굵은소금 7g·피클링 스파이스 2.5g·월계수잎 2장·통후추 1g, 채소 약 480g·유리병 약 1,100ml예요. 같은 200ml라도 식초 산도가 10%(2배)면 식초 100ml + 물 100ml로 보정하고, 15%(3배)면 식초 67ml + 물 133ml로 보정해요. 물이 식초보다 많은 2:1:1·3:2:1은 '냉장 전용(2주 내)'으로 표시하고 경고를 띄워요 — OSU Extension은 빠른 피클도 식초가 물 이상이어야 한다고 안내해요. 간장 장아찌는 재료 1kg에 절임장 800ml(재료 무게의 0.8배)를 잡아 1:1:1:1이면 간장 200ml(약 230g)·물 200ml·식초 200ml·설탕 170g(간장 비중 25%), 2:1:1:1 짠맛은 간장 320ml(40%), 1:2:1:1 저염은 간장 160ml(20%)이고 저염은 냉장 보관·1~2주 안에 드세요. 소금물 염도는 소금(g) ÷ 물(g) × 100(물 대비)으로 계산해 물 1L에 5%면 소금 50g(천일염 약 4.2큰술·꽃소금 약 3.3큰술), 염도계가 읽는 용액 전체 기준으로는 4.8%예요. 생선 간 1~2% · 수육·닭가슴살 2% · 오이·무 절임 3~5% · 고기 브라이닝 3~5%(USDA FSIS 5.7%) · 발효 피클 6~8% · 배추 김장 절임 10~12% · 저장용 13~20% 구간을 함께 보여 줘요. 빠른 프리셋 5종(오이피클 · 치킨무 · 양파장아찌 · 닭가슴살 브라이닝 · 배추 절임 10%)과 식초 산도 보정·끓여 붓기·열탕 소독·냉장 숙성·소비기한·보툴리눔 주의 식품안전 가이드 표를 담았어요. 입력값은 브라우저 저장소(menuPicker.pickle.v1)에만 저장되며, 쿠팡 추천은 탭(피클·장아찌·소금물)과 결과 구간에 따라 subId=foodpick_pickle_<탭>_<구간>으로 바뀝니다.",
+      "featureList": [
+        "피클 단촛물 비율 4종(1:1:1 정석 아삭 · 2:1:1 순한 맛 · 1:1:2 새콤달콤 · 3:2:1 양배추·무) × 물 양 100~2,000ml × 식초 산도 4종(5%·6%·10% 2배·15% 3배 보정)",
+        "부재료 자동 계량(굵은소금·피클링 스파이스·월계수잎·통후추) · 담그는 채소 무게와 유리병 용량 · 식초<물 비율은 냉장 전용 경고",
+        "간장 장아찌 비율 3종(1:1:1:1 기본 · 2:1:1:1 짠맛 · 1:2:1:1 저염) × 재료 무게 100~3,000g → 절임장 ml·g 환산과 간장 비중(%)",
+        "소금물 염도 0.5~20% × 물 양 ml → 소금 g · 천일염·꽃소금 큰술 · 염도계 기준(용액 전체) · 소금 무게로 염도 % 역산",
+        "용도별 염도 7구간(생선 간 1~2% · 수육·닭가슴살 2% · 오이·무 절임 3~5% · 고기 브라이닝 3~5% · 발효 피클 6~8% · 배추 김장 10~12% · 저장용 13~20%) · 식품안전·보관 가이드 표(식초 산도·끓여 붓기·열탕 소독·소비기한·보툴리눔·마늘 기름·고나트륨)",
+        "빠른 프리셋 5종(오이피클·치킨무·양파장아찌·닭가슴살 브라이닝·배추 절임 10%) · 결과 복사·이미지 저장·저장·비교·인쇄·QR·localStorage(menuPicker.pickle.v1) · 쿠팡 subId=foodpick_pickle_<탭>_<구간>"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/pickle-brine.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "피클·장아찌·소금물 염도 계산기",
+          "item": "https://today-food-pick.github.io/pickle-brine.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/pickle-brine.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "피클 단촛물 물:식초:설탕 1:1:1은 어떻게 계량하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "물 200ml 기준이면 식초 5% 기준 식초 200ml, 설탕 200ml(약 170g)이에요. 식초가 물과 같은 1:1이라 안전 기준(식초 ≥ 물)을 지키는 기본 비율이고, 물 1L·식초 1L·설탕 1L(약 850g)로 늘려도 비율이 같아요. 부재료는 절임물 600ml에 굵은소금 7g(약 0.6큰술)·피클링 스파이스 2.5g·월계수잎 2장·통후추 1g이 자동으로 잡히고, 담그는 채소는 약 480g·유리병은 약 1,100ml가 맞아요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "2배 식초(10%)·3배 식초(15%)는 얼마나 줄여야 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "5% 식초가 기준이에요. 2배 식초(10%)는 5% 기준 양의 절반만 넣고 나머지 절반은 물로 채워요 — 5% 200ml → 10% 100ml + 물 100ml. 3배 식초(15%)는 1/3만 넣고 물 2/3를 채워요 — 5% 200ml → 15% 67ml + 물 133ml. 6% 국내 양조식초는 5/6(200ml → 167ml)만 넣고 물 33ml를 보충해요. 산도를 모르는 식초나 집에서 만든 식초는 쓰지 마세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "물이 식초보다 많은 2:1:1·3:2:1은 왜 주의하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "OSU Extension은 빠른 피클도 식초가 물 이상이어야 한다고 안내해요. 2:1:1(물 2 : 식초 1)과 3:2:1은 식초가 물보다 적어 산도가 낮으므로 상온 병조림에는 안전하지 않아요. 냉장 보관 전용으로 담그고 2주 안에 드세요. 덜 시게 하고 싶으면 식초를 줄이지 말고 설탕을 늘려요(1:1:1 → 1:1:2)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "간장 장아찌 1:1:1:1은 재료 1kg에 간장·물·식초·설탕을 얼마나 넣나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "재료 1kg이면 절임장을 재료 무게의 0.8배인 800ml로 잡아 간장 200ml(약 230g)·물 200ml·식초 200ml·설탕 200ml(약 170g)이에요. 간장 비중은 25%예요. 2:1:1:1 짠맛은 간장 320ml(비중 40%), 1:2:1:1 저염은 간장 160ml(비중 20%)예요. 저염 장아찌는 보툴리눔 위험이 있어 반드시 냉장 보관하고 1~2주 안에 드세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "소금물 염도 5%는 물 1L에 소금 몇 g인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "물 1L에 소금 50g이에요(천일염 약 4.2큰술·꽃소금 약 3.3큰술). 염도는 소금(g) ÷ 물(g) × 100으로 계산해 물 대비 5%이고, 소금까지 포함한 용액 전체(염도계) 기준으로는 4.8%예요. 1%는 10g, 2%는 20g, 3%는 30g, 10%는 100g, 12%는 120g이에요. 소금 50g + 물 1L로 역산하면 같은 5%가 나와요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "피클·장아찌는 어떻게 보관하고 언제까지 먹나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "냉장 피클(가열 없이 절임물만 부음)은 냉장 약 2주, 뜨거운 절임물을 부어 열탕 소독한 병에 담으면 냉장 1개월 안에 드세요. 병조림(열처리 밀봉)은 개봉 전 1년·개봉 후 냉장 1~3개월, 발효 피클은 냉장 4~6개월이에요. 간장 장아찌는 냉장 1~2개월(저염 1~2주)을 권장해요. 저염·묽은 장아찌는 밀봉 상온 보관을 피하고, 마늘·허브 기름 절임은 냉장 후 4일이 지나면 버리세요(CDC·NCHFP)."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="pickle">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘피클·장아찌·소금물 염도 계산기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">오늘수저<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="pickle-brine.html" aria-current="page">피클·장아찌</a>
+      <a href="pasta-guide.html">파스타 삶기</a>
+      <a href="unitconv.html">계량 변환</a>
+      <a href="seasoning-ratio.html">양념 비율</a>
+      <a href="expiry.html">소비기한</a>
+      <a href="foodguide.html">재료 보관</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">소개</a>
+    </nav>
+    <div class="prefs" role="group" aria-label="화면 설정">
+      <button type="button" class="pref-btn" id="pref-theme" aria-pressed="false" aria-label="다크 모드 켜기 (지금 라이트)" title="다크 모드 켜기"><span class="pref-btn__ico" id="pref-theme-ico" aria-hidden="true">🌙</span></button>
+      <button type="button" class="pref-btn" id="pref-font" data-size="normal" aria-label="글자 크기: 보통 (100%) — 누르면 크게" title="글자 크기 100% · 누르면 크게"><span class="pref-btn__aa" aria-hidden="true">가</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>피클·장아찌·소금물 염도 계산기</li>
+      </ol>
+      <h1><span class="nowrap">피클·장아찌·소금물</span> <span class="nowrap">염도 계산기</span></h1>
+      <p>피클 단촛물·간장 장아찌 비율과 식초 산도 보정, 소금물 염도별 소금 양과 역산까지 바로 계산해요.</p>
+    </div>
+
+    <!-- ===================== 피클·장아찌·소금물 염도 계산기 — index.html의 pickle 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title" tabindex="-1">
+      <h2 class="sr-only" id="app-title">피클·장아찌·소금물 염도 계산기</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
+<div class="pickle-pane" id="pickle-pane">
+        <p class="brand-pane__lead">피클 <strong>단촛물</strong>(물:식초:설탕 비율·식초 산도 보정), <strong>간장 장아찌</strong>(비율·재료 무게), <strong>소금물 염도</strong>(목표 염도→천일염·꽃소금, 소금 무게→염도 역산)를 한 화면에서 계산해요.</p>
+
+        <section class="pc-setup" aria-labelledby="pk-setup-title">
+          <h3 class="pc-setup__title" id="pk-setup-title">무엇을 절일까요?</h3>
+          <div class="pc-presets" id="pk-presets" role="group" aria-label="빠른 선택"><!-- 빠른 선택 5칩은 app.js가 그립니다 --></div>
+          <div class="pk-tabs" id="pk-tabs" role="tablist" aria-label="계산기 종류"><!-- 탭 3칩은 app.js가 그립니다 --></div>
+
+          <div class="pk-panel" id="pk-panel-pickle" role="tabpanel" aria-labelledby="pk-tab-btn-pickle">
+            <div class="pc-opt">
+              <span class="pc-opt__label" id="pk-pratio-label">단촛물 비율 (물 : 식초 : 설탕)</span>
+              <div class="pc-chips" id="pk-pratios" role="group" aria-labelledby="pk-pratio-label"><!-- 비율 4칩은 app.js가 그립니다 --></div>
+              <p class="pc-note" id="pk-pratio-note"></p>
+            </div>
+            <div class="pc-opt">
+              <span class="pc-opt__label" id="pk-pwater-label">물 양 (ml)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="pk-pwater-label">
+                <button type="button" class="pc-step" id="pk-pwater-minus" data-act="pk-pwater-step" data-delta="-50" aria-label="물 50ml 줄이기">−</button>
+                <input class="pc-num-input" id="pk-pwater" type="number" inputmode="numeric" min="100" max="2000" step="10" value="200" data-act="pk-pwater" aria-label="물 양 (ml)" enterkeyhint="done">
+                <span class="pc-num-unit">ml</span>
+                <button type="button" class="pc-step" id="pk-pwater-plus" data-act="pk-pwater-step" data-delta="50" aria-label="물 50ml 늘리기">+</button>
+              </div>
+              <div class="pc-chips pc-chips--quick" id="pk-pwater-quick" role="group" aria-label="자주 쓰는 물 양"><!-- 200~800ml 칩은 app.js가 그립니다 --></div>
+            </div>
+            <div class="pc-opt">
+              <span class="pc-opt__label" id="pk-pacid-label">식초 산도 (라벨 확인)</span>
+              <div class="pc-chips" id="pk-pacids" role="group" aria-labelledby="pk-pacid-label"><!-- 산도 4칩은 app.js가 그립니다 --></div>
+              <p class="pc-note" id="pk-pacid-note"></p>
+            </div>
+            <p class="pc-hint" id="pk-phint"></p>
+          </div>
+
+          <div class="pk-panel" id="pk-panel-jang" role="tabpanel" aria-labelledby="pk-tab-btn-jang" hidden>
+            <div class="pc-opt">
+              <span class="pc-opt__label" id="pk-jratio-label">장아찌 절임장 비율 (간장 : 물 : 식초 : 설탕)</span>
+              <div class="pc-chips" id="pk-jratios" role="group" aria-labelledby="pk-jratio-label"><!-- 비율 3칩은 app.js가 그립니다 --></div>
+              <p class="pc-note" id="pk-jratio-note"></p>
+            </div>
+            <div class="pc-opt">
+              <span class="pc-opt__label" id="pk-jweight-label">재료(양파·오이·마늘·깻잎 등) 무게 (g)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="pk-jweight-label">
+                <button type="button" class="pc-step" id="pk-jweight-minus" data-act="pk-jweight-step" data-delta="-100" aria-label="재료 100g 줄이기">−</button>
+                <input class="pc-num-input" id="pk-jweight" type="number" inputmode="numeric" min="100" max="3000" step="50" value="1000" data-act="pk-jweight" aria-label="재료 무게 (g)" enterkeyhint="done">
+                <span class="pc-num-unit">g</span>
+                <button type="button" class="pc-step" id="pk-jweight-plus" data-act="pk-jweight-step" data-delta="100" aria-label="재료 100g 늘리기">+</button>
+              </div>
+              <div class="pc-chips pc-chips--quick" id="pk-jweight-quick" role="group" aria-label="자주 쓰는 재료 무게"><!-- 300~2000g 칩은 app.js가 그립니다 --></div>
+            </div>
+            <p class="pc-hint" id="pk-jhint"></p>
+          </div>
+
+          <div class="pk-panel" id="pk-panel-brine" role="tabpanel" aria-labelledby="pk-tab-btn-brine" hidden>
+            <div class="pc-opt">
+              <span class="pc-opt__label" id="pk-bmode-label">계산 방향</span>
+              <div class="pc-chips" id="pk-bmodes" role="group" aria-labelledby="pk-bmode-label"><!-- 방향 2칩은 app.js가 그립니다 --></div>
+            </div>
+            <div class="pc-opt" id="pk-bsalinity-wrap">
+              <span class="pc-opt__label" id="pk-bsalinity-label">목표 염도 (%) — 물 대비 0.5~20%</span>
+              <div class="pc-chips" id="pk-bsalinity" role="group" aria-labelledby="pk-bsalinity-label"><!-- 염도 6칩은 app.js가 그립니다 --></div>
+            </div>
+            <div class="pc-opt" id="pk-bsalt-wrap" hidden>
+              <span class="pc-opt__label" id="pk-bsalt-label">넣는 소금 무게 (g)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="pk-bsalt-label">
+                <button type="button" class="pc-step" id="pk-bsalt-minus" data-act="pk-bsalt-step" data-delta="-5" aria-label="소금 5g 줄이기">−</button>
+                <input class="pc-num-input" id="pk-bsalt" type="number" inputmode="decimal" min="0.5" max="1000" step="0.5" value="50" data-act="pk-bsalt" aria-label="소금 무게 (g)" enterkeyhint="done">
+                <span class="pc-num-unit">g</span>
+                <button type="button" class="pc-step" id="pk-bsalt-plus" data-act="pk-bsalt-step" data-delta="5" aria-label="소금 5g 늘리기">+</button>
+              </div>
+            </div>
+            <div class="pc-opt">
+              <span class="pc-opt__label" id="pk-bwater-label">물 양 (ml)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="pk-bwater-label">
+                <button type="button" class="pc-step" id="pk-bwater-minus" data-act="pk-bwater-step" data-delta="-100" aria-label="물 100ml 줄이기">−</button>
+                <input class="pc-num-input" id="pk-bwater" type="number" inputmode="numeric" min="100" max="10000" step="100" value="1000" data-act="pk-bwater" aria-label="물 양 (ml)" enterkeyhint="done">
+                <span class="pc-num-unit">ml</span>
+                <button type="button" class="pc-step" id="pk-bwater-plus" data-act="pk-bwater-step" data-delta="100" aria-label="물 100ml 늘리기">+</button>
+              </div>
+              <div class="pc-chips pc-chips--quick" id="pk-bwater-quick" role="group" aria-label="자주 쓰는 물 양"><!-- 500ml~5L 칩은 app.js가 그립니다 --></div>
+            </div>
+            <p class="pc-note" id="pk-brine-note"></p>
+            <p class="pc-hint" id="pk-bhint"></p>
+          </div>
+        </section>
+
+        <section class="pc-result" aria-labelledby="pk-count">
+          <h3 class="pc-count" id="pk-count">피클·장아찌 계량 결과</h3>
+          <div class="pc-summary" id="pk-summary" role="status" aria-live="polite"><!-- 결과 요약은 app.js가 그립니다 --></div>
+          <div class="pc-facts" id="pk-facts"><!-- 6칸 사실은 app.js가 그립니다 --></div>
+          <div class="pc-compare" id="pk-compare"><!-- 비율·염도 구간 비교는 app.js가 그립니다 --></div>
+          <div class="pc-steps" id="pk-steps"><!-- 담그는 순서는 app.js가 그립니다 --></div>
+          <div class="pc-warn" id="pk-warn"><!-- 주의사항은 app.js가 그립니다 --></div>
+          <div class="pc-tips" id="pk-tips"><!-- 팁은 app.js가 그립니다 --></div>
+          <pre class="pc-preview" id="pk-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="pc-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="pk-copy" data-act="pk-copy">📋 결과 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="pk-image" data-act="share-image" data-share-mode="pickle" data-share-preview="pk-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="pk-compare-save" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" id="pk-print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--qr" id="pk-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="pk-reset" data-act="pk-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+
+        <div class="pk-guide" id="pk-guide">
+          <h4 class="pc-subtitle">식품안전·보관 가이드 <small>USDA·NCHFP·OSU Extension·CDC·식품안전나라</small></h4>
+          <div class="table-scroll">
+            <table class="guide-table guide-table--dense pk-guide__table">
+              <caption class="sr-only">피클·장아찌 식초 산도 보정, 붓기 온도, 유리병 소독, 냉장 숙성·권장 소비기한, 주의사항</caption>
+              <thead>
+                <tr><th scope="col">항목</th><th scope="col">기준</th><th scope="col">이렇게 해요</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">식초 산도</th><td>5%가 기준 (USDA·NCHFP)</td><td>6% 양조식초는 5/6만 + 물 보충 · 10%(2배)는 절반 + 물 절반 · 15%(3배)는 1/3 + 물 2/3. 산도를 모르는 식초·집에서 만든 식초는 쓰지 않아요.</td></tr>
+                <tr><th scope="row">식초와 물 비율</th><td>식초 ≥ 물 (OSU Extension)</td><td>물이 식초보다 많은 2:1:1·3:2:1은 냉장 전용(2주 내). 상온 병조림에는 쓰지 말고, 덜 시게 하려면 식초 대신 설탕을 늘려요.</td></tr>
+                <tr><th scope="row">끓여 붓기</th><td>뜨거운 절임물 vs 찬 절임물</td><td>뜨거운 절임물: 빨리 절고 아삭(열탕 소독 병에만, 냉장 1개월 안에) · 찬 절임물: 천천히 절고 오래 아삭(냉장 2주 안에).</td></tr>
+                <tr><th scope="row">유리병 소독</th><td>열탕 10분</td><td>병·뚜껑을 끓는 물에 10분 끓이고 엎어 물기를 말려요. 채소는 물기 없이, 꺼낼 땐 깨끗한 집게로.</td></tr>
+                <tr><th scope="row">냉장 숙성·소비기한</th><td>냉장 2주~6개월</td><td>빠른 냉장 피클 2주(고위험군 3일) · 열탕 병+뜨거운 절임물 냉장 1개월 · 병조림 개봉 전 1년·개봉 후 냉장 1~3개월 · 발효 피클 냉장 4~6개월 · 간장 장아찌 냉장 1~2개월(저염 1~2주).</td></tr>
+                <tr><th scope="row">보툴리눔 예방</th><td>산도 pH 4.6 아래·냉장</td><td>저염·묽은 장아찌는 밀봉 상온 보관 금지, 반드시 냉장. 뚜껑 부풂·거품·흐린 액·곰팡이는 버려요.</td></tr>
+                <tr><th scope="row">마늘·기름 절임</th><td>냉장 4일</td><td>기름은 산소를 막아 보툴리눔균이 자라기 쉬워요 — 냉장 보관하고 4일이 지나면 버려요(CDC·NCHFP).</td></tr>
+                <tr><th scope="row">고나트륨</th><td>하루 2,000mg 미만</td><td>WHO·식약처 권장 기준이에요. 절임류는 국물을 털고 작게 드세요.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="creco" id="creco-pickle" data-creco="pickle" aria-label="피클·장아찌에 맞는 쿠팡 추천" hidden></div>
+        <p class="pc-foot">식초는 5% 산도(USDA·NCHFP 기준)를 바탕으로 하고, 물이 식초보다 많은 비율은 냉장 전용으로 표시해요. 염도는 소금(g) ÷ 물(g) × 100(물 대비)으로 계산하고 염도계 기준(용액 전체)도 함께 보여 줘요. 소금 숟가락은 계량스푼(15ml) 기준 천일염 약 12g·꽃소금 약 15g이고, 밥숟가락이나 소금 종류에 따라 달라요. 수치는 어림값이라 재료 상태와 기호에 맞춰 조절하세요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 피클 단촛물·간장 장아찌·소금물 염도, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">피클 단촛물·간장 장아찌·소금물 염도, 이렇게 계산합니다</h2>
+        <p>
+          위에서 <strong>탭</strong>(🥒 피클 단촛물 · 🧅 간장 장아찌 · 🧂 소금물 염도)을 고르고 값을 바꾸면 결과가 바로 바뀌어요.
+          처음 열면 <strong>피클 단촛물 1:1:1 정석 · 물 200ml · 식초 5% → 물 200ml · 식초 200ml · 설탕 170g · 굵은소금 7g</strong>이 기본이에요.
+        </p>
+        <p>
+          <strong>피클 단촛물</strong>은 물:식초:설탕 비율(1:1:1 · 2:1:1 · 1:1:2 · 3:2:1)을 <strong>컵(부피)</strong>으로 보고, 입력한 물 양을 1로 잡아 식초·설탕을 같은 비로 계산해요.
+          설탕은 1ml ≈ 0.85g으로 무게를 바꾸고(200ml ≈ 170g), 식초는 라벨의 <strong>산도</strong>에 맞춰 5% 기준 양으로 바꿔요 —
+          10%(2배) 식초는 절반만 넣고 나머지 절반을 물로 채우고, 15%(3배)는 1/3만 넣고 2/3를 물로 채워요.
+          부재료는 절임물 1L 기준(굵은소금 12g · 피클링 스파이스 4g · 통후추 2g · 월계수잎 1장/500ml)으로 자동 계량해요.
+        </p>
+        <p>
+          <strong>간장 장아찌</strong>는 재료 무게의 0.8배를 절임장 양으로 잡아요(재료 1kg → 800ml). 그 절임장을 간장:물:식초:설탕 비율로 나누고,
+          간장 1ml ≈ 1.15g · 식초·물 1ml ≈ 1g · 설탕 1ml ≈ 0.85g으로 무게(g)도 함께 보여 줘요.
+        </p>
+        <p>
+          <strong>소금물 염도</strong>는 <strong>소금(g) ÷ 물(g) × 100</strong>(물 대비 %)으로 계산해요. 물 1L에 5%면 소금 50g이고,
+          염도계가 읽는 <strong>용액 전체(소금+물) 기준</strong>으로는 4.8%예요. 반대로 소금 무게를 넣으면 염도 %를 역산해 줘요.
+        </p>
+        <p>
+          <strong>안전 기준</strong> — 식초는 <strong>5% 산도</strong>가 기준이고(USDA·NCHFP), 빠른 피클도 <strong>식초가 물 이상</strong>이어야 해요(OSU Extension).
+          그래서 물이 식초보다 많은 2:1:1·3:2:1은 ‘냉장 전용(2주 내)’으로 표시하고 경고를 띄워요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 기본 예시 — 빠른 프리셋 5종 ===================== -->
+    <section class="section" id="presets" aria-labelledby="presets-title">
+      <div class="card prose">
+        <h2 id="presets-title">기본 예시 — 빠른 프리셋 5종</h2>
+        <p>
+          프리셋을 누르면 탭과 입력값이 함께 바뀌어요. 아래 표는 프리셋 5종을 그대로 계산한 값이에요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">빠른 프리셋 5종 — 오이피클·치킨무·양파장아찌·닭가슴살 브라이닝·배추 절임 10%의 계산 결과</caption>
+            <thead>
+              <tr><th scope="col">빠른 선택</th><th scope="col">조건</th><th scope="col">계산 결과</th><th scope="col">보관·주의</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🥒 오이피클</th><td>피클 · 1:1:1 · 물 400ml · 식초 5%</td><td>물 400ml · 식초 400ml · 설탕 340g · 굵은소금 14.5g · 스파이스 5g · 월계수잎 3장 · 통후추 2.5g · 채소 약 960g · 유리병 약 2,150ml</td><td>식초 ≥ 물 안전 비율 · 냉장 약 2주(열처리 없이)</td></tr>
+              <tr><th scope="row">🍗 치킨무</th><td>피클 · 2:1:1 · 물 400ml · 식초 5%</td><td>물 400ml · 식초 200ml · 설탕 170g · 굵은소금 9.5g · 스파이스 3g · 월계수잎 2장 · 통후추 1.5g · 채소 약 640g · 유리병 약 1,450ml</td><td>식초 &lt; 물 — 냉장 전용 · 2주 내</td></tr>
+              <tr><th scope="row">🧅 양파장아찌</th><td>간장 · 1:1:1:1 · 재료 1,000g</td><td>절임장 800ml — 간장 200ml(약 230g) · 물 200ml · 식초 200ml · 설탕 170g · 간장 비중 25%</td><td>실온 하루 → 냉장 3~4일 뒤부터 · 냉장 1~2개월</td></tr>
+              <tr><th scope="row">🍗 닭가슴살 브라이닝</th><td>소금물 · 5% · 물 1,000ml</td><td>소금 50g · 천일염 약 4.2큰술 · 꽃소금 약 3.3큰술 · 용액 기준 4.8%</td><td>냉장 30분~1시간 · 쓴 소금물은 버리기</td></tr>
+              <tr><th scope="row">🥬 배추 절임 10%</th><td>소금물 · 10% · 물 2,000ml</td><td>소금 200g · 천일염 약 16.7큰술 · 꽃소금 약 13.3큰술 · 용액 기준 9.1%</td><td>약 12~20시간 · 3번 씻고 2~3시간 물 빼기</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          같은 1:1:1이라도 물을 400ml로 늘리면 식초·설탕·부재료·채소·병 크기가 모두 같은 비율로 커져요 — 1:1:1은 물·식초·설탕이 1컵(200ml)이면 절임물 600ml예요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 피클 단촛물 비율 4종 · 식초 산도 보정 — 물 200ml 기준 ===================== -->
+    <section class="section" id="ratios" aria-labelledby="ratios-title">
+      <div class="card prose">
+        <h2 id="ratios-title">피클 단촛물 비율 4종 · 식초 산도 보정 — 물 200ml 기준</h2>
+        <p>
+          표는 <strong>물 200ml · 식초 5%</strong> 기준이에요. 부재료는 절임물 양에 비례해 자동으로 늘고 줄어요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">피클 단촛물 비율 4종의 물·식초·설탕·절임물·부재료와 안전 여부(물 200ml·식초 5% 기준)</caption>
+            <thead>
+              <tr><th scope="col">비율 (물:식초:설탕)</th><th scope="col">물</th><th scope="col">식초</th><th scope="col">설탕</th><th scope="col">절임물</th><th scope="col">부재료 (소금·스파이스·월계수잎·통후추)</th><th scope="col">안전</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🥒 1:1:1 정석 아삭</th><td>200ml</td><td>200ml</td><td>170g (200ml)</td><td>600ml</td><td>7g · 2.5g · 2장 · 1g (채소 약 480g · 병 약 1,100ml)</td><td>안전 (식초 = 물)</td></tr>
+              <tr><th scope="row">🥕 2:1:1 순한 맛</th><td>200ml</td><td>100ml</td><td>85g (100ml)</td><td>400ml</td><td>5g · 1.5g · 1장 · 1g (채소 약 320g · 병 약 700ml)</td><td>냉장 전용 (식초 &lt; 물)</td></tr>
+              <tr><th scope="row">🍯 1:1:2 새콤달콤</th><td>200ml</td><td>200ml</td><td>340g (400ml)</td><td>800ml</td><td>9.5g · 3g · 2장 · 1.5g (채소 약 640g · 병 약 1,450ml)</td><td>안전 (식초 = 물)</td></tr>
+              <tr><th scope="row">🥬 3:2:1 양배추·무</th><td>200ml</td><td>133ml</td><td>57g (67ml)</td><td>400ml</td><td>5g · 1.5g · 1장 · 1g (채소 약 320g · 병 약 700ml)</td><td>냉장 전용 (식초 &lt; 물)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>식초 산도 보정</strong> — 1:1:1(물 200ml) 기준이에요. 산도가 높은 식초는 양을 줄이고 줄어든 만큼 물을 채워 총 절임물 양과 5% 기준 산도를 그대로 맞춰요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">식초 산도 5%·6%·10%(2배)·15%(3배)별 식초 양과 보충 물(1:1:1 물 200ml 기준)</caption>
+            <thead>
+              <tr><th scope="col">식초 산도</th><th scope="col">식초</th><th scope="col">보충 물</th><th scope="col">최종 물 양</th><th scope="col">설탕</th><th scope="col">굵은소금</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🍶 5% 표준</th><td>200ml</td><td>0ml</td><td>200ml</td><td>170g</td><td>7g</td></tr>
+              <tr><th scope="row">🇰🇷 6% 국내 양조</th><td>167ml</td><td>+33ml</td><td>233ml</td><td>170g</td><td>7g</td></tr>
+              <tr><th scope="row">2️⃣ 10% 2배 식초</th><td>100ml</td><td>+100ml</td><td>300ml</td><td>170g</td><td>7g</td></tr>
+              <tr><th scope="row">3️⃣ 15% 3배 식초</th><td>67ml</td><td>+133ml</td><td>333ml</td><td>170g</td><td>7g</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          USDA·NCHFP는 <strong>5% 산도</strong> 흰 식초·사과 식초를 기준으로 하고, 산도를 모르는 식초·집에서 만든 식초는 쓰지 말라고 안내해요.
+          산도가 높은 식초를 그대로 쓰면 너무 시고 산 계산이 달라지니, 꼭 5% 기준 양으로 바꿔서 넣어요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 간장 장아찌 3비율 · 재료 무게별 절임장 (1kg → 800ml 기준) ===================== -->
+    <section class="section" id="jang" aria-labelledby="jang-title">
+      <div class="card prose">
+        <h2 id="jang-title">간장 장아찌 3비율 · 재료 무게별 절임장 (1kg → 800ml 기준)</h2>
+        <p>
+          양파·고추·마늘·오이·깻잎 장아찌의 기본은 <strong>간장 1 : 물 1 : 식초 1 : 설탕 1</strong>이에요(많은 레시피가 같은 비율을 1:1:1:1로 안내해요).
+          이 계산기는 재료 무게의 0.8배를 절임장 양으로 잡아요 — 재료 1kg이면 절임장 800ml예요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">간장 장아찌 비율 3종의 간장·물·식초·설탕 양과 무게 환산, 간장 비중(재료 1,000g·절임장 800ml 기준)</caption>
+            <thead>
+              <tr><th scope="col">비율 (간장:물:식초:설탕)</th><th scope="col">간장</th><th scope="col">물</th><th scope="col">식초</th><th scope="col">설탕</th><th scope="col">간장 비중</th><th scope="col">보관</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🧅 1:1:1:1 기본</th><td>200ml (약 230g)</td><td>200ml (약 200g)</td><td>200ml (약 200g)</td><td>170g (200ml)</td><td>25%</td><td>냉장 1~2개월 권장</td></tr>
+              <tr><th scope="row">🧄 2:1:1:1 짠맛</th><td>320ml (약 368g)</td><td>160ml (약 160g)</td><td>160ml (약 160g)</td><td>136g (160ml)</td><td>40%</td><td>냉장 2~3개월 권장 · 짜서 헹구기</td></tr>
+              <tr><th scope="row">🥒 1:2:1:1 저염</th><td>160ml (약 184g)</td><td>320ml (약 320g)</td><td>160ml (약 160g)</td><td>136g (160ml)</td><td>20%</td><td>냉장 1~2주 안에 · 상온 보관 금지</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>재료 무게만 바꾸면 절임장이 같은 비율로 늘어요</strong> — 아래 표는 1:1:1:1 기본 비율이에요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">간장 장아찌 1:1:1:1 비율의 재료 무게별 절임장·간장·물·식초·설탕 양</caption>
+            <thead>
+              <tr><th scope="col">재료 무게</th><th scope="col">절임장</th><th scope="col">간장</th><th scope="col">물</th><th scope="col">식초</th><th scope="col">설탕</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">300g</th><td>240ml</td><td>60ml</td><td>60ml</td><td>60ml</td><td>51g</td></tr>
+              <tr><th scope="row">500g</th><td>400ml</td><td>100ml</td><td>100ml</td><td>100ml</td><td>85g</td></tr>
+              <tr><th scope="row">1,000g</th><td>800ml</td><td>200ml</td><td>200ml</td><td>200ml</td><td>170g</td></tr>
+              <tr><th scope="row">1,500g</th><td>1,200ml</td><td>300ml</td><td>300ml</td><td>300ml</td><td>255g</td></tr>
+              <tr><th scope="row">2,000g</th><td>1,600ml</td><td>400ml</td><td>400ml</td><td>400ml</td><td>340g</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          간장은 <strong>진간장·양조간장</strong>이 기본이에요 — 국간장은 짜고 색이 옅어 장아찌에 맞지 않아요.
+          식초는 마지막에 넣어야 향이 날아가지 않아요. <strong>저염(1:2:1:1)</strong>은 염도·산도가 낮아 보툴리눔균이 자랄 수 있으니
+          반드시 냉장 보관하고 1~2주 안에 드세요(식품안전나라·CDC).
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 소금물 염도 0.5~20% — 물 1L 기준 소금 양과 용도 ===================== -->
+    <section class="section" id="brine" aria-labelledby="brine-title">
+      <div class="card prose">
+        <h2 id="brine-title">소금물 염도 0.5~20% — 물 1L 기준 소금 양과 용도</h2>
+        <p>
+          염도는 <strong>소금(g) ÷ 물(g) × 100</strong>(물 대비 %)이에요. 물 1L 기준으로 아래 표처럼 계산해요.
+          천일염(굵은)은 계량스푼 1큰술 ≈ 12g, 꽃소금(고운)은 1큰술 ≈ 15g으로 환산했어요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">소금물 염도 1%·2%·3%·5%·10%·12%·20%의 물 1L 기준 소금 g, 천일염·꽃소금 큰술, 용액 기준 염도와 용도</caption>
+            <thead>
+              <tr><th scope="col">물 대비 염도</th><th scope="col">소금</th><th scope="col">천일염 (1큰술≈12g)</th><th scope="col">꽃소금 (1큰술≈15g)</th><th scope="col">용액 기준 (염도계)</th><th scope="col">주로 쓰는 용도</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">1%</th><td>10g</td><td>약 0.8큰술</td><td>약 0.7큰술</td><td>1.0%</td><td>생선 간 (1~2%) · 냉장 30분~2시간</td></tr>
+              <tr><th scope="row">2%</th><td>20g</td><td>약 1.7큰술</td><td>약 1.3큰술</td><td>2.0%</td><td>생선 간 · 수육·닭가슴살 (2%) · 냉장 30분~1시간</td></tr>
+              <tr><th scope="row">3%</th><td>30g</td><td>약 2.5큰술</td><td>약 2.0큰술</td><td>2.9%</td><td>오이·무 절임 (3~5%) · 고기 브라이닝 (3~5%)</td></tr>
+              <tr><th scope="row">5%</th><td>50g</td><td>약 4.2큰술</td><td>약 3.3큰술</td><td>4.8%</td><td>오이·무 절임 · 고기 브라이닝 (USDA FSIS 5.7%) · 냉장 30분~8시간</td></tr>
+              <tr><th scope="row">10%</th><td>100g</td><td>약 8.3큰술</td><td>약 6.7큰술</td><td>9.1%</td><td>배추 김장 절임 (10~12%) · 약 12~20시간</td></tr>
+              <tr><th scope="row">12%</th><td>120g</td><td>약 10큰술</td><td>약 8큰술</td><td>10.7%</td><td>배추 김장 절임 (10~12%)</td></tr>
+              <tr><th scope="row">20%</th><td>200g</td><td>약 16.7큰술</td><td>약 13.3큰술</td><td>16.7%</td><td>절임·저장용 진한 소금물 (13~20%) — 그대로 먹지 않고 씻어서 사용</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>용액 기준과 물 대비의 차이</strong> — 5%는 물 1L에 소금 50g이지만, 소금까지 포함한 용액 전체 무게(1,050g)로 나누면 4.8%예요.
+          염도계는 용액 전체 기준으로 읽어서 조금 낮게 나와요. <strong>역산</strong>은 소금 무게(예: 50g)와 물 양(1L)을 넣으면 물 대비 5% · 용액 기준 4.8%를 돌려줘요.
+        </p>
+        <p>
+          <strong>용도별 기준</strong> — 생선 간 1~2% · 수육·닭가슴살 2% · 오이·무 절임 3~5% · 고기 브라이닝 3~5%(USDA FSIS는 닭 브라이닝으로 물 1갤런에 소금 3/4컵 ≈ 5.7%를 안내해요) ·
+          발효 피클 소금물 6~8%(NCHFP 딜 피클 1/2컵 소금 + 8컵 물 ≈ 7.6%) · 배추 김장 절임 10~12%(농식품정보누리: 배추 5포기·물 12L·소금 1.2kg = 약 10%, 세계김치연구소 연구 최적 10.53%) · 저장용 13~20%예요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 6. 식품안전·보관 가이드 — 식초 산도·끓여 붓기·열탕 소독·소비기한 ===================== -->
+    <section class="section" id="safety" aria-labelledby="safety-title">
+      <div class="card prose">
+        <h2 id="safety-title">식품안전·보관 가이드 — 식초 산도·끓여 붓기·열탕 소독·소비기한</h2>
+        <p>
+          <strong>식초 산도는 5%가 기준</strong>이에요. USDA·NCHFP는 “식초·음식·물의 비율을 바꾸지 말고, 산도를 아는 5% 식초를 쓰라”고 안내해요.
+          산도가 높은 식초는 아래처럼 5% 기준 양으로 바꿔요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">식초 산도별 5% 기준 사용량 보정과 물 보충</caption>
+            <thead>
+              <tr><th scope="col">식초</th><th scope="col">5% 기준 사용량</th><th scope="col">물 보충</th><th scope="col">예 (5% 200ml 기준)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">5% 표준</th><td>그대로</td><td>없음</td><td>200ml</td></tr>
+              <tr><th scope="row">6% 국내 양조식초</th><td>× 5/6</td><td>줄어든 만큼</td><td>167ml + 물 33ml</td></tr>
+              <tr><th scope="row">10% 2배 식초</th><td>× 1/2</td><td>나머지 절반</td><td>100ml + 물 100ml</td></tr>
+              <tr><th scope="row">15% 3배 식초</th><td>× 1/3</td><td>나머지 2/3</td><td>67ml + 물 133ml</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>식초 &lt; 물 비율 주의</strong> — OSU Extension은 빠른 피클도 <strong>식초가 물 이상</strong>이어야 한다고 안내해요.
+          물이 식초보다 많은 2:1:1 · 3:2:1은 냉장 보관 전용으로만 쓰고 상온 병조림에는 쓰지 마세요. 덜 시게 하려면 식초를 줄이지 말고 설탕을 늘려요(NCHFP·OSU).
+        </p>
+        <p>
+          <strong>끓여 붓기</strong> — 뜨거운 절임물은 간이 빨리 배고 아삭해요. 열탕 소독한 유리병에만 붓고 곧바로 냉장 보관하며 1개월 안에 드세요.
+          완전히 식힌 절임물은 천천히 절고 더 오래 아삭해요 — 가열 살균을 하지 않았다면 냉장 약 2주 안에 드세요.
+        </p>
+        <p>
+          <strong>유리병 열탕 소독</strong> — 병과 뚜껑을 끓는 물에 10분간 끓이고 깨끗한 수건 위에 엎어 물기를 말려요. 뜨거운 절임물을 부을 때는 병을 미리 따뜻하게 데워요.
+          채소는 물기 없이 꽉 채우고 절임물이 덮도록 부어요 — 떠오르면 소독한 작은 접시·비닐로 눌러요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">절임 종류별 보관 방법과 권장 소비기한</caption>
+            <thead>
+              <tr><th scope="col">종류</th><th scope="col">만드는 법</th><th scope="col">권장 소비기한</th><th scope="col">근거</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">빠른 냉장 피클</th><td>가열·살균 없이 절임물만 부어 냉장</td><td>냉장 약 2주 (고위험군은 3일 내)</td><td>University of Wyoming Extension</td></tr>
+              <tr><th scope="row">뜨거운 절임물 + 열탕 소독 병</th><td>끓여 붓고 밀봉, 냉장 보관</td><td>냉장 1개월 안에 (맛·식감 기준)</td><td>권장 기준</td></tr>
+              <tr><th scope="row">병조림 (열처리·밀봉)</th><td>끓는 물 욕조 처리 후 밀봉</td><td>개봉 전 1년(품질) · 개봉 후 냉장 1~3개월</td><td>USDA FoodKeeper · Virginia Cooperative Extension</td></tr>
+              <tr><th scope="row">발효 피클</th><td>소금물 발효 후 냉장</td><td>냉장 4~6개월 (표면 곰팡이·거품은 걷어내고)</td><td>NCHFP</td></tr>
+              <tr><th scope="row">간장 장아찌</th><td>절임장을 부어 실온 하루 → 냉장</td><td>냉장 1~2개월 권장 · 저염은 1~2주 안에</td><td>맛·식감 기준</td></tr>
+              <tr><th scope="row">마늘·허브 기름 절임</th><td>기름에 마늘·허브 담금</td><td>냉장 보관 후 4일 안에 버리기</td><td>CDC · NCHFP</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>꼭 기억할 주의사항</strong></p>
+        <ul>
+          <li><strong>보툴리눔</strong> — 산도(pH 4.6) 아래로 충분히 시지 않거나 염도가 낮은 절임은 밀봉 상온 보관 금지. 저염 장아찌·묽은 장아찌는 반드시 냉장 보관하고 빨리 드세요(식품안전나라·CDC).</li>
+          <li><strong>마늘·기름 절임</strong> — 기름은 산소를 막아 보툴리눔균이 자라기 쉬워요. 냉장 보관 후 4일이 지나면 버리세요(CDC·NCHFP).</li>
+          <li><strong>고나트륨</strong> — WHO·식약처는 하루 나트륨 2,000mg 미만을 권장해요. 절임류는 국물을 털고 작게 드세요.</li>
+          <li><strong>변질 신호</strong> — 뚜껑 부풀음·누수, 액이 흐리거나 거품·곰팡이, 미끌거림·이상한 냄새가 나면 먹지 말고 버려요(CDC).</li>
+          <li><strong>오이 꽃 끝</strong> — 꽃이 달렸던 끝쪽을 1/16인치(약 1.5mm) 잘라내세요. 꽃의 효소가 피클을 물러지게 해요(NCHFP).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== 7. 공식 출처 — USDA NCHFP · OSU Extension · CDC · 식약처·식품안전나라 ===================== -->
+    <section class="section" id="sources" aria-labelledby="sources-title">
+      <div class="card prose">
+        <h2 id="sources-title">공식 출처 — USDA NCHFP · OSU Extension · CDC · 식약처·식품안전나라</h2>
+        <p>
+          식초 5% 기준·비율·보관 기한·염도 구간은 아래 자료에서 확인했어요. 수치는 가정용 어림값이니 재료 상태와 기호에 맞춰 조절하세요.
+        </p>
+        <ul>
+          <li><a href="https://nchfp.uga.edu/how/pickle/general-information/general-information-on-pickling" target="_blank" rel="noopener noreferrer">NCHFP — General Information on Pickling</a> (5% 산도 식초, 비율 변경 금지, 보툴리눔 예방)</li>
+          <li><a href="https://nchfp.uga.edu/papers/guide/GUIDE06_HomeCan_rev0715.pdf" target="_blank" rel="noopener noreferrer">NCHFP/USDA — Preparing and Canning Fermented Foods and Pickled Vegetables</a> (Complete Guide 2015 · Dill pickles 소금 1/2컵 + 물 8컵)</li>
+          <li><a href="https://nchfp.uga.edu/how/pickle/cucumber-pickles/quick-fresh-pack-dill-pickles/" target="_blank" rel="noopener noreferrer">NCHFP — Quick Fresh-Pack Dill Pickles</a> (식초 1½쿼트 + 물 2쿼트 + 소금 1/2컵, 12시간 소금 절임)</li>
+          <li><a href="https://nchfp.uga.edu/how/pickle/general-information-pickling/causes-and-possible-solutions-for-problems-with-pickled-foods" target="_blank" rel="noopener noreferrer">NCHFP — Causes and Possible Solutions for Problems with Pickled Foods</a> (식초 5% 미만·약한 소금물 → 무르고 미끈거림)</li>
+          <li><a href="https://nchfp.uga.edu/how/freeze/herbs/freezing-garlic-in-oil/" target="_blank" rel="noopener noreferrer">NCHFP — Freezing Garlic-In-Oil</a> (냉장 40°F 이하 4일 이내)</li>
+          <li><a href="https://extension.oregonstate.edu/catalog/pnw-355-pickling-vegetables" target="_blank" rel="noopener noreferrer">OSU Extension — Pickling vegetables (PNW 355)</a> (식초 5% 이상, 빠른 피클은 식초 ≥ 물, 식초를 줄이지 말 것)</li>
+          <li><a href="https://www.ndsu.edu/agriculture/extension/publications/food-preservation-making-pickled-products" target="_blank" rel="noopener noreferrer">NDSU Extension — Food Preservation: Making Pickled Products (FN189)</a> (5% 식초, 물 희석 금지)</li>
+          <li><a href="https://www.canr.msu.edu/news/pickled_vegetables_canning_food_safely" target="_blank" rel="noopener noreferrer">MSU Extension — Pickled vegetables: Canning food safely</a> (5% 산도 식초만, 소금 비율 변경 금지)</li>
+          <li><a href="https://www.healthycanning.com/acidity-of-water-and-vinegar-combinations-in-home-canning/" target="_blank" rel="noopener noreferrer">Healthy Canning — Acidity of water and vinegar combinations in home canning</a> (식초:물 최소 1:1)</li>
+          <li><a href="https://www.govinfo.gov/content/pkg/GOVPUB-A101-PURL-gpo6145/pdf/GOVPUB-A101-PURL-gpo6145.pdf" target="_blank" rel="noopener noreferrer">USDA FSIS — Poultry: Basting, Brining, and Marinating</a> (물 1갤런에 소금 3/4컵 ≈ 5.7%, 냉장 최소 하룻밤)</li>
+          <li><a href="https://www.cdc.gov/botulism/prevention/" target="_blank" rel="noopener noreferrer">CDC — Botulism Prevention</a> (절임·피클은 개봉 후 냉장, 마늘·허브 기름은 냉장 후 4일 뒤 폐기)</li>
+          <li><a href="https://www.cdc.gov/botulism/prevention/home-canned-foods.html" target="_blank" rel="noopener noreferrer">CDC — Home-Canned Foods</a> (부푼 용기·거품·변색·곰팡이 = 버리기)</li>
+          <li><a href="https://www.pubs.ext.vt.edu/348/348-960/348-960.html" target="_blank" rel="noopener noreferrer">Virginia Cooperative Extension — Food Storage Guidelines</a> (조리·개봉 피클: 냉장 1~3개월)</li>
+          <li><a href="https://www.ndsu.edu/agriculture/sites/default/files/2023-01/fn579.pdf" target="_blank" rel="noopener noreferrer">NDSU Extension — Food Storage Guide (FN579)</a> (개봉한 피클·올리브 냉장 1~3개월)</li>
+          <li><a href="https://wonamu.com/blog/ko/vinegar-to-water-ratio-for-pickles/" target="_blank" rel="noopener noreferrer">WONAMU — 홈메이드 피클의 식초와 물 비율</a> (1:1이 최저선, 더 시게는 가능, 덜 시게는 설탕으로)</li>
+          <li><a href="https://luckpenny010.tistory.com/280" target="_blank" rel="noopener noreferrer">2배·3배 식초 산도 환산</a> (산도 12%·18% 희석 예시 — 일반 30ml → 2배 15ml, 3배 10ml)</li>
+          <li><a href="https://www.foodsafetykorea.go.kr/popup/safefoodlife/food/foodRvlv/foodRvlvDetail.do?rvlv_no=34" target="_blank" rel="noopener noreferrer">식품안전나라 — 식품공전 14. 절임류 또는 조림류</a> (절임류 정의·규격)</li>
+          <li><a href="https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do?bbs_no=bbs001&menu_no=3120&ntctxt_no=21796" target="_blank" rel="noopener noreferrer">식품안전나라 — 식품 보관방법</a> (염장법: 장아찌류·젓갈류, 냉장법)</li>
+          <li><a href="https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do?bbs_no=bbs401&menu_no=4419&ntctxt_no=1068744" target="_blank" rel="noopener noreferrer">식품안전나라 — 클로스트리디움 보툴리눔</a> (병조림·저산성 통조림, pH 4.5 이하)</li>
+          <li><a href="https://www.mfds.go.kr/brd/m_1060/view.do?seq=12928" target="_blank" rel="noopener noreferrer">식품의약품안전처 — 절임배추 위생관리 가이드라인</a> (안내서-0112-01)</li>
+          <li><a href="https://www.foodnuri.go.kr/portal/bbs/B0000284/view.do?menuNo=300089&nttId=219119" target="_blank" rel="noopener noreferrer">농식품정보누리 — 배추 집에서 쉽게 절이기</a> (배추 5포기·물 12L·소금 1.2kg = 약 10%)</li>
+          <li><a href="https://www.mdpi.com/2304-8158/10/8/1935" target="_blank" rel="noopener noreferrer">Foods 2021(세계김치연구소) — 배추 절임 최적 염수 농도</a> (10.53%·15.4시간)</li>
+          <li><a href="https://kiss.kstudy.com/Detail/Ar?key=2052817" target="_blank" rel="noopener noreferrer">한국식품조리과학회지 2003 — 배추 절임 염수 농도·침지 시간</a> (10% 염용액 25°C 10시간 적정)</li>
+          <li><a href="https://www.10000recipe.com/recipe/6944477" target="_blank" rel="noopener noreferrer">10000레시피 — 양파장아찌 황금비율 1:1:1:1</a> (간장·식초·설탕·물)</li>
+          <li><a href="https://www.10000recipe.com/recipe/6958369" target="_blank" rel="noopener noreferrer">10000레시피 — 치킨무 물2 : 설탕1 : 식초1</a> (무 1kg·물 500ml)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== 8. 복사·저장·쿠팡 추천 ===================== -->
+    <section class="section" id="save" aria-labelledby="save-title">
+      <div class="card prose">
+        <h2 id="save-title">복사·저장·쿠팡 추천</h2>
+        <p>
+          ‘📋 결과 복사’를 누르면 ‘🥒 오늘수저 피클 단촛물 — 1:1:1 정석 · 물 200ml : 식초 200ml : 설탕 170g’처럼 현재 탭의 조건으로 시작해
+          재료 양·부재료·채소·병 크기·보관·비교·순서·주의·팁을 담아요. 맨 끝에는 https://today-food-pick.github.io/pickle-brine.html 주소가 들어가요.
+        </p>
+        <p>
+          탭·비율·물 양·식초 산도·재료 무게·염도·소금 양은 이 브라우저(localStorage, menuPicker.pickle.v1)에만 저장돼요. 서버로 보내지 않고 새로고침해도 그대로 남아요.
+          ‘↺ 기본값으로’를 누르면 피클 단촛물 1:1:1 · 물 200ml · 식초 5%로 돌아가요.
+        </p>
+        <p>
+          결과 아래 쿠팡 추천 상자는 탭에 따라 피클(유리 밀폐병·피클링 스파이스·굵은소금), 간장 장아찌(진간장·식초·유리 밀폐병), 소금물(천일염·주방저울·밀폐 용기)로 바뀌고
+          (<strong>subId=foodpick_pickle</strong> — _pickle·_jang·_brine + 결과 구간 _ok·_caution·_normal·_salty·_low·_mid·_high), 아래 쿠팡 배너는 <strong>foodpick_pickle</strong>로 구분돼요.
+        </p>
+        <p class="picks__note">
+          피클·장아찌 재료를 쿠팡에서 찾아본다면 —
+          <a href="https://www.coupang.com/np/search?q=%EC%9C%A0%EB%A6%AC%20%EB%B0%80%ED%8F%90%EB%B3%91" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘유리 밀폐병’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%ED%94%BC%ED%81%B4%EB%A7%81%20%EC%8A%A4%ED%8C%8C%EC%9D%B4%EC%8A%A4" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘피클링 스파이스’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EC%A3%BC%EB%B0%A9%EC%A0%80%EC%9A%B8" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘주방저울’ 검색 ↗</a>.
+          탭을 바꾸면 위 추천 상자(쿠팡 배너)도 그 갈래에 맞춰 바뀌고, 가격·배송은 쿠팡에서 확인하세요.
+          이 페이지의 쿠팡 배너·추천은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- oneulsujeo-result-bottom -->
+    <aside class="ad-unit" aria-label="광고">
+      <p class="ad-unit__label">광고</p>
+      <div class="ad-unit__box">
+        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-2802554156227715" data-ad-slot="4725131767" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      </div>
+    </aside>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>피클 단촛물 물:식초:설탕 1:1:1은 어떻게 계량하나요?</summary>
+          <p class="faq-a">물 200ml 기준이면 식초 5% 기준 식초 200ml, 설탕 200ml(약 170g)이에요. 식초가 물과 같은 1:1이라 안전 기준(식초 ≥ 물)을 지키는 기본 비율이고, 물 1L·식초 1L·설탕 1L(약 850g)로 늘려도 비율이 같아요. 부재료는 절임물 600ml에 굵은소금 7g(약 0.6큰술)·피클링 스파이스 2.5g·월계수잎 2장·통후추 1g이 자동으로 잡히고, 담그는 채소는 약 480g·유리병은 약 1,100ml가 맞아요.</p>
+        </details>
+        <details>
+          <summary>2배 식초(10%)·3배 식초(15%)는 얼마나 줄여야 하나요?</summary>
+          <p class="faq-a">5% 식초가 기준이에요. 2배 식초(10%)는 5% 기준 양의 절반만 넣고 나머지 절반은 물로 채워요 — 5% 200ml → 10% 100ml + 물 100ml. 3배 식초(15%)는 1/3만 넣고 물 2/3를 채워요 — 5% 200ml → 15% 67ml + 물 133ml. 6% 국내 양조식초는 5/6(200ml → 167ml)만 넣고 물 33ml를 보충해요. 산도를 모르는 식초나 집에서 만든 식초는 쓰지 마세요.</p>
+        </details>
+        <details>
+          <summary>물이 식초보다 많은 2:1:1·3:2:1은 왜 주의하나요?</summary>
+          <p class="faq-a">OSU Extension은 빠른 피클도 식초가 물 이상이어야 한다고 안내해요. 2:1:1(물 2 : 식초 1)과 3:2:1은 식초가 물보다 적어 산도가 낮으므로 상온 병조림에는 안전하지 않아요. 냉장 보관 전용으로 담그고 2주 안에 드세요. 덜 시게 하고 싶으면 식초를 줄이지 말고 설탕을 늘려요(1:1:1 → 1:1:2).</p>
+        </details>
+        <details>
+          <summary>간장 장아찌 1:1:1:1은 재료 1kg에 간장·물·식초·설탕을 얼마나 넣나요?</summary>
+          <p class="faq-a">재료 1kg이면 절임장을 재료 무게의 0.8배인 800ml로 잡아 간장 200ml(약 230g)·물 200ml·식초 200ml·설탕 200ml(약 170g)이에요. 간장 비중은 25%예요. 2:1:1:1 짠맛은 간장 320ml(비중 40%), 1:2:1:1 저염은 간장 160ml(비중 20%)예요. 저염 장아찌는 보툴리눔 위험이 있어 반드시 냉장 보관하고 1~2주 안에 드세요.</p>
+        </details>
+        <details>
+          <summary>소금물 염도 5%는 물 1L에 소금 몇 g인가요?</summary>
+          <p class="faq-a">물 1L에 소금 50g이에요(천일염 약 4.2큰술·꽃소금 약 3.3큰술). 염도는 소금(g) ÷ 물(g) × 100으로 계산해 물 대비 5%이고, 소금까지 포함한 용액 전체(염도계) 기준으로는 4.8%예요. 1%는 10g, 2%는 20g, 3%는 30g, 10%는 100g, 12%는 120g이에요. 소금 50g + 물 1L로 역산하면 같은 5%가 나와요.</p>
+        </details>
+        <details>
+          <summary>피클·장아찌는 어떻게 보관하고 언제까지 먹나요?</summary>
+          <p class="faq-a">냉장 피클(가열 없이 절임물만 부음)은 냉장 약 2주, 뜨거운 절임물을 부어 열탕 소독한 병에 담으면 냉장 1개월 안에 드세요. 병조림(열처리 밀봉)은 개봉 전 1년·개봉 후 냉장 1~3개월, 발효 피클은 냉장 4~6개월이에요. 간장 장아찌는 냉장 1~2개월(저염 1~2주)을 권장해요. 저염·묽은 장아찌는 밀봉 상온 보관을 피하고, 마늘·허브 기름 절임은 냉장 후 4일이 지나면 버리세요(CDC·NCHFP).</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 58가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="pasta-guide.html">파스타 면 계량·삶기 타이머 — 인원별 건면·물·소금·알덴테 시간</a></h3>
+          <p>스파게티·링귀니·페투치니·펜네·리가토니·생면까지 9종의 인원별 건면(g)·물·소금(1%)·알덴테 삶기 시간을 계산하고, 실시간 카운트다운 타이머로 삶는 시간까지 재 줍니다.</p>
+          <p class="pick__menu">스파게티 1인 100g·물 1L·소금 10g·9분 · 2인 200g·2L · 생면 2~3분</p>
+        </article>
+        <article class="pick">
+          <h3><a href="unitconv.html">요리 계량 단위 변환기</a></h3>
+          <p>큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz를 재료 14종 밀도로 서로 바꾸고 기준 인분→만들 인분만큼 자동으로 배수합니다.</p>
+          <p class="pick__menu">단위 10종 · 재료 14종 · 인분 배수</p>
+        </article>
+        <article class="pick">
+          <h3><a href="seasoning-ratio.html">한식 양념 비율·만능장 인원별 계량 계산기</a></h3>
+          <p>제육볶음·김치찌개·떡볶이 등 한식 18종의 양념 비율을 인원과 간 맞춤(덜 짜게·기본·칼칼하게)에 맞춰 큰술·ml로 계산합니다.</p>
+          <p class="pick__menu">한식 18종 · 인원 1~10명 · 제육볶음 2인분 간장 2 : 고춧가루 2 : 고추장 1 : 설탕 1.5</p>
+        </article>
+        <article class="pick">
+          <h3><a href="expiry.html">냉장고 소비기한 관리·장보기 알림</a></h3>
+          <p>자주 사는 재료 30종을 누르면 보관 방법별 권장 소비기한 D-day와 장보기 시기, 곧 만료되는 재료로 바로 되는 메뉴를 알려 줍니다.</p>
+          <p class="pick__menu">재료 30종 · 냉장·냉동·실온 · 레시피 71종</p>
+        </article>
+        <article class="pick">
+          <h3><a href="meatcut.html">고기·회 부위별 구이·손질 가이드</a></h3>
+          <p>소고기 8·돼지고기 8·닭 3·회 6 부위 25종의 1인분 양(g)·굽기·고르는 법·활용 요리를 검색하고, 인원을 넣으면 총 필요량을 계산합니다.</p>
+          <p class="pick__menu">부위 25종 · 삼겹살 4명 800g</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 58가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 58가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+      <p class="picks__note picks__note--cross">
+        피클·장아찌 절임물을 큰술·종이컵으로 바꿀 때는 <a href="unitconv.html">요리 계량 단위 변환기</a>에서 무게를 재 보고, 담근 절임의 냉장 보관 기한은 <a href="expiry.html">냉장고 소비기한 관리</a>, 남은 반찬 활용은 <a href="leftover.html">냉장고 파먹기</a>에서 이어서 확인해 보세요. 한 달 장보기 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">세후지갑 연봉 실수령액 계산기</a>로 볼 수 있어요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_pickle&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">오늘수저 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="unitconv.html">요리 계량 단위 변환기</a>
+      <a href="timer.html">라면·파스타·계란 타이머</a>
+      <a href="seollal.html">설 명절 상차림 장보기</a>
+      <a href="meatcut.html">고기·회 부위별 가이드</a>
+      <a href="waste.html">음식물·배달 분리배출 가이드</a>
+      <a href="protein.html">단백질 1g당 가성비</a>
+      <a href="holiday-kcal.html">설 명절 음식 칼로리</a>
+      <a href="reheat.html">남은 음식 재가열 시간</a>
+      <a href="giftset.html">설 선물세트 가성비</a>
+      <a href="sober.html">한 달 금주·절주 절약</a>
+      <a href="charye.html">설 차례상 진설·배치</a>
+      <a href="holiday-leftover.html">남은 명절 음식 레시피</a>
+      <a href="soup-pot.html">겨울 국물·전골 인원별 추천</a>
+      <a href="ramen-lab.html">라면 꿀조합·칼로리·나트륨</a>
+      <a href="seasoning-ratio.html">한식 양념 비율·계량</a>
+      <a href="airfryer-guide.html">에어프라이어 온도·시간</a>
+      <a href="unit-price.html">마트 단가 비교</a>
+      <a href="rice-ratio.html">쌀·잡곡 밥물 계량</a>
+      <a href="broth-ratio.html">국·찌개 육수 비율</a>
+      <a href="defrost-guide.html">냉동 해동 가이드</a>
+      <a href="microwave-watt.html">전자레인지 와트 변환</a>
+      <a href="coffee-brew.html">커피 원두·물 비율</a>
+      <a href="pasta-guide.html">파스타 면 계량·삶기</a>
+      <a href="pickle-brine.html">피클·장아찌·소금물 염도</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__sites">
+      같이 쓰는 계산기:
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">세후지갑</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">이륙보드</a> (공항 운항·여행 경비 도구 52종)</span>
+    </p>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026–2027 오늘수저 · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=24" defer></script>
+<script src="assets/pickle-data.js?v=1" defer></script>
+<script src="assets/data-manifest.js?v=34" defer></script>
+<script src="assets/picker-core.js?v=71" defer></script>
+<script src="assets/share-card.js?v=6" defer></script>
+<script src="assets/compare-box.js?v=5" defer></script>
+<script src="assets/qr-share.js?v=4" defer></script>
+<script src="assets/print-report.js?v=2" defer></script>
+<script src="assets/theme.js?v=1" defer></script>
+<script src="assets/app.js?v=84" defer></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

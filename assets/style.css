@@ -15010,6 +15010,70 @@ html[data-theme="dark"] .brand-tab.is-active .brand-tab__n { color: #fff; }
   .pc-fact__v { font-size: .82rem; }
 }
 
+/* ============================================================
+   ROUND 39 — 피클·장아찌·소금물 염도 계산기 (pickle · pickle-brine.html)
+   ------------------------------------------------------------
+   · 세 탭(피클 단촛물·간장 장아찌·소금물 염도)을 .pk-tabs 로 오갑니다.
+   · 카드·칩·사실칸·비교·순서는 38차 파스타(.pc-*) 클래스를 그대로 함께 씁니다.
+   · 새로 더한 것은 탭(.pk-tab) · 주의 칩(.pk-chip--caution) · 식품안전 가이드 표(.pk-guide) 뿐이에요.
+   ============================================================ */
+.pickle-pane { min-width: 0; padding: 2px 0 0; }
+.pk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 4px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--tint-card);
+}
+.pk-tab {
+  flex: 1 1 96px;
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 1.5px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: .8rem;
+  font-weight: 850;
+  line-height: 1.25;
+  cursor: pointer;
+  word-break: keep-all;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+.pk-tab:hover { border-color: var(--accent); color: var(--accent-deep); }
+.pk-tab.is-active { border-color: var(--accent-strong); background: var(--accent-strong); color: #fff; }
+.pk-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pk-panel { min-width: 0; }
+.pk-chip--caution { border-style: dashed; }
+.pk-chip--caution.is-active { border-style: solid; }
+.pk-guide {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 16px 14px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.pk-guide__table { font-size: .74rem; }
+.pk-guide__table th[scope="row"] { white-space: nowrap; }
+.pk-guide__table td, .pk-guide__table th { vertical-align: top; line-height: 1.5; }
+
+@media (min-width: 900px) {
+  .pickle-pane { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .pickle-pane > .brand-pane__lead, .pickle-pane > .pk-guide, .pickle-pane > .creco, .pickle-pane > .pc-foot { grid-column: 1 / -1; }
+  .pickle-pane > .pc-setup, .pickle-pane > .pc-result { margin: 0; }
+}
+@media (max-width: 420px) {
+  .pk-tab { flex: 1 1 92px; min-height: 40px; padding: 6px 5px; font-size: .76rem; }
+  .pk-guide { padding: 14px 10px 12px; }
+}
+
 /* ---------- 애드센스 수동 반응형 광고 단위 (2026-12-29 · pub-2802554156227715) ----------
    · AdSense에서 만든 반응형 디스플레이 단위 2종:
      oneulsujeo-home-mid(6474373880 · 홈 중간) · oneulsujeo-result-bottom(4725131767 · 본문·결과 하단).

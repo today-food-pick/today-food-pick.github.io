@@ -103,6 +103,7 @@
     else if (mode === "mwatt") mwLoad();
     else if (mode === "coffeebrew") cbLoad();
     else if (mode === "pasta") paLoad();
+    else if (mode === "pickle") pkLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -132,7 +133,8 @@
     defrost: SITE_URL + "defrost-guide.html",
     mwatt: SITE_URL + "microwave-watt.html",
     coffeebrew: SITE_URL + "coffee-brew.html",
-    pasta: SITE_URL + "pasta-guide.html"
+    pasta: SITE_URL + "pasta-guide.html",
+    pickle: SITE_URL + "pickle-brine.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -169,6 +171,7 @@
   var LS_MWATT = "menuPicker.mwatt.v1";
   var LS_COFFEEBREW = "menuPicker.coffeebrew.v1";
   var LS_PASTA = "menuPicker.pasta.v1";
+  var LS_PICKLE = "menuPicker.pickle.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
   var LS_RESUME = "menuPicker.resume.v1";                /* 도구별 마지막 상태(?s= 링크용) — 최근 도구만, 최대 5 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
@@ -395,6 +398,8 @@
     ps: Core.paNormalize(null),      /* 파스타 면 계량·삶기: 면·인원·스타일·익힘·물·소금 방식 */
     paText: "",
     paRun: { status: "idle", endAt: 0, remaining: 0, total: 0, timerId: null },   /* 삶기 타이머 상태 */
+    pk: Core.pkNormalize(null),      /* 피클·장아찌·소금물: 탭·비율·물·산도·재료 무게·염도·소금 */
+    pkText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -679,6 +684,7 @@
       if (mode === "mwatt") { var mwc = Core.mwattCalc(state.mw); return mwc.isEmpty ? "" : mwc.fromLabel + " " + mwc.inText + " → " + mwc.toLabel + " " + mwc.outText; }
       if (mode === "coffeebrew") { var cbc = Core.cbCalc(state.cb); return cbc.isEmpty ? "" : cbc.methodEmoji + " " + cbc.methodShort + " · 원두 " + cbc.beansText + " · 물 " + cbc.waterText; }
       if (mode === "pasta") { var pac = Core.paCalc(state.ps); return pac.isEmpty ? "" : pac.shapeEmoji + " " + pac.shapeShort + " · " + pac.servings + "인분 · 건면 " + pac.dryText + " · " + pac.cookText; }
+      if (mode === "pickle") { var pkc = Core.pkCalc(state.pk); return pkc.isEmpty ? "" : pkc.kicker + " · " + pkc.mainLine; }
       return "";
     } catch (e) { return ""; }
   }
@@ -9966,6 +9972,7 @@
     var isMwatt = state.appMode === "mwatt";
     var isCoffeebrew = state.appMode === "coffeebrew";
     var isPasta = state.appMode === "pasta";
+    var isPickle = state.appMode === "pickle";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -10023,6 +10030,7 @@
     show($("mwatt-pane"), isMwatt);
     show($("coffeebrew-pane"), isCoffeebrew);
     show($("pasta-pane"), isPasta);
+    show($("pickle-pane"), isPickle);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -10083,6 +10091,7 @@
       { el: $("app-switch-mwatt"), on: isMwatt },
       { el: $("app-switch-coffeebrew"), on: isCoffeebrew },
       { el: $("app-switch-pasta"), on: isPasta },
+      { el: $("app-switch-pickle"), on: isPickle },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -10139,7 +10148,8 @@
       { el: $("quick-defrost"), on: isDefrost },
       { el: $("quick-mwatt"), on: isMwatt },
       { el: $("quick-coffeebrew"), on: isCoffeebrew },
-      { el: $("quick-pasta"), on: isPasta }
+      { el: $("quick-pasta"), on: isPasta },
+      { el: $("quick-pickle"), on: isPickle }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -10157,7 +10167,7 @@
   }
 
   /* ---------- 모드 탭: 핵심 3탭 + '전체 모드' 펼치기 ----------
-     처음에는 핵심 3탭만 보이고, 나머지 54개는 '전체 모드 57개' 버튼으로 펼칩니다.
+     처음에는 핵심 3탭만 보이고, 나머지 55개는 '전체 모드 58개' 버튼으로 펼칩니다.
      다른 경로(빠른 칩·딥링크·결과 카드 버튼)로 숨은 모드를 켜면 버튼에 그 모드 이름을 보여 줍니다. */
   function syncAppSwitchMore() {
     var box = $("app-switch");
@@ -10173,7 +10183,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 57개";
+      else label.textContent = "전체 모드 58개";
     }
   }
 
@@ -10227,7 +10237,8 @@
     defrost: "defrost-pane",
     mwatt: "mwatt-pane",
     coffeebrew: "coffeebrew-pane",
-    pasta: "pasta-pane"
+    pasta: "pasta-pane",
+    pickle: "pickle-pane"
   };
 
   function validAppMode(mode) {
@@ -10295,7 +10306,8 @@
     defrost: function () { return true; },
     mwatt: function () { return true; },
     coffeebrew: function () { return true; },
-    pasta: function () { return true; }
+    pasta: function () { return true; },
+    pickle: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -10457,6 +10469,7 @@
       if (mode === "mwatt") { var mwc2 = Core.mwattCalc(state.mw); return { group: mwc2.groupId || "", tier: mwc2.direction || "" }; }
       if (mode === "coffeebrew") { var cbc2 = Core.cbCalc(state.cb); return { group: cbc2.methodId || "", tier: cbc2.strengthId || "" }; }
       if (mode === "pasta") { var pac2 = Core.paCalc(state.ps); return { group: pac2.shapeGroup || "", tier: pac2.donenessId || "" }; }
+      if (mode === "pickle") { var pkc2 = Core.pkCalc(state.pk); return { group: pkc2.coupangGroup || "", tier: pkc2.coupangTier || "" }; }
       if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
       if (mode === "timer") return { group: state.tm && state.tm.group };
       if (mode === "meatcut") return { group: state.mc && state.mc.group !== "all" ? state.mc.group : "" };
@@ -10689,6 +10702,8 @@
       renderCoffeebrew();
     } else if (state.appMode === "pasta") {
       renderPasta();
+    } else if (state.appMode === "pickle") {
+      renderPickle();
     }
   }
 
@@ -11754,6 +11769,7 @@
     renderRecentBar();
     renderCoffeebrew();
     renderPasta();
+    renderPickle();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -14537,6 +14553,285 @@
     paRenderTimer(paNow());
   }
 
+  /* ---------- 피클·장아찌·소금물 염도 (pickle 모드 · 39차) ----------
+     PICKLE_DATA의 탭 3종(피클 단촛물·간장 장아찌·소금물 염도)을 한 패널에서 오갑니다.
+     입력은 menuPicker.pickle.v1 에 저장. */
+  function pkLoad() {
+    var raw = lsGet(LS_PICKLE);
+    if (raw != null) {
+      try { state.pk = Core.pkNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.pk = Core.pkNormalize(null);
+  }
+  function pkSave() { lsSet(LS_PICKLE, JSON.stringify(state.pk)); }
+  function pkNow() { return Core.pkCalc(state.pk); }
+  function pkPresetsMarkup(calc) {
+    return (calc.presets || []).map(function (p) {
+      return '<button type="button" class="pc-preset' + (p.active ? " is-active" : "") + '" data-act="pk-preset" data-id="' + esc(p.id) + '" aria-pressed="' + (p.active ? "true" : "false") + '" title="' + esc(p.label + " 조건으로 바로 바꾸기") + '">' + esc((p.emoji ? p.emoji + " " : "") + (p.short || p.label)) + '</button>';
+    }).join("");
+  }
+  function pkTabsMarkup(calc) {
+    return Core.pkTabs().map(function (t) {
+      var on = calc.tab === t.id;
+      return '<button type="button" class="pk-tab' + (on ? " is-active" : "") + '" id="pk-tab-btn-' + esc(t.id) + '" role="tab" data-act="pk-tab" data-value="' + esc(t.id) + '" aria-selected="' + (on ? "true" : "false") + '" aria-controls="pk-panel-' + esc(t.id) + '"><span aria-hidden="true">' + esc(t.emoji || "") + '</span> ' + esc(t.label) + '</button>';
+    }).join("");
+  }
+  function pkPickleRatiosMarkup(calc) {
+    return Core.pkPickleRatios().map(function (r) {
+      var on = calc.tab === "pickle" && calc.ratioId === r.id;
+      return '<button type="button" class="pc-chip pc-chip--shape' + (on ? " is-active" : "") + (r.safe === false ? " pk-chip--caution" : "") + '" data-act="pk-pratio" data-value="' + esc(r.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(r.desc + " · " + r.best) + '"><span aria-hidden="true">' + esc(r.emoji || "") + '</span> ' + esc(r.short || r.name) + (r.safe === false ? " ⚠" : "") + '</button>';
+    }).join("");
+  }
+  function pkAcidsMarkup(calc) {
+    return Core.pkAcids().map(function (a) {
+      var on = calc.tab === "pickle" && Number(calc.acidPct) === Number(a.pct);
+      return '<button type="button" class="pc-chip' + (on ? " is-active" : "") + '" data-act="pk-pacid" data-value="' + esc(a.pct) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(a.desc) + '"><span aria-hidden="true">' + esc(a.emoji || "") + '</span> ' + esc(a.short || a.label) + '</button>';
+    }).join("");
+  }
+  function pkJangRatiosMarkup(calc) {
+    return Core.pkJangRatios().map(function (r) {
+      var on = calc.tab === "jang" && calc.ratioId === r.id;
+      return '<button type="button" class="pc-chip pc-chip--shape' + (on ? " is-active" : "") + '" data-act="pk-jratio" data-value="' + esc(r.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(r.desc + " · " + r.best) + '"><span aria-hidden="true">' + esc(r.emoji || "") + '</span> ' + esc(r.short || r.name) + '</button>';
+    }).join("");
+  }
+  function pkQuickChips(kind, values, active, unit) {
+    return (values || []).map(function (v) {
+      var on = Number(active) === Number(v);
+      return '<button type="button" class="pc-chip pc-chip--quick' + (on ? " is-active" : "") + '" data-act="pk-quick" data-kind="' + esc(kind) + '" data-value="' + esc(v) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(Core.pkNumStr(v) + unit) + '</button>';
+    }).join("");
+  }
+  function pkBrineModesMarkup(calc) {
+    var rev = !!(calc.tab === "brine" && calc.reverse);
+    return '<button type="button" class="pc-chip' + (!rev ? " is-active" : "") + '" data-act="pk-bmode" data-value="fwd" aria-pressed="' + (!rev ? "true" : "false") + '">염도 % → 소금 양</button>' +
+      '<button type="button" class="pc-chip' + (rev ? " is-active" : "") + '" data-act="pk-bmode" data-value="rev" aria-pressed="' + (rev ? "true" : "false") + '">소금 g → 염도 % 역산</button>';
+  }
+  function pkSalinityChips(calc) {
+    return (Core.pkQuick().bSalinity || []).map(function (v) {
+      var on = calc.tab === "brine" && !calc.reverse && Number(calc.state.bSalinity) === Number(v);
+      return '<button type="button" class="pc-chip pc-chip--quick' + (on ? " is-active" : "") + '" data-act="pk-quick" data-kind="bSalinity" data-value="' + esc(v) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(Core.pkNumStr(v) + "%") + '</button>';
+    }).join("");
+  }
+  function pkSummaryMarkup(calc) {
+    var subs = (calc.subLines || []).map(function (s) { return '<p class="pc-verdict__sub">' + esc(s) + '</p>'; }).join("");
+    return '<div class="pc-verdict">' +
+      '<p class="pc-verdict__kicker">' + esc(calc.kicker) + '</p>' +
+      '<p class="pc-main-big">' + esc(calc.mainLine) + '</p>' + subs + '</div>';
+  }
+  function pkFactsMarkup(calc) {
+    return '<ul class="pc-fact-list">' + (calc.facts || []).map(function (f) {
+      return '<li class="pc-fact"><span class="pc-fact__k">' + esc(f.k) + '</span><b class="pc-fact__v">' + esc(f.v) + '</b><span class="pc-fact__s">' + esc(f.s) + '</span></li>';
+    }).join("") + '</ul>';
+  }
+  function pkCompareMarkup(calc) {
+    var rows = (calc.compare || []).map(function (c) {
+      return '<li class="pc-cmp-item' + (c.active ? " is-active" : "") + '"><span class="pc-cmp-item__k">' + esc(c.k) + '</span>' +
+        '<span class="pc-cmp-item__amt">' + esc(c.amt) + '</span>' +
+        '<span class="pc-cmp-item__note">' + esc(c.note) + '</span></li>';
+    }).join("");
+    return '<h4 class="pc-subtitle">' + esc(calc.compareTitle || "비교") + ' <small>' + esc(calc.compareSub || "") + '</small></h4>' +
+      '<ul class="pc-cmp-list">' + rows + '</ul>';
+  }
+  function pkStepsMarkup(calc) {
+    return '<h4 class="pc-subtitle">' + esc(calc.stepsTitle || "순서") + ' <small>' + esc(calc.stepsSub || (calc.steps.length + "단계")) + '</small></h4>' +
+      '<ol class="pc-step-list">' + (calc.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ol>';
+  }
+  function pkWarnMarkup(calc) {
+    if (!calc.warnings || !calc.warnings.length) return "";
+    return '<h4 class="pc-subtitle">주의 <small>' + esc(calc.tabLabel) + '</small></h4>' +
+      '<ul class="pc-warn-list">' + calc.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join("") + '</ul>';
+  }
+  function pkTipsMarkup(calc) {
+    return '<h4 class="pc-subtitle">팁 <small>' + esc(calc.tipsSub || "") + '</small></h4>' +
+      '<ul class="pc-tip-list">' + (calc.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul>';
+  }
+  function pkSyncInput(id, value) {
+    var el = $(id);
+    if (el && document.activeElement !== el && String(el.value) !== String(value)) el.value = String(value);
+  }
+  function renderPickle() {
+    if (!modeDataReady("pickle")) return;
+    if (typeof window.PICKLE_DATA === "undefined") return;
+    if (!$("pickle-pane")) return null;
+    var calc = pkNow();
+    if (calc.isEmpty) return null;
+    var st = calc.state;
+    if ($("pk-presets")) html($("pk-presets"), pkPresetsMarkup(calc));
+    if ($("pk-tabs")) html($("pk-tabs"), pkTabsMarkup(calc));
+    show($("pk-panel-pickle"), calc.tab === "pickle");
+    show($("pk-panel-jang"), calc.tab === "jang");
+    show($("pk-panel-brine"), calc.tab === "brine");
+    if ($("pk-pratios")) html($("pk-pratios"), pkPickleRatiosMarkup(calc));
+    if ($("pk-pacids")) html($("pk-pacids"), pkAcidsMarkup(calc));
+    if ($("pk-pwater-quick")) html($("pk-pwater-quick"), pkQuickChips("pWater", Core.pkQuick().pWater, st.pWater, "ml"));
+    if ($("pk-jratios")) html($("pk-jratios"), pkJangRatiosMarkup(calc));
+    if ($("pk-jweight-quick")) html($("pk-jweight-quick"), pkQuickChips("jWeight", Core.pkQuick().jWeight, st.jWeight, "g"));
+    if ($("pk-bmodes")) html($("pk-bmodes"), pkBrineModesMarkup(calc));
+    if ($("pk-bsalinity")) html($("pk-bsalinity"), pkSalinityChips(calc));
+    if ($("pk-bwater-quick")) html($("pk-bwater-quick"), pkQuickChips("bWater", Core.pkQuick().bWater, st.bWater, "ml"));
+    show($("pk-bsalinity-wrap"), !st.bReverse);
+    show($("pk-bsalt-wrap"), !!st.bReverse);
+    pkSyncInput("pk-pwater", st.pWater);
+    pkSyncInput("pk-jweight", st.jWeight);
+    pkSyncInput("pk-bwater", st.bWater);
+    pkSyncInput("pk-bsalt", st.bSalt);
+    /* 탭별 안내 문구 */
+    if (calc.tab === "pickle") {
+      var pr = Core.pkPickleRatioById(st.pRatio) || {};
+      var ac = Core.pkAcidByPct(st.pAcid) || {};
+      txt($("pk-pratio-note"), (pr.emoji ? pr.emoji + " " : "") + (pr.name || "") + " — " + (pr.desc || "") + " · 잘 맞는 재료: " + (pr.best || ""));
+      txt($("pk-pacid-note"), ac.note || "");
+      txt($("pk-phint"), calc.presetId
+        ? "빠른 선택 ‘" + calc.presetShort + "’ 조건이에요. 비율·물 양·식초 산도를 바꾸면 바로 다시 계산해요."
+        : "절임물 " + Core.pkNumStr(calc.totalLiquidMl) + "ml · " + (calc.safe ? "식초 ≥ 물 안전 비율" : "식초 < 물 — 냉장 전용(2주 내)") + " · 5% 식초 " + Core.pkNumStr(calc.vinegar5Ml) + "ml 기준");
+      txt($("pk-brine-note"), "");
+    } else if (calc.tab === "jang") {
+      var jr = Core.pkJangRatioById(st.jRatio) || {};
+      txt($("pk-jratio-note"), (jr.emoji ? jr.emoji + " " : "") + (jr.name || "") + " — " + (jr.desc || "") + " · 잘 맞는 재료: " + (jr.best || ""));
+      txt($("pk-jhint"), calc.presetId
+        ? "빠른 선택 ‘" + calc.presetShort + "’ 조건이에요. 비율·재료 무게를 바꾸면 바로 다시 계산해요."
+        : "재료 " + Core.pkNumStr(calc.jWeight) + "g → 절임장 약 " + Core.pkNumStr(calc.brineTotalMl) + "ml (재료 무게의 0.8배) · 간장 비중 " + calc.soyPct + "%");
+    } else {
+      txt($("pk-brine-note"), calc.reverse
+        ? "소금 무게(g)와 물 양(ml)을 넣으면 염도 %를 역산해요 — 염도 = 소금 ÷ 물 × 100(물 대비)."
+        : "목표 염도(%) × 물 양(ml) → 소금 g. 염도 = 소금 ÷ 물 × 100(물 대비)이고, 염도계 기준(용액 전체)은 " + Core.pkNumStr(calc.pSolPct) + "%예요.");
+      txt($("pk-bhint"), "용도 구간: " + (calc.rangeLabels && calc.rangeLabels.length ? calc.rangeLabels.join(" · ") : "해당 구간 없음") + " · " + calc.timeText);
+    }
+    txt($("pk-count"), calc.comboLabel);
+    if ($("pk-summary")) html($("pk-summary"), pkSummaryMarkup(calc));
+    if ($("pk-facts")) html($("pk-facts"), pkFactsMarkup(calc));
+    if ($("pk-compare")) html($("pk-compare"), pkCompareMarkup(calc));
+    if ($("pk-steps")) html($("pk-steps"), pkStepsMarkup(calc));
+    if ($("pk-warn")) { html($("pk-warn"), pkWarnMarkup(calc)); show($("pk-warn"), (calc.warnings || []).length > 0); }
+    if ($("pk-tips")) html($("pk-tips"), pkTipsMarkup(calc));
+    state.pkText = Core.pkText(calc, MODE_PAGE_URL.pickle);
+    var prev = $("pk-preview");
+    if (prev) { html(prev, state.pkText ? esc(state.pkText) : ""); show(prev, !!state.pkText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function pkAfterChange() { pkSave(); renderPickle(); syncCoupangReco(); }
+  function pkWith(patch) {
+    var next = Core.pkNormalize({
+      tab: patch.tab != null ? patch.tab : state.pk.tab,
+      pRatio: patch.pRatio != null ? patch.pRatio : state.pk.pRatio,
+      pWater: patch.pWater != null ? patch.pWater : state.pk.pWater,
+      pAcid: patch.pAcid != null ? patch.pAcid : state.pk.pAcid,
+      jRatio: patch.jRatio != null ? patch.jRatio : state.pk.jRatio,
+      jWeight: patch.jWeight != null ? patch.jWeight : state.pk.jWeight,
+      bReverse: patch.bReverse != null ? patch.bReverse : state.pk.bReverse,
+      bSalinity: patch.bSalinity != null ? patch.bSalinity : state.pk.bSalinity,
+      bWater: patch.bWater != null ? patch.bWater : state.pk.bWater,
+      bSalt: patch.bSalt != null ? patch.bSalt : state.pk.bSalt
+    });
+    var changed = false;
+    Object.keys(next).forEach(function (k) { if (next[k] !== state.pk[k]) changed = true; });
+    if (!changed) return false;
+    state.pk = next;
+    pkAfterChange();
+    return true;
+  }
+  function pkSetTab(id) {
+    if (!Core.pkTabById(id) || state.pk.tab === id) return false;
+    return pkWith({ tab: id });
+  }
+  function pkSetPreset(id) {
+    var p = Core.pkPresetById(id);
+    if (!p) return false;
+    if (Core.pkPresetOf(state.pk) === id) return false;
+    state.pk = Core.pkApplyPreset(id);
+    pkAfterChange();
+    var c = pkNow();
+    toast("‘" + (p.short || p.label) + "’ 조건으로 바꿨어요 — " + c.mainLine);
+    return true;
+  }
+  function pkSetPRatio(id) { if (!Core.pkPickleRatioById(id) || state.pk.pRatio === id) return false; return pkWith({ pRatio: id }); }
+  function pkSetPAcid(v) { if (!Core.pkAcidByPct(v)) return false; return pkWith({ pAcid: Number(v) }); }
+  function pkSetJRatio(id) { if (!Core.pkJangRatioById(id) || state.pk.jRatio === id) return false; return pkWith({ jRatio: id }); }
+  function pkSetPWater(raw) {
+    var str = String(raw == null ? "" : raw).trim();
+    if (str === "") return false;
+    var n = Math.round(Number(str.replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n)) return false;
+    var lim = Core.pkLimits();
+    if (n < lim.pWaterMin) n = lim.pWaterMin;
+    if (n > lim.pWaterMax) n = lim.pWaterMax;
+    return pkWith({ pWater: n });
+  }
+  function pkSetJWeight(raw) {
+    var str = String(raw == null ? "" : raw).trim();
+    if (str === "") return false;
+    var n = Math.round(Number(str.replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n)) return false;
+    var lim = Core.pkLimits();
+    if (n < lim.jWeightMin) n = lim.jWeightMin;
+    if (n > lim.jWeightMax) n = lim.jWeightMax;
+    return pkWith({ jWeight: n });
+  }
+  function pkSetBWater(raw) {
+    var str = String(raw == null ? "" : raw).trim();
+    if (str === "") return false;
+    var n = Math.round(Number(str.replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n)) return false;
+    var lim = Core.pkLimits();
+    if (n < lim.bWaterMin) n = lim.bWaterMin;
+    if (n > lim.bWaterMax) n = lim.bWaterMax;
+    return pkWith({ bWater: n });
+  }
+  function pkSetBSalinity(raw) {
+    var str = String(raw == null ? "" : raw).trim();
+    if (str === "") return false;
+    var n = Number(str.replace(/[^0-9.-]/g, ""));
+    if (!isFinite(n)) return false;
+    n = Math.round(n * 10) / 10;
+    var lim = Core.pkLimits();
+    if (n < lim.bSalinityMin) n = lim.bSalinityMin;
+    if (n > lim.bSalinityMax) n = lim.bSalinityMax;
+    return pkWith({ bSalinity: n });
+  }
+  function pkSetBSalt(raw) {
+    var str = String(raw == null ? "" : raw).trim();
+    if (str === "") return false;
+    var n = Number(str.replace(/[^0-9.-]/g, ""));
+    if (!isFinite(n)) return false;
+    n = Math.round(n * 10) / 10;
+    var lim = Core.pkLimits();
+    if (n < lim.bSaltMin) n = lim.bSaltMin;
+    if (n > lim.bSaltMax) n = lim.bSaltMax;
+    return pkWith({ bSalt: n });
+  }
+  function pkStepPWater(d) { return pkSetPWater(state.pk.pWater + Number(d || 0)); }
+  function pkStepJWeight(d) { return pkSetJWeight(state.pk.jWeight + Number(d || 0)); }
+  function pkStepBWater(d) { return pkSetBWater(state.pk.bWater + Number(d || 0)); }
+  function pkStepBSalt(d) { return pkSetBSalt(Math.round((state.pk.bSalt + Number(d || 0)) * 10) / 10); }
+  function pkSetBReverse(rev) {
+    rev = !!rev;
+    if (!!state.pk.bReverse === rev) return false;
+    var patch = { bReverse: rev };
+    if (rev) {
+      var c = pkNow();
+      patch.bSalt = Math.max(0.5, Math.round((c.saltG || 50) * 10) / 10);
+    }
+    return pkWith(patch);
+  }
+  function pkQuickSet(kind, value) {
+    if (kind === "pWater") return pkSetPWater(value);
+    if (kind === "jWeight") return pkSetJWeight(value);
+    if (kind === "bSalinity") return pkSetBSalinity(value);
+    if (kind === "bWater") return pkSetBWater(value);
+    return false;
+  }
+  function pkReset() {
+    state.pk = Core.pkNormalize(null);
+    pkAfterChange(); return true;
+  }
+  function pkCopy() {
+    var text = state.pkText || Core.pkText(pkNow(), MODE_PAGE_URL.pickle);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 공유 링크(?s=)로 입력값 복원 (22차) ----------
      · 모드별 ‘의미 있는 입력’ 상태 키를 JSON→base64url로 담아 QR·링크에 붙입니다.
      · 새 브라우저에서 그 URL을 열면 같은 조건으로 다시 계산됩니다.
@@ -14553,7 +14848,7 @@
     expiry: ["exItems", "exCustom"], monthbudget: ["mb", "mbExclude"], seasonal: ["se"], alcohol: ["al"],
     splitbill: ["dp"], foodguide: ["fg"], unitconv: ["uc"], timer: ["tm"], seollal: ["sl"], meatcut: ["mc"],
     waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"],
-    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"], rice: ["rc"], broth: ["br"], defrost: ["df"], mwatt: ["mw"], coffeebrew: ["cb"], pasta: ["ps"]
+    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"], rice: ["rc"], broth: ["br"], defrost: ["df"], mwatt: ["mw"], coffeebrew: ["cb"], pasta: ["ps"], pickle: ["pk"]
   };
   function shareCloneValue(v, depth) {
     depth = depth || 0;
@@ -14680,7 +14975,8 @@
     defrost: function () { state.df = Core.defrostNormalize(state.df); dfSave(); },
     mwatt: function () { state.mw = Core.mwattNormalize(state.mw); mwSave(); },
     coffeebrew: function () { state.cb = Core.cbNormalize(state.cb); cbSave(); },
-    pasta: function () { state.ps = Core.paNormalize(state.ps); paSave(); }
+    pasta: function () { state.ps = Core.paNormalize(state.ps); paSave(); },
+    pickle: function () { state.pk = Core.pkNormalize(state.pk); pkSave(); }
   };
 
   /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
@@ -14708,7 +15004,8 @@
     defrost: { preview: "df-preview" },
     mwatt: { preview: "mw-preview" },
     coffeebrew: { preview: "cb-preview" },
-    pasta: { preview: "pa-preview" }
+    pasta: { preview: "pa-preview" },
+    pickle: { preview: "pk-preview" }
   };
 
   function compareApi() {
@@ -15799,6 +16096,32 @@
       paReset();
     } else if (act === "pa-copy") {
       paCopy();
+    } else if (act === "pk-preset") {
+      pkSetPreset(el.getAttribute("data-id"));
+    } else if (act === "pk-tab") {
+      pkSetTab(el.getAttribute("data-value"));
+    } else if (act === "pk-pratio") {
+      pkSetPRatio(el.getAttribute("data-value"));
+    } else if (act === "pk-pacid") {
+      pkSetPAcid(el.getAttribute("data-value"));
+    } else if (act === "pk-jratio") {
+      pkSetJRatio(el.getAttribute("data-value"));
+    } else if (act === "pk-bmode") {
+      pkSetBReverse(el.getAttribute("data-value") === "rev");
+    } else if (act === "pk-quick") {
+      pkQuickSet(el.getAttribute("data-kind"), el.getAttribute("data-value"));
+    } else if (act === "pk-pwater-step") {
+      pkStepPWater(el.getAttribute("data-delta"));
+    } else if (act === "pk-jweight-step") {
+      pkStepJWeight(el.getAttribute("data-delta"));
+    } else if (act === "pk-bwater-step") {
+      pkStepBWater(el.getAttribute("data-delta"));
+    } else if (act === "pk-bsalt-step") {
+      pkStepBSalt(el.getAttribute("data-delta"));
+    } else if (act === "pk-reset") {
+      pkReset();
+    } else if (act === "pk-copy") {
+      pkCopy();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -15972,6 +16295,10 @@
     else if (act === "cb-beans") { if (!cbSetBeans(el.value)) el.value = state.cb.beans; }
     else if (act === "cb-yield") { if (!cbSetYield(el.value)) el.value = state.cb.yieldMl; }
     else if (act === "pa-servings") { if (!paSetServings(el.value)) el.value = state.ps.servings; }
+    else if (act === "pk-pwater") { if (!pkSetPWater(el.value)) el.value = state.pk.pWater; }
+    else if (act === "pk-jweight") { if (!pkSetJWeight(el.value)) el.value = state.pk.jWeight; }
+    else if (act === "pk-bwater") { if (!pkSetBWater(el.value)) el.value = state.pk.bWater; }
+    else if (act === "pk-bsalt") { if (!pkSetBSalt(el.value)) el.value = state.pk.bSalt; }
     syncCoupangReco();
     syncResumeAfterAction();
   }
@@ -16042,6 +16369,10 @@
     else if (act === "cb-beans") cbSetBeans(event.target.value);
     else if (act === "cb-yield") cbSetYield(event.target.value);
     else if (act === "pa-servings") paSetServings(event.target.value);
+    else if (act === "pk-pwater") pkSetPWater(event.target.value);
+    else if (act === "pk-jweight") pkSetJWeight(event.target.value);
+    else if (act === "pk-bwater") pkSetBWater(event.target.value);
+    else if (act === "pk-bsalt") pkSetBSalt(event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
