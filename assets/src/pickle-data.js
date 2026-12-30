@@ -69,7 +69,7 @@ window.PICKLE_DATA = {
   acids: [
     { pct: 5, label: "5% 표준", short: "5% 표준", emoji: "🍶",
       desc: "피클·병조림 기준 — USDA·NCHFP가 5% 산도 식초를 기준으로 안내해요.", note: "5% 식초 그대로" },
-    { pct: 6, label: "6% 국내 양조", short: "6% 양조", emoji: "🇰🇷",
+    { pct: 6, label: "한국 6% 양조", short: "한국 6% 양조", emoji: "",
       desc: "국내 양조식초에 흔한 산도 — 5%와 같은 산이 되게 양을 줄이고 물을 보충해요.", note: "6% 양조식초 보정" },
     { pct: 10, label: "10% 2배 식초", short: "10% 2배", emoji: "2️⃣",
       desc: "2배 식초 — 5% 기준 양의 절반만 넣고 나머지 절반은 물로 채워요.", note: "2배 식초(10%) 보정" },

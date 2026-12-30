@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
+<script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
+<title>베이킹 틀 크기·배합 변환기 — 원형·파운드·머핀 | 오늘수저</title>
+<meta name="description" content="레시피 틀과 내 틀의 면적·부피 배율로 밀가루·설탕·버터·계란·우유·베이킹파우더 배합을 환산합니다. 원형 1~4호·파운드·머핀, 굽기 시간·온도까지.">
+<link rel="canonical" href="https://today-food-pick.github.io/baking-pan.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘수저">
+<meta property="og:title" content="베이킹 틀 크기·배합 변환기 — 원형·파운드·머핀">
+<meta property="og:description" content="레시피의 틀과 내 틀의 면적·부피 배율로 배합을 바로 환산 — 원형·정사각·파운드·머핀, 높이 보정까지.">
+<meta property="og:url" content="https://today-food-pick.github.io/baking-pan.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-baking-pan.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="베이킹 틀 크기·배합 변환기 — 원형 1호→2호 ×1.44 · 밀가루 150→216g">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="베이킹 틀 크기·배합 변환기 — 원형·파운드·머핀">
+<meta name="twitter:description" content="레시피의 틀과 내 틀의 면적·부피 배율로 배합을 바로 환산 — 원형·정사각·파운드·머핀, 높이 보정까지.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-baking-pan.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=86">
+<link rel="preload" as="script" href="assets/menu-data.js?v=24">
+<link rel="preload" as="script" href="assets/picker-core.js?v=72">
+<link rel="preload" as="script" href="assets/app.js?v=85">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/baking-pan.html#app",
+      "name": "베이킹 틀 크기·배합 변환기",
+      "url": "https://today-food-pick.github.io/baking-pan.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘수저",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "오늘수저",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "베이킹 틀 크기·배합 변환기는 레시피에 적힌 틀과 바꿀 틀의 면적·부피를 비교해 배율을 구하고, 기본 배합을 같은 비율로 환산하는 도구입니다. 틀은 원형(지름 6~45cm·국내 호수 미니 12cm·1호 15cm·2호 18cm·3호 21cm·4호 24cm), 정사각(한 변), 직사각(가로×세로), 파운드(길이×너비×높이), 머핀(컵 수, 컵 1구 지름 7cm·높이 3.1cm≈119ml) 5종이고 높이 2~15cm를 넣습니다. 면적은 원형 π×(지름/2)², 정사각 한 변², 직사각·파운드 가로×세로, 머핀은 컵 면적×컵 수로 계산하고 부피는 면적×높이(ml=cm³)예요. 높이 보정을 켜면 부피 비율, 끄면 면적 비율로 배율을 구합니다. 기본 배합은 원형 1호(15×4.5cm) 기준 밀가루 150g·설탕 110g·버터 100g·계란 2개(1개 50g)·우유 80ml·베이킹파우더 5g이고, 원형 1호→2호(18cm)면 배율 ×1.44로 밀가루 216g·설탕 158g·버터 144g·계란 2.9개(144g)·우유 115ml·베이킹파우더 7g이에요. 계란 1개는 50g 기준이라 2.9개≈144g, 1.5개≈75g처럼 풀어서 g으로 계량하는 팁을 함께 보여 줍니다. 반죽 깊이 변화에 따라 넓고 얕으면 시간을 10~15% 줄이고, 깊고 좁으면 오븐 온도를 10~15°C 낮추고 시간을 15~25% 늘리는 굽기 원칙(King Arthur·Food Network·Joy of Baking)과 국내 케이크 호수 표, 표준 틀 10종 비교표를 담았어요. 빠른 프리셋 5종(원형 1호→2호·1호→3호·원형 18cm→미니 파운드·정사각 18→21cm·원형 18cm→머핀 12구)이 있고, 입력값은 브라우저 저장소(menuPicker.bakingPan.v1)에만 저장되며 쿠팡 추천은 바꿀 틀 모양과 배율 구간에 따라 subId=foodpick_bakingpan_<틀 모양>_<up·same·down>으로 바뀝니다.",
+      "featureList": [
+        "틀 5종(원형·정사각·직사각·파운드·머핀) 면적·부피 계산 — 원형 호수 미니 12cm·1호 15cm·2호 18cm·3호 21cm·4호 24cm, 지름·높이 직접 입력 6~45cm·높이 2~15cm",
+        "높이 보정(부피 기준 vs 면적 기준) — 부피 비율(면적×높이) 또는 면적 비율로 배율 자동 계산 · 반죽 깊이 비교·굽기 시간·온도 조언",
+        "기본 배합 동시 환산 — 밀가루·설탕·버터·계란(개수+1개 무게 g)·우유/물·베이킹파우더 · 계란 소수점은 풀어서 g 계량(1개≈50g·1.5개≈75g) 팁",
+        "빠른 프리셋 5종(원형 1호→2호 ×1.44 · 1호→3호 ×1.96 · 원형 18cm→미니 파운드 ×0.31 · 정사각 18→21cm ×1.36 · 원형 18cm→머핀 12구 ×1.25)",
+        "국내 케이크 호수(미니·1~4호) 표준 cm·면적·부피 비교표 · 표준 틀 10종 배율 비교 · 굽기 시간·온도 원칙(Joy of Baking·King Arthur·Food Network) · 국내 베이킹몰 규격 출처 13건",
+        "결과 복사·이미지 저장·저장·비교·인쇄·QR·localStorage(menuPicker.bakingPan.v1) · 쿠팡 subId=foodpick_bakingpan_<틀 모양>_<up·same·down>"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/baking-pan.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "베이킹 틀 크기·배합 변환기",
+          "item": "https://today-food-pick.github.io/baking-pan.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/baking-pan.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "원형 1호(15cm) 레시피를 2호(18cm)로 바꾸면 배합을 얼마나 늘리나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "면적·부피가 (18÷15)² = 1.44배라 배율 ×1.44를 곱해요 — 밀가루 150→216g, 설탕 110→158g, 버터 100→144g, 계란 2→2.9개(약 144g), 우유 80→115ml, 베이킹파우더 5→7g이에요. 틀 면적은 176.7→254.5cm², 부피는 795.2→1,145.1ml로 늘어요. 3호(21cm)로 바꾸면 (21÷15)² = 1.96배라 밀가루 294g·설탕 216g·버터 196g·계란 3.9개(196g)·우유 157ml·베이킹파우더 10g이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "틀 배율은 면적과 부피 중 무엇으로 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "높이 보정을 켜면(기본) 부피 비율(면적 × 높이), 끄면 면적 비율로 계산해요. 원형 1~4호처럼 높이가 같은 틀(4.5cm)은 둘이 같지만, '높은 원형틀'(6.5~7cm)이나 파운드틀처럼 높이가 다르면 부피 기준이 더 정확해요. 예를 들어 15cm 높은 틀(7cm)은 표준 틀(4.5cm)의 1.56배 부피이지만 면적으로는 같아 보여요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "계란이 1.5개처럼 소수점으로 나오면 어떻게 계량하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "계란을 풀어 무게로 재요 — 계란 1개 ≈ 50g(껍질 제외)이라 0.5개 ≈ 25g, 1.5개 ≈ 75g이에요. 1호→2호(×1.44)의 계란 2.88개는 약 144g, 1호→3호(×1.96)의 3.92개는 약 196g, 원형 18cm→머핀 12구(×1.25)의 2.5개는 약 125g으로 계량해요. 계란 1개 무게는 입력칸에서 30~80g으로 바꿀 수 있어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "정사각 18cm를 21cm로 바꾸면 배율은 얼마인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "정사각은 한 변²으로 면적을 구해 (21÷18)² = 1.36배예요. 밀가루 150→204g, 설탕 110→150g, 버터 100→136g, 계란 2→2.7개(136g), 우유 80→109ml, 베이킹파우더 5→7g이에요. 면적은 324→441cm², 부피(높이 4.5cm)는 1,458→1,984.5ml예요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "원형 18cm 케이크 반죽을 머핀 12구로 만들 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네 — 머핀컵 1구를 지름 7cm·높이 3.1cm(약 119ml, 가득 1/2컵 ≈ 120ml)로 계산하면 머핀 12구는 약 1,432ml라 원형 2호(18cm, 4.5cm 높이) 1,145ml의 ×1.25배예요. 밀가루 188g·설탕 138g·버터 125g·계란 2.5개(125g)·우유 100ml·베이킹파우더 6.5g으로 늘리고, 머핀컵은 1/2~2/3만 채워요. 반죽이 얕아지니 굽는 시간은 10~15% 줄여 끝나기 10분 전부터 확인해요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "틀을 바꾸면 굽는 온도와 시간은 어떻게 조정하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "반죽이 얕아지면(넓은 틀) 시간을 10~15% 줄이고 끝나기 10분 전부터 이쑤시개로 확인해요. 반죽이 깊어지면(작은 틀) 오븐 온도를 10~15°C 낮추고 시간을 15~25% 늘려요 — Food Network는 25°F(약 14°C) 낮추기를 권해요. 틀은 1/2~2/3만 채우고, 이쑤시개에 젖은 반죽이 묻지 않거나 가장자리가 틀에서 살짝 떨어지면 완성이에요(Joy of Baking·King Arthur·Sally's Baking)."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="bakingpan">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘베이킹 틀 크기·배합 변환기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">오늘수저<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="baking-pan.html" aria-current="page">베이킹 틀 변환</a>
+      <a href="pickle-brine.html">피클·장아찌</a>
+      <a href="pasta-guide.html">파스타 삶기</a>
+      <a href="unitconv.html">계량 변환</a>
+      <a href="seasoning-ratio.html">양념 비율</a>
+      <a href="expiry.html">소비기한</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">소개</a>
+    </nav>
+    <div class="prefs" role="group" aria-label="화면 설정">
+      <button type="button" class="pref-btn" id="pref-theme" aria-pressed="false" aria-label="다크 모드 켜기 (지금 라이트)" title="다크 모드 켜기"><span class="pref-btn__ico" id="pref-theme-ico" aria-hidden="true">🌙</span></button>
+      <button type="button" class="pref-btn" id="pref-font" data-size="normal" aria-label="글자 크기: 보통 (100%) — 누르면 크게" title="글자 크기 100% · 누르면 크게"><span class="pref-btn__aa" aria-hidden="true">가</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>베이킹 틀 크기·배합 변환기</li>
+      </ol>
+      <h1><span class="nowrap">베이킹 틀 크기·배합</span> <span class="nowrap">변환기</span></h1>
+      <p>레시피 틀과 내 틀의 면적·부피 배율로 밀가루·설탕·버터·계란·우유 배합을 환산해요.</p>
+    </div>
+
+    <!-- ===================== 베이킹 틀 크기·배합 변환기 — index.html의 bakingpan 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title" tabindex="-1">
+      <h2 class="sr-only" id="app-title">베이킹 틀 크기·배합 변환기</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
+<div class="baking-pan-pane" id="bakingpan-pane">
+        <p class="brand-pane__lead">레시피에 적힌 <strong>틀</strong>과 내가 가진 <strong>틀</strong>의 면적·부피를 비교해 배율을 구하고, <strong>밀가루·설탕·버터·계란·우유·베이킹파우더</strong> 배합을 같은 배율로 환산해요.</p>
+
+        <section class="pc-setup" aria-labelledby="bp-setup-title">
+          <h3 class="pc-setup__title" id="bp-setup-title">어떤 틀로 바꿀까요?</h3>
+          <div class="pc-presets" id="bp-presets" role="group" aria-label="빠른 선택"><!-- 빠른 선택 5칩은 app.js가 그립니다 --></div>
+
+          <div class="bp-pan">
+            <span class="pc-opt__label" id="bp-from-title">① 레시피에 적힌 틀</span>
+            <p class="bp-pan__name" id="bp-from-pan-label"></p>
+            <div class="pc-chips" id="bp-from-shapes" role="group" aria-label="레시피 틀 모양"><!-- 모양 5칩은 app.js가 그립니다 --></div>
+            <div class="bp-pan__sub" id="bp-from-hosu-wrap">
+              <span class="pc-opt__label" id="bp-from-hosu-label">호수로 빠르게 고르기</span>
+              <div class="pc-chips pc-chips--quick" id="bp-from-hosu" role="group" aria-labelledby="bp-from-hosu-label"><!-- 호수 칩은 app.js가 그립니다 --></div>
+            </div>
+            <div class="bp-pan__row">
+              <div class="bp-field" id="bp-from-a-wrap">
+                <span class="pc-opt__label" id="bp-from-a-label">지름 (cm)</span>
+                <div class="pc-stepper" role="group" aria-labelledby="bp-from-a-label">
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="fromA" data-delta="-1" aria-label="레시피 틀 지름 1cm 줄이기">−</button>
+                  <input class="pc-num-input" id="bp-from-a" type="number" inputmode="decimal" min="6" max="45" step="0.5" value="15" data-act="bp-input" data-field="fromA" aria-label="레시피 틀 지름 (cm)" enterkeyhint="done">
+                  <span class="pc-num-unit">cm</span>
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="fromA" data-delta="1" aria-label="레시피 틀 지름 1cm 늘리기">+</button>
+                </div>
+              </div>
+              <div class="bp-field" id="bp-from-b-wrap" hidden>
+                <span class="pc-opt__label" id="bp-from-b-label">세로 (cm)</span>
+                <div class="pc-stepper" role="group" aria-labelledby="bp-from-b-label">
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="fromB" data-delta="-1" aria-label="레시피 틀 세로 1cm 줄이기">−</button>
+                  <input class="pc-num-input" id="bp-from-b" type="number" inputmode="decimal" min="6" max="45" step="0.5" value="9" data-act="bp-input" data-field="fromB" aria-label="레시피 틀 세로·너비 (cm)" enterkeyhint="done">
+                  <span class="pc-num-unit">cm</span>
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="fromB" data-delta="1" aria-label="레시피 틀 세로 1cm 늘리기">+</button>
+                </div>
+              </div>
+              <div class="bp-field" id="bp-from-c-wrap">
+                <span class="pc-opt__label" id="bp-from-c-label">높이 (cm)</span>
+                <div class="pc-stepper" role="group" aria-labelledby="bp-from-c-label">
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="fromC" data-delta="-0.5" aria-label="레시피 틀 높이 0.5cm 줄이기">−</button>
+                  <input class="pc-num-input" id="bp-from-c" type="number" inputmode="decimal" min="2" max="15" step="0.5" value="4.5" data-act="bp-input" data-field="fromC" aria-label="레시피 틀 높이 (cm)" enterkeyhint="done">
+                  <span class="pc-num-unit">cm</span>
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="fromC" data-delta="0.5" aria-label="레시피 틀 높이 0.5cm 늘리기">+</button>
+                </div>
+              </div>
+              <div class="bp-field" id="bp-from-cups-wrap" hidden>
+                <span class="pc-opt__label" id="bp-from-cups-label">컵 수</span>
+                <div class="pc-stepper" role="group" aria-labelledby="bp-from-cups-label">
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="fromCups" data-delta="-1" aria-label="컵 1구 줄이기">−</button>
+                  <input class="pc-num-input" id="bp-from-cups" type="number" inputmode="numeric" min="1" max="48" step="1" value="12" data-act="bp-input" data-field="fromCups" aria-label="머핀 컵 수 (구)" enterkeyhint="done">
+                  <span class="pc-num-unit">구</span>
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="fromCups" data-delta="1" aria-label="컵 1구 늘리기">+</button>
+                </div>
+                <div class="pc-chips pc-chips--quick" id="bp-from-cups-quick" role="group" aria-label="자주 쓰는 컵 수"><!-- 6·12·24구 칩은 app.js가 그립니다 --></div>
+              </div>
+            </div>
+            <p class="pc-note" id="bp-from-hint"></p>
+          </div>
+
+          <div class="bp-pan">
+            <span class="pc-opt__label" id="bp-to-title">② 바꿀 틀 (내가 가진 틀)</span>
+            <p class="bp-pan__name" id="bp-to-pan-label"></p>
+            <div class="pc-chips" id="bp-to-shapes" role="group" aria-label="바꿀 틀 모양"><!-- 모양 5칩은 app.js가 그립니다 --></div>
+            <div class="bp-pan__sub" id="bp-to-hosu-wrap">
+              <span class="pc-opt__label" id="bp-to-hosu-label">호수로 빠르게 고르기</span>
+              <div class="pc-chips pc-chips--quick" id="bp-to-hosu" role="group" aria-labelledby="bp-to-hosu-label"><!-- 호수 칩은 app.js가 그립니다 --></div>
+            </div>
+            <div class="bp-pan__row">
+              <div class="bp-field" id="bp-to-a-wrap">
+                <span class="pc-opt__label" id="bp-to-a-label">지름 (cm)</span>
+                <div class="pc-stepper" role="group" aria-labelledby="bp-to-a-label">
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="toA" data-delta="-1" aria-label="바꿀 틀 지름 1cm 줄이기">−</button>
+                  <input class="pc-num-input" id="bp-to-a" type="number" inputmode="decimal" min="6" max="45" step="0.5" value="18" data-act="bp-input" data-field="toA" aria-label="바꿀 틀 지름 (cm)" enterkeyhint="done">
+                  <span class="pc-num-unit">cm</span>
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="toA" data-delta="1" aria-label="바꿀 틀 지름 1cm 늘리기">+</button>
+                </div>
+              </div>
+              <div class="bp-field" id="bp-to-b-wrap" hidden>
+                <span class="pc-opt__label" id="bp-to-b-label">세로 (cm)</span>
+                <div class="pc-stepper" role="group" aria-labelledby="bp-to-b-label">
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="toB" data-delta="-1" aria-label="바꿀 틀 세로 1cm 줄이기">−</button>
+                  <input class="pc-num-input" id="bp-to-b" type="number" inputmode="decimal" min="6" max="45" step="0.5" value="9" data-act="bp-input" data-field="toB" aria-label="바꿀 틀 세로·너비 (cm)" enterkeyhint="done">
+                  <span class="pc-num-unit">cm</span>
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="toB" data-delta="1" aria-label="바꿀 틀 세로 1cm 늘리기">+</button>
+                </div>
+              </div>
+              <div class="bp-field" id="bp-to-c-wrap">
+                <span class="pc-opt__label" id="bp-to-c-label">높이 (cm)</span>
+                <div class="pc-stepper" role="group" aria-labelledby="bp-to-c-label">
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="toC" data-delta="-0.5" aria-label="바꿀 틀 높이 0.5cm 줄이기">−</button>
+                  <input class="pc-num-input" id="bp-to-c" type="number" inputmode="decimal" min="2" max="15" step="0.5" value="4.5" data-act="bp-input" data-field="toC" aria-label="바꿀 틀 높이 (cm)" enterkeyhint="done">
+                  <span class="pc-num-unit">cm</span>
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="toC" data-delta="0.5" aria-label="바꿀 틀 높이 0.5cm 늘리기">+</button>
+                </div>
+              </div>
+              <div class="bp-field" id="bp-to-cups-wrap" hidden>
+                <span class="pc-opt__label" id="bp-to-cups-label">컵 수</span>
+                <div class="pc-stepper" role="group" aria-labelledby="bp-to-cups-label">
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="toCups" data-delta="-1" aria-label="컵 1구 줄이기">−</button>
+                  <input class="pc-num-input" id="bp-to-cups" type="number" inputmode="numeric" min="1" max="48" step="1" value="12" data-act="bp-input" data-field="toCups" aria-label="머핀 컵 수 (구)" enterkeyhint="done">
+                  <span class="pc-num-unit">구</span>
+                  <button type="button" class="pc-step" data-act="bp-step" data-field="toCups" data-delta="1" aria-label="컵 1구 늘리기">+</button>
+                </div>
+                <div class="pc-chips pc-chips--quick" id="bp-to-cups-quick" role="group" aria-label="자주 쓰는 컵 수"><!-- 6·12·24구 칩은 app.js가 그립니다 --></div>
+              </div>
+            </div>
+            <p class="pc-note" id="bp-to-hint"></p>
+          </div>
+
+          <div class="pc-opt">
+            <span class="pc-opt__label" id="bp-hmode-label">높이 보정</span>
+            <div class="pc-chips" id="bp-hmodes" role="group" aria-labelledby="bp-hmode-label"><!-- 높이 보정 2칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="pc-hint" id="bp-hint"></p>
+
+          <h4 class="pc-subtitle">레시피 기본 배합 <small>원본 틀로 붓는 양</small></h4>
+          <div class="bp-ing">
+            <div class="bp-field">
+              <span class="pc-opt__label" id="bp-flour-label">밀가루 (g)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="bp-flour-label">
+                <button type="button" class="pc-step" data-act="bp-step" data-field="flourG" data-delta="-10" aria-label="밀가루 10g 줄이기">−</button>
+                <input class="pc-num-input" id="bp-flour" type="number" inputmode="numeric" min="10" max="2000" step="10" value="150" data-act="bp-input" data-field="flourG" aria-label="밀가루 (g)" enterkeyhint="done">
+                <span class="pc-num-unit">g</span>
+                <button type="button" class="pc-step" data-act="bp-step" data-field="flourG" data-delta="10" aria-label="밀가루 10g 늘리기">+</button>
+              </div>
+            </div>
+            <div class="bp-field">
+              <span class="pc-opt__label" id="bp-sugar-label">설탕 (g)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="bp-sugar-label">
+                <button type="button" class="pc-step" data-act="bp-step" data-field="sugarG" data-delta="-10" aria-label="설탕 10g 줄이기">−</button>
+                <input class="pc-num-input" id="bp-sugar" type="number" inputmode="numeric" min="0" max="1500" step="10" value="110" data-act="bp-input" data-field="sugarG" aria-label="설탕 (g)" enterkeyhint="done">
+                <span class="pc-num-unit">g</span>
+                <button type="button" class="pc-step" data-act="bp-step" data-field="sugarG" data-delta="10" aria-label="설탕 10g 늘리기">+</button>
+              </div>
+            </div>
+            <div class="bp-field">
+              <span class="pc-opt__label" id="bp-butter-label">버터 (g)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="bp-butter-label">
+                <button type="button" class="pc-step" data-act="bp-step" data-field="butterG" data-delta="-10" aria-label="버터 10g 줄이기">−</button>
+                <input class="pc-num-input" id="bp-butter" type="number" inputmode="numeric" min="0" max="1500" step="10" value="100" data-act="bp-input" data-field="butterG" aria-label="버터 (g)" enterkeyhint="done">
+                <span class="pc-num-unit">g</span>
+                <button type="button" class="pc-step" data-act="bp-step" data-field="butterG" data-delta="10" aria-label="버터 10g 늘리기">+</button>
+              </div>
+            </div>
+            <div class="bp-field">
+              <span class="pc-opt__label" id="bp-eggn-label">계란 (개)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="bp-eggn-label">
+                <button type="button" class="pc-step" data-act="bp-step" data-field="eggN" data-delta="-0.5" aria-label="계란 0.5개 줄이기">−</button>
+                <input class="pc-num-input" id="bp-eggn" type="number" inputmode="decimal" min="0" max="20" step="0.5" value="2" data-act="bp-input" data-field="eggN" aria-label="계란 개수" enterkeyhint="done">
+                <span class="pc-num-unit">개</span>
+                <button type="button" class="pc-step" data-act="bp-step" data-field="eggN" data-delta="0.5" aria-label="계란 0.5개 늘리기">+</button>
+              </div>
+            </div>
+            <div class="bp-field">
+              <span class="pc-opt__label" id="bp-eggg-label">계란 1개 무게 (g)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="bp-eggg-label">
+                <button type="button" class="pc-step" data-act="bp-step" data-field="eggG" data-delta="-5" aria-label="계란 1개 무게 5g 줄이기">−</button>
+                <input class="pc-num-input" id="bp-eggg" type="number" inputmode="numeric" min="30" max="80" step="5" value="50" data-act="bp-input" data-field="eggG" aria-label="계란 1개 무게 (g)" enterkeyhint="done">
+                <span class="pc-num-unit">g</span>
+                <button type="button" class="pc-step" data-act="bp-step" data-field="eggG" data-delta="5" aria-label="계란 1개 무게 5g 늘리기">+</button>
+              </div>
+            </div>
+            <div class="bp-field">
+              <span class="pc-opt__label" id="bp-milk-label">우유/물 (ml)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="bp-milk-label">
+                <button type="button" class="pc-step" data-act="bp-step" data-field="milkMl" data-delta="-10" aria-label="우유/물 10ml 줄이기">−</button>
+                <input class="pc-num-input" id="bp-milk" type="number" inputmode="numeric" min="0" max="1500" step="10" value="80" data-act="bp-input" data-field="milkMl" aria-label="우유/물 (ml)" enterkeyhint="done">
+                <span class="pc-num-unit">ml</span>
+                <button type="button" class="pc-step" data-act="bp-step" data-field="milkMl" data-delta="10" aria-label="우유/물 10ml 늘리기">+</button>
+              </div>
+            </div>
+            <div class="bp-field">
+              <span class="pc-opt__label" id="bp-bp-label">베이킹파우더 (g)</span>
+              <div class="pc-stepper" role="group" aria-labelledby="bp-bp-label">
+                <button type="button" class="pc-step" data-act="bp-step" data-field="bpG" data-delta="-1" aria-label="베이킹파우더 1g 줄이기">−</button>
+                <input class="pc-num-input" id="bp-bp" type="number" inputmode="decimal" min="0" max="60" step="0.5" value="5" data-act="bp-input" data-field="bpG" aria-label="베이킹파우더 (g)" enterkeyhint="done">
+                <span class="pc-num-unit">g</span>
+                <button type="button" class="pc-step" data-act="bp-step" data-field="bpG" data-delta="1" aria-label="베이킹파우더 1g 늘리기">+</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pc-result" aria-labelledby="bp-count">
+          <h3 class="pc-count" id="bp-count">베이킹 틀 변환 결과</h3>
+          <div class="pc-summary" id="bp-summary" role="status" aria-live="polite"><!-- 결과 요약은 app.js가 그립니다 --></div>
+          <div class="pc-facts" id="bp-facts"><!-- 6칸 사실은 app.js가 그립니다 --></div>
+          <div class="pc-compare" id="bp-compare"><!-- 표준 틀 10종 배율 비교는 app.js가 그립니다 --></div>
+          <div class="pc-steps" id="bp-steps"><!-- 틀 바꿔 굽는 순서는 app.js가 그립니다 --></div>
+          <div class="pc-warn" id="bp-warn"><!-- 주의사항은 app.js가 그립니다 --></div>
+          <div class="pc-tips" id="bp-tips"><!-- 팁은 app.js가 그립니다 --></div>
+          <pre class="pc-preview" id="bp-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="pc-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="bp-copy" data-act="bp-copy">📋 결과 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="bp-image" data-act="share-image" data-share-mode="bakingpan" data-share-preview="bp-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="bp-compare-save" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" id="bp-print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--qr" id="bp-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="bp-reset" data-act="bp-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+
+        <div class="bp-guide" id="bp-guide">
+          <h4 class="pc-subtitle">국내 케이크 호수 · 굽기 시간·온도 조절 원칙 <small>Joy of Baking · King Arthur · Food Network</small></h4>
+          <div class="table-scroll">
+            <table class="guide-table guide-table--dense bp-guide__table">
+              <caption class="sr-only">국내 원형 케이크 호수별 지름·높이와 굽기 시간·온도 조절 원칙</caption>
+              <thead>
+                <tr><th scope="col">호수</th><th scope="col">지름 × 표준 높이</th><th scope="col">면적</th><th scope="col">부피(높이 4.5cm)</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">미니</th><td>12 × 4.5cm</td><td>약 113cm²</td><td>약 509ml</td></tr>
+                <tr><th scope="row">1호</th><td>15 × 4.5cm (높은 틀 15×7cm)</td><td>약 177cm²</td><td>약 795ml</td></tr>
+                <tr><th scope="row">2호</th><td>18 × 4.5cm (높은 틀 18×7cm)</td><td>약 254cm²</td><td>약 1,145ml</td></tr>
+                <tr><th scope="row">3호</th><td>21 × 4.5cm (높은 틀 21×7cm)</td><td>약 346cm²</td><td>약 1,559ml</td></tr>
+                <tr><th scope="row">4호</th><td>24 × 4.5cm</td><td>약 452cm²</td><td>약 2,036ml</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-scroll">
+            <table class="guide-table guide-table--dense bp-guide__table">
+              <caption class="sr-only">반죽 깊이 변화에 따른 굽기 시간·온도 조절과 틀 채움 원칙</caption>
+              <thead>
+                <tr><th scope="col">상황</th><th scope="col">이렇게 조절해요</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">반죽이 얕아질 때 (넓은 틀)</th><td>중앙까지 빨리 익어요 — 시간을 10~15% 줄이고 끝나기 10분 전부터 이쑤시개로 확인해요.</td></tr>
+                <tr><th scope="row">반죽이 깊어질 때 (좁은 틀)</th><td>겉이 먼저 타요 — 오븐 온도를 10~15°C 낮추고 시간을 15~25% 늘려요(Food Network는 25°F≈14°C).</td></tr>
+                <tr><th scope="row">틀 채움</th><td>케이크 틀은 1/2~2/3, 머핀컵은 1/2~2/3만 채워요 — 넘치면 머핀컵·작은 램킨에 나눠 구워요.</td></tr>
+                <tr><th scope="row">틀 재질</th><td>금속은 열전도가 좋아 고르게 구워지고, 유리·도자기는 열이 느려 시간이 조금 더 걸려요.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="creco" id="creco-bakingpan" data-creco="bakingpan" aria-label="베이킹 틀 변환에 맞는 쿠팡 추천" hidden></div>
+        <p class="pc-foot">틀 면적은 π × (지름 ÷ 2)², 부피는 면적 × 높이로 계산하고 정사각·직사각·파운드는 가로 × 세로를 써요. 머핀컵 1구는 지름 7cm·높이 3.1cm(약 119ml, 가득 1/2컵 ≈ 120ml)로 계산했어요. 국내 원형 호수는 미니 12cm·1호 15cm·2호 18cm·3호 21cm·4호 24cm, 표준 높이 4.5cm 기준(Joy of Baking·King Arthur·국내 베이킹몰 규격)이에요. 수치는 어림값이라 오븐·틀 재질·반죽에 따라 달라질 수 있어요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 틀 크기를 바꾸면 배합은 어떻게 계산하나요 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">틀 크기를 바꾸면 배합은 어떻게 계산하나요</h2>
+        <p>
+          위에서 <strong>레시피에 적힌 틀</strong>과 <strong>바꿀 틀</strong>의 모양(🎂 원형 · 🟨 정사각 · 🍱 직사각 · 🍞 파운드 · 🧁 머핀)과 치수를 고르면 배율과 배합이 바로 바뀌어요.
+          처음 열면 <strong>원형 1호(15cm) → 원형 2호(18cm)</strong>로 배율 ×1.44 — 밀가루 150→216g · 설탕 110→158g · 버터 100→144g · 계란 2→2.9개(144g) · 우유 80→115ml · 베이킹파우더 5→7g이에요.
+        </p>
+        <p>
+          <strong>틀 면적·부피</strong>는 원형 π × (지름 ÷ 2)², 정사각 한 변², 직사각·파운드 가로 × 세로로 면적을 구하고, 여기에 높이를 곱해 부피(ml = cm³)를 계산해요.
+          머핀은 표준 머핀컵 1구(지름 7cm·높이 3.1cm, 약 119ml — 가득 1/2컵 ≈ 120ml) × 컵 수로 계산해요.
+        </p>
+        <p>
+          <strong>높이 보정</strong>을 켜면(기본) 부피 비율(면적 × 높이)로, 끄면 면적 비율로 배율을 구해요. 원형 1~4호처럼 높이가 같은 틀(4.5cm)은 둘이 같고,
+          '높은 원형틀'(6.5~7cm)이나 파운드틀처럼 높이가 다르면 부피 기준이 더 정확해요 — 같은 지름이라도 높이가 다르면 부피가 달라지기 때문이에요.
+        </p>
+        <p>
+          <strong>기본 배합</strong>은 원형 1호(15×4.5cm) 기준 바닐라 버터 케이크예요 — 밀가루 150g · 설탕 110g · 버터 100g · 계란 2개(1개 50g → 100g) · 우유 80ml · 베이킹파우더 5g.
+          내 레시피가 다르면 왼쪽 입력칸에 그대로 넣으면 같은 배율로 환산돼요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 빠른 프리셋 5종 — 바꿀 때 바로 나오는 배율과 배합 ===================== -->
+    <section class="section" id="presets" aria-labelledby="presets-title">
+      <div class="card prose">
+        <h2 id="presets-title">빠른 프리셋 5종 — 바꿀 때 바로 나오는 배율과 배합</h2>
+        <p>
+          프리셋을 누르면 두 틀과 높이 보정이 한 번에 바뀌어요. 아래 표는 프리셋 5종을 기본 배합(밀가루 150g·설탕 110g·버터 100g·계란 2개·우유 80ml·베이킹파우더 5g)으로 계산한 값이에요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">빠른 프리셋 5종 — 원본 틀·바꿀 틀별 배율과 환산된 배합</caption>
+            <thead>
+              <tr><th scope="col">빠른 선택</th><th scope="col">원본 → 바꿀 틀</th><th scope="col">배율</th><th scope="col">환산 배합 (밀가루·설탕·버터·계란·우유·베이킹파우더)</th><th scope="col">반죽 깊이</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🎂 1호→2호</th><td>원형 1호(15cm) → 원형 2호(18cm)</td><td>×1.44</td><td>밀가루 216g · 설탕 158g · 버터 144g · 계란 2.9개(144g) · 우유 115ml · 베이킹파우더 7g</td><td>3 → 3cm (같음)</td></tr>
+              <tr><th scope="row">🎂 1호→3호</th><td>원형 1호(15cm) → 원형 3호(21cm)</td><td>×1.96</td><td>밀가루 294g · 설탕 216g · 버터 196g · 계란 3.9개(196g) · 우유 157ml · 베이킹파우더 10g</td><td>3 → 3cm (같음)</td></tr>
+              <tr><th scope="row">🍞 원형 18→미니 파운드</th><td>원형 2호(18cm) → 파운드 12×6×5cm</td><td>×0.31</td><td>밀가루 47g · 설탕 35g · 버터 31g · 계란 0.6개(31g) · 우유 25ml · 베이킹파우더 1.5g</td><td>3 → 3.3cm (조금 깊음)</td></tr>
+              <tr><th scope="row">🟨 정사각 18→21</th><td>정사각 18cm → 정사각 21cm</td><td>×1.36</td><td>밀가루 204g · 설탕 150g · 버터 136g · 계란 2.7개(136g) · 우유 109ml · 베이킹파우더 7g</td><td>3 → 3cm (같음)</td></tr>
+              <tr><th scope="row">🧁 원형 18→머핀 12구</th><td>원형 2호(18cm) → 머핀 12구</td><td>×1.25</td><td>밀가루 188g · 설탕 138g · 버터 125g · 계란 2.5개(125g) · 우유 100ml · 베이킹파우더 6.5g</td><td>3 → 2.1cm (얕음 · 시간 단축)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          원형 18cm(4.5cm 높이) 부피는 약 1,145ml, 머핀 12구는 약 1,432ml예요(컵 1구 약 119ml × 12). 미니 파운드(12×6×5cm)는 360ml라 원형 18cm의 약 0.31배예요 —
+          배율이 ×0.5 이하면 남는 반죽은 머핀컵이나 작은 램킨에 나눠 구우세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 국내 케이크 호수 표준 — 미니·1호·2호·3호·4호의 지름·높이·면적·부피 ===================== -->
+    <section class="section" id="hosu" aria-labelledby="hosu-title">
+      <div class="card prose">
+        <h2 id="hosu-title">국내 케이크 호수 표준 — 미니·1호·2호·3호·4호의 지름·높이·면적·부피</h2>
+        <p>
+          국내 원형 케이크틀은 <strong>미니 12cm·1호 15cm·2호 18cm·3호 21cm·4호 24cm</strong>가 표준이고, 일반 틀의 높이는 <strong>4.5cm</strong>, '높은 원형틀'은 <strong>6.5~7cm</strong>예요
+          (국내 베이킹몰 판매 규격: 미니 11.3~12cm, 1~4호 15/18/21/24 × 4.5cm, 높은 틀 15·18·21 × 7cm).
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">국내 원형 케이크 호수별 지름·표준 높이·면적·부피(높이 4.5cm 기준)와 높은 틀(7cm) 부피</caption>
+            <thead>
+              <tr><th scope="col">호수</th><th scope="col">지름 × 표준 높이</th><th scope="col">면적</th><th scope="col">부피 (높이 4.5cm)</th><th scope="col">높은 틀 (높이 7cm)</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">미니</th><td>12 × 4.5cm</td><td>약 113cm²</td><td>약 509ml</td><td>—</td></tr>
+              <tr><th scope="row">1호</th><td>15 × 4.5cm</td><td>약 177cm²</td><td>약 795ml</td><td>약 1,237ml (15×7cm)</td></tr>
+              <tr><th scope="row">2호</th><td>18 × 4.5cm</td><td>약 254cm²</td><td>약 1,145ml</td><td>약 1,781ml (18×7cm)</td></tr>
+              <tr><th scope="row">3호</th><td>21 × 4.5cm</td><td>약 346cm²</td><td>약 1,559ml</td><td>약 2,425ml (21×7cm)</td></tr>
+              <tr><th scope="row">4호</th><td>24 × 4.5cm</td><td>약 452cm²</td><td>약 2,036ml</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          같은 1호라도 높은 틀(7cm)은 표준 틀(4.5cm)의 <strong>약 1.56배</strong> 부피예요(1,237 ÷ 795). 높이 보정을 켜 두면 이런 차이까지 자동으로 반영해요.
+          지름만 보고 바꾸면 안 되는 이유이기도 해요 — King Arthur는 9인치 원형이 8인치 원형보다 지름은 12.5% 크지만 부피는 26.6% 크다고 설명해요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 기본 배합 환산표와 계란 소수점 처리 — 1호·2호·3호·정사각·머핀 ===================== -->
+    <section class="section" id="recipe" aria-labelledby="recipe-title">
+      <div class="card prose">
+        <h2 id="recipe-title">기본 배합 환산표와 계란 소수점 처리 — 1호·2호·3호·정사각·머핀</h2>
+        <p>
+          기본 배합(원형 1호 15×4.5cm 기준)을 네 가지 조건으로 환산한 표예요. 밀가루·설탕·버터·우유는 1g 단위로 반올림하고, 베이킹파우더는 0.5g 단위, 계란은 0.1개 단위로 보여 줘요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">기본 배합(원형 1호 기준)의 조건별 환산 — 1호→2호 ×1.44, 1호→3호 ×1.96, 정사각 18→21cm ×1.36, 원형 18cm→머핀 12구 ×1.25</caption>
+            <thead>
+              <tr><th scope="col">재료</th><th scope="col">원본 (1호)</th><th scope="col">1호→2호 ×1.44</th><th scope="col">1호→3호 ×1.96</th><th scope="col">정사각 18→21 ×1.36</th><th scope="col">원형 18→머핀 12구 ×1.25</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">밀가루</th><td>150g</td><td>216g</td><td>294g</td><td>204g</td><td>188g</td></tr>
+              <tr><th scope="row">설탕</th><td>110g</td><td>158g</td><td>216g</td><td>150g</td><td>138g</td></tr>
+              <tr><th scope="row">버터</th><td>100g</td><td>144g</td><td>196g</td><td>136g</td><td>125g</td></tr>
+              <tr><th scope="row">계란</th><td>2개 (100g)</td><td>2.9개 (144g)</td><td>3.9개 (196g)</td><td>2.7개 (136g)</td><td>2.5개 (125g)</td></tr>
+              <tr><th scope="row">우유/물</th><td>80ml</td><td>115ml</td><td>157ml</td><td>109ml</td><td>100ml</td></tr>
+              <tr><th scope="row">베이킹파우더</th><td>5g</td><td>7g</td><td>10g</td><td>7g</td><td>6.5g</td></tr>
+              <tr><th scope="row">총 반죽 무게</th><td>545g</td><td>784g</td><td>1,069g</td><td>742g</td><td>682.5g</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>계란 소수점 처리</strong> — 계란은 개수로 배율을 곱하면 2.88개·3.92개처럼 소수점이 나와요. 이때는 계란을 풀어 무게로 재면 정확해요:
+          <strong>계란 1개 ≈ 50g(껍질 제외)</strong>이라 <strong>0.5개 ≈ 25g, 1.5개 ≈ 75g</strong>. 예를 들어 1호→2호는 2.9개 ≈ 144g, 1호→3호는 3.9개 ≈ 196g이고,
+          머핀 12구는 2.5개 ≈ 125g이에요. 계란 1개 무게는 입력칸에서 30~80g으로 바꿀 수 있어요(특란 약 60g이면 60으로).
+        </p>
+        <p>
+          계란을 풀어 g으로 재면 남는 계란液을 소량 머핀컵에 나눠 담아 함께 구울 수도 있고, 0.25개처럼 작은 차이는 개수를 반올림해도 결과가 크게 달라지지 않아요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 굽기 시간·온도 조절 일반 원칙 — 넓고 얕으면 짧게, 깊고 좁으면 낮게·길게 ===================== -->
+    <section class="section" id="bake" aria-labelledby="bake-title">
+      <div class="card prose">
+        <h2 id="bake-title">굽기 시간·온도 조절 일반 원칙 — 넓고 얕으면 짧게, 깊고 좁으면 낮게·길게</h2>
+        <p>
+          틀을 바꾸면 반죽의 <strong>깊이</strong>가 달라져요. Joy of Baking은 얕으면 열이 빨리 들어가 <strong>더 빨리 익고</strong>, 깊으면 <strong>더 오래 걸린다</strong>고 안내해요.
+          King Arthur는 작은 틀에 반죽이 깊어지면 시간이 10~15분 더 걸리고 갈변이 진해지며, 큰 틀는 얇게 부어져 빨리 익으니 <strong>끝나기 10~15분 전부터 확인</strong>하라고 해요.
+          Food Network는 작은 틀로 옮길 때 <strong>오븐 온도를 25°F(약 14°C) 낮추고 시간을 늘리기</strong>, 큰 틀은 온도를 조금 올리고 시간을 줄이기를 권해요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">반죽 깊이와 틀 크기 변화에 따른 굽기 시간·온도 조절 원칙과 출처</caption>
+            <thead>
+              <tr><th scope="col">상황</th><th scope="col">조절</th><th scope="col">근거</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">반죽이 얕아질 때 (넓은 틀)</th><td>굽는 시간 10~15% 줄이고, 끝나기 10분 전부터 이쑤시개로 확인</td><td>Joy of Baking · King Arthur</td></tr>
+              <tr><th scope="row">반죽이 깊어질 때 (작은 틀)</th><td>오븐 온도 10~15°C 낮추고 시간 15~25% 늘기 — 갈변이 진해질 수 있어요</td><td>King Arthur · Food Network(25°F)</td></tr>
+              <tr><th scope="row">틀 채움</th><td>케이크 틀 1/2~2/3, 머핀컵 1/2~2/3만 채우기 — 넘치면 머핀컵·램킨에 나눠 굽기</td><td>King Arthur · Sally's Baking</td></tr>
+              <tr><th scope="row">같은 부피 틀끼리</th><td>8인치 정사각(20cm) ≈ 9인치 원형(23cm)은 그대로 바꿔 써도 돼요</td><td>King Arthur</td></tr>
+              <tr><th scope="row">틀 재질</th><td>금속(알루미늄)은 고르게 굽고, 유리·도자기·어두운 금속은 열전도가 달라 시간이 조금 달라져요</td><td>King Arthur</td></tr>
+              <tr><th scope="row">다 익었는지</th><td>이쑤시개에 젖은 반죽이 묻지 않거나 가장자리가 틀에서 살짝 떨어지면 완성</td><td>Sally's Baking</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          계산기의 <strong>반죽 깊이</strong> 칸은 원본 틀에 <strong>2/3</strong>를 채운 것으로 가정해요. 바꿀 틀에 같은 비율로 부었을 때의 깊이를 보여 주고,
+          깊이가 15% 이상 얕거나 깊으면 위 표대로 조언을 바꿔요. 틀 높이의 78%를 넘으면 '넘칠 수 있음', 45% 미만이면 '얇게 구워짐' 경고를 띄워요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 6. 표준 베이킹 틀 10종 — 면적·부피·원형 1호 기준 배율 ===================== -->
+    <section class="section" id="standards" aria-labelledby="standards-title">
+      <div class="card prose">
+        <h2 id="standards-title">표준 베이킹 틀 10종 — 면적·부피·원형 1호 기준 배율</h2>
+        <p>
+          비교표는 <strong>원형 1호(15×4.5cm)</strong>를 기준으로 한 표준 틀 10종의 면적·부피와 배율이에요. 계산기에서 원본 틀을 바꾸면 이 배율도 함께 바뀌어요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table guide-table--dense">
+            <caption class="sr-only">표준 베이킹 틀 10종의 면적·높이·부피와 원형 1호 기준 부피 배율</caption>
+            <thead>
+              <tr><th scope="col">틀</th><th scope="col">면적</th><th scope="col">높이</th><th scope="col">부피</th><th scope="col">원형 1호 기준</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">원형 미니 12cm</th><td>113.1cm²</td><td>4.5cm</td><td>509ml</td><td>×0.64</td></tr>
+              <tr><th scope="row">원형 1호 15cm</th><td>176.7cm²</td><td>4.5cm</td><td>795ml</td><td>×1</td></tr>
+              <tr><th scope="row">원형 2호 18cm</th><td>254.5cm²</td><td>4.5cm</td><td>1,145ml</td><td>×1.44</td></tr>
+              <tr><th scope="row">원형 3호 21cm</th><td>346.4cm²</td><td>4.5cm</td><td>1,559ml</td><td>×1.96</td></tr>
+              <tr><th scope="row">원형 4호 24cm</th><td>452.4cm²</td><td>4.5cm</td><td>2,036ml</td><td>×2.56</td></tr>
+              <tr><th scope="row">정사각 18cm</th><td>324cm²</td><td>4.5cm</td><td>1,458ml</td><td>×1.83</td></tr>
+              <tr><th scope="row">정사각 21cm</th><td>441cm²</td><td>4.5cm</td><td>1,985ml</td><td>×2.5</td></tr>
+              <tr><th scope="row">파운드 18×9×6cm</th><td>162cm²</td><td>6cm</td><td>972ml</td><td>×1.22</td></tr>
+              <tr><th scope="row">미니 파운드 12×6×5cm</th><td>72cm²</td><td>5cm</td><td>360ml</td><td>×0.45</td></tr>
+              <tr><th scope="row">머핀 12구</th><td>461.8cm²</td><td>3.1cm</td><td>1,432ml</td><td>×1.8</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          정사각 18cm(324cm²·1,458ml)는 원형 2호(254.5cm²·1,145ml)보다 1.4배 넓어요. 같은 '18cm'라도 모양이 다르면 면적이 크게 달라지니, 모양을 꼭 함께 골라 주세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 7. 공식 출처 — Joy of Baking · King Arthur · Sally&#x27;s Baking · Food Network · 국내 베이킹몰 규격 ===================== -->
+    <section class="section" id="sources" aria-labelledby="sources-title">
+      <div class="card prose">
+        <h2 id="sources-title">공식 출처 — Joy of Baking · King Arthur · Sally&#x27;s Baking · Food Network · 국내 베이킹몰 규격</h2>
+        <p>
+          틀 부피·호수 치수·굽기 시간과 온도 원칙은 아래 자료에서 확인했어요. 수치는 가정용 기준 어림값이니 오븐·틀 재질·반죽 상태에 맞춰 조절하세요.
+        </p>
+        <ul>
+          <li><a href="https://sallysbakingaddiction.com/cake-pan-sizes/" target="_blank" rel="noopener noreferrer">Sally's Baking Addiction — Cake Pan Sizes &amp; Conversions</a> (원형·정사각·로프팬 부피, 1컵=240ml, 1/2~2/3 채움)</li>
+          <li><a href="https://www.joyofbaking.com/PanSizes.html" target="_blank" rel="noopener noreferrer">Joy of Baking — Pan Sizes</a> (틀 치수·부피 표, 얕으면 빨리·깊으면 오래 익음, 안쪽끼리 재기)</li>
+          <li><a href="https://www.joyofbaking.com/muffins/muffinrecipes.html" target="_blank" rel="noopener noreferrer">Joy of Baking — Muffin Recipes</a> (표준 머핀컵 지름 약 7.5cm·1/2컵 ≈ 120ml, 1/2~2/3 채움)</li>
+          <li><a href="https://www.kingarthurbaking.com/blog/2019/04/23/the-essential-alternative-baking-pan-sizes" target="_blank" rel="noopener noreferrer">King Arthur Baking — The essential alternative baking pan sizes</a> (8인치 정사각 = 9인치 원형, 면적 계산)</li>
+          <li><a href="https://www.kingarthurbaking.com/blog/2025/08/18/baking-pan-size" target="_blank" rel="noopener noreferrer">King Arthur Baking — Why the size of your baking pan matters so much</a> (부피 계산·1/2~2/3 채움·작은 틀 10~15분 더)</li>
+          <li><a href="https://www.kingarthurbaking.com/blog/2023/06/05/your-complete-guide-to-baking-pans" target="_blank" rel="noopener noreferrer">King Arthur Baking — Your complete guide to baking pans</a> (틀 재질·깊이)</li>
+          <li><a href="https://www.kingarthurbaking.com/blog/2020/11/23/how-to-reduce-a-recipe" target="_blank" rel="noopener noreferrer">King Arthur Baking — How to reduce a recipe</a> (틀 면적 기준으로 레시피 줄이기)</li>
+          <li><a href="https://www.foodnetwork.com/recipes/packages/baking-guide/baking-pan-conversion-calculator" target="_blank" rel="noopener noreferrer">Food Network — Baking Pan Conversion Chart</a> (작은 틀은 온도 25°F 낮추고 시간 연장)</li>
+          <li><a href="https://www.cow2004.com/product/%EC%9B%90%ED%98%95%EC%BC%80%EC%9D%B5%ED%8C%AC-%EB%AF%B8%EB%8B%881%ED%98%B82%ED%98%B83%ED%98%B84%ED%98%B85%ED%98%B8/4700/category/39/display/1/" target="_blank" rel="noopener noreferrer">카우2004 — 원형케익팬 미니·1~5호</a> (미니 11.3×4.5 · 1호 15×4.5 · 2호 18×4.5 · 3호 21×4.5 · 4호 24×4.5cm)</li>
+          <li><a href="https://japack.co.kr/product/%EC%9B%90%ED%98%95%ED%8C%AC-1234%ED%98%B8/633/none" target="_blank" rel="noopener noreferrer">중앙패키지 — 원형팬 1~4호</a> (1호 15×4.5 · 2호 18×4.5 · 3호 21×4.5 · 4호 24×4.5cm)</li>
+          <li><a href="http://www.bncmarket.com/shop/shopbrand.html?mcode=023&amp;sort=sellcnt&amp;type=X&amp;xcode=092" target="_blank" rel="noopener noreferrer">비앤씨마켓 — 원형틀 1호·높은 원형틀</a> (1호 15×4.5cm · 높은 틀 15×7cm)</li>
+          <li><a href="https://bakingsu.com/product/%EB%86%92%EC%9D%80-%EC%BC%80%EC%9D%B4%ED%81%AC-%EC%9B%90%ED%98%95-%EC%8A%A4%ED%85%90%ED%8C%AC%EB%B6%84%EB%A6%AC%ED%98%95/75/" target="_blank" rel="noopener noreferrer">베이킹수 — 높은 케이크 원형 스텐팬</a> (1호 15×7 · 2호 18×7 · 3호 21×7cm)</li>
+          <li><a href="https://bakingfood.co.kr/goods/goods_view.php?goodsNo=1445" target="_blank" rel="noopener noreferrer">베이킹푸드 — 머핀팬 12구(Φ60)</a> (33.5×26×4.5cm, 각구 밑지름 6·윗지름 6.8·높이 4.5cm)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== 8. 복사·저장·쿠팡 추천 ===================== -->
+    <section class="section" id="save" aria-labelledby="save-title">
+      <div class="card prose">
+        <h2 id="save-title">복사·저장·쿠팡 추천</h2>
+        <p>
+          ‘📋 결과 복사’를 누르면 ‘🎂 오늘수저 베이킹 틀 변환 — 원형 1호(15cm) → 원형 2호(18cm)’처럼 현재 틀과 배율로 시작해
+          배율·틀 면적·부피·바꾼 배합·계란 계량·반죽 깊이·순서·주의·팁을 담아요. 맨 끝에는 https://today-food-pick.github.io/baking-pan.html 주소가 들어가요.
+        </p>
+        <p>
+          원본 틀·바꿀 틀·높이 보정·기본 배합은 이 브라우저(localStorage, menuPicker.bakingPan.v1)에만 저장돼요. 서버로 보내지 않고 새로고침해도 그대로 남아요.
+          ‘↺ 기본값으로’를 누르면 원형 1호(15cm) → 원형 2호(18cm) · 기본 배합으로 돌아가요.
+        </p>
+        <p>
+          결과 아래 쿠팡 추천 상자는 바꿀 틀 모양에 따라 원형(원형 케이크틀·유산지·오븐 온도계), 정사각(정사각 케이크틀), 직사각(직사각 케이크틀), 파운드(파운드틀), 머핀(머핀틀 12구·머핀컵)으로 바뀌고
+          (<strong>subId=foodpick_bakingpan</strong> — _round·_square·_rect·_pound·_muffin + 배율 구간 _up·_same·_down), 아래 쿠팡 배너는 <strong>foodpick_bakingpan</strong>로 구분돼요.
+        </p>
+        <p class="picks__note">
+          베이킹 재료를 쿠팡에서 찾아본다면 —
+          <a href="https://www.coupang.com/np/search?q=%EC%9B%90%ED%98%95%20%EC%BC%80%EC%9D%B4%ED%81%AC%ED%8B%80" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘원형 케이크틀’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EC%9C%A0%EC%82%B0%EC%A7%80" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘유산지’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EC%98%A4%EB%B8%90%20%EC%98%A8%EB%8F%84%EA%B3%84" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘오븐 온도계’ 검색 ↗</a>.
+          틀을 바꾸면 위 추천 상자(쿠팡 배너)도 그 모양에 맞춰 바뀌고, 가격·배송은 쿠팡에서 확인하세요.
+          이 페이지의 쿠팡 배너·추천은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- oneulsujeo-result-bottom -->
+    <aside class="ad-unit" aria-label="광고">
+      <p class="ad-unit__label">광고</p>
+      <div class="ad-unit__box">
+        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-2802554156227715" data-ad-slot="4725131767" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      </div>
+    </aside>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>원형 1호(15cm) 레시피를 2호(18cm)로 바꾸면 배합을 얼마나 늘리나요?</summary>
+          <p class="faq-a">면적·부피가 (18÷15)² = 1.44배라 배율 ×1.44를 곱해요 — 밀가루 150→216g, 설탕 110→158g, 버터 100→144g, 계란 2→2.9개(약 144g), 우유 80→115ml, 베이킹파우더 5→7g이에요. 틀 면적은 176.7→254.5cm², 부피는 795.2→1,145.1ml로 늘어요. 3호(21cm)로 바꾸면 (21÷15)² = 1.96배라 밀가루 294g·설탕 216g·버터 196g·계란 3.9개(196g)·우유 157ml·베이킹파우더 10g이에요.</p>
+        </details>
+        <details>
+          <summary>틀 배율은 면적과 부피 중 무엇으로 계산하나요?</summary>
+          <p class="faq-a">높이 보정을 켜면(기본) 부피 비율(면적 × 높이), 끄면 면적 비율로 계산해요. 원형 1~4호처럼 높이가 같은 틀(4.5cm)은 둘이 같지만, &#x27;높은 원형틀&#x27;(6.5~7cm)이나 파운드틀처럼 높이가 다르면 부피 기준이 더 정확해요. 예를 들어 15cm 높은 틀(7cm)은 표준 틀(4.5cm)의 1.56배 부피이지만 면적으로는 같아 보여요.</p>
+        </details>
+        <details>
+          <summary>계란이 1.5개처럼 소수점으로 나오면 어떻게 계량하나요?</summary>
+          <p class="faq-a">계란을 풀어 무게로 재요 — 계란 1개 ≈ 50g(껍질 제외)이라 0.5개 ≈ 25g, 1.5개 ≈ 75g이에요. 1호→2호(×1.44)의 계란 2.88개는 약 144g, 1호→3호(×1.96)의 3.92개는 약 196g, 원형 18cm→머핀 12구(×1.25)의 2.5개는 약 125g으로 계량해요. 계란 1개 무게는 입력칸에서 30~80g으로 바꿀 수 있어요.</p>
+        </details>
+        <details>
+          <summary>정사각 18cm를 21cm로 바꾸면 배율은 얼마인가요?</summary>
+          <p class="faq-a">정사각은 한 변²으로 면적을 구해 (21÷18)² = 1.36배예요. 밀가루 150→204g, 설탕 110→150g, 버터 100→136g, 계란 2→2.7개(136g), 우유 80→109ml, 베이킹파우더 5→7g이에요. 면적은 324→441cm², 부피(높이 4.5cm)는 1,458→1,984.5ml예요.</p>
+        </details>
+        <details>
+          <summary>원형 18cm 케이크 반죽을 머핀 12구로 만들 수 있나요?</summary>
+          <p class="faq-a">네 — 머핀컵 1구를 지름 7cm·높이 3.1cm(약 119ml, 가득 1/2컵 ≈ 120ml)로 계산하면 머핀 12구는 약 1,432ml라 원형 2호(18cm, 4.5cm 높이) 1,145ml의 ×1.25배예요. 밀가루 188g·설탕 138g·버터 125g·계란 2.5개(125g)·우유 100ml·베이킹파우더 6.5g으로 늘리고, 머핀컵은 1/2~2/3만 채워요. 반죽이 얕아지니 굽는 시간은 10~15% 줄여 끝나기 10분 전부터 확인해요.</p>
+        </details>
+        <details>
+          <summary>틀을 바꾸면 굽는 온도와 시간은 어떻게 조정하나요?</summary>
+          <p class="faq-a">반죽이 얕아지면(넓은 틀) 시간을 10~15% 줄이고 끝나기 10분 전부터 이쑤시개로 확인해요. 반죽이 깊어지면(작은 틀) 오븐 온도를 10~15°C 낮추고 시간을 15~25% 늘려요 — Food Network는 25°F(약 14°C) 낮추기를 권해요. 틀은 1/2~2/3만 채우고, 이쑤시개에 젖은 반죽이 묻지 않거나 가장자리가 틀에서 살짝 떨어지면 완성이에요(Joy of Baking·King Arthur·Sally&#x27;s Baking).</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 59가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="pickle-brine.html">피클·장아찌·소금물 염도 계산기 — 단촛물 비율·브라이닝</a></h3>
+          <p>물:식초:설탕 단촛물 비율과 식초 산도(5%·6%·10%·15%) 보정, 간장 장아찌 절임장 ml·g, 소금물 염도별 천일염·꽃소금 g·큰술과 역산까지 계산합니다.</p>
+          <p class="pick__menu">피클 1:1:1 물 200ml·식초 200ml·설탕 170g · 양파장아찌 간장 200ml · 5% 소금물 50g</p>
+        </article>
+        <article class="pick">
+          <h3><a href="pasta-guide.html">파스타 면 계량·삶기 타이머 — 인원별 건면·물·소금·알덴테 시간</a></h3>
+          <p>스파게티·링귀니·페투치니·펜네·리가토니·생면까지 9종의 인원별 건면(g)·물·소금(1%)·알덴테 삶기 시간을 계산하고, 실시간 카운트다운 타이머로 삶는 시간까지 재 줍니다.</p>
+          <p class="pick__menu">스파게티 1인 100g·물 1L·소금 10g·9분 · 2인 200g·2L · 생면 2~3분</p>
+        </article>
+        <article class="pick">
+          <h3><a href="unitconv.html">요리 계량 단위 변환기</a></h3>
+          <p>큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz를 재료 14종 밀도로 서로 바꾸고 기준 인분→만들 인분만큼 자동으로 배수합니다.</p>
+          <p class="pick__menu">단위 10종 · 재료 14종 · 인분 배수</p>
+        </article>
+        <article class="pick">
+          <h3><a href="timer.html">라면·파스타·계란 조리 타이머</a></h3>
+          <p>라면 5종·파스타 면 굵기 4종·계란 5종 프리셋에 익힘 정도와 가스·인덕션 열원을 반영해 조리 시간과 완성 예상 시간을 알려 주고 알림음으로 끝나는 순간을 알려 줍니다.</p>
+          <p class="pick__menu">프리셋 14종 · 익힘 3단계 · 가스·인덕션</p>
+        </article>
+        <article class="pick">
+          <h3><a href="airfryer-guide.html">에어프라이어 온도·시간 변환기 — 냉동식품 24종·오븐 레시피</a></h3>
+          <p>냉동 감자튀김·군만두·삼겹살·고구마·연어 등 24종의 에어프라이어 권장 온도·시간과 예열·뒤집기 시점을 인분·두께에 맞춰 계산하고, 오븐 레시피는 온도 −20°C·시간 −20%로 환산합니다.</p>
+          <p class="pick__menu">음식 24종 · 오븐 200°C 20분 → 180°C 16분 · 인분 1~4 · 두께 3단계</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 59가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 59가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+      <p class="picks__note picks__note--cross">
+        베이킹 재료를 큰술·종이컵으로 계량할 때는 <a href="unitconv.html">요리 계량 단위 변환기</a>에서 무게를 바꿔 보고, 오븐 대신 에어프라이어로 구울 때는 <a href="airfryer-guide.html">에어프라이어 온도·시간 변환기</a>, 구운 뒤 보관 기한은 <a href="expiry.html">냉장고 소비기한 관리</a>에서 이어서 확인해 보세요. 한 달 장보기 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">세후지갑 연봉 실수령액 계산기</a>로 볼 수 있어요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_bakingpan&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">오늘수저 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="unitconv.html">요리 계량 단위 변환기</a>
+      <a href="timer.html">라면·파스타·계란 타이머</a>
+      <a href="seollal.html">설 명절 상차림 장보기</a>
+      <a href="meatcut.html">고기·회 부위별 가이드</a>
+      <a href="waste.html">음식물·배달 분리배출 가이드</a>
+      <a href="protein.html">단백질 1g당 가성비</a>
+      <a href="holiday-kcal.html">설 명절 음식 칼로리</a>
+      <a href="reheat.html">남은 음식 재가열 시간</a>
+      <a href="giftset.html">설 선물세트 가성비</a>
+      <a href="sober.html">한 달 금주·절주 절약</a>
+      <a href="charye.html">설 차례상 진설·배치</a>
+      <a href="holiday-leftover.html">남은 명절 음식 레시피</a>
+      <a href="soup-pot.html">겨울 국물·전골 인원별 추천</a>
+      <a href="ramen-lab.html">라면 꿀조합·칼로리·나트륨</a>
+      <a href="seasoning-ratio.html">한식 양념 비율·계량</a>
+      <a href="airfryer-guide.html">에어프라이어 온도·시간</a>
+      <a href="unit-price.html">마트 단가 비교</a>
+      <a href="rice-ratio.html">쌀·잡곡 밥물 계량</a>
+      <a href="broth-ratio.html">국·찌개 육수 비율</a>
+      <a href="defrost-guide.html">냉동 해동 가이드</a>
+      <a href="microwave-watt.html">전자레인지 와트 변환</a>
+      <a href="coffee-brew.html">커피 원두·물 비율</a>
+      <a href="pasta-guide.html">파스타 면 계량·삶기</a>
+      <a href="pickle-brine.html">피클·장아찌·소금물 염도</a>
+      <a href="baking-pan.html">베이킹 틀 크기·배합 변환</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__sites">
+      같이 쓰는 계산기:
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">세후지갑</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">이륙보드</a> (공항 운항·여행 경비 도구 52종)</span>
+    </p>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026–2027 오늘수저 · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=24" defer></script>
+<script src="assets/baking-data.js?v=1" defer></script>
+<script src="assets/data-manifest.js?v=35" defer></script>
+<script src="assets/picker-core.js?v=72" defer></script>
+<script src="assets/share-card.js?v=7" defer></script>
+<script src="assets/compare-box.js?v=6" defer></script>
+<script src="assets/qr-share.js?v=4" defer></script>
+<script src="assets/print-report.js?v=2" defer></script>
+<script src="assets/theme.js?v=1" defer></script>
+<script src="assets/app.js?v=85" defer></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

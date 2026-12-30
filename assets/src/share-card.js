@@ -94,7 +94,8 @@
       soup: "soup-pot.html", ramen: "ramen-lab.html", seasoning: "seasoning-ratio.html", airfryer: "airfryer-guide.html", unitprice: "unit-price.html", rice: "rice-ratio.html", broth: "broth-ratio.html", defrost: "defrost-guide.html", mwatt: "microwave-watt.html",
       coffeebrew: "coffee-brew.html",
       pasta: "pasta-guide.html",
-      pickle: "pickle-brine.html"
+      pickle: "pickle-brine.html",
+      bakingpan: "baking-pan.html"
     };
     return BASE + (map[mode] || "");
   }

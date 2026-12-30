@@ -104,6 +104,7 @@
     else if (mode === "coffeebrew") cbLoad();
     else if (mode === "pasta") paLoad();
     else if (mode === "pickle") pkLoad();
+    else if (mode === "bakingpan") bpLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -134,7 +135,8 @@
     mwatt: SITE_URL + "microwave-watt.html",
     coffeebrew: SITE_URL + "coffee-brew.html",
     pasta: SITE_URL + "pasta-guide.html",
-    pickle: SITE_URL + "pickle-brine.html"
+    pickle: SITE_URL + "pickle-brine.html",
+    bakingpan: SITE_URL + "baking-pan.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -172,6 +174,7 @@
   var LS_COFFEEBREW = "menuPicker.coffeebrew.v1";
   var LS_PASTA = "menuPicker.pasta.v1";
   var LS_PICKLE = "menuPicker.pickle.v1";
+  var LS_BAKINGP = "menuPicker.bakingPan.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
   var LS_RESUME = "menuPicker.resume.v1";                /* 도구별 마지막 상태(?s= 링크용) — 최근 도구만, 최대 5 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
@@ -400,6 +403,8 @@
     paRun: { status: "idle", endAt: 0, remaining: 0, total: 0, timerId: null },   /* 삶기 타이머 상태 */
     pk: Core.pkNormalize(null),      /* 피클·장아찌·소금물: 탭·비율·물·산도·재료 무게·염도·소금 */
     pkText: "",
+    bp: Core.bpNormalize(null),      /* 베이킹 틀 변환: 원본 틀·바꿀 틀 모양과 치수·높이 보정·기본 배합 */
+    bpText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -685,6 +690,7 @@
       if (mode === "coffeebrew") { var cbc = Core.cbCalc(state.cb); return cbc.isEmpty ? "" : cbc.methodEmoji + " " + cbc.methodShort + " · 원두 " + cbc.beansText + " · 물 " + cbc.waterText; }
       if (mode === "pasta") { var pac = Core.paCalc(state.ps); return pac.isEmpty ? "" : pac.shapeEmoji + " " + pac.shapeShort + " · " + pac.servings + "인분 · 건면 " + pac.dryText + " · " + pac.cookText; }
       if (mode === "pickle") { var pkc = Core.pkCalc(state.pk); return pkc.isEmpty ? "" : pkc.kicker + " · " + pkc.mainLine; }
+      if (mode === "bakingpan") { var bpc = Core.bpCalc(state.bp); return bpc.isEmpty ? "" : bpc.kicker + " · " + bpc.mainLine; }
       return "";
     } catch (e) { return ""; }
   }
@@ -9973,6 +9979,7 @@
     var isCoffeebrew = state.appMode === "coffeebrew";
     var isPasta = state.appMode === "pasta";
     var isPickle = state.appMode === "pickle";
+    var isBakingpan = state.appMode === "bakingpan";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -10031,6 +10038,7 @@
     show($("coffeebrew-pane"), isCoffeebrew);
     show($("pasta-pane"), isPasta);
     show($("pickle-pane"), isPickle);
+    show($("bakingpan-pane"), isBakingpan);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -10092,6 +10100,7 @@
       { el: $("app-switch-coffeebrew"), on: isCoffeebrew },
       { el: $("app-switch-pasta"), on: isPasta },
       { el: $("app-switch-pickle"), on: isPickle },
+      { el: $("app-switch-bakingpan"), on: isBakingpan },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -10149,7 +10158,8 @@
       { el: $("quick-mwatt"), on: isMwatt },
       { el: $("quick-coffeebrew"), on: isCoffeebrew },
       { el: $("quick-pasta"), on: isPasta },
-      { el: $("quick-pickle"), on: isPickle }
+      { el: $("quick-pickle"), on: isPickle },
+      { el: $("quick-bakingpan"), on: isBakingpan }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -10167,7 +10177,7 @@
   }
 
   /* ---------- 모드 탭: 핵심 3탭 + '전체 모드' 펼치기 ----------
-     처음에는 핵심 3탭만 보이고, 나머지 55개는 '전체 모드 58개' 버튼으로 펼칩니다.
+     처음에는 핵심 3탭만 보이고, 나머지 56개는 '전체 모드 59개' 버튼으로 펼칩니다.
      다른 경로(빠른 칩·딥링크·결과 카드 버튼)로 숨은 모드를 켜면 버튼에 그 모드 이름을 보여 줍니다. */
   function syncAppSwitchMore() {
     var box = $("app-switch");
@@ -10183,7 +10193,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 58개";
+      else label.textContent = "전체 모드 59개";
     }
   }
 
@@ -10238,7 +10248,8 @@
     mwatt: "mwatt-pane",
     coffeebrew: "coffeebrew-pane",
     pasta: "pasta-pane",
-    pickle: "pickle-pane"
+    pickle: "pickle-pane",
+    bakingpan: "bakingpan-pane"
   };
 
   function validAppMode(mode) {
@@ -10307,7 +10318,8 @@
     mwatt: function () { return true; },
     coffeebrew: function () { return true; },
     pasta: function () { return true; },
-    pickle: function () { return true; }
+    pickle: function () { return true; },
+    bakingpan: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -10470,6 +10482,7 @@
       if (mode === "coffeebrew") { var cbc2 = Core.cbCalc(state.cb); return { group: cbc2.methodId || "", tier: cbc2.strengthId || "" }; }
       if (mode === "pasta") { var pac2 = Core.paCalc(state.ps); return { group: pac2.shapeGroup || "", tier: pac2.donenessId || "" }; }
       if (mode === "pickle") { var pkc2 = Core.pkCalc(state.pk); return { group: pkc2.coupangGroup || "", tier: pkc2.coupangTier || "" }; }
+      if (mode === "bakingpan") { var bpc2 = Core.bpCalc(state.bp); return { group: bpc2.coupangGroup || "", tier: bpc2.coupangTier || "" }; }
       if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
       if (mode === "timer") return { group: state.tm && state.tm.group };
       if (mode === "meatcut") return { group: state.mc && state.mc.group !== "all" ? state.mc.group : "" };
@@ -10704,6 +10717,8 @@
       renderPasta();
     } else if (state.appMode === "pickle") {
       renderPickle();
+    } else if (state.appMode === "bakingpan") {
+      renderBakingpan();
     }
   }
 
@@ -11770,6 +11785,7 @@
     renderCoffeebrew();
     renderPasta();
     renderPickle();
+    renderBakingpan();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -14832,6 +14848,231 @@
     return true;
   }
 
+  /* ---------- 베이킹 틀 크기·배합 변환 (bakingpan 모드 · 40차) ----------
+     원본 틀 → 바꿀 틀(원형·정사각·직사각·파운드·머핀)의 면적·부피 배율과
+     기본 배합 6종을 같은 배율로 환산합니다. 입력은 menuPicker.bakingPan.v1 에 저장. */
+  var BP_FIELDS = ["fromA", "fromB", "fromC", "fromCups", "toA", "toB", "toC", "toCups", "flourG", "sugarG", "butterG", "eggN", "eggG", "milkMl", "bpG"];
+  function bpLoad() {
+    var raw = lsGet(LS_BAKINGP);
+    if (raw != null) {
+      try { state.bp = Core.bpNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.bp = Core.bpNormalize(null);
+  }
+  function bpSave() { lsSet(LS_BAKINGP, JSON.stringify(state.bp)); }
+  function bpNow() { return Core.bpCalc(state.bp); }
+  function bpPresetsMarkup(calc) {
+    return (calc.presets || []).map(function (p) {
+      return '<button type="button" class="pc-preset' + (p.active ? " is-active" : "") + '" data-act="bp-preset" data-id="' + esc(p.id) + '" aria-pressed="' + (p.active ? "true" : "false") + '" title="' + esc(p.label + " 조건으로 바로 바꾸기") + '">' + esc((p.emoji ? p.emoji + " " : "") + (p.short || p.label)) + '</button>';
+    }).join("");
+  }
+  function bpShapeChips(side) {
+    var cur = state.bp[side + "Shape"];
+    return Core.bpShapes().map(function (sh) {
+      var on = cur === sh.id;
+      return '<button type="button" class="pc-chip pc-chip--shape' + (on ? " is-active" : "") + '" data-act="bp-shape" data-side="' + esc(side) + '" data-value="' + esc(sh.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(sh.desc || sh.label) + '"><span aria-hidden="true">' + esc(sh.emoji || "") + '</span> ' + esc(sh.label) + '</button>';
+    }).join("");
+  }
+  function bpHosuChips(side) {
+    if (state.bp[side + "Shape"] !== "round") return "";
+    var a = state.bp[side + "A"], c = state.bp[side + "C"];
+    return Core.bpHosu().map(function (h) {
+      var on = Math.abs(Number(h.d) - Number(a)) < 0.01 && Math.abs(Number(h.h) - Number(c)) < 0.01;
+      return '<button type="button" class="pc-chip pc-chip--quick' + (on ? " is-active" : "") + '" data-act="bp-hosu" data-side="' + esc(side) + '" data-value="' + esc(h.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(h.label + " · " + h.d + "cm × " + h.h + "cm") + '">' + esc(h.label + " " + h.d + "cm") + '</button>';
+    }).join("");
+  }
+  function bpCupsQuick(side) {
+    return (Core.bpQuick().cups || []).map(function (v) {
+      var on = Number(state.bp[side + "Cups"]) === Number(v);
+      return '<button type="button" class="pc-chip pc-chip--quick' + (on ? " is-active" : "") + '" data-act="bp-quick" data-field="' + esc(side + "Cups") + '" data-value="' + esc(v) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(v) + '구</button>';
+    }).join("");
+  }
+  function bpHeightModesMarkup() {
+    var vol = state.bp.heightMode !== "area";
+    return '<button type="button" class="pc-chip' + (vol ? " is-active" : "") + '" data-act="bp-hmode" data-value="volume" aria-pressed="' + (vol ? "true" : "false") + '" title="면적 × 높이로 부피를 비교해요">부피 기준 (높이 보정)</button>' +
+      '<button type="button" class="pc-chip' + (!vol ? " is-active" : "") + '" data-act="bp-hmode" data-value="area" aria-pressed="' + (!vol ? "true" : "false") + '" title="높이를 같은 것으로 보고 면적만 비교해요">면적 기준 (같은 높이)</button>';
+  }
+  function bpSummaryMarkup(calc) {
+    var subs = (calc.subLines || []).map(function (s) { return '<p class="pc-verdict__sub">' + esc(s) + '</p>'; }).join("");
+    return '<div class="pc-verdict">' +
+      '<p class="pc-verdict__kicker">' + esc(calc.kicker) + '</p>' +
+      '<p class="pc-main-big">' + esc(calc.mainLine) + '</p>' + subs + '</div>';
+  }
+  function bpFactsMarkup(calc) {
+    return '<ul class="pc-fact-list">' + (calc.facts || []).map(function (f) {
+      return '<li class="pc-fact"><span class="pc-fact__k">' + esc(f.k) + '</span><b class="pc-fact__v">' + esc(f.v) + '</b><span class="pc-fact__s">' + esc(f.s) + '</span></li>';
+    }).join("") + '</ul>';
+  }
+  function bpCompareMarkup(calc) {
+    var rows = (calc.compare || []).map(function (c) {
+      return '<li class="pc-cmp-item' + (c.active ? " is-active" : "") + '"><span class="pc-cmp-item__k">' + esc(c.k) + '</span>' +
+        '<span class="pc-cmp-item__amt">' + esc(c.amt) + '</span>' +
+        '<span class="pc-cmp-item__note">' + esc(c.note) + '</span></li>';
+    }).join("");
+    return '<h4 class="pc-subtitle">' + esc(calc.compareTitle || "비교") + ' <small>' + esc(calc.compareSub || "") + '</small></h4>' +
+      '<ul class="pc-cmp-list">' + rows + '</ul>';
+  }
+  function bpStepsMarkup(calc) {
+    return '<h4 class="pc-subtitle">' + esc(calc.stepsTitle || "순서") + ' <small>' + esc(calc.stepsSub || (calc.steps.length + "단계")) + '</small></h4>' +
+      '<ol class="pc-step-list">' + (calc.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ol>';
+  }
+  function bpWarnMarkup(calc) {
+    if (!calc.warnings || !calc.warnings.length) return "";
+    return '<h4 class="pc-subtitle">주의 <small>' + esc(calc.fromLabel + " → " + calc.toLabel) + '</small></h4>' +
+      '<ul class="pc-warn-list">' + calc.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join("") + '</ul>';
+  }
+  function bpTipsMarkup(calc) {
+    return '<h4 class="pc-subtitle">팁 <small>' + esc(calc.tipsSub || "") + '</small></h4>' +
+      '<ul class="pc-tip-list">' + (calc.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul>';
+  }
+  function bpSyncInput(id, value) {
+    var el = $(id);
+    if (el && document.activeElement !== el && String(el.value) !== String(value)) el.value = String(value);
+  }
+  function renderBakingpan() {
+    if (!modeDataReady("bakingpan")) return;
+    if (typeof window.BAKING_DATA === "undefined") return;
+    if (!$("bakingpan-pane")) return null;
+    var calc = bpNow();
+    if (calc.isEmpty) return null;
+    var st = calc.state;
+    var fsh = Core.bpShapeById(st.fromShape) || {}, tsh = Core.bpShapeById(st.toShape) || {};
+    if ($("bp-presets")) html($("bp-presets"), bpPresetsMarkup(calc));
+    if ($("bp-from-shapes")) html($("bp-from-shapes"), bpShapeChips("from"));
+    if ($("bp-to-shapes")) html($("bp-to-shapes"), bpShapeChips("to"));
+    if ($("bp-from-hosu")) html($("bp-from-hosu"), bpHosuChips("from"));
+    if ($("bp-to-hosu")) html($("bp-to-hosu"), bpHosuChips("to"));
+    if ($("bp-from-cups-quick")) html($("bp-from-cups-quick"), bpCupsQuick("from"));
+    if ($("bp-to-cups-quick")) html($("bp-to-cups-quick"), bpCupsQuick("to"));
+    if ($("bp-hmodes")) html($("bp-hmodes"), bpHeightModesMarkup());
+    ["from", "to"].forEach(function (side) {
+      var sh = side === "from" ? fsh : tsh;
+      var isMuf = st[side + "Shape"] === "muffin";
+      show($("bp-" + side + "-a-wrap"), !isMuf);
+      show($("bp-" + side + "-hosu-wrap"), st[side + "Shape"] === "round");
+      show($("bp-" + side + "-b-wrap"), !!sh.hasB);
+      show($("bp-" + side + "-c-wrap"), !isMuf);
+      show($("bp-" + side + "-cups-wrap"), isMuf);
+    });
+    if ($("bp-from-a-label")) txt($("bp-from-a-label"), fsh.aLabel || "");
+    if ($("bp-from-b-label")) txt($("bp-from-b-label"), fsh.bLabel || "");
+    if ($("bp-from-c-label")) txt($("bp-from-c-label"), fsh.cLabel || "");
+    if ($("bp-to-a-label")) txt($("bp-to-a-label"), tsh.aLabel || "");
+    if ($("bp-to-b-label")) txt($("bp-to-b-label"), tsh.bLabel || "");
+    if ($("bp-to-c-label")) txt($("bp-to-c-label"), tsh.cLabel || "");
+    bpSyncInput("bp-from-a", st.fromA);
+    bpSyncInput("bp-from-b", st.fromB);
+    bpSyncInput("bp-from-c", st.fromC);
+    bpSyncInput("bp-from-cups", st.fromCups);
+    bpSyncInput("bp-to-a", st.toA);
+    bpSyncInput("bp-to-b", st.toB);
+    bpSyncInput("bp-to-c", st.toC);
+    bpSyncInput("bp-to-cups", st.toCups);
+    bpSyncInput("bp-flour", st.flourG);
+    bpSyncInput("bp-sugar", st.sugarG);
+    bpSyncInput("bp-butter", st.butterG);
+    bpSyncInput("bp-eggn", st.eggN);
+    bpSyncInput("bp-eggg", st.eggG);
+    bpSyncInput("bp-milk", st.milkMl);
+    bpSyncInput("bp-bp", st.bpG);
+    if ($("bp-from-pan-label")) txt($("bp-from-pan-label"), calc.fromLabel);
+    if ($("bp-to-pan-label")) txt($("bp-to-pan-label"), calc.toLabel);
+    if ($("bp-from-hint")) txt($("bp-from-hint"), "면적 " + Core.bpNumStr(calc.fromArea) + "cm² · 부피 " + Core.bpNumStr(calc.fromVol) + "ml · 높이 " + Core.bpNumStr(calc.fromHeight) + "cm");
+    if ($("bp-to-hint")) txt($("bp-to-hint"), "면적 " + Core.bpNumStr(calc.toArea) + "cm² · 부피 " + Core.bpNumStr(calc.toVol) + "ml · 높이 " + Core.bpNumStr(calc.toHeight) + "cm");
+    if ($("bp-hint")) txt($("bp-hint"), calc.presetId
+      ? "빠른 선택 ‘" + calc.presetShort + "’ 조건이에요. 틀 모양·치수·높이 보정을 바꾸면 바로 다시 계산해요."
+      : "배율 ×" + Core.bpNumStr(calc.factor) + " · " + (st.heightMode === "area" ? "면적 기준" : "부피 기준(높이 보정)") + " · " + calc.advice);
+    txt($("bp-count"), calc.comboLabel);
+    if ($("bp-summary")) html($("bp-summary"), bpSummaryMarkup(calc));
+    if ($("bp-facts")) html($("bp-facts"), bpFactsMarkup(calc));
+    if ($("bp-compare")) html($("bp-compare"), bpCompareMarkup(calc));
+    if ($("bp-steps")) html($("bp-steps"), bpStepsMarkup(calc));
+    if ($("bp-warn")) { html($("bp-warn"), bpWarnMarkup(calc)); show($("bp-warn"), (calc.warnings || []).length > 0); }
+    if ($("bp-tips")) html($("bp-tips"), bpTipsMarkup(calc));
+    state.bpText = Core.bpText(calc, MODE_PAGE_URL.bakingpan);
+    var prev = $("bp-preview");
+    if (prev) { html(prev, state.bpText ? esc(state.bpText) : ""); show(prev, !!state.bpText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function bpAfterChange() { bpSave(); renderBakingpan(); syncCoupangReco(); }
+  function bpWith(patch) {
+    var src = state.bp, next = {};
+    Object.keys(src).forEach(function (k) { next[k] = src[k]; });
+    Object.keys(patch || {}).forEach(function (k) { if (patch[k] != null) next[k] = patch[k]; });
+    next = Core.bpNormalize(next);
+    var changed = false;
+    Object.keys(next).forEach(function (k) { if (next[k] !== state.bp[k]) changed = true; });
+    if (!changed) return false;
+    state.bp = next;
+    bpAfterChange();
+    return true;
+  }
+  function bpSetPreset(id) {
+    var p = Core.bpPresetById(id);
+    if (!p) return false;
+    if (Core.bpPresetOf(state.bp) === id) return false;
+    state.bp = Core.bpApplyPreset(id);
+    bpAfterChange();
+    var c = bpNow();
+    toast("‘" + (p.short || p.label) + "’ 조건으로 바꿨어요 — " + c.mainLine);
+    return true;
+  }
+  function bpSetShape(side, shapeId) {
+    if (side !== "from" && side !== "to") return false;
+    var sh = Core.bpShapeById(shapeId);
+    if (!sh || state.bp[side + "Shape"] === shapeId) return false;
+    var patch = {};
+    patch[side + "Shape"] = shapeId;
+    patch[side + "A"] = sh.a;
+    patch[side + "B"] = sh.b;
+    patch[side + "C"] = sh.c;
+    patch[side + "Cups"] = sh.cups;
+    return bpWith(patch);
+  }
+  function bpSetHosu(side, id) {
+    if (side !== "from" && side !== "to") return false;
+    var h = Core.bpHosuById(id);
+    if (!h) return false;
+    var patch = {};
+    patch[side + "Shape"] = "round";
+    patch[side + "A"] = h.d;
+    patch[side + "B"] = 0;
+    patch[side + "C"] = h.h;
+    patch[side + "Cups"] = 0;
+    return bpWith(patch);
+  }
+  function bpSetHeightMode(mode) {
+    mode = mode === "area" ? "area" : "volume";
+    if (state.bp.heightMode === mode) return false;
+    return bpWith({ heightMode: mode });
+  }
+  function bpSetField(field, raw) {
+    if (BP_FIELDS.indexOf(field) === -1) return false;
+    var str = String(raw == null ? "" : raw).trim();
+    if (str === "") return false;
+    var n = Number(str.replace(/[^0-9.-]/g, ""));
+    if (!isFinite(n)) return false;
+    var patch = {};
+    patch[field] = n;
+    return bpWith(patch);
+  }
+  function bpStep(field, delta) {
+    if (BP_FIELDS.indexOf(field) === -1) return false;
+    return bpSetField(field, Math.round((Number(state.bp[field]) + Number(delta || 0)) * 100) / 100);
+  }
+  function bpReset() {
+    state.bp = Core.bpNormalize(null);
+    bpAfterChange(); return true;
+  }
+  function bpCopy() {
+    var text = state.bpText || Core.bpText(bpNow(), MODE_PAGE_URL.bakingpan);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 공유 링크(?s=)로 입력값 복원 (22차) ----------
      · 모드별 ‘의미 있는 입력’ 상태 키를 JSON→base64url로 담아 QR·링크에 붙입니다.
      · 새 브라우저에서 그 URL을 열면 같은 조건으로 다시 계산됩니다.
@@ -14848,7 +15089,7 @@
     expiry: ["exItems", "exCustom"], monthbudget: ["mb", "mbExclude"], seasonal: ["se"], alcohol: ["al"],
     splitbill: ["dp"], foodguide: ["fg"], unitconv: ["uc"], timer: ["tm"], seollal: ["sl"], meatcut: ["mc"],
     waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"],
-    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"], rice: ["rc"], broth: ["br"], defrost: ["df"], mwatt: ["mw"], coffeebrew: ["cb"], pasta: ["ps"], pickle: ["pk"]
+    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"], rice: ["rc"], broth: ["br"], defrost: ["df"], mwatt: ["mw"], coffeebrew: ["cb"], pasta: ["ps"], pickle: ["pk"], bakingpan: ["bp"]
   };
   function shareCloneValue(v, depth) {
     depth = depth || 0;
@@ -14976,7 +15217,8 @@
     mwatt: function () { state.mw = Core.mwattNormalize(state.mw); mwSave(); },
     coffeebrew: function () { state.cb = Core.cbNormalize(state.cb); cbSave(); },
     pasta: function () { state.ps = Core.paNormalize(state.ps); paSave(); },
-    pickle: function () { state.pk = Core.pkNormalize(state.pk); pkSave(); }
+    pickle: function () { state.pk = Core.pkNormalize(state.pk); pkSave(); },
+    bakingpan: function () { state.bp = Core.bpNormalize(state.bp); bpSave(); }
   };
 
   /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
@@ -15005,7 +15247,8 @@
     mwatt: { preview: "mw-preview" },
     coffeebrew: { preview: "cb-preview" },
     pasta: { preview: "pa-preview" },
-    pickle: { preview: "pk-preview" }
+    pickle: { preview: "pk-preview" },
+    bakingpan: { preview: "bp-preview" }
   };
 
   function compareApi() {
@@ -16122,6 +16365,22 @@
       pkReset();
     } else if (act === "pk-copy") {
       pkCopy();
+    } else if (act === "bp-preset") {
+      bpSetPreset(el.getAttribute("data-id"));
+    } else if (act === "bp-shape") {
+      bpSetShape(el.getAttribute("data-side"), el.getAttribute("data-value"));
+    } else if (act === "bp-hosu") {
+      bpSetHosu(el.getAttribute("data-side"), el.getAttribute("data-value"));
+    } else if (act === "bp-hmode") {
+      bpSetHeightMode(el.getAttribute("data-value"));
+    } else if (act === "bp-quick") {
+      bpSetField(el.getAttribute("data-field"), el.getAttribute("data-value"));
+    } else if (act === "bp-step") {
+      bpStep(el.getAttribute("data-field"), el.getAttribute("data-delta"));
+    } else if (act === "bp-reset") {
+      bpReset();
+    } else if (act === "bp-copy") {
+      bpCopy();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -16299,6 +16558,7 @@
     else if (act === "pk-jweight") { if (!pkSetJWeight(el.value)) el.value = state.pk.jWeight; }
     else if (act === "pk-bwater") { if (!pkSetBWater(el.value)) el.value = state.pk.bWater; }
     else if (act === "pk-bsalt") { if (!pkSetBSalt(el.value)) el.value = state.pk.bSalt; }
+    else if (act === "bp-input") { if (!bpSetField(el.getAttribute("data-field"), el.value)) el.value = state.bp[el.getAttribute("data-field")]; }
     syncCoupangReco();
     syncResumeAfterAction();
   }
@@ -16373,6 +16633,7 @@
     else if (act === "pk-jweight") pkSetJWeight(event.target.value);
     else if (act === "pk-bwater") pkSetBWater(event.target.value);
     else if (act === "pk-bsalt") pkSetBSalt(event.target.value);
+    else if (act === "bp-input") bpSetField(event.target.getAttribute("data-field"), event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }

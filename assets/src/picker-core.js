@@ -8903,12 +8903,36 @@
     }
   };
 
+  /* 40차: 베이킹 틀 크기·배합 변환 — 바꿀 틀 모양(원형·정사각·직사각·파운드·머핀)별 추천 용품 + 배율 구간(tier) 안내 */
+  COUPANG_RECO_SETS.bakingpan = {
+    base: { kicker: "베이킹 틀", title: "베이킹 틀·오븐 용품",
+      lead: "베이킹 틀을 바꿔 구울 때 함께 쓰는 케이크틀과 오븐 온도계, 유산지예요.",
+      queries: ["원형 케이크틀", "오븐 온도계", "유산지"] },
+    variants: {
+      round: { kicker: "원형 틀", title: "원형 케이크틀·유산지",
+        lead: "원형 케이크틀과 유산지, 오븐 온도계를 함께 준비해 보세요.",
+        queries: ["원형 케이크틀", "유산지", "오븐 온도계"] },
+      square: { kicker: "정사각 틀", title: "정사각 케이크틀·유산지",
+        lead: "정사각 케이크틀과 유산지, 오븐 온도계를 함께 찾아보세요.",
+        queries: ["정사각 케이크틀", "유산지", "오븐 온도계"] },
+      rect: { kicker: "직사각 틀", title: "직사각 시트팬·유산지",
+        lead: "직사각 시트팬과 유산지, 오븐 온도계를 함께 준비해 보세요.",
+        queries: ["직사각 케이크틀", "유산지", "오븐 온도계"] },
+      pound: { kicker: "파운드틀", title: "파운드틀·유산지",
+        lead: "파운드틀과 유산지, 오븐 온도계를 함께 찾아보세요.",
+        queries: ["파운드틀", "유산지", "오븐 온도계"] },
+      muffin: { kicker: "머핀틀", title: "머핀틀 12구·머핀컵",
+        lead: "머핀틀 12구와 종이 머핀컵, 오븐 온도계를 함께 챙겨 보세요.",
+        queries: ["머핀틀 12구", "머핀컵", "오븐 온도계"] }
+    }
+  };
+
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice", "broth", "defrost", "mwatt", "coffeebrew", "pasta", "pickle"];
+    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice", "broth", "defrost", "mwatt", "coffeebrew", "pasta", "pickle", "bakingpan"];
 
   /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
      · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
@@ -9093,6 +9117,11 @@
       low: { kicker: "저염·저염도", lead: "소금·간장이 적은 조건이에요 — 반드시 냉장 보관하고 빨리 드세요. 소금은 주방저울로 재면 정확해요.", extra: ["주방저울"] },
       mid: { kicker: "절임·브라이닝", lead: "채소 절임·고기 브라이닝 구간이에요. 천일염과 밀폐 용기를 준비해 보세요." },
       high: { kicker: "김장·발효", lead: "배추 절임·발효 소금물 구간이에요. 천일염과 큰 절임 통·밀폐 용기를 준비해 보세요.", extra: ["김장용 천일염"] }
+    },
+    bakingpan: {
+      up: { kicker: "틀 키우기", lead: "배율이 ×1.2 이상으로 틀이 커져요. 오븐에 들어가는 큰 틀과 오븐 온도계를 함께 챙겨 보세요.", extra: ["오븐 온도계"] },
+      same: { kicker: "비슷한 틀", lead: "배율이 서로 엇비슷한 틀 교체예요. 지금 쓰는 틀에 맞는 유산지와 머핀컵을 함께 준비해 보세요." },
+      down: { kicker: "틀 줄이기", lead: "배율이 ×0.8 이하로 틀이 작아져요. 남는 반죽을 담을 머핀틀과 머핀컵을 함께 챙겨 보세요.", extra: ["머핀틀 12구"] }
     }
   };
 
@@ -13801,6 +13830,307 @@
     return lines.join("\n");
   }
 
+  /* ---------- 40차 신규 — 베이킹 틀 크기·배합 변환기 (bakingpan) ----------
+     · 레시피의 틀(원형·정사각·직사각·파운드·머핀)과 내 틀의 면적·부피를 비교해
+       배율을 구하고, 밀가루·설탕·버터·계란·우유/물·베이킹파우더를 같은 배율로 환산합니다.
+     · 높이 보정(volume)이면 부피 비율(면적 × 높이), 끄면(area) 면적 비율로 계산해요.
+     · 입력은 menuPicker.bakingPan.v1 에 저장합니다. */
+  function bpData() { return (typeof window !== "undefined" && window.BAKING_DATA) || {}; }
+  function bpShapes() { return bpData().shapes || []; }
+  function bpShapeById(id) {
+    var xs = bpShapes();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function bpHosu() { return bpData().hosu || []; }
+  function bpHosuById(id) {
+    var xs = bpHosu();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function bpHosuOf(a, c) {
+    var xs = bpHosu();
+    for (var i = 0; i < xs.length; i++) {
+      if (Math.abs(Number(xs[i].d) - Number(a)) < 0.01 && (c == null || Math.abs(Number(xs[i].h) - Number(c)) < 0.01)) return xs[i];
+    }
+    return null;
+  }
+  function bpPresets() { return bpData().presets || []; }
+  function bpPresetById(id) {
+    var xs = bpPresets();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function bpStandards() { return bpData().standards || []; }
+  function bpQuick() { return bpData().quick || {}; }
+  function bpDefaults() {
+    return bpData().defaults || { fromShape: "round", fromA: 15, fromB: 9, fromC: 4.5, fromCups: 12, toShape: "round", toA: 18, toB: 9, toC: 4.5, toCups: 12, heightMode: "volume", flourG: 150, sugarG: 110, butterG: 100, eggN: 2, eggG: 50, milkMl: 80, bpG: 5 };
+  }
+  function bpLimits() {
+    var l = bpData().limits || {};
+    function num(v, fb) { var n = Number(v); return (isFinite(n) && n > 0) ? n : fb; }
+    return {
+      dimMin: num(l.dimMin, 6), dimMax: num(l.dimMax, 45),
+      heightMin: num(l.heightMin, 2), heightMax: num(l.heightMax, 15),
+      cupsMin: num(l.cupsMin, 1), cupsMax: num(l.cupsMax, 48),
+      flourMin: num(l.flourMin, 10), flourMax: num(l.flourMax, 2000),
+      sugarMin: (isFinite(Number(l.sugarMin)) && l.sugarMin !== undefined) ? Number(l.sugarMin) : 0, sugarMax: num(l.sugarMax, 1500),
+      butterMin: (isFinite(Number(l.butterMin)) && l.butterMin !== undefined) ? Number(l.butterMin) : 0, butterMax: num(l.butterMax, 1500),
+      eggNMin: (isFinite(Number(l.eggNMin)) && l.eggNMin !== undefined) ? Number(l.eggNMin) : 0, eggNMax: num(l.eggNMax, 20),
+      eggGMin: num(l.eggGMin, 30), eggGMax: num(l.eggGMax, 80),
+      milkMin: (isFinite(Number(l.milkMin)) && l.milkMin !== undefined) ? Number(l.milkMin) : 0, milkMax: num(l.milkMax, 1500),
+      bpMin: (isFinite(Number(l.bpMin)) && l.bpMin !== undefined) ? Number(l.bpMin) : 0, bpMax: num(l.bpMax, 60)
+    };
+  }
+  function bpNumOf(v, fb) {
+    var str = String(v == null ? "" : v).replace(/[^0-9.-]/g, "");
+    if (str === "" || str === "-" || str === ".") return fb;
+    var n = Number(str);
+    return isFinite(n) ? n : fb;
+  }
+  function bpNumStr(v) {
+    var n = Math.round((Number(v) || 0) * 10) / 10;
+    var neg = n < 0;
+    n = Math.abs(n);
+    var parts = String(n).split(".");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + parts.join(".");
+  }
+  /* 배율 표시 — 소수 둘째 자리까지(1.44 · 1.36 · 0.31), 뒤 0은 뺍니다 */
+  function bpFactorStr(v) {
+    var n = Math.round((Number(v) || 0) * 100) / 100;
+    return String(n);
+  }
+  function bpNormalize(raw) {
+    var d = bpDefaults();
+    var s = raw || {};
+    var lim = bpLimits();
+    function shapeOf(v, fb) { var sh = bpShapeById(v); return sh ? sh.id : (bpShapeById(fb) ? fb : "round"); }
+    function clamp(v, fb, lo, hi, step) {
+      var n = bpNumOf(v, fb);
+      if (step > 0) n = Math.round(n / step) * step;
+      if (n < lo) n = lo;
+      if (n > hi) n = hi;
+      return Math.round(n * 100) / 100;
+    }
+    var fromShape = shapeOf(s.fromShape, d.fromShape);
+    var toShape = shapeOf(s.toShape, d.toShape);
+    var fsh = bpShapeById(fromShape), tsh = bpShapeById(toShape);
+    var fromA = fromShape === "muffin" ? 0 : clamp(s.fromA, Number(d.fromA) || 15, lim.dimMin, lim.dimMax, 0.5);
+    var toA = toShape === "muffin" ? 0 : clamp(s.toA, Number(d.toA) || 18, lim.dimMin, lim.dimMax, 0.5);
+    var fromB = (fsh && fsh.hasB) ? clamp(s.fromB, Number(d.fromB) || 9, lim.dimMin, lim.dimMax, 0.5) : 0;
+    var toB = (tsh && tsh.hasB) ? clamp(s.toB, Number(d.toB) || 9, lim.dimMin, lim.dimMax, 0.5) : 0;
+    var fromC = fromShape === "muffin" ? 0 : clamp(s.fromC, Number(d.fromC) || 4.5, lim.heightMin, lim.heightMax, 0.5);
+    var toC = toShape === "muffin" ? 0 : clamp(s.toC, Number(d.toC) || 4.5, lim.heightMin, lim.heightMax, 0.5);
+    var fromCups = fromShape === "muffin" ? Math.round(clamp(s.fromCups, Number(d.fromCups) || 12, lim.cupsMin, lim.cupsMax, 1)) : 0;
+    var toCups = toShape === "muffin" ? Math.round(clamp(s.toCups, Number(d.toCups) || 12, lim.cupsMin, lim.cupsMax, 1)) : 0;
+    var hm = s.heightMode === "area" ? "area" : (s.heightMode === "volume" ? "volume" : (d.heightMode === "area" ? "area" : "volume"));
+    var flourG = Math.round(clamp(s.flourG, Number(d.flourG) || 150, lim.flourMin, lim.flourMax, 1));
+    var sugarG = Math.round(clamp(s.sugarG, Number(d.sugarG) || 0, lim.sugarMin, lim.sugarMax, 1));
+    var butterG = Math.round(clamp(s.butterG, Number(d.butterG) || 0, lim.butterMin, lim.butterMax, 1));
+    var eggN = Math.round(clamp(s.eggN, Number(d.eggN) || 0, lim.eggNMin, lim.eggNMax, 0.1) * 10) / 10;
+    var eggG = Math.round(clamp(s.eggG, Number(d.eggG) || 50, lim.eggGMin, lim.eggGMax, 1));
+    var milkMl = Math.round(clamp(s.milkMl, Number(d.milkMl) || 0, lim.milkMin, lim.milkMax, 1));
+    var bpG = Math.round(clamp(s.bpG, Number(d.bpG) || 0, lim.bpMin, lim.bpMax, 0.5) * 10) / 10;
+    return {
+      fromShape: fromShape, fromA: fromA, fromB: fromB, fromC: fromC, fromCups: fromCups,
+      toShape: toShape, toA: toA, toB: toB, toC: toC, toCups: toCups,
+      heightMode: hm,
+      flourG: flourG, sugarG: sugarG, butterG: butterG, eggN: eggN, eggG: eggG, milkMl: milkMl, bpG: bpG
+    };
+  }
+  /* 틀 하나의 면적(cm²)·높이(cm)·부피(ml = cm³) */
+  function bpGeometry(shapeId, a, b, c, cups) {
+    var pi = Math.PI;
+    var rawArea, h;
+    if (shapeId === "muffin") {
+      var mc = bpData().muffinCup || { diameter: 7, height: 3.1 };
+      var cd = Number(mc.diameter) > 0 ? Number(mc.diameter) : 7;
+      h = Number(mc.height) > 0 ? Number(mc.height) : 3.1;
+      rawArea = pi * (cd / 2) * (cd / 2) * (Number(cups) || 0);
+    } else {
+      if (shapeId === "round") rawArea = pi * (Number(a) / 2) * (Number(a) / 2);
+      else if (shapeId === "square") rawArea = Number(a) * Number(a);
+      else rawArea = Number(a) * Number(b);
+      h = Number(c) || 0;
+    }
+    return { area: Math.round(rawArea * 10) / 10, height: h, volume: Math.round(rawArea * h * 10) / 10 };
+  }
+  function bpPanLabel(shapeId, a, b, c, cups) {
+    if (shapeId === "round") {
+      var hs = bpHosuOf(a, c);
+      if (hs) return "원형 " + hs.label + "(" + bpNumStr(a) + "cm)";
+      var hs2 = bpHosuOf(a);
+      if (hs2) return "원형 " + hs2.label + "(" + bpNumStr(a) + "cm) · 높이 " + bpNumStr(c) + "cm";
+      return "원형 " + bpNumStr(a) + "cm · 높이 " + bpNumStr(c) + "cm";
+    }
+    if (shapeId === "square") return "정사각 " + bpNumStr(a) + "cm · 높이 " + bpNumStr(c) + "cm";
+    if (shapeId === "rect") return "직사각 " + bpNumStr(a) + "×" + bpNumStr(b) + "×" + bpNumStr(c) + "cm";
+    if (shapeId === "pound") return "파운드 " + bpNumStr(a) + "×" + bpNumStr(b) + "×" + bpNumStr(c) + "cm";
+    return "머핀 " + bpNumStr(cups) + "구";
+  }
+  function bpPresetKey(p) {
+    if (!p) return "";
+    return [p.fromShape, p.fromA, p.fromB, p.fromC, p.fromCups, p.toShape, p.toA, p.toB, p.toC, p.toCups, p.heightMode].join("|");
+  }
+  function bpPresetOf(st) {
+    if (!st) return "";
+    var key = bpPresetKey(bpNormalize(st));
+    var ps = bpPresets();
+    for (var i = 0; i < ps.length; i++) if (bpPresetKey(bpNormalize(ps[i])) === key) return ps[i].id;
+    return "";
+  }
+  function bpApplyPreset(id) {
+    var p = bpPresetById(id);
+    if (!p) return null;
+    var base = bpDefaults();
+    var merged = {
+      fromShape: p.fromShape != null ? p.fromShape : base.fromShape, fromA: p.fromA != null ? p.fromA : base.fromA,
+      fromB: p.fromB != null ? p.fromB : base.fromB, fromC: p.fromC != null ? p.fromC : base.fromC, fromCups: p.fromCups != null ? p.fromCups : base.fromCups,
+      toShape: p.toShape != null ? p.toShape : base.toShape, toA: p.toA != null ? p.toA : base.toA,
+      toB: p.toB != null ? p.toB : base.toB, toC: p.toC != null ? p.toC : base.toC, toCups: p.toCups != null ? p.toCups : base.toCups,
+      heightMode: p.heightMode != null ? p.heightMode : base.heightMode,
+      flourG: base.flourG, sugarG: base.sugarG, butterG: base.butterG, eggN: base.eggN, eggG: base.eggG, milkMl: base.milkMl, bpG: base.bpG
+    };
+    return bpNormalize(merged);
+  }
+
+  function bpCalc(raw) {
+    var st = bpNormalize(raw);
+    var data = bpData();
+    if (!bpShapes().length) return { state: st, isEmpty: true, facts: [], compare: [], steps: [], tips: [], warnings: [], presets: [] };
+    var fg = bpGeometry(st.fromShape, st.fromA, st.fromB, st.fromC, st.fromCups);
+    var tg = bpGeometry(st.toShape, st.toA, st.toB, st.toC, st.toCups);
+    if (!(fg.area > 0) || !(tg.area > 0) || !(fg.volume > 0) || !(tg.volume > 0)) {
+      return { state: st, isEmpty: true, facts: [], compare: [], steps: [], tips: [], warnings: [], presets: [] };
+    }
+    var areaRatio = tg.area / fg.area;
+    var volRatio = tg.volume / fg.volume;
+    var factor = st.heightMode === "area" ? areaRatio : volRatio;
+    var factorR = Math.round(factor * 100) / 100;
+    var areaRatioR = Math.round(areaRatio * 100) / 100;
+    var volRatioR = Math.round(volRatio * 100) / 100;
+    var fromLabel = bpPanLabel(st.fromShape, st.fromA, st.fromB, st.fromC, st.fromCups);
+    var toLabel = bpPanLabel(st.toShape, st.toA, st.toB, st.toC, st.toCups);
+
+    var sFlour = Math.round(st.flourG * factor);
+    var sSugar = Math.round(st.sugarG * factor);
+    var sButter = Math.round(st.butterG * factor);
+    var sEggN = Math.round(st.eggN * factor * 10) / 10;
+    var sEggG = Math.round(st.eggN * st.eggG * factor);
+    var sMilk = Math.round(st.milkMl * factor);
+    var sBp = Math.round(st.bpG * factor * 2) / 2;
+    var baseEggG = Math.round(st.eggN * st.eggG);
+    var baseTotal = st.flourG + st.sugarG + st.butterG + baseEggG + st.milkMl + st.bpG;
+    var sTotal = sFlour + sSugar + sButter + sEggG + sMilk + sBp;
+    var eggFrac = Math.abs(sEggN - Math.round(sEggN)) > 0.05;
+
+    var origDepthRaw = fg.height * 2 / 3;
+    var newDepthRaw = (fg.volume * (2 / 3) * factor) / tg.area;
+    var origDepth = Math.round(origDepthRaw * 10) / 10;
+    var newDepth = Math.round(newDepthRaw * 10) / 10;
+    var fillPct = Math.round(newDepthRaw / tg.height * 100);
+    var depthRatio = newDepthRaw / origDepthRaw;
+    var band = depthRatio < 0.85 ? "shallow" : (depthRatio > 1.15 ? "deep" : "same");
+    var advice = band === "shallow"
+      ? ("반죽이 원래보다 얕아져요(약 " + bpNumStr(newDepth) + "cm vs " + bpNumStr(origDepth) + "cm) — 굽는 시간을 10~15% 줄이고 끝나기 10분 전부터 확인해요.")
+      : (band === "deep"
+        ? ("반죽이 원래보다 깊어져요(약 " + bpNumStr(newDepth) + "cm vs " + bpNumStr(origDepth) + "cm) — 오븐 온도를 10~15°C 낮추고 시간을 15~25% 늘려요.")
+        : ("반죽 깊이가 원래와 비슷해요(약 " + bpNumStr(newDepth) + "cm) — 같은 온도·시간으로 시작하되 끝나기 10분 전부터 확인해요."));
+    var tier = factorR >= 1.2 ? "up" : (factorR <= 0.8 ? "down" : "same");
+
+    var warnings = [];
+    if (factor >= 2) warnings.push("배율이 ×" + bpFactorStr(factorR) + "로 2배 이상이에요 — 한 틀에 다 들어가지 않을 수 있으니 팬 2개에 나누거나 두 번에 나눠 구우세요.");
+    if (factor <= 0.5) warnings.push("배율이 ×" + bpFactorStr(factorR) + "로 절반 이하예요 — 남는 반죽은 머핀컵이나 작은 램킨에 나눠 구우세요.");
+    if (fillPct > 78) warnings.push("반죽이 바꿀 틀 높이의 " + fillPct + "%를 채워요 — 틀은 1/2~2/3만 채우는 게 좋아요. 반죽을 덜 붓거나 남는 반죽은 머핀컵에 나눠 구우세요.");
+    if (fillPct < 45) warnings.push("반죽이 바꿀 틀 높이의 " + fillPct + "%밖에 안 돼요 — 케이크가 얇게 구워지고 빨리 익어요.");
+    if (st.heightMode === "area" && Math.abs(tg.height - fg.height) > 0.75) warnings.push("높이 보정이 꺼져 있어 면적만 비교했어요 — 높이가 " + bpNumStr(fg.height) + "cm → " + bpNumStr(tg.height) + "cm로 달라 부피 기준(높이 보정 켬)이 더 정확해요.");
+    if (st.toShape === "muffin" && st.toCups % 12 !== 0) warnings.push("머핀 " + st.toCups + "구 기준이에요 — 표준 머핀틀은 보통 12구예요.");
+
+    var modeLabel = st.heightMode === "area" ? "면적 기준 (높이 보정 끔)" : "부피 기준 (높이 보정 켬)";
+    var facts = [
+      { k: "📐 틀 면적", v: bpNumStr(fg.area) + " → " + bpNumStr(tg.area) + "cm²", s: "면적 배율 ×" + bpFactorStr(areaRatioR) },
+      { k: "🧊 틀 부피", v: bpNumStr(fg.volume) + " → " + bpNumStr(tg.volume) + "ml", s: "높이 " + bpNumStr(fg.height) + " → " + bpNumStr(tg.height) + "cm" },
+      { k: "✖️ 배율", v: "×" + bpFactorStr(factorR), s: modeLabel },
+      { k: "📏 반죽 깊이", v: bpNumStr(origDepth) + " → " + bpNumStr(newDepth) + "cm", s: "틀 높이의 " + fillPct + "% · " + (band === "shallow" ? "얕아짐 · 시간 단축" : (band === "deep" ? "깊어짐 · 낮게·길게" : "비슷함 · 같은 온도")) },
+      { k: "🥚 계란", v: bpNumStr(st.eggN) + " → " + bpNumStr(sEggN) + "개", s: sEggG + "g · " + (eggFrac ? "풀어서 계량" : "1개 ≈ " + st.eggG + "g") },
+      { k: "🥣 총 반죽", v: bpNumStr(sTotal) + "g", s: "원래 " + bpNumStr(baseTotal) + "g × " + bpFactorStr(factorR) }
+    ];
+    var compare = bpStandards().map(function (p) {
+      var g = bpGeometry(p.shape, p.a, p.b, p.c, p.cups);
+      var f = st.heightMode === "area" ? (g.area / fg.area) : (g.volume / fg.volume);
+      var fr = Math.round(f * 100) / 100;
+      var same = (p.shape === st.toShape) && Math.abs(Number(p.a || 0) - st.toA) < 0.01 && Math.abs(Number(p.b || 0) - st.toB) < 0.01 && Math.abs(Number(p.c || 0) - st.toC) < 0.01 && Number(p.cups || 0) === st.toCups;
+      return {
+        id: p.id, k: p.label,
+        amt: "×" + bpFactorStr(fr),
+        note: "면적 " + bpNumStr(g.area) + "cm² · 부피 " + bpNumStr(g.volume) + "ml" + (same ? " · 지금 고른 틀" : ""),
+        active: same
+      };
+    });
+    var steps = [
+      "바꿀 틀의 안쪽 지름·가로·세로·높이를 자로 재요 — 틀 두께를 뺀 안쪽끼리 재요 (Joy of Baking).",
+      "배율 ×" + bpFactorStr(factorR) + "로 계량해요 — 밀가루 " + bpNumStr(sFlour) + "g · 설탕 " + bpNumStr(sSugar) + "g · 버터 " + bpNumStr(sButter) + "g · 계란 " + bpNumStr(sEggN) + "개(" + bpNumStr(sEggG) + "g) · 우유/물 " + bpNumStr(sMilk) + "ml · 베이킹파우더 " + bpNumStr(sBp) + "g.",
+      eggFrac ? ("계란 " + bpNumStr(sEggN) + "개는 풀어서 " + bpNumStr(sEggG) + "g으로 재면 정확해요 — 계란 1개 ≈ " + st.eggG + "g, 0.5개 ≈ " + Math.round(st.eggG / 2) + "g.") : ("계란은 " + bpNumStr(sEggN) + "개(" + bpNumStr(sEggG) + "g) 그대로 넣어요 — 계란 1개 ≈ " + st.eggG + "g 기준이에요."),
+      "틀에 유산지를 깔고 반죽을 부어요 — 틀 높이의 1/2~2/3만 채워요 (지금 반죽 높이 약 " + bpNumStr(newDepth) + "cm).",
+      "굽기: " + advice
+    ];
+    var tips = [
+      "배율은 " + (st.heightMode === "area" ? "면적 비율" : "부피 비율(면적 × 높이)") + "로 계산했어요 — 같은 지름이라도 높이가 다르면 부피가 달라져요.",
+      "계란 1개 ≈ " + st.eggG + "g 기준이에요 — 0.5개 ≈ " + Math.round(st.eggG / 2) + "g, 1.5개 ≈ " + Math.round(st.eggG * 1.5) + "g. 소수점이 나오면 알을 풀어 g으로 재는 게 정확해요.",
+      "머핀컵 1구는 지름 7cm·높이 3.1cm(약 119ml, 가득 1/2컵 ≈ 120ml)로 계산했어요 — 반죽은 1/2~2/3만 채워요."
+    ].concat(data.tips || []);
+
+    var presetId = bpPresetOf(st);
+    var pobj = presetId ? bpPresetById(presetId) : null;
+    var kicker = "🎂 베이킹 틀 변환 · " + fromLabel + " → " + toLabel;
+    var mainLine = "배율 ×" + bpFactorStr(factorR) + " — 밀가루 " + bpNumStr(sFlour) + "g · 설탕 " + bpNumStr(sSugar) + "g · 버터 " + bpNumStr(sButter) + "g";
+    return {
+      isEmpty: false, state: st,
+      fromShape: st.fromShape, toShape: st.toShape, heightMode: st.heightMode,
+      fromLabel: fromLabel, toLabel: toLabel,
+      fromArea: fg.area, toArea: tg.area, fromVol: fg.volume, toVol: tg.volume,
+      fromHeight: fg.height, toHeight: tg.height,
+      areaRatio: areaRatioR, volRatio: volRatioR,
+      factor: factorR, rawFactor: factor,
+      base: { flourG: st.flourG, sugarG: st.sugarG, butterG: st.butterG, eggN: st.eggN, eggG: st.eggG, milkMl: st.milkMl, bpG: st.bpG, totalG: baseTotal },
+      scaled: { flourG: sFlour, sugarG: sSugar, butterG: sButter, eggN: sEggN, eggG: sEggG, milkMl: sMilk, bpG: sBp, totalG: sTotal },
+      eggFraction: eggFrac,
+      origDepth: origDepth, newDepth: newDepth, fillPct: fillPct, depthRatio: Math.round(depthRatio * 100) / 100, band: band, advice: advice,
+      kicker: kicker, mainLine: mainLine,
+      subLines: [
+        "틀 면적 " + bpNumStr(fg.area) + " → " + bpNumStr(tg.area) + "cm² · 부피 " + bpNumStr(fg.volume) + " → " + bpNumStr(tg.volume) + "ml",
+        "계란 " + bpNumStr(st.eggN) + " → " + bpNumStr(sEggN) + "개(약 " + bpNumStr(sEggG) + "g) · 우유/물 " + bpNumStr(st.milkMl) + " → " + bpNumStr(sMilk) + "ml · 베이킹파우더 " + bpNumStr(st.bpG) + " → " + bpNumStr(sBp) + "g"
+      ],
+      facts: facts,
+      compareTitle: "표준 베이킹 틀 10종 배율 비교", compareSub: "원본 틀 " + fromLabel + " 기준 · 지금 고른 틀 강조", compare: compare,
+      stepsTitle: "틀 바꿔 굽는 순서", stepsSub: "5단계 · 배율 ×" + bpFactorStr(factorR), steps: steps, warnings: warnings,
+      tipsTitle: "베이킹 틀 변환 팁", tipsSub: "면적·부피·계란 계량", tips: tips,
+      coupangGroup: st.toShape, coupangTier: tier,
+      comboLabel: "🎂 베이킹 틀 변환 · " + fromLabel + " → " + toLabel + " · 배율 ×" + bpFactorStr(factorR) + " · 밀가루 " + bpNumStr(sFlour) + "g · 설탕 " + bpNumStr(sSugar) + "g · 버터 " + bpNumStr(sButter) + "g",
+      presetId: presetId, presetLabel: pobj ? pobj.label : "", presetShort: pobj ? (pobj.short || pobj.label) : "",
+      presets: bpPresets().map(function (p) {
+        return { id: p.id, emoji: p.emoji || "", label: p.label, short: p.short || p.label, active: p.id === presetId };
+      })
+    };
+  }
+
+  function bpText(result, url) {
+    if (!result || result.isEmpty) return "";
+    var lines = [];
+    lines.push("🎂 오늘수저 베이킹 틀 변환 — " + result.fromLabel + " → " + result.toLabel);
+    lines.push("• 배율 ×" + bpFactorStr(result.factor) + " (" + (result.heightMode === "area" ? "면적 기준" : "부피 기준(높이 반영)") + ") · 틀 면적 " + bpNumStr(result.fromArea) + " → " + bpNumStr(result.toArea) + "cm² · 부피 " + bpNumStr(result.fromVol) + " → " + bpNumStr(result.toVol) + "ml");
+    lines.push("• 바꾼 배합: 밀가루 " + bpNumStr(result.scaled.flourG) + "g · 설탕 " + bpNumStr(result.scaled.sugarG) + "g · 버터 " + bpNumStr(result.scaled.butterG) + "g · 계란 " + bpNumStr(result.scaled.eggN) + "개(" + bpNumStr(result.scaled.eggG) + "g) · 우유/물 " + bpNumStr(result.scaled.milkMl) + "ml · 베이킹파우더 " + bpNumStr(result.scaled.bpG) + "g");
+    if (result.eggFraction) lines.push("• 계란 " + bpNumStr(result.scaled.eggN) + "개는 풀어서 " + bpNumStr(result.scaled.eggG) + "g으로 계량해요 (1개 ≈ " + result.base.eggG + "g).");
+    lines.push("• 반죽 깊이 " + bpNumStr(result.origDepth) + " → " + bpNumStr(result.newDepth) + "cm (틀 높이의 " + result.fillPct + "%) · " + result.advice);
+    lines.push("• 순서:");
+    (result.steps || []).forEach(function (s, i) { lines.push("  " + (i + 1) + ") " + s); });
+    if (result.warnings && result.warnings.length) lines.push("• 주의: " + result.warnings[0]);
+    lines.push("• 팁: " + (result.tips || []).slice(0, 2).join(" "));
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/baking-pan.html"));
+    return lines.join("\n");
+  }
+
   /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
      · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
        새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
@@ -14000,6 +14330,8 @@
     { kind: "page", ref: "coffee-brew.html", app: "coffeebrew", group: "keep", title: "커피 원두·물 비율 계산기 — 핸드드립·콜드브루·프렌치프레스", desc: "추출 방식 6종과 잔 수·원두 g·완성량으로 물 ml·얼음 g·분쇄도·물 온도·붓기 순서·카페인까지 계산", keywords: ["커피", "원두", "물 비율", "커피 비율", "홈카페", "핸드드립", "푸어오버", "아이스커피", "급랭", "콜드브루", "더치커피", "프렌치프레스", "에어로프레스", "모카포트", "원두 물", "물 온도", "분쇄도", "블루밍", "카페인"] },
     { kind: "page", ref: "pasta-guide.html", app: "pasta", group: "keep", title: "파스타 면 계량·삶기 타이머 — 인원별 건면·물·소금·알덴테 시간", desc: "면 9종과 인원·식사 스타일·익힘으로 건면 g·물 ml·소금 g·삶기 시간과 실시간 타이머까지", keywords: ["파스타", "스파게티", "링귀니", "페투치니", "카펠리니", "펜네", "푸실리", "리가토니", "파르팔레", "생면", "탈리아텔레", "알덴테", "파스타 삶기", "파스타 면", "면 양", "소금", "타이머", "파스타 물"] },
     { kind: "page", ref: "pickle-brine.html", app: "pickle", group: "keep", title: "피클·장아찌·소금물 염도 계산기 — 단촛물 비율·간장 장아찌·브라이닝", desc: "피클 단촛물 비율과 식초 산도 보정, 간장 장아찌 절임장 ml, 소금물 염도별 천일염·꽃소금 g·큰술까지", keywords: ["피클", "피클물", "단촛물", "장아찌", "간장 장아찌", "양파 장아찌", "소금물", "염도", "염도 계산", "브라이닝", "배추 절임", "절임", "김장", "식초 산도", "천일염", "꽃소금"] },
+    { kind: "mode", ref: "bakingpan", app: "bakingpan", group: "keep", title: "베이킹 틀 크기·배합 변환기", desc: "원형·정사각·직사각·파운드·머핀 틀의 면적·부피 배율과 밀가루·설탕·버터·계란 배합 환산", keywords: ["베이킹", "틀 변환", "케이크틀", "원형틀", "정사각틀", "파운드틀", "머핀틀", "호수", "1호", "2호", "3호", "원형", "배합", "레시피 환산", "배율", "면적", "부피", "계란", "굽기 시간", "베이킹파우더"] },
+    { kind: "page", ref: "baking-pan.html", app: "bakingpan", group: "keep", title: "베이킹 틀 크기·배합 변환기 — 원형·사각·파운드·머핀", desc: "레시피의 틀을 내 틀로 옮길 때 면적·부피 비례 배율과 밀가루·설탕·버터·계란·우유·베이킹파우더 양을 바로 계산", keywords: ["베이킹", "틀 변환", "케이크틀", "원형틀", "정사각틀", "파운드틀", "머핀틀", "호수", "1호", "2호", "3호", "배합", "레시피 환산", "배율", "계란 계량", "굽기 시간"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -14734,6 +15066,27 @@
     pkNumStr: pkNumStr,
     pkCalc: pkCalc,
     pkText: pkText,
+    bpShapes: bpShapes,
+    bpShapeById: bpShapeById,
+    bpHosu: bpHosu,
+    bpHosuById: bpHosuById,
+    bpHosuOf: bpHosuOf,
+    bpStandards: bpStandards,
+    bpQuick: bpQuick,
+    bpPresets: bpPresets,
+    bpPresetById: bpPresetById,
+    bpDefaults: bpDefaults,
+    bpLimits: bpLimits,
+    bpNormalize: bpNormalize,
+    bpGeometry: bpGeometry,
+    bpPanLabel: bpPanLabel,
+    bpPresetKey: bpPresetKey,
+    bpPresetOf: bpPresetOf,
+    bpApplyPreset: bpApplyPreset,
+    bpNumStr: bpNumStr,
+    bpFactorStr: bpFactorStr,
+    bpCalc: bpCalc,
+    bpText: bpText,
     shareStateEncode: shareStateEncode,
     shareStateDecode: shareStateDecode,
     shareUtf8Bytes: shareUtf8Bytes,

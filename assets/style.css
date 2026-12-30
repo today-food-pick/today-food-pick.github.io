@@ -15074,6 +15074,58 @@ html[data-theme="dark"] .brand-tab.is-active .brand-tab__n { color: #fff; }
   .pk-guide { padding: 14px 10px 12px; }
 }
 
+/* ============================================================
+   ROUND 40 — 베이킹 틀 크기·배합 변환기 (bakingpan · baking-pan.html)
+   ------------------------------------------------------------
+   · 38차 파스타(.pc-*) 클래스를 함께 쓰고, 틀 카드(.bp-pan) · 치수 행(.bp-pan__row) ·
+     재료 격자(.bp-ing) · 안내 표(.bp-guide__table)만 새로 더했어요.
+   ============================================================ */
+.baking-pan-pane { min-width: 0; padding: 2px 0 0; }
+.bp-pan {
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 12px 11px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--tint-card);
+}
+.bp-pan > .pc-opt__label:first-child { margin-bottom: 2px; }
+.bp-pan__name { margin: 0 0 8px; color: var(--accent-deep); font-size: .86rem; font-weight: 850; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.bp-pan__sub { min-width: 0; margin: 8px 0 4px; }
+.bp-pan__row, .bp-ing { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.bp-pan__row { margin-top: 8px; }
+.bp-field { min-width: 0; }
+.bp-field .pc-num-input { max-width: none; }
+.bp-field .pc-step { min-width: 34px; min-height: 34px; }
+.bp-pan__sub .pc-chips--quick { margin-top: 0; }
+.bp-ing { margin: 0 0 4px; }
+.bp-guide {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 16px 14px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.bp-guide__table { font-size: .74rem; }
+.bp-guide__table th[scope="row"] { white-space: nowrap; }
+.bp-guide__table td, .bp-guide__table th { vertical-align: top; line-height: 1.5; }
+.bp-guide .table-scroll + .table-scroll { margin-top: 10px; }
+
+@media (min-width: 560px) {
+  .bp-pan__row, .bp-ing { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .baking-pan-pane { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .baking-pan-pane > .brand-pane__lead, .baking-pan-pane > .bp-guide, .baking-pan-pane > .creco, .baking-pan-pane > .pc-foot { grid-column: 1 / -1; }
+  .baking-pan-pane > .pc-setup, .baking-pan-pane > .pc-result { margin: 0; }
+}
+@media (max-width: 420px) {
+  .bp-pan { padding: 10px 9px 8px; }
+  .bp-guide { padding: 14px 10px 12px; }
+}
+
 /* ---------- 애드센스 수동 반응형 광고 단위 (2026-12-29 · pub-2802554156227715) ----------
    · AdSense에서 만든 반응형 디스플레이 단위 2종:
      oneulsujeo-home-mid(6474373880 · 홈 중간) · oneulsujeo-result-bottom(4725131767 · 본문·결과 하단).
