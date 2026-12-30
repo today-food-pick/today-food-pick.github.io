@@ -100,6 +100,7 @@
     else if (mode === "rice") rcLoad();
     else if (mode === "broth") brLoad();
     else if (mode === "defrost") dfLoad();
+    else if (mode === "mwatt") mwLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -126,7 +127,8 @@
     unitprice: SITE_URL + "unit-price.html",
     rice: SITE_URL + "rice-ratio.html",
     broth: SITE_URL + "broth-ratio.html",
-    defrost: SITE_URL + "defrost-guide.html"
+    defrost: SITE_URL + "defrost-guide.html",
+    mwatt: SITE_URL + "microwave-watt.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -160,6 +162,7 @@
   var LS_RICE = "menuPicker.rice.v1";
   var LS_BROTH = "menuPicker.broth.v1";
   var LS_DEFROST = "menuPicker.defrost.v1";
+  var LS_MWATT = "menuPicker.mwatt.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
   var LS_RESUME = "menuPicker.resume.v1";                /* 도구별 마지막 상태(?s= 링크용) — 최근 도구만, 최대 5 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
@@ -379,6 +382,8 @@
     brText: "",
     df: Core.defrostNormalize(null), /* 냉동 해동 가이드: 식재료·중량·방법 */
     dfText: "",
+    mw: Core.mwattNormalize(null),   /* 전자레인지 와트 변환: 기준 출력·내 출력·분·초·반올림 */
+    mwText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -660,6 +665,7 @@
       if (mode === "rice") { var rcc = Core.riceCalc(state.rc); return rcc.isEmpty ? "" : rcc.grainEmoji + " " + rcc.grainName + " · " + rcc.servings + "인분 · 물 " + Core.comma(rcc.waterMl) + "ml"; }
       if (mode === "broth") { var brc = Core.brothCalc(state.br); return brc.isEmpty ? "" : brc.brothEmoji + " " + brc.brothName + " · " + brc.servings + "인분 · 물 " + Core.comma(brc.waterMl) + "ml"; }
       if (mode === "defrost") { var dfc = Core.defrostCalc(state.df); return dfc.isEmpty ? "" : dfc.foodEmoji + " " + dfc.foodName + " · " + dfc.weightText + " · " + dfc.timeText; }
+      if (mode === "mwatt") { var mwc = Core.mwattCalc(state.mw); return mwc.isEmpty ? "" : mwc.fromLabel + " " + mwc.inText + " → " + mwc.toLabel + " " + mwc.outText; }
       return "";
     } catch (e) { return ""; }
   }
@@ -9944,6 +9950,7 @@
     var isRice = state.appMode === "rice";
     var isBroth = state.appMode === "broth";
     var isDefrost = state.appMode === "defrost";
+    var isMwatt = state.appMode === "mwatt";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -9998,6 +10005,7 @@
     show($("rice-pane"), isRice);
     show($("broth-pane"), isBroth);
     show($("defrost-pane"), isDefrost);
+    show($("mwatt-pane"), isMwatt);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -10055,6 +10063,7 @@
       { el: $("app-switch-rice"), on: isRice },
       { el: $("app-switch-broth"), on: isBroth },
       { el: $("app-switch-defrost"), on: isDefrost },
+      { el: $("app-switch-mwatt"), on: isMwatt },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -10108,7 +10117,8 @@
       { el: $("quick-unitprice"), on: isUnitprice },
       { el: $("quick-rice"), on: isRice },
       { el: $("quick-broth"), on: isBroth },
-      { el: $("quick-defrost"), on: isDefrost }
+      { el: $("quick-defrost"), on: isDefrost },
+      { el: $("quick-mwatt"), on: isMwatt }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -10126,7 +10136,7 @@
   }
 
   /* ---------- 모드 탭: 핵심 3탭 + '전체 모드' 펼치기 ----------
-     처음에는 핵심 3탭만 보이고, 나머지 51개는 '전체 모드 54개' 버튼으로 펼칩니다.
+     처음에는 핵심 3탭만 보이고, 나머지 52개는 '전체 모드 55개' 버튼으로 펼칩니다.
      다른 경로(빠른 칩·딥링크·결과 카드 버튼)로 숨은 모드를 켜면 버튼에 그 모드 이름을 보여 줍니다. */
   function syncAppSwitchMore() {
     var box = $("app-switch");
@@ -10142,7 +10152,7 @@
     if (label) {
       if (open) label.textContent = "모드 접기";
       else if (activeExtra) label.textContent = String(active.textContent || "").trim() + " · 전체 모드";
-      else label.textContent = "전체 모드 54개";
+      else label.textContent = "전체 모드 55개";
     }
   }
 
@@ -10193,7 +10203,8 @@
     unitprice: "unitprice-pane",
     rice: "rice-pane",
     broth: "broth-pane",
-    defrost: "defrost-pane"
+    defrost: "defrost-pane",
+    mwatt: "mwatt-pane"
   };
 
   function validAppMode(mode) {
@@ -10258,7 +10269,8 @@
     unitprice: function () { return true; },
     rice: function () { return true; },
     broth: function () { return true; },
-    defrost: function () { return true; }
+    defrost: function () { return true; },
+    mwatt: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -10417,6 +10429,7 @@
       if (mode === "rice") { var rcg = Core.riceGrainById(state.rc && state.rc.grain); return { group: rcg ? rcg.group : "" }; }
       if (mode === "broth") { var brg = Core.brothById(state.br && state.br.broth); return { group: brg ? brg.group : "" }; }
       if (mode === "defrost") { var dfg = Core.defrostFoodById(state.df && state.df.food); return { group: dfg ? dfg.group : "", tier: state.df && state.df.method }; }
+      if (mode === "mwatt") { var mwc2 = Core.mwattCalc(state.mw); return { group: mwc2.groupId || "", tier: mwc2.direction || "" }; }
       if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
       if (mode === "timer") return { group: state.tm && state.tm.group };
       if (mode === "meatcut") return { group: state.mc && state.mc.group !== "all" ? state.mc.group : "" };
@@ -10643,6 +10656,8 @@
       renderBroth();
     } else if (state.appMode === "defrost") {
       renderDefrost();
+    } else if (state.appMode === "mwatt") {
+      renderMwatt();
     }
   }
 
@@ -11704,6 +11719,7 @@
     renderRice();
     renderBroth();
     renderDefrost();
+    renderMwatt();
     renderRecentBar();
     renderLadder();
     renderRoulette();
@@ -13803,6 +13819,177 @@
     return true;
   }
 
+  /* ---------- 전자레인지 와트 변환 (mwatt 모드 · 36차) ----------
+     MWATT_DATA의 출력 7종(600~1200W) × 분·초 × 반올림(5초·10초)으로
+     포장에 적힌 기준 출력 시간을 내 전자레인지 출력으로 환산합니다.
+     입력은 menuPicker.mwatt.v1 에 저장. */
+  var MW_TIME_QUICK = [60, 120, 150, 180, 300];
+  function mwLoad() {
+    var raw = lsGet(LS_MWATT);
+    if (raw != null) {
+      try { state.mw = Core.mwattNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.mw = Core.mwattNormalize(null);
+  }
+  function mwSave() { lsSet(LS_MWATT, JSON.stringify(state.mw)); }
+  function mwNow() { return Core.mwattCalc(state.mw); }
+  function mwPresetsMarkup(calc) {
+    return (calc.presets || []).map(function (p) {
+      return '<button type="button" class="mw-preset' + (p.active ? " is-active" : "") + '" data-act="mw-preset" data-id="' + esc(p.id) + '" aria-pressed="' + (p.active ? "true" : "false") + '" title="' + esc(p.label + " 조건으로 바로 바꾸기") + '">' + esc(p.short || p.label) + '</button>';
+    }).join("");
+  }
+  function mwWattageMarkup(calc, which) {
+    var cur = which === "from" ? calc.fromW : calc.toW;
+    return Core.mwattWattages().map(function (x) {
+      var on = Number(x.w) === cur;
+      return '<button type="button" class="mw-chip mw-chip--w' + (on ? " is-active" : "") + '" data-act="mw-' + which + '" data-value="' + esc(String(x.w)) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(x.note || x.label) + '">' + esc(x.label) + '</button>';
+    }).join("");
+  }
+  function mwRoundMarkup(calc) {
+    return Core.mwattRounds().map(function (r) {
+      var on = Number(r.sec) === calc.round;
+      return '<button type="button" class="mw-chip mw-chip--round' + (on ? " is-active" : "") + '" data-act="mw-round" data-value="' + esc(String(r.sec)) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(r.label || (r.sec + "초 단위")) + '</button>';
+    }).join("");
+  }
+  function mwTimeQuickMarkup(calc) {
+    return MW_TIME_QUICK.map(function (s) {
+      var on = calc.inSec === s;
+      return '<button type="button" class="mw-chip mw-chip--time' + (on ? " is-active" : "") + '" data-act="mw-time-quick" data-value="' + s + '" aria-pressed="' + (on ? "true" : "false") + '">' + Core.mwattDurText(s) + '</button>';
+    }).join("");
+  }
+  function mwSummaryMarkup(calc) {
+    var kicker = calc.presetId ? ("🍱 " + calc.presetLabel + " · 포장 기준 " + calc.fromLabel) : ("📦 포장 기준 " + calc.fromLabel + " " + calc.inText);
+    return '<div class="mw-verdict">' +
+      '<p class="mw-verdict__kicker">' + esc(kicker) + '</p>' +
+      '<p class="mw-verdict__main">내 전자레인지 <b>' + esc(calc.toLabel) + '</b> 기준</p>' +
+      '<p class="mw-time-big">' + esc(calc.outText) + '</p>' +
+      '<p class="mw-verdict__sub">' + esc(calc.fromLabel + " " + calc.inText + " → " + calc.toLabel + " " + calc.outText + " · " + calc.deltaText) + '</p>' +
+      '<p class="mw-verdict__sub">' + esc("시간 배율 " + calc.multText + " (출력 " + calc.ratioPct + "%) · " + calc.roundLabel + " 반올림 · 정확히 " + calc.exactSec + "초") + '</p>' +
+      (calc.caution ? '<p class="mw-caution">⚠ ' + esc(calc.caution) + '</p>' : '') +
+      '</div>';
+  }
+  function mwFactsMarkup(calc) {
+    return '<ul class="mw-fact-list">' +
+      '<li class="mw-fact"><span class="mw-fact__k">📦 포장 기준</span><b class="mw-fact__v">' + esc(calc.fromLabel + " " + calc.inText) + '</b><span class="mw-fact__s">' + esc(calc.fromNote) + '</span></li>' +
+      '<li class="mw-fact"><span class="mw-fact__k">⏱ 환산 시간</span><b class="mw-fact__v">' + esc(calc.toLabel + " " + calc.outText) + '</b><span class="mw-fact__s">' + esc(calc.roundLabel + " 반올림 · 정확히 " + calc.exactSec + "초") + '</span></li>' +
+      '<li class="mw-fact"><span class="mw-fact__k">🔁 시간 배율</span><b class="mw-fact__v">' + esc(calc.multText + " · 출력 " + calc.ratioPct + "%") + '</b><span class="mw-fact__s">' + esc(calc.deltaText) + '</span></li>' +
+      '<li class="mw-fact"><span class="mw-fact__k">🍽 같은 열량</span><b class="mw-fact__v">' + esc(calc.energyKjText) + '</b><span class="mw-fact__s">' + esc(calc.fromW + "W × " + calc.inSec + "초 = " + calc.energyText) + '</span></li>' +
+      '</ul>';
+  }
+  function mwCheckMarkup(calc) {
+    return '<h4 class="mw-subtitle">안전 체크리스트 <small>' + calc.checklist.length + '단계 · ' + esc(calc.toLabel) + ' 기준</small></h4>' +
+      '<ol class="mw-check-list">' + (calc.checklist || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join("") + '</ol>';
+  }
+  function mwWarnMarkup(calc) {
+    return '<h4 class="mw-subtitle">주의사항 <small>' + esc(calc.fromLabel + " → " + calc.toLabel) + '</small></h4>' +
+      '<ul class="mw-warn-list">' + (calc.warnings || []).map(function (w) { return '<li>' + esc(w) + '</li>'; }).join("") + '</ul>';
+  }
+  function mwTipsMarkup(calc) {
+    return '<h4 class="mw-subtitle">와트 변환 팁 <small>전자레인지 공통</small></h4>' +
+      '<ul class="mw-tip-list">' + (calc.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul>';
+  }
+  function renderMwatt() {
+    if (!modeDataReady("mwatt")) return;
+    if (typeof window.MWATT_DATA === "undefined") return;
+    if (!$("mwatt-pane")) return null;
+    var calc = mwNow();
+    if (calc.isEmpty) return null;
+    if ($("mw-presets")) html($("mw-presets"), mwPresetsMarkup(calc));
+    if ($("mw-froms")) html($("mw-froms"), mwWattageMarkup(calc, "from"));
+    if ($("mw-tos")) html($("mw-tos"), mwWattageMarkup(calc, "to"));
+    if ($("mw-rounds")) html($("mw-rounds"), mwRoundMarkup(calc));
+    if ($("mw-time-quick")) html($("mw-time-quick"), mwTimeQuickMarkup(calc));
+    var minEl = $("mw-minutes"), secEl = $("mw-seconds");
+    if (minEl && document.activeElement !== minEl && String(minEl.value) !== String(state.mw.minutes)) minEl.value = String(state.mw.minutes);
+    if (secEl && document.activeElement !== secEl && String(secEl.value) !== String(state.mw.seconds)) secEl.value = String(state.mw.seconds);
+    txt($("mw-from-note"), calc.fromLabel + " · " + calc.fromNote + " — 포장에 적힌 기준 출력을 고르세요.");
+    txt($("mw-to-note"), calc.toLabel + " · " + calc.toNote + " — 내 전자레인지 명판의 ‘정격 고주파 출력’을 고르세요. 소비전력이 아니에요.");
+    txt($("mw-count"), calc.comboLabel + " — " + calc.deltaText);
+    txt($("mw-hint"), calc.presetId
+      ? "빠른 선택 ‘" + calc.presetLabel + "’ 조건이에요. 기준 출력·내 출력·시간을 바꾸면 바로 다시 계산해요."
+      : "내 시간 = 기준 시간 × 기준 W ÷ 내 W (같은 열량 J = W×초) · " + calc.roundLabel + " 반올림. 포장에 내 출력과 같은 줄이 있으면 그 안내가 먼저예요.");
+    if ($("mw-summary")) html($("mw-summary"), mwSummaryMarkup(calc));
+    if ($("mw-facts")) html($("mw-facts"), mwFactsMarkup(calc));
+    if ($("mw-check")) html($("mw-check"), mwCheckMarkup(calc));
+    if ($("mw-warn")) html($("mw-warn"), mwWarnMarkup(calc));
+    if ($("mw-tips")) html($("mw-tips"), mwTipsMarkup(calc));
+    state.mwText = Core.mwattText(calc, MODE_PAGE_URL.mwatt);
+    var prev = $("mw-preview");
+    if (prev) { html(prev, state.mwText ? esc(state.mwText) : ""); show(prev, !!state.mwText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function mwSetPreset(id) {
+    var p = Core.mwattPresetById(id);
+    if (!p) return false;
+    state.mw = Core.mwattApplyPreset(id, { toW: state.mw.toW, round: state.mw.round });
+    mwSave(); renderMwatt(); syncCoupangReco();
+    var c = mwNow();
+    toast("‘" + (p.short || p.label) + "’ 조건으로 바꿨어요 — " + c.toLabel + " " + c.outText);
+    return true;
+  }
+  function mwSetFrom(w) {
+    if (!Core.mwattWattageByW(Number(w))) return false;
+    if (state.mw.fromW === Number(w)) return false;
+    state.mw = Core.mwattNormalize({ fromW: Number(w), toW: state.mw.toW, minutes: state.mw.minutes, seconds: state.mw.seconds, round: state.mw.round });
+    mwSave(); renderMwatt(); syncCoupangReco(); return true;
+  }
+  function mwSetTo(w) {
+    if (!Core.mwattWattageByW(Number(w))) return false;
+    if (state.mw.toW === Number(w)) return false;
+    state.mw = Core.mwattNormalize({ fromW: state.mw.fromW, toW: Number(w), minutes: state.mw.minutes, seconds: state.mw.seconds, round: state.mw.round });
+    mwSave(); renderMwatt(); syncCoupangReco(); return true;
+  }
+  function mwSetRound(sec) {
+    var lim = Core.mwattLimits();
+    if (lim.roundOptions.indexOf(Number(sec)) === -1) return false;
+    if (state.mw.round === Number(sec)) return false;
+    state.mw = Core.mwattNormalize({ fromW: state.mw.fromW, toW: state.mw.toW, minutes: state.mw.minutes, seconds: state.mw.seconds, round: Number(sec) });
+    mwSave(); renderMwatt(); syncCoupangReco(); return true;
+  }
+  function mwSetPart(part, raw) {
+    var lim = Core.mwattLimits();
+    var stripped = String(raw == null ? "" : raw).replace(/[^0-9-]/g, "");
+    var n = (stripped === "" || stripped === "-") ? NaN : Number(stripped);
+    if (!isFinite(n)) {
+      var el = $(part === "minutes" ? "mw-minutes" : "mw-seconds");
+      if (el) el.value = String(state.mw[part]);
+      return false;
+    }
+    n = Math.round(n);
+    if (part === "minutes") { if (n < 0) n = 0; if (n > lim.minutesMax) n = lim.minutesMax; }
+    else { if (n < 0) n = 0; if (n > 59) n = 59; }
+    var next = Core.mwattNormalize({
+      fromW: state.mw.fromW, toW: state.mw.toW, round: state.mw.round,
+      minutes: part === "minutes" ? n : state.mw.minutes,
+      seconds: part === "seconds" ? n : state.mw.seconds
+    });
+    if (next.minutes === state.mw.minutes && next.seconds === state.mw.seconds) {
+      var elSame = $(part === "minutes" ? "mw-minutes" : "mw-seconds");
+      if (elSame && String(elSame.value) !== String(next[part])) elSame.value = String(next[part]);
+      return false;
+    }
+    state.mw = next;
+    mwSave(); renderMwatt(); syncCoupangReco(); return true;
+  }
+  function mwSetMinutes(raw) { return mwSetPart("minutes", raw); }
+  function mwSetSeconds(raw) { return mwSetPart("seconds", raw); }
+  function mwSetTimeQuick(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    state.mw = Core.mwattNormalize({ fromW: state.mw.fromW, toW: state.mw.toW, minutes: Math.floor(s / 60), seconds: s % 60, round: state.mw.round });
+    mwSave(); renderMwatt(); syncCoupangReco(); return true;
+  }
+  function mwReset() {
+    state.mw = Core.mwattNormalize(null); mwSave(); renderMwatt(); syncCoupangReco(); return true;
+  }
+  function mwCopy() {
+    var text = state.mwText || Core.mwattText(mwNow(), MODE_PAGE_URL.mwatt);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 공유 링크(?s=)로 입력값 복원 (22차) ----------
      · 모드별 ‘의미 있는 입력’ 상태 키를 JSON→base64url로 담아 QR·링크에 붙입니다.
      · 새 브라우저에서 그 URL을 열면 같은 조건으로 다시 계산됩니다.
@@ -13819,7 +14006,7 @@
     expiry: ["exItems", "exCustom"], monthbudget: ["mb", "mbExclude"], seasonal: ["se"], alcohol: ["al"],
     splitbill: ["dp"], foodguide: ["fg"], unitconv: ["uc"], timer: ["tm"], seollal: ["sl"], meatcut: ["mc"],
     waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"],
-    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"], rice: ["rc"], broth: ["br"], defrost: ["df"]
+    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"], rice: ["rc"], broth: ["br"], defrost: ["df"], mwatt: ["mw"]
   };
   function shareCloneValue(v, depth) {
     depth = depth || 0;
@@ -13943,7 +14130,8 @@
     unitprice: function () { state.up = Core.unitpriceNormalize(state.up); upSave(); },
     rice: function () { state.rc = Core.riceNormalize(state.rc); rcSave(); },
     broth: function () { state.br = Core.brothNormalize(state.br); brSave(); },
-    defrost: function () { state.df = Core.defrostNormalize(state.df); dfSave(); }
+    defrost: function () { state.df = Core.defrostNormalize(state.df); dfSave(); },
+    mwatt: function () { state.mw = Core.mwattNormalize(state.mw); mwSave(); }
   };
 
   /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
@@ -13968,7 +14156,8 @@
     unitprice: { preview: "up-preview" },
     rice: { preview: "rc-preview" },
     broth: { preview: "br-preview" },
-    defrost: { preview: "df-preview" }
+    defrost: { preview: "df-preview" },
+    mwatt: { preview: "mw-preview" }
   };
 
   function compareApi() {
@@ -14997,6 +15186,20 @@
       dfReset();
     } else if (act === "df-copy") {
       dfCopy();
+    } else if (act === "mw-preset") {
+      mwSetPreset(el.getAttribute("data-id"));
+    } else if (act === "mw-from") {
+      mwSetFrom(el.getAttribute("data-value"));
+    } else if (act === "mw-to") {
+      mwSetTo(el.getAttribute("data-value"));
+    } else if (act === "mw-round") {
+      mwSetRound(el.getAttribute("data-value"));
+    } else if (act === "mw-time-quick") {
+      mwSetTimeQuick(el.getAttribute("data-value"));
+    } else if (act === "mw-reset") {
+      mwReset();
+    } else if (act === "mw-copy") {
+      mwCopy();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -15164,6 +15367,8 @@
     } else if (act === "rc-servings") { if (!rcSetServings(el.value)) el.value = state.rc.servings; }
     else if (act === "br-servings") { if (!brSetServings(el.value)) el.value = state.br.servings; }
     else if (act === "df-weight") { if (!dfSetWeight(el.value)) el.value = state.df.weight; }
+    else if (act === "mw-minutes") { if (!mwSetMinutes(el.value)) el.value = state.mw.minutes; }
+    else if (act === "mw-seconds") { if (!mwSetSeconds(el.value)) el.value = state.mw.seconds; }
     syncCoupangReco();
     syncResumeAfterAction();
   }
@@ -15228,6 +15433,8 @@
     else if (act === "rc-servings") rcSetServings(event.target.value);
     else if (act === "br-servings") brSetServings(event.target.value);
     else if (act === "df-weight") dfSetWeight(event.target.value);
+    else if (act === "mw-minutes") mwSetMinutes(event.target.value);
+    else if (act === "mw-seconds") mwSetSeconds(event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -16246,6 +16453,25 @@
     dfStepWeight: dfStepWeight,
     dfReset: dfReset,
     dfCopy: dfCopy,
+    mwPresetsMarkup: mwPresetsMarkup,
+    mwWattageMarkup: mwWattageMarkup,
+    mwRoundMarkup: mwRoundMarkup,
+    mwTimeQuickMarkup: mwTimeQuickMarkup,
+    mwSummaryMarkup: mwSummaryMarkup,
+    mwFactsMarkup: mwFactsMarkup,
+    mwCheckMarkup: mwCheckMarkup,
+    mwWarnMarkup: mwWarnMarkup,
+    mwTipsMarkup: mwTipsMarkup,
+    renderMwatt: renderMwatt,
+    mwSetPreset: mwSetPreset,
+    mwSetFrom: mwSetFrom,
+    mwSetTo: mwSetTo,
+    mwSetRound: mwSetRound,
+    mwSetMinutes: mwSetMinutes,
+    mwSetSeconds: mwSetSeconds,
+    mwSetTimeQuick: mwSetTimeQuick,
+    mwReset: mwReset,
+    mwCopy: mwCopy,
     shareQuery: shareQuery,
     applyShareQuery: applyShareQuery,
     SHARE_STATE_KEYS: SHARE_STATE_KEYS,

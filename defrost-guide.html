@@ -7,7 +7,7 @@
 <script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
 <title>냉동 해동 시간 가이드 — 고기·해산물·밥·빵 해동법 | 오늘수저</title>
-<meta name="description" content="냉동 고기·닭·해산물·밥·떡·빵 12종의 냉장·찬물·전자레인지 해동 시간을 중량(100g~2kg)으로 계산하고 안전 체크·재냉동 주의·조리 온도를 알려 줍니다.">
+<meta name="description" content="냉동 고기·닭·해산물·밥·떡·빵 12종을 중량별로 냉장·찬물·전자레인지 해동 시간과 안전 체크·재냉동 주의까지 알려 줍니다. 출력이 다르면 와트 환산.">
 <link rel="canonical" href="https://today-food-pick.github.io/defrost-guide.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -35,10 +35,10 @@
 <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=81">
+<link rel="stylesheet" href="assets/style.css?v=82">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=67">
-<link rel="preload" as="script" href="assets/app.js?v=80">
+<link rel="preload" as="script" href="assets/picker-core.js?v=68">
+<link rel="preload" as="script" href="assets/app.js?v=81">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -460,6 +460,7 @@
           이미 익힌 음식은 <a href="reheat.html">전자레인지·에어프라이어 재가열 시간 계산기</a>,
           냉장고 재료 기한은 <a href="expiry.html">소비기한 관리</a>, 부위별 고르기·굽기는 <a href="meatcut.html">고기·회 부위별 가이드</a>,
           사기 전 100g당 가격 비교는 <a href="unit-price.html">마트 단가 비교기</a>, 집밥이 외식보다 이득인지는 <a href="homevs.html">집밥 vs 외식 비교기</a>에서 이어서 확인해 보세요.
+          전자레인지 해동·재가열 때 내 기기 출력이 포장 기준(700W)과 다르면 <a href="microwave-watt.html">전자레인지 와트(W) 시간 변환기</a>에서 시간을 바꿔 보세요.
         </p>
       </div>
     </section>
@@ -567,7 +568,7 @@
       <div class="section-head">
         <p class="section-kicker">전용 계산기</p>
         <h2 id="more-title">다른 상황이면 이 계산기</h2>
-        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 54가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 55가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
       </div>
       <div class="picks">
         <article class="pick">
@@ -591,14 +592,14 @@
           <p class="pick__menu">부위 25종 · 삼겹살 4명 800g</p>
         </article>
         <article class="pick">
-          <h3><a href="unit-price.html">마트 100g당·1개당 가성비 단가 비교기</a></h3>
-          <p>상품 4개의 가격·용량(g·ml·개)·묶음 수량·쿠폰 할인을 넣어 100g·100ml·1개당 실단가와 최저가·절약액을 비교합니다.</p>
-          <p class="pick__menu">라면 5입 713원/100g · 우유 1L 299원/100ml · 계란 30구 256원/개</p>
+          <h3><a href="microwave-watt.html">전자레인지 와트(W) 시간 변환기 — 700W·1000W·1200W</a></h3>
+          <p>포장에 적힌 기준 출력(700W 등)과 시간을 내 전자레인지 출력(600~1200W)으로 바꾸고, 출력 방향별 주의와 용기·랩 안전 체크리스트를 알려 줍니다.</p>
+          <p class="pick__menu">700W 2분 30초 → 1000W 1분 45초 · 빠른 프리셋 5종 · 변환표 7줄 · 600~1200W</p>
         </article>
         <article class="pick">
           <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
-          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 54가지 도구를 한 화면에서 써 보세요.</p>
-          <p class="pick__menu">메뉴 273종 · 54가지 도구 · 랜덤 뽑기 · 월드컵</p>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 55가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 55가지 도구 · 랜덤 뽑기 · 월드컵</p>
         </article>
       </div>
       <p class="picks__note">
@@ -679,6 +680,7 @@
       <a href="rice-ratio.html">쌀·잡곡 밥물 계량</a>
       <a href="broth-ratio.html">국·찌개 육수 비율</a>
       <a href="defrost-guide.html">냉동 해동 가이드</a>
+      <a href="microwave-watt.html">전자레인지 와트 변환</a>
       <a href="guide.html">메뉴 가이드</a>
       <a href="about.html">사이트 소개</a>
       <a href="privacy.html">개인정보처리방침</a>
@@ -701,14 +703,14 @@
 
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/defrost-data.js?v=1" defer></script>
-<script src="assets/data-manifest.js?v=30" defer></script>
-<script src="assets/picker-core.js?v=67" defer></script>
+<script src="assets/data-manifest.js?v=31" defer></script>
+<script src="assets/picker-core.js?v=68" defer></script>
 <script src="assets/share-card.js?v=4" defer></script>
 <script src="assets/compare-box.js?v=3" defer></script>
 <script src="assets/qr-share.js?v=4" defer></script>
 <script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=80" defer></script>
+<script src="assets/app.js?v=81" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

@@ -7,7 +7,7 @@
    · modes    : 모드별로 추가로 필요한 데이터 파일.
                 index.html 은 modes.menu(첫 화면 공통 데이터)만 정적으로 싣고
                 나머지 데이터는 그 모드를 처음 열 때 <script> 로 불러옵니다.
-                전용 페이지(40종)는 menu-data.js + 그 모드의 modes 목록만 정적으로 싣습니다.
+                전용 페이지(41종)는 menu-data.js + 그 모드의 modes 목록만 정적으로 싣습니다.
    · 데이터 파일을 고치면 tools/minify.py 로 경량화 빌드하고 versions 를 올린 뒤
      python3 tools/build_seo_pages.py 로 전용 페이지를 다시 만들어 주세요.
    ========================================================= */
@@ -54,14 +54,15 @@ window.FOODPICK_DATA_MANIFEST = {
     "rice-data.js": 1,
     "broth-data.js": 1,
     "defrost-data.js": 1,
-    "picker-core.js": 67,
+    "mwatt-data.js": 1,
+    "picker-core.js": 68,
     "share-card.js": 4,
     "compare-box.js": 3,
     "qr-share.js": 4,
     "print-report.js": 2,
     "theme.js": 1,
-    "app.js": 80,
-    "data-manifest.js": 30
+    "app.js": 81,
+    "data-manifest.js": 31
   },
   "globals": {
     "menu-data.js": "MENU_DATA",
@@ -104,7 +105,8 @@ window.FOODPICK_DATA_MANIFEST = {
     "unitprice-data.js": "UNITPRICE_DATA",
     "rice-data.js": "RICE_DATA",
     "broth-data.js": "BROTH_DATA",
-    "defrost-data.js": "DEFROST_DATA"
+    "defrost-data.js": "DEFROST_DATA",
+    "mwatt-data.js": "MWATT_DATA"
   },
   "modes": {
     "menu": ["nutrition-data.js", "shopping-data.js", "course-data.js"],
@@ -160,6 +162,7 @@ window.FOODPICK_DATA_MANIFEST = {
     "unitprice": ["unitprice-data.js"],
     "rice": ["rice-data.js"],
     "broth": ["broth-data.js"],
-    "defrost": ["defrost-data.js"]
+    "defrost": ["defrost-data.js"],
+    "mwatt": ["mwatt-data.js"]
   }
 };

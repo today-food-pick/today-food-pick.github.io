@@ -35,10 +35,10 @@
 <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=81">
+<link rel="stylesheet" href="assets/style.css?v=82">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=67">
-<link rel="preload" as="script" href="assets/app.js?v=80">
+<link rel="preload" as="script" href="assets/picker-core.js?v=68">
+<link rel="preload" as="script" href="assets/app.js?v=81">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -728,6 +728,7 @@
           <button type="button" class="quick-chip" id="quick-rice" data-act="quick-mode" data-app="rice" aria-pressed="false">쌀·밥물 계량</button>
           <button type="button" class="quick-chip" id="quick-broth" data-act="quick-mode" data-app="broth" aria-pressed="false">육수 비율</button>
           <button type="button" class="quick-chip" id="quick-defrost" data-act="quick-mode" data-app="defrost" aria-pressed="false">냉동 해동</button>
+          <button type="button" class="quick-chip" id="quick-mwatt" data-act="quick-mode" data-app="mwatt" aria-pressed="false">전자레인지 W</button>
           <button type="button" class="quick-chip" id="quick-value" data-act="quick-mode" data-app="value" aria-pressed="false">1인분 가성비</button>
           <button type="button" class="quick-chip" id="quick-shop" data-act="quick-mode" data-app="shopping" aria-pressed="false">장보기 체크</button>
           <button type="button" class="quick-chip" id="quick-save" data-act="quick-mode" data-app="saving" aria-pressed="false">식비 절약</button>
@@ -891,9 +892,11 @@
                   aria-selected="false" data-act="app-mode" data-app="broth">육수 비율</button>
           <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-defrost" role="tab"
                   aria-selected="false" data-act="app-mode" data-app="defrost">해동 가이드</button>
+          <button type="button" class="app-switch__btn app-switch__btn--extra" id="app-switch-mwatt" role="tab"
+                  aria-selected="false" data-act="app-mode" data-app="mwatt">전자레인지 W</button>
         </div>
         <button type="button" class="app-switch-more" id="app-switch-more" data-act="app-more" aria-expanded="false" aria-controls="app-switch">
-          <span id="app-switch-more-label">전체 모드 54개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
+          <span id="app-switch-more-label">전체 모드 55개</span><span class="app-switch-more__caret" aria-hidden="true">▾</span>
         </button>
         <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
       </div>
@@ -995,10 +998,10 @@
       <!-- 결과 카드: 뽑기 버튼(또는 월드컵 결승) 바로 아래에 뜹니다 -->
       <div class="result-slot" id="result-slot" aria-live="polite"></div>
 
-      <!-- 도구 빠른 검색·필터: 54모드 + 전용 페이지 40종 (접힌 상태가 기본 · 뽑기 시작 버튼 아래라 첫 화면 좌표에 영향 없음) -->
+      <!-- 도구 빠른 검색·필터: 55모드 + 전용 페이지 41종 (접힌 상태가 기본 · 뽑기 시작 버튼 아래라 첫 화면 좌표에 영향 없음) -->
       <section class="finder" id="tool-finder" aria-labelledby="finder-title">
         <div class="finder__bar">
-          <p class="finder__title" id="finder-title"><span aria-hidden="true">🔎</span> 모드·도구 찾기 <small>54가지 도구 + 전용 40종</small></p>
+          <p class="finder__title" id="finder-title"><span aria-hidden="true">🔎</span> 모드·도구 찾기 <small>55가지 도구 + 전용 41종</small></p>
           <button type="button" class="finder__toggle" id="finder-toggle" data-act="finder-toggle" aria-expanded="false" aria-controls="finder-body">모드 찾기 ▾</button>
         </div>
         <div class="finder__body" id="finder-body" hidden>
@@ -3621,6 +3624,61 @@
         <p class="df-foot">해동 시간은 USDA FSIS(24시간/4~5파운드, 작은 포장도 하루, 찬물 0.45kg당 30분~1시간, 700W 해동 모드 300g 2~3분)과 식약처(냉장 0~5°C·냉동 -18°C 이하, 100g 냉장 해동 12시간, 21°C 이하 흐르는 물·4시간 이내, 한 번 해동한 식품 재냉동 금지) 기준으로 중량에 맞춰 계산한 어림값이에요. 제품 포장의 해동 안내가 있으면 그 방법이 우선이며, 실제 시간은 냉장고 온도·두께·포장 상태에 따라 달라질 수 있어요. 입력값은 이 브라우저에 저장됩니다.</p>
       </div>
 
+      <div class="mwatt-pane" id="mwatt-pane" hidden>
+        <p class="brand-pane__lead">포장에 적힌 <strong>700W 기준</strong> 조리 시간을 내 전자레인지 출력(<strong>600~1200W</strong>)에 맞춰 바꿔요. <strong>분·초</strong>를 넣으면 같은 열량(J = W×초)으로 환산한 시간과 <strong>안전 체크리스트</strong>를 바로 보여 드려요.</p>
+
+        <section class="mw-setup" aria-labelledby="mw-setup-title">
+          <h3 class="mw-setup__title" id="mw-setup-title">포장에 적힌 시간과 내 전자레인지 출력을 골라요</h3>
+          <div class="mw-presets" id="mw-presets" role="group" aria-label="빠른 선택"><!-- 빠른 선택 5칩은 app.js가 그립니다 --></div>
+          <div class="mw-opt">
+            <span class="mw-opt__label" id="mw-from-label">① 포장에 적힌 기준 출력</span>
+            <div class="mw-chips" id="mw-froms" role="group" aria-labelledby="mw-from-label"><!-- 기준 출력 7칩은 app.js가 그립니다 --></div>
+            <p class="mw-note" id="mw-from-note"></p>
+          </div>
+          <div class="mw-opt">
+            <span class="mw-opt__label" id="mw-to-label">② 내 전자레인지 출력 (정격 고주파 출력)</span>
+            <div class="mw-chips" id="mw-tos" role="group" aria-labelledby="mw-to-label"><!-- 내 출력 7칩은 app.js가 그립니다 --></div>
+            <p class="mw-note" id="mw-to-note"></p>
+          </div>
+          <div class="mw-opt mw-time">
+            <span class="mw-opt__label" id="mw-time-label">③ 포장에 적힌 조리 시간 (분·초)</span>
+            <div class="mw-time-row" role="group" aria-labelledby="mw-time-label">
+              <input class="mw-time-input" id="mw-minutes" type="number" inputmode="numeric" min="0" max="60" step="1" value="2" data-act="mw-minutes" aria-label="분 (0~60)" enterkeyhint="done">
+              <span class="mw-time-unit">분</span>
+              <input class="mw-time-input" id="mw-seconds" type="number" inputmode="numeric" min="0" max="59" step="1" value="30" data-act="mw-seconds" aria-label="초 (0~59)" enterkeyhint="done">
+              <span class="mw-time-unit">초</span>
+            </div>
+            <div class="mw-chips mw-chips--time" id="mw-time-quick" role="group" aria-label="자주 쓰는 시간"><!-- 1분·2분·2분30초·3분·5분 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="mw-opt">
+            <span class="mw-opt__label" id="mw-round-label">④ 반올림 단위</span>
+            <div class="mw-chips" id="mw-rounds" role="group" aria-labelledby="mw-round-label"><!-- 5초·10초 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="mw-hint" id="mw-hint"></p>
+        </section>
+
+        <section class="mw-result" aria-labelledby="mw-count">
+          <h3 class="mw-count" id="mw-count">와트 변환 결과</h3>
+          <div class="mw-summary" id="mw-summary" role="status" aria-live="polite"><!-- 결과 요약은 app.js가 그립니다 --></div>
+          <div class="mw-facts" id="mw-facts"><!-- 포장 기준·환산 시간·시간 배율·같은 열량 4칸은 app.js가 그립니다 --></div>
+          <div class="mw-check" id="mw-check"><!-- 안전 체크리스트는 app.js가 그립니다 --></div>
+          <div class="mw-warn" id="mw-warn"><!-- 주의사항은 app.js가 그립니다 --></div>
+          <div class="mw-tips" id="mw-tips"><!-- 팁은 app.js가 그립니다 --></div>
+          <pre class="mw-preview" id="mw-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="mw-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="mw-copy" data-act="mw-copy">📋 결과 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="mw-image" data-act="share-image" data-share-mode="mwatt" data-share-preview="mw-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="mw-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" id="mw-print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--qr" id="mw-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="mw-reset" data-act="mw-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+
+        <div class="creco" id="creco-mwatt" data-creco="mwatt" aria-label="전자레인지 와트 변환에 맞는 쿠팡 추천" hidden></div>
+        <p class="mw-foot">환산 시간은 같은 열량(J = W×초)을 기준으로 한 비례 어림값이에요(내 시간 = 기준 시간 × 기준 W ÷ 내 W, 5초·10초 단위 반올림). USDA FSIS는 기기마다 출력·효율이 달라 조리 시간이 달라질 수 있다고 안내하고, 식약처는 제품에 표시된 출력과 가열시간을 지키라고 안내해요. 포장에 내 출력과 같은 줄이 있으면 그 안내가 우선이며, 실제 시간은 음식 양·두께·처음 온도에 따라 달라질 수 있어요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+
     </section>
 
     <!-- ===================== 사용법 ===================== -->
@@ -4142,6 +4200,11 @@
           <p>소·돼지고기 덩어리와 슬라이스, 닭가슴살·통닭, 생선·새우·조개, 냉동밥·떡, 식빵·베이글, 국·찌개 용기 12종을 중량(100g~2kg)과 냉장·찬물·전자레인지 방법에 맞춰 예상 해동 시간·안전 체크리스트·재냉동 주의까지 계산합니다.</p>
           <p class="pick__menu">닭가슴살 500g 냉장 12~24시간 · 삼겹살 500g 찬물 35분~1시간 · 냉동밥 200g 전자레인지 3분 40초~4분 20초</p>
         </article>
+        <article class="pick">
+          <h3><a href="microwave-watt.html">전자레인지 와트(W) 시간 변환기 — 700W·1000W·1200W</a></h3>
+          <p>포장에 적힌 700W 기준 조리 시간을 내 전자레인지 출력(600~1200W)에 맞춰 같은 열량(J = W×초)으로 환산하고, 출력이 높거나 낮을 때의 주의와 전자레인지용 용기·랩 안전 체크리스트를 함께 알려 줍니다.</p>
+          <p class="pick__menu">700W 2분 30초 → 1000W 1분 45초 · 빠른 프리셋 5종 · 변환표 7줄 · 600~1200W</p>
+        </article>
       </div>
     </section>
 
@@ -4494,6 +4557,7 @@
       <a href="rice-ratio.html">쌀·밥물 계량</a>
       <a href="broth-ratio.html">육수 비율</a>
       <a href="defrost-guide.html">냉동 해동 가이드</a>
+      <a href="microwave-watt.html">전자레인지 와트 변환</a>
     </nav>
     <p class="footer__sites">
       같이 쓰는 계산기:
@@ -4515,14 +4579,14 @@
 <script src="assets/nutrition-data.js?v=3" defer></script>
 <script src="assets/shopping-data.js?v=2" defer></script>
 <script src="assets/course-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=30" defer></script>
-<script src="assets/picker-core.js?v=67" defer></script>
+<script src="assets/data-manifest.js?v=31" defer></script>
+<script src="assets/picker-core.js?v=68" defer></script>
 <script src="assets/share-card.js?v=4" defer></script>
 <script src="assets/compare-box.js?v=3" defer></script>
 <script src="assets/qr-share.js?v=4" defer></script>
 <script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=80" defer></script>
+<script src="assets/app.js?v=81" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

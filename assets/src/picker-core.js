@@ -8822,12 +8822,30 @@
     }
   };
 
+  /* 36차: 전자레인지 와트 변환 — 프리셋 갈래별 추천 용품 + 방향별(tier) 안내 */
+  COUPANG_RECO_SETS.mwatt = {
+    base: { kicker: "전자레인지 데우기", title: "전자레인지용 용기·덮개",
+      lead: "전자레인지로 데울 때 함께 쓰는 전용 용기와 덮개예요.",
+      queries: ["전자레인지용 용기", "전자레인지 덮개", "전자레인지 랩"] },
+    variants: {
+      meal: { kicker: "도시락·즉석밥 데우기", title: "전자레인지용 용기·즉석밥",
+        lead: "도시락·즉석밥을 데울 때 함께 쓰는 전자레인지용 용기와 덮개예요.",
+        queries: ["전자레인지용 용기", "전자레인지 덮개", "즉석밥"] },
+      frozen: { kicker: "냉동식품 데우기", title: "냉동만두·브리또·찜기",
+        lead: "냉동만두·피자·브리또를 데울 때 함께 보면 좋은 용품이에요.",
+        queries: ["냉동만두", "냉동 브리또", "전자레인지 찜기"] },
+      reheat: { kicker: "간단 데우기", title: "전자레인지 덮개·용기",
+        lead: "국물·반찬을 간단히 데울 때 함께 쓰는 덮개와 용기예요.",
+        queries: ["전자레인지 덮개", "전자레인지용 용기", "전자레인지 랩"] }
+    }
+  };
+
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice", "broth", "defrost"];
+    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice", "broth", "defrost", "mwatt"];
 
   /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
      · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
@@ -8988,6 +9006,11 @@
       fridge: { kicker: "냉장 해동", lead: "냉장실에서 천천히 녹이는 동안 함께 쓰는 해동 트레이·실리콘 보관백·중심온도계예요." },
       coldwater: { kicker: "찬물 해동", lead: "찬물에 담가 녹일 때 물이 새지 않게 잡아 주는 실리콘 보관백과 지퍼백이에요." },
       microwave: { kicker: "전자레인지 해동", lead: "전자레인지 해동·재가열 후 익힘을 확인할 중심온도계와 전자레인지 용기예요." }
+    },
+    mwatt: {
+      down: { kicker: "고출력 전자레인지", lead: "내 전자레인지 출력이 포장 기준보다 세요. 환산 시간에 맞춰 데울 때 함께 쓰는 전용 용기와 덮개예요." },
+      up: { kicker: "저출력 전자레인지", lead: "내 전자레인지 출력이 포장 기준보다 약해요. 오래 돌릴 때도 안전한 전자레인지용 용기와 덮개예요." },
+      same: { kicker: "같은 출력", lead: "포장 기준과 출력이 같아요. 포장 안내대로 데울 때 함께 쓰는 전용 용기와 덮개예요." }
     }
   };
 
@@ -12635,6 +12658,183 @@
     return lines.join("\n");
   }
 
+  /* ---------- 36차 신규 — 전자레인지 와트(W) 시간 변환 (mwatt) ----------
+     · MWATT_DATA의 출력 7종(600~1200W) × 분·초 입력으로
+       기준 출력(포장) 시간을 내 전자레인지 출력으로 환산합니다.
+     · 공식: 내 시간(초) = 기준 시간(초) × 기준 W ÷ 내 W (같은 열량 J = W × 초)
+     · 반올림: 5초(기본)·10초 단위 Math.round — 결과는 최소 반올림 단위 이상.
+     · 입력은 menuPicker.mwatt.v1 에 저장합니다. */
+  function mwattData() { return (typeof window !== "undefined" && window.MWATT_DATA) || {}; }
+  function mwattWattages() { return mwattData().wattages || []; }
+  function mwattWattageByW(w) {
+    var xs = mwattWattages(), n = Number(w);
+    for (var i = 0; i < xs.length; i++) if (Number(xs[i].w) === n) return xs[i];
+    return null;
+  }
+  function mwattRounds() { return mwattData().rounds || [{ sec: 5, label: "5초 단위" }, { sec: 10, label: "10초 단위" }]; }
+  function mwattGroups() { return mwattData().groups || []; }
+  function mwattGroupById(id) {
+    var xs = mwattGroups();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function mwattPresets() { return mwattData().presets || []; }
+  function mwattPresetById(id) {
+    var xs = mwattPresets();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function mwattDefaults() { return mwattData().defaults || { fromW: 700, toW: 1000, minutes: 2, seconds: 30, round: 5 }; }
+  function mwattLimits() {
+    var l = mwattData().limits || {};
+    return {
+      minSec: Number(l.minSec) > 0 ? Number(l.minSec) : 10,
+      maxSec: Number(l.maxSec) > 0 ? Number(l.maxSec) : 3600,
+      minutesMax: Number(l.minutesMax) > 0 ? Number(l.minutesMax) : 60,
+      roundOptions: (l.roundOptions && l.roundOptions.length) ? l.roundOptions.map(Number) : [5, 10]
+    };
+  }
+  function mwattClampW(w, fallback) {
+    var xs = mwattWattages();
+    var n = Number(w);
+    if (mwattWattageByW(n)) return n;
+    var fb = Number(fallback);
+    if (mwattWattageByW(fb)) return fb;
+    return xs.length ? Number(xs[0].w) : 700;
+  }
+  function mwattDurText(sec) {
+    var s = Math.max(0, Math.round(Number(sec) || 0));
+    if (s < 60) return s + "초";
+    if (s < 3600) {
+      var m = Math.floor(s / 60), r = s % 60;
+      return r ? m + "분 " + r + "초" : m + "분";
+    }
+    var h = Math.floor(s / 3600), mm = Math.round((s % 3600) / 60);
+    if (mm === 60) { h += 1; mm = 0; }
+    return mm ? h + "시간 " + mm + "분" : h + "시간";
+  }
+  function mwattTimeText(min, sec) { return mwattDurText((Number(min) || 0) * 60 + (Number(sec) || 0)); }
+  function mwattConvertSec(sec, fromW, toW, roundSec) {
+    var base = Math.max(0, Number(sec) || 0);
+    var fw = Number(fromW) || 700, tw = Number(toW) || 700;
+    var rs = Number(roundSec) > 0 ? Number(roundSec) : 5;
+    var exact = tw > 0 ? base * fw / tw : base;
+    var out = Math.round(exact / rs) * rs;
+    if (out < rs) out = rs;
+    return { exact: exact, out: out, roundSec: rs };
+  }
+  function mwattNormalize(raw) {
+    var d = mwattDefaults();
+    var s = raw || {};
+    var fromW = mwattClampW(s.fromW == null ? d.fromW : s.fromW, d.fromW);
+    var toW = mwattClampW(s.toW == null ? d.toW : s.toW, d.toW);
+    var lim = mwattLimits();
+    function intOf(v, fb) {
+      var str = String(v == null ? "" : v).replace(/[^0-9-]/g, "");
+      if (str === "" || str === "-") return fb;
+      var n = Number(str);
+      return isFinite(n) ? Math.round(n) : fb;
+    }
+    var min = intOf(s.minutes, Number(d.minutes) || 0);
+    var sec = intOf(s.seconds, Number(d.seconds) || 0);
+    if (min < 0) min = 0;
+    if (min > lim.minutesMax) min = lim.minutesMax;
+    if (sec < 0) sec = 0;
+    if (sec > 59) sec = 59;
+    var total = min * 60 + sec;
+    if (total < lim.minSec) { min = 0; sec = lim.minSec; total = sec; }
+    if (total > lim.maxSec) { min = Math.floor(lim.maxSec / 60); sec = lim.maxSec % 60; }
+    var round = Number(s.round);
+    if (lim.roundOptions.indexOf(round) === -1) round = lim.roundOptions.indexOf(Number(d.round)) > -1 ? Number(d.round) : lim.roundOptions[0];
+    return { fromW: fromW, toW: toW, minutes: min, seconds: sec, round: round };
+  }
+  function mwattKeyOf(o) { return o ? [o.fromW, o.minutes, o.seconds].join("|") : ""; }
+  function mwattPresetOf(st) {
+    if (!st) return "";
+    var n = mwattNormalize(st);
+    var key = mwattKeyOf(n);
+    var ps = mwattPresets();
+    for (var i = 0; i < ps.length; i++) if (mwattKeyOf(ps[i]) === key) return ps[i].id;
+    return "";
+  }
+  function mwattApplyPreset(id, keep) {
+    var p = mwattPresetById(id);
+    if (!p) return null;
+    var base = keep || {};
+    return mwattNormalize({ fromW: p.fromW, toW: base.toW, minutes: p.minutes, seconds: p.seconds, round: base.round });
+  }
+  function mwattCalc(raw) {
+    var st = mwattNormalize(raw);
+    var data = mwattData();
+    var wf = mwattWattageByW(st.fromW), wt = mwattWattageByW(st.toW);
+    if (!wf || !wt) return { state: st, isEmpty: true, presets: [], warnings: [], checklist: [], tips: [] };
+    var inSec = st.minutes * 60 + st.seconds;
+    var c = mwattConvertSec(inSec, st.fromW, st.toW, st.round);
+    var outSec = c.out;
+    var direction = st.toW > st.fromW ? "down" : (st.toW < st.fromW ? "up" : "same");
+    var ratioPct = Math.round(st.toW / st.fromW * 100);
+    var changePct = Math.abs(100 - ratioPct);
+    var mult = st.toW / st.fromW;
+    var multText = "×" + mult.toFixed(2);
+    var deltaSec = outSec - inSec;
+    var deltaText = deltaSec === 0 ? "그대로" : (Math.abs(deltaSec) + "초 " + (deltaSec < 0 ? "짧아져요" : "길어져요"));
+    var inText = mwattDurText(inSec), outText = mwattDurText(outSec);
+    var energyJ = inSec * st.fromW;
+    var energyKj = Math.round(energyJ / 100) / 10;
+    var presetId = mwattPresetOf(st);
+    var presetLabel = "";
+    var presets = mwattPresets().map(function (p) {
+      var on = p.id === presetId;
+      if (on) presetLabel = p.short || p.label;
+      return { id: p.id, label: p.label, short: p.short || p.label, active: on };
+    });
+    var pobj = presetId ? mwattPresetById(presetId) : null;
+    var grp = pobj ? mwattGroupById(pobj.group) : null;
+    var fill = function (tpl) {
+      return String(tpl == null ? "" : tpl)
+        .replace(/\{fromW\}/g, String(st.fromW)).replace(/\{toW\}/g, String(st.toW))
+        .replace(/\{pct\}/g, String(changePct)).replace(/\{inText\}/g, inText).replace(/\{outText\}/g, outText);
+    };
+    var dn = data.directionNotes || {};
+    var warnings = [fill(dn[direction] || dn.same || "")];
+    var ex = data.extraWarnings || {};
+    if (outSec > 600 && ex.long) warnings.push(ex.long);
+    if (outSec < 30 && ex.short) warnings.push(ex.short);
+    if (data.note) warnings.push(data.note);
+    var checklist = (data.checklist || []).map(fill);
+    var tips = (data.tips || []).slice();
+    return {
+      state: st, isEmpty: false,
+      fromW: st.fromW, toW: st.toW, fromLabel: wf.label, toLabel: wt.label,
+      fromNote: wf.note || "", toNote: wt.note || "",
+      minutes: st.minutes, seconds: st.seconds, inSec: inSec, inText: inText,
+      exactSec: Math.round(c.exact * 10) / 10, outSec: outSec, outText: outText,
+      round: st.round, roundLabel: st.round + "초 단위",
+      direction: direction, ratioPct: ratioPct, changePct: changePct, multText: multText,
+      deltaSec: deltaSec, deltaText: deltaText,
+      energyJ: energyJ, energyKj: energyKj,
+      energyText: comma(energyJ) + " J", energyKjText: (energyKj % 1 === 0 ? String(energyKj) : energyKj.toFixed(1)) + " kJ",
+      presetId: presetId, presetLabel: presetLabel, presets: presets,
+      groupId: pobj ? pobj.group : "", groupLabel: grp ? grp.label : "",
+      caution: warnings[0] || "", warnings: warnings, checklist: checklist, tips: tips,
+      comboLabel: wf.label + " " + inText + " → " + wt.label + " " + outText
+    };
+  }
+  function mwattText(result, url) {
+    if (!result || result.isEmpty) return "";
+    var lines = ["⏱ 오늘수저 전자레인지 와트 변환 — " + result.comboLabel];
+    lines.push("• 내 전자레인지: " + result.toLabel + " (포장 기준 " + result.fromLabel + " · 출력 " + result.ratioPct + "% · 시간 배율 " + result.multText + ")");
+    lines.push("• 환산 시간: " + result.outText + " (" + result.roundLabel + " 반올림 · 정확히 " + result.exactSec + "초)");
+    lines.push("• 차이: " + result.deltaText + " · 같은 열량 " + result.energyKjText + " (" + result.fromW + "W × " + result.inSec + "초)");
+    lines.push("• 주의: " + result.caution);
+    lines.push("• 공통: " + (mwattData().note || ""));
+    lines.push("• 안전 체크:");
+    (result.checklist || []).forEach(function (c, i) { lines.push("  " + (i + 1) + ") " + c); });
+    lines.push("• 팁: " + (result.tips || []).slice(0, 2).join(" "));
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/microwave-watt.html"));
+    return lines.join("\n");
+  }
+
   /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
      · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
        새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
@@ -12786,6 +12986,7 @@
     { kind: "mode", ref: "rice", app: "rice", group: "calc", title: "쌀·잡곡 밥물 계량", desc: "쌀·잡곡 12종의 인원별 쌀·물·불림·취사·뜸과 완성 밥 중량", keywords: ["쌀", "쌀밥", "밥물", "물 비율", "쌀 물", "현미", "잡곡", "잡곡밥", "찹쌀", "흑미", "보리밥", "콩밥", "오트밀", "죽", "쌀죽", "인분", "쌀컵", "종이컵", "밥솥", "냄비", "전자레인지"] },
     { kind: "mode", ref: "broth", app: "broth", group: "calc", title: "국·찌개 육수 비율", desc: "멸치·다시마·사골·채소·우동·칼국수 12종 육수의 인분별 물·재료·시간·보관", keywords: ["육수", "육수 비율", "육수 황금 비율", "멸치", "다시마", "사골", "멸치 육수", "다시마 육수", "채소 육수", "우동 육수", "칼국수 육수", "가쓰오", "닭 육수", "바지락", "국물", "찌개", "인분", "멸치 마리"] },
     { kind: "mode", ref: "defrost", app: "defrost", group: "keep", title: "냉동 해동 시간", desc: "냉동 고기·해산물·밥·빵 12종의 냉장·찬물·전자레인지 해동 시간과 안전 체크", keywords: ["해동", "냉동", "해동 시간", "냉장 해동", "찬물 해동", "전자레인지 해동", "고기", "닭가슴살", "삼겹살", "생선", "새우", "냉동밥", "떡", "식빵", "재냉동", "위험 온도대"] },
+    { kind: "mode", ref: "mwatt", app: "mwatt", group: "keep", title: "전자레인지 와트 변환", desc: "포장에 적힌 700W·1000W 조리 시간을 내 전자레인지 출력(600~1200W)으로 환산", keywords: ["전자레인지", "와트", "W", "700W", "1000W", "1200W", "출력", "조리시간", "환산", "변환", "도시락", "즉석밥", "냉동만두", "냉동피자", "데우기"] },
     { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
     { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
     { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
@@ -12826,6 +13027,7 @@
     { kind: "page", ref: "rice-ratio.html", app: "rice", group: "calc", title: "쌀·잡곡 밥물 비율·인분 계산기", desc: "백미·현미·잡곡 등 12종의 인분별 쌀·물·불림·취사·뜸과 완성 밥 중량", keywords: ["쌀", "밥물", "물 비율", "쌀 물 비율", "현미", "잡곡", "찹쌀", "흑미", "보리밥", "콩밥", "오트밀", "쌀죽", "쌀컵", "종이컵", "밥솥", "냄비"] },
     { kind: "page", ref: "broth-ratio.html", app: "broth", group: "calc", title: "국·찌개 육수 황금 비율·인분 계산기", desc: "멸치·다시마·사골·채소·우동·칼국수 12종 육수의 인분별 물·재료·우리 시간·보관", keywords: ["육수", "육수 비율", "멸치 육수", "다시마 육수", "사골 육수", "채소 육수", "우동 육수", "칼국수 육수", "가쓰오", "닭 육수", "바지락", "국물", "찌개"] },
     { kind: "page", ref: "defrost-guide.html", app: "defrost", group: "keep", title: "냉동 해동 시간 가이드 — 고기·해산물·밥·빵", desc: "냉동 고기·닭·해산물·냉동밥·떡·빵 12종을 중량과 냉장·찬물·전자레인지 방법에 맞춰 해동 시간·안전 체크·재냉동 주의까지 계산", keywords: ["해동", "냉동", "해동 시간", "냉장 해동", "찬물 해동", "전자레인지 해동", "고기 해동", "닭가슴살 해동", "삼겹살 해동", "생선 해동", "새우 해동", "냉동밥", "떡 해동", "식빵 해동", "재냉동", "위험 온도대"] },
+    { kind: "page", ref: "microwave-watt.html", app: "mwatt", group: "keep", title: "전자레인지 와트(W) 시간 변환기 — 700W·1000W·1200W", desc: "포장의 700W 기준 조리 시간을 내 전자레인지 출력(600~1200W)으로 바꾸고 안전 체크까지", keywords: ["전자레인지", "와트", "W", "700W", "1000W", "1200W", "출력", "조리시간", "환산", "변환", "도시락", "즉석밥", "냉동만두", "냉동피자", "데우기"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -13478,6 +13680,23 @@
     defrostApplyPreset: defrostApplyPreset,
     defrostCalc: defrostCalc,
     defrostText: defrostText,
+    mwattWattages: mwattWattages,
+    mwattWattageByW: mwattWattageByW,
+    mwattRounds: mwattRounds,
+    mwattGroups: mwattGroups,
+    mwattGroupById: mwattGroupById,
+    mwattPresets: mwattPresets,
+    mwattPresetById: mwattPresetById,
+    mwattDefaults: mwattDefaults,
+    mwattLimits: mwattLimits,
+    mwattDurText: mwattDurText,
+    mwattTimeText: mwattTimeText,
+    mwattConvertSec: mwattConvertSec,
+    mwattNormalize: mwattNormalize,
+    mwattPresetOf: mwattPresetOf,
+    mwattApplyPreset: mwattApplyPreset,
+    mwattCalc: mwattCalc,
+    mwattText: mwattText,
     shareStateEncode: shareStateEncode,
     shareStateDecode: shareStateDecode,
     shareUtf8Bytes: shareUtf8Bytes,

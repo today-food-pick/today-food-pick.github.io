@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
+<script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
+<title>전자레인지 와트 변환기 — 700W·1000W 조리시간 계산 | 오늘수저</title>
+<meta name="description" content="포장에 적힌 700W 조리 시간을 내 전자레인지 출력(600~1200W)으로 바로 환산합니다. 5초·10초 반올림, 출력별 변환표, 용기·랩 안전 체크까지.">
+<link rel="canonical" href="https://today-food-pick.github.io/microwave-watt.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘수저">
+<meta property="og:title" content="전자레인지 와트(W) 시간 변환기 — 700W·1000W·1200W">
+<meta property="og:description" content="포장의 700W 기준 조리 시간을 내 전자레인지 출력(600~1200W)에 맞춰 같은 열량(J = W×초)으로 환산하고 안전 체크까지 알려 드려요.">
+<meta property="og:url" content="https://today-food-pick.github.io/microwave-watt.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-microwave-watt.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="전자레인지 와트(W) 시간 변환기 — 700W 2분 30초를 내 전자레인지 출력으로 환산">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="전자레인지 와트(W) 시간 변환기 — 700W·1000W·1200W">
+<meta name="twitter:description" content="포장의 700W 기준 조리 시간을 내 전자레인지 출력(600~1200W)에 맞춰 같은 열량(J = W×초)으로 환산하고 안전 체크까지 알려 드려요.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-microwave-watt.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=82">
+<link rel="preload" as="script" href="assets/menu-data.js?v=24">
+<link rel="preload" as="script" href="assets/picker-core.js?v=68">
+<link rel="preload" as="script" href="assets/app.js?v=81">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/microwave-watt.html#app",
+      "name": "전자레인지 와트(W) 시간 변환기 — 700W·1000W·1200W 조리시간 환산",
+      "url": "https://today-food-pick.github.io/microwave-watt.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘수저",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "오늘수저",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "전자레인지 와트(W) 시간 변환기는 포장에 적힌 기준 출력(600W·700W·800W·900W·1000W·1100W·1200W)과 조리 시간(분·초)을 내 전자레인지 출력(600~1200W)에 맞춰 환산하는 무료 도구입니다. 공식은 같은 열량(J = W×초)을 기준으로 한 비례 환산(내 시간 = 포장 시간 × 기준 W ÷ 내 W)이고, 결과는 5초 또는 10초 단위로 반올림합니다. 기본값은 700W 2분 30초 → 1000W 1분 45초(105초, 105kJ)이고, 700W 2분 → 1000W 1분 25초, 1000W 2분 → 700W 2분 50초, 700W 5분 → 1200W 2분 55초처럼 바로 계산합니다. 편의점 도시락(700W 2분 30초), 즉석밥(700W 2분), 냉동만두(700W 3분 30초), 냉동피자·브리또(700W 3분), 간단 데우기(700W 1분) 빠른 프리셋 5종이 있어요. 출력이 높으면 환산 시간의 10~20% 덜 돌린 뒤 10~20초씩 추가하고, 낮으면 중간에 섞거나 뒤집으라는 주의를 함께 보여 줍니다. 700W 기준 1분~5분 시간을 600W·700W·800W·1000W·1200W로 바꾼 변환표 7줄과, 소비전력과 정격 고주파 출력의 차이(삼성 MS23K3513AK 소비전력 1,100W·출력 700W), 전자레인지용 용기(유리·도자기·내열 종이·PP, 금속·호일·멜라민·PET·스티로폼 제외), 랩 구멍·뚜껑 열기, 껍질 있는 식품, 액체 가열 후 30초, 뜸 들이기·중심 온도(USDA·FDA 74°C, 식약처 75°C) 안전 체크리스트 5단계를 식약처·FDA·USDA FSIS·LG전자·CJ제일제당 기준으로 안내합니다. 입력값은 브라우저 저장소(menuPicker.mwatt.v1)에만 저장되고, 쿠팡 추천은 프리셋 갈래(도시락·밥, 냉동식품, 데우기)와 출력 방향(고출력·저출력·같은 출력)에 따라 subId=foodpick_mwatt(_meal·_frozen·_reheat)(_down·_up·_same)로 바뀝니다.",
+      "featureList": [
+        "기준 출력 7종(600·700·800·900·1000·1100·1200W) ↔ 내 전자레인지 출력 7종 — 분·초(10초~60분) 입력, 5초·10초 단위 반올림",
+        "환산 공식: 내 시간(초) = 포장 시간(초) × 기준 W ÷ 내 W (같은 열량 J = W×초) — 700W 2분 30초 → 1000W 1분 45초",
+        "빠른 프리셋 5종(편의점 도시락 700W 2분 30초 · 즉석밥 700W 2분 · 냉동만두 700W 3분 30초 · 냉동피자·브리또 700W 3분 · 간단 데우기 700W 1분)",
+        "700W 기준 1분~5분 × 600W·700W·800W·1000W·1200W 변환표 7줄 · 빠른 선택 5종 × 출력 5종 표",
+        "출력 방향별 주의(고출력 10~20% 덜 돌리기 · 저출력 중간 섞기 · 10분 초과 나눠 돌리기 · 30초 미만 확인) · 안전 체크리스트 5단계 · 팁 7개",
+        "결과 복사·이미지 저장·저장·비교·인쇄·QR · localStorage(menuPicker.mwatt.v1) · 프리셋 갈래×출력 방향별 쿠팡 추천(subId=foodpick_mwatt_*)"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/microwave-watt.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "전자레인지 와트(W) 시간 변환기",
+          "item": "https://today-food-pick.github.io/microwave-watt.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/microwave-watt.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "전자레인지 700W 포장 시간을 1000W로 바꾸면 몇 분인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "같은 열량(J = W×초) 기준으로 내 시간 = 포장 시간 × 700 ÷ 1000이에요. 700W 2분 30초(150초)는 150 × 700 ÷ 1000 = 105초로 5초 단위 반올림이면 1분 45초, 10초 단위면 1분 50초예요. 700W 2분은 1분 25초, 700W 3분은 2분 5초, 700W 5분은 3분 30초예요. 포장에 1000W 줄이 따로 있으면 그 줄을 따르세요 — 햇반 솥반은 포장에 700W 2분·1000W 1분 30초로 적혀 있어 계산값(1분 25초)보다 5초 길어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "환산 공식이 정확한가요? 왜 포장 시간과 다른가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "이 계산기는 출력(W)과 시간(초)이 반비례한다고 보고 계산해요. 실제 음식은 양·두께·처음 온도·기기 효율에 따라 열이 흡수되는 정도가 달라서 USDA FSIS도 기기마다 출력과 효율이 달라 조리 시간이 달라질 수 있다고 안내해요. 그래서 출력이 높은 기기에서는 환산값의 10~20% 덜 돌린 뒤 10~20초씩 더하고, 낮은 기기에서는 중간에 섞고 끝난 뒤 중심까지 뜨거운지 확인하세요. 포장에 내 출력과 같은 줄이 있으면 그 안내가 항상 우선이고, 냉동식품처럼 반드시 익혀 먹는 식품은 포장의 조리 조건을 임의로 줄이지 마세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "내 전자레인지 출력(W)은 어디서 확인하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "문 안쪽·뒷면·옆면 명판이나 사용설명서의 ‘정격 고주파 출력’(MWO 출력)을 확인하세요. 소비전력은 콘센트에서 끌어 쓰는 전력이라 출력보다 커요 — 예를 들어 삼성 MS23K3513AK는 소비전력 1,100W·고주파 출력 700W예요. 소비전력을 출력으로 넣으면 시간이 짧게 나와 덜 데워져요. 판매 페이지에 소비전력만 있으면 모델명으로 제조사 사양의 ‘고주파 출력’을 찾아보고, 출력 조절 버튼이 있으면 ‘강’이 최대 출력이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "출력이 높은 전자레인지에서 포장 시간을 그대로 돌리면 어떻게 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "1000W 이상 고출력에서 700W 기준 시간을 그대로 돌리면 가장자리부터 과열되거나 국물이 튈 수 있어요. USDA FSIS는 포장에 시간 범위가 있으면 가장 짧은 시간부터 시작하고 부족하면 더하라고 안내해요. 출력이 높을수록 환산 시간의 10~20% 덜 돌려 상태를 보고 10~20초씩 추가하고, 중간에 섞거나 뒤집어요. 껍질 있는 달걀·밤, 밀봉한 병·용기는 그대로 돌리면 터질 수 있어요(식약처)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "전자레인지 용기와 랩은 어떻게 써야 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "‘전자레인지용’ 표시가 있는 유리·도자기·내열 종이·폴리프로필렌(PP) 용기를 쓰세요. 금속·알루미늄 포일·금박 접시는 불꽃과 화재 위험이 있고, 멜라민수지·PET·스티로폼 용기는 부적합해요(식약처·FDA). 기름기 많은 음식은 전자레인지용 유리 용기가 좋아요. 랩은 음식에 닿지 않게 느슨하게 덮거나 구멍을 뚫고, 밀봉 용기·병은 뚜껑을 열거나 구멍을 내요. 액체는 가열 후 30초 지나서 꺼내 화상을 피하세요(LG전자)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "데운 뒤 바로 먹어도 되나요? 뜸은 얼마나 들이나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "전자레인지는 고르게 데워지지 않아 차가운 부분이 남기 쉬워요. 시간이 끝나면 30초~1분(고기·큰 덩어리는 3분) 뜸을 들여 열이 퍼지게 한 뒤, 중심까지 뜨거운지 확인하세요(USDA FSIS). 남은 음식·조리식품은 김이 날 정도로 충분히 뜨겁게 데워야 하고, USDA·FDA는 165°F(74°C), 식약처는 육류 중심 75°C 이상으로 안내해요. 특히 얼려서 익혀 먹는 냉동식품은 따뜻해지는 것과 충분히 조리되는 것이 다르니 포장의 출력·시간·뜸 안내를 지키세요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="mwatt">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘전자레인지 와트(W) 시간 변환기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">오늘수저<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="microwave-watt.html" aria-current="page">와트 변환</a>
+      <a href="reheat.html">재가열 시간</a>
+      <a href="defrost-guide.html">냉동 해동</a>
+      <a href="airfryer-guide.html">에어프라이어</a>
+      <a href="timer.html">조리 타이머</a>
+      <a href="cvs.html">편의점 조합</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">소개</a>
+    </nav>
+    <div class="prefs" role="group" aria-label="화면 설정">
+      <button type="button" class="pref-btn" id="pref-theme" aria-pressed="false" aria-label="다크 모드 켜기 (지금 라이트)" title="다크 모드 켜기"><span class="pref-btn__ico" id="pref-theme-ico" aria-hidden="true">🌙</span></button>
+      <button type="button" class="pref-btn" id="pref-font" data-size="normal" aria-label="글자 크기: 보통 (100%) — 누르면 크게" title="글자 크기 100% · 누르면 크게"><span class="pref-btn__aa" aria-hidden="true">가</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>전자레인지 와트(W) 시간 변환기</li>
+      </ol>
+      <h1><span class="nowrap">전자레인지 와트(W)</span> <span class="nowrap">시간 변환기</span></h1>
+      <p>포장에 적힌 700W 기준 조리 시간을 내 전자레인지 출력(600~1200W)으로 바꿔 주는 변환기예요.</p>
+    </div>
+
+    <!-- ===================== 전자레인지 와트(W) 시간 변환기 — index.html의 mwatt 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title" tabindex="-1">
+      <h2 class="sr-only" id="app-title">전자레인지 와트(W) 시간 변환기</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
+<div class="mwatt-pane" id="mwatt-pane">
+        <p class="brand-pane__lead">포장에 적힌 <strong>700W 기준</strong> 조리 시간을 내 전자레인지 출력(<strong>600~1200W</strong>)에 맞춰 바꿔요. <strong>분·초</strong>를 넣으면 같은 열량(J = W×초)으로 환산한 시간과 <strong>안전 체크리스트</strong>를 바로 보여 드려요.</p>
+
+        <section class="mw-setup" aria-labelledby="mw-setup-title">
+          <h3 class="mw-setup__title" id="mw-setup-title">포장에 적힌 시간과 내 전자레인지 출력을 골라요</h3>
+          <div class="mw-presets" id="mw-presets" role="group" aria-label="빠른 선택"><!-- 빠른 선택 5칩은 app.js가 그립니다 --></div>
+          <div class="mw-opt">
+            <span class="mw-opt__label" id="mw-from-label">① 포장에 적힌 기준 출력</span>
+            <div class="mw-chips" id="mw-froms" role="group" aria-labelledby="mw-from-label"><!-- 기준 출력 7칩은 app.js가 그립니다 --></div>
+            <p class="mw-note" id="mw-from-note"></p>
+          </div>
+          <div class="mw-opt">
+            <span class="mw-opt__label" id="mw-to-label">② 내 전자레인지 출력 (정격 고주파 출력)</span>
+            <div class="mw-chips" id="mw-tos" role="group" aria-labelledby="mw-to-label"><!-- 내 출력 7칩은 app.js가 그립니다 --></div>
+            <p class="mw-note" id="mw-to-note"></p>
+          </div>
+          <div class="mw-opt mw-time">
+            <span class="mw-opt__label" id="mw-time-label">③ 포장에 적힌 조리 시간 (분·초)</span>
+            <div class="mw-time-row" role="group" aria-labelledby="mw-time-label">
+              <input class="mw-time-input" id="mw-minutes" type="number" inputmode="numeric" min="0" max="60" step="1" value="2" data-act="mw-minutes" aria-label="분 (0~60)" enterkeyhint="done">
+              <span class="mw-time-unit">분</span>
+              <input class="mw-time-input" id="mw-seconds" type="number" inputmode="numeric" min="0" max="59" step="1" value="30" data-act="mw-seconds" aria-label="초 (0~59)" enterkeyhint="done">
+              <span class="mw-time-unit">초</span>
+            </div>
+            <div class="mw-chips mw-chips--time" id="mw-time-quick" role="group" aria-label="자주 쓰는 시간"><!-- 1분·2분·2분30초·3분·5분 칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="mw-opt">
+            <span class="mw-opt__label" id="mw-round-label">④ 반올림 단위</span>
+            <div class="mw-chips" id="mw-rounds" role="group" aria-labelledby="mw-round-label"><!-- 5초·10초 칩은 app.js가 그립니다 --></div>
+          </div>
+          <p class="mw-hint" id="mw-hint"></p>
+        </section>
+
+        <section class="mw-result" aria-labelledby="mw-count">
+          <h3 class="mw-count" id="mw-count">와트 변환 결과</h3>
+          <div class="mw-summary" id="mw-summary" role="status" aria-live="polite"><!-- 결과 요약은 app.js가 그립니다 --></div>
+          <div class="mw-facts" id="mw-facts"><!-- 포장 기준·환산 시간·시간 배율·같은 열량 4칸은 app.js가 그립니다 --></div>
+          <div class="mw-check" id="mw-check"><!-- 안전 체크리스트는 app.js가 그립니다 --></div>
+          <div class="mw-warn" id="mw-warn"><!-- 주의사항은 app.js가 그립니다 --></div>
+          <div class="mw-tips" id="mw-tips"><!-- 팁은 app.js가 그립니다 --></div>
+          <pre class="mw-preview" id="mw-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="mw-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="mw-copy" data-act="mw-copy">📋 결과 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="mw-image" data-act="share-image" data-share-mode="mwatt" data-share-preview="mw-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="mw-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" id="mw-print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--qr" id="mw-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="mw-reset" data-act="mw-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+
+        <div class="creco" id="creco-mwatt" data-creco="mwatt" aria-label="전자레인지 와트 변환에 맞는 쿠팡 추천" hidden></div>
+        <p class="mw-foot">환산 시간은 같은 열량(J = W×초)을 기준으로 한 비례 어림값이에요(내 시간 = 기준 시간 × 기준 W ÷ 내 W, 5초·10초 단위 반올림). USDA FSIS는 기기마다 출력·효율이 달라 조리 시간이 달라질 수 있다고 안내하고, 식약처는 제품에 표시된 출력과 가열시간을 지키라고 안내해요. 포장에 내 출력과 같은 줄이 있으면 그 안내가 우선이며, 실제 시간은 음식 양·두께·처음 온도에 따라 달라질 수 있어요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 와트 환산 공식, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">와트 환산 공식, 이렇게 계산합니다</h2>
+        <p>
+          위에서 <strong>포장에 적힌 기준 출력</strong>(600~1200W)과 <strong>내 전자레인지 출력</strong>(600~1200W), <strong>조리 시간</strong>(분·초)을 고르면
+          내 전자레인지에서 돌릴 시간이 바로 나와요. 기본값은 <strong>700W 2분 30초 → 1000W 1분 45초</strong>예요.
+        </p>
+        <p>
+          원리는 간단해요. 전자레인지가 음식에 넣는 열량은 <strong>출력(W) × 시간(초)</strong>에 비례해요(1W = 1초에 1J).
+          같은 열량을 넣으려면 출력이 높을수록 시간은 짧아지고, 낮을수록 길어져요. 그래서
+          <strong>내 시간(초) = 포장 시간(초) × 포장 출력(W) ÷ 내 출력(W)</strong>로 계산해요.
+          700W 2분 30초(150초)를 1000W로 바꾸면 150 × 700 ÷ 1000 = <strong>105초 = 1분 45초</strong>, 같은 열량 105,000J(105kJ)이에요.
+        </p>
+        <p>
+          계산 결과는 <strong>5초 단위(기본) 또는 10초 단위</strong>로 반올림해요. 같은 700W 2분 30초 → 1000W가 5초 단위 <strong>1분 45초</strong>, 10초 단위 <strong>1분 50초</strong>예요.
+          기억하기 쉽게는 <strong>700W → 1000W는 ×0.70</strong>, <strong>700W → 1200W는 ×0.58</strong>, 반대로 1000W → 700W는 ×1.43이에요.
+        </p>
+        <p>
+          다만 이 공식은 <strong>어림값</strong>이에요. 실제 포장 표기는 출력별 비율이 조금씩 달라요 —
+          CJ제일제당은 햇반 솥반을 700W 2분·1000W 1분 30초로 안내하는데, 비례식으로는 84초(5초 반올림 <strong>1분 25초</strong>)예요.
+          <strong>포장에 내 출력과 같은 줄이 있으면 그 줄이 항상 먼저</strong>고, 환산값은 그 줄이 없을 때 출발점으로 쓰세요.
+          USDA FSIS도 기기마다 출력과 효율이 달라 조리 시간이 달라질 수 있다고 안내해요.
+        </p>
+        <p>
+          내 전자레인지 출력은 <strong>소비전력이 아니라 ‘정격 고주파 출력’</strong>(MWO 출력)이에요.
+          문 안쪽·뒷면·옆면 명판이나 설명서에서 확인해요 — 예를 들어 삼성 MS23K3513AK는 소비전력 1,100W·고주파 출력 700W예요.
+          소비전력을 출력으로 넣으면 시간이 짧게 나와 덜 데워져요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 기본 예시 — 빠른 프리셋 5종 × 출력별 환산 ===================== -->
+    <section class="section" id="one" aria-labelledby="one-title">
+      <div class="card prose">
+        <h2 id="one-title">기본 예시 — 빠른 프리셋 5종 × 출력별 환산</h2>
+        <p>
+          처음 열면 <strong>편의점 도시락 700W 2분 30초 · 내 전자레인지 1000W</strong>가 기본이에요. 150초 × 700 ÷ 1000 = 105초로
+          <strong>1분 45초</strong>, 같은 열량 105kJ이에요. 아래 표는 빠른 프리셋 5종을 출력별로 환산한 값이에요(5초 단위 반올림).
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">빠른 프리셋 5종(700W 기준) × 600W·700W·800W·1000W·1200W 환산 시간</caption>
+            <thead>
+              <tr><th scope="col">빠른 선택 (포장 기준)</th><th scope="col">600W</th><th scope="col">700W (기준)</th><th scope="col">800W</th><th scope="col">1000W</th><th scope="col">1200W</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🍱 편의점 도시락 700W 2분 30초</th><td>2분 55초</td><td><b>2분 30초</b></td><td>2분 10초</td><td><b>1분 45초</b></td><td>1분 30초</td></tr>
+              <tr><th scope="row">🍚 즉석밥 700W 2분</th><td>2분 20초</td><td><b>2분</b></td><td>1분 45초</td><td>1분 25초</td><td>1분 10초</td></tr>
+              <tr><th scope="row">🥟 냉동만두 700W 3분 30초</th><td>4분 5초</td><td><b>3분 30초</b></td><td>3분 5초</td><td>2분 25초</td><td>2분 5초</td></tr>
+              <tr><th scope="row">🍕 냉동피자·브리또 700W 3분</th><td>3분 30초</td><td><b>3분</b></td><td>2분 40초</td><td>2분 5초</td><td>1분 45초</td></tr>
+              <tr><th scope="row">☕ 간단 데우기 700W 1분</th><td>1분 10초</td><td><b>1분</b></td><td>55초</td><td>40초</td><td>35초</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>즉석밥 700W 2분</strong>은 1000W에서 <strong>1분 25초</strong>, 1200W에서 <strong>1분 10초</strong>예요.
+          CJ제일제당은 햇반 솥반을 700W 2분·1000W 1분 30초로 안내해요 — 포장 표기가 계산값(1분 25초)보다 5초 길어요.
+          이렇게 포장에 두 줄이 다 적혀 있으면 계산하지 말고 <strong>내 출력과 같은 줄</strong>을 그대로 쓰세요.
+        </p>
+        <p>
+          프리셋의 700W 기준 시간은 편의점 도시락·즉석밥·냉동만두·냉동피자·간단 데우기 포장에서 흔한 대표값이에요.
+          제품마다 양과 조리 시간이 다르니 내 제품 포장에 적힌 출력과 시간을 먼저 확인하세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 700W 기준 시간 × 출력별 변환표 (1분~5분) ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">700W 기준 시간 × 출력별 변환표 (1분~5분)</h2>
+        <p>
+          포장에 <strong>700W 기준</strong> 시간만 적혀 있을 때 바로 찾아 쓰는 표예요. 5초 단위 반올림 기준이고,
+          내 출력이 700W 줄이면 그대로, 오른쪽 1000W·1200W로 갈수록 짧아지고 왼쪽 600W로 갈수록 길어져요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">700W 기준 조리 시간 1분~5분을 600W·700W·800W·1000W·1200W로 환산한 표(5초 단위 반올림)</caption>
+            <thead>
+              <tr><th scope="col">700W 기준 시간</th><th scope="col">600W</th><th scope="col">700W</th><th scope="col">800W</th><th scope="col">1000W</th><th scope="col">1200W</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">1분</th><td>1분 10초</td><td>1분</td><td>55초</td><td>40초</td><td>35초</td></tr>
+              <tr><th scope="row">1분 30초</th><td>1분 45초</td><td>1분 30초</td><td>1분 20초</td><td>1분 5초</td><td>55초</td></tr>
+              <tr><th scope="row">2분</th><td>2분 20초</td><td>2분</td><td>1분 45초</td><td>1분 25초</td><td>1분 10초</td></tr>
+              <tr><th scope="row">2분 30초</th><td>2분 55초</td><td>2분 30초</td><td>2분 10초</td><td>1분 45초</td><td>1분 30초</td></tr>
+              <tr><th scope="row">3분</th><td>3분 30초</td><td>3분</td><td>2분 40초</td><td>2분 5초</td><td>1분 45초</td></tr>
+              <tr><th scope="row">4분</th><td>4분 40초</td><td>4분</td><td>3분 30초</td><td>2분 50초</td><td>2분 20초</td></tr>
+              <tr><th scope="row">5분</th><td>5분 50초</td><td>5분</td><td>4분 25초</td><td>3분 30초</td><td>2분 55초</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          읽는 법은 간단해요. 표의 가로줄에서 <strong>내 전자레인지 출력 열</strong>을 고르면 끝이에요.
+          예를 들어 700W 3분은 1000W에서 <strong>2분 5초</strong>, 1200W에서 <strong>1분 45초</strong>, 600W에서는 <strong>3분 30초</strong>예요.
+          표에 없는 시간(예: 2분 15초)은 위 계산기에 분·초를 그대로 넣으면 돼요.
+        </p>
+        <p>
+          반대 방향도 같아요. <strong>1000W 기준 2분</strong>을 700W로 바꾸면 120 × 1000 ÷ 700 = 171.4초 → 5초 반올림 <strong>2분 50초</strong>예요.
+          출력이 낮은 기기에서는 시간이 길어지는 만큼 중간에 한 번 섞거나 뒤집어 주세요.
+        </p>
+        <p>
+          포장에 700W·1000W 두 줄이 다 있으면 <strong>표보다 포장이 먼저</strong>예요. 실제 포장은 비율과 조금씩 달라서
+          (햇반 솥반 700W 2분·1000W 1분 30초, 계산은 1분 25초) 두 줄이 있으면 내 출력과 같은 줄을 그대로 따르세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 출력·용기·안전 기준 (공식 안내) ===================== -->
+    <section class="section" id="standard" aria-labelledby="standard-title">
+      <div class="card prose">
+        <h2 id="standard-title">출력·용기·안전 기준 (공식 안내)</h2>
+        <p>
+          환산 시간만 맞추면 된다고 끝이 아니에요. 전자레인지는 고르게 데워지지 않아 <strong>도중에 섞기·뒤집기·뜸 들이기</strong>가 필요하고,
+          용기와 랩도 ‘전자레인지용’인지 확인해야 해요. 아래 기준이 위 계산기 주의사항의 근거예요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">전자레인지 출력·조리·용기 안전 기준 — 항목별 기준과 출처</caption>
+            <thead>
+              <tr><th scope="col">항목</th><th scope="col">기준</th><th scope="col">출처</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">출력 표시</th><td>음식 가열에 쓰는 값은 <b>정격 고주파 출력</b>(MWO 출력) — 소비전력은 콘센트에서 끌어 쓰는 전력이라 더 큼(예: 삼성 MS23K3513AK 소비전력 1,100W·출력 700W)</td><td>삼성전자 사양·제조사 설명서</td></tr>
+              <tr><th scope="row">포장 표기</th><td>제품에 표시된 <b>출력(700W·1000W)과 가열시간</b>을 지킬 것 — 두 줄이 있으면 내 출력과 같은 줄</td><td>식약처 보도자료(2019-05-29) · CJ제일제당</td></tr>
+              <tr><th scope="row">덮기·섞기</th><td>랩·뚜껑은 느슨하게 덮거나 구멍·증기 배출구를 열고, 시간의 절반쯤에 한 번 <b>섞거나 뒤집기</b></td><td>USDA FSIS · LG전자</td></tr>
+              <tr><th scope="row">뜸 들이기</th><td>시간이 끝나면 <b>30초~1분(고기·큰 덩어리 3분)</b> 그대로 두기 — 꺼낸 뒤에도 조리가 이어짐</td><td>USDA FSIS</td></tr>
+              <tr><th scope="row">온도 확인</th><td>남은 음식·조리식품은 김이 날 정도로 충분히 뜨겁게 — <b>165°F(74°C)</b>(USDA·FDA), 식약처 육류 중심 <b>75°C 이상</b></td><td>USDA FSIS · FDA · 식약처</td></tr>
+              <tr><th scope="row">용기</th><td>‘전자레인지용’ 표시(유리·도자기·내열 종이·폴리프로필렌 PP) — <b>금속·알루미늄 포일·금박 접시·멜라민·PET·스티로폼</b>은 사용 불가</td><td>식약처·FDA</td></tr>
+              <tr><th scope="row">랩·뚜껑</th><td>랩은 음식에 닿지 않게 느슨하게 덮거나 구멍을 뚫고, 밀봉 용기·병은 뚜껑을 열거나 구멍을 내기</td><td>식약처·LG전자</td></tr>
+              <tr><th scope="row">껍질 있는 식품</th><td>달걀·밤 등은 껍질을 벗기거나 칼집을 내고, 삶은 달걀은 그대로 가열하지 않기 — 터질 수 있음</td><td>식약처·LG전자</td></tr>
+              <tr><th scope="row">액체·화상</th><td>물·국·커피는 너무 오래 가열하지 말고, <b>가열 후 30초 지나서</b> 꺼내기 — 갑자기 끓어 넘칠 수 있음</td><td>LG전자</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          기름기 많은 음식은 플라스틱보다 <strong>전자레인지용 유리 용기</strong>가 좋고, 포장을 그대로 넣기 전에 밀봉·금속 포장재가 없는지 확인하세요(식약처).
+          용기가 전자레인지용인지 확실하지 않으면 물 한 컵과 함께 1분 돌려 <strong>용기가 따뜻해지면 쓰지 마세요</strong>(FDA).
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 자주 하는 실수와 와트 팁 ===================== -->
+    <section class="section" id="tips" aria-labelledby="tips-title">
+      <div class="card prose">
+        <h2 id="tips-title">자주 하는 실수와 와트 팁</h2>
+        <p>
+          <strong>① 소비전력을 출력으로 넣는 실수.</strong> 명판에 큰 숫자(예: 1,100W)는 대개 소비전력이고, 조리 시간을 정하는 건
+          <strong>정격 고주파 출력</strong>(예: 700W)이에요. 소비전력으로 계산하면 시간이 짧게 나와 속이 차가워요.
+        </p>
+        <p>
+          <strong>② 포장에 1000W 줄이 있는데 비율식부터 쓰는 실수.</strong> 두 줄이 다 적혀 있으면 계산하지 말고 내 출력과 같은 줄을 그대로 쓰세요.
+          비율식은 내 출력 줄이 없을 때의 출발점이에요.
+        </p>
+        <p>
+          <strong>③ 출력이 높은데 포장 시간을 그대로 돌리는 실수.</strong> 1000W·1200W 기기에서 700W 기준 시간을 그대로 돌리면
+          가장자리부터 과열되거나 국물이 튈 수 있어요. 환산 시간의 10~20% 덜 돌린 뒤 10~20초씩 추가하세요.
+        </p>
+        <p>
+          <strong>④ 약출력·해동 모드를 잊는 것.</strong> 출력 조절 버튼의 ‘중·약·해동’이나 자동조리 메뉴는 최대 출력과 달라요.
+          약출력 50%라면 1000W 기기도 평균 500W로 돌아가요. 이 계산기는 ‘강(최대 출력)’ 기준으로 봐요.
+        </p>
+        <p>
+          <strong>⑤ 2개 이상은 2배가 아니에요.</strong> CJ제일제당은 전자레인지 안 위치·식품 양·유전율 때문에 같은 식품 2개를 데워도
+          1개 시간의 2배가 되지 않는다고 안내해요. 예를 들어 햇반 현미밥 130g은 700W에서 1개 1분 30초, 2개 2분 30초예요.
+          개수를 늘릴 땐 포장의 ‘2개’ 줄이나 설명서 표를 먼저 보세요.
+        </p>
+        <p>
+          <strong>⑥ 얼려서 익혀 먹는 냉동식품은 조리 조건을 줄이지 마세요.</strong> 따뜻해지는 것과 충분히 조리되는 것은 달라요.
+          포장에 적힌 출력·시간이 최우선이고, 환산값은 포장에 내 출력이 없을 때 씁니다. 익힌 뒤엔 <a href="reheat.html">재가열 시간 계산기</a>로
+          남은 음식을 데우는 시간을 확인하고, 얼려 둔 재료는 <a href="defrost-guide.html">냉동 해동 시간 가이드</a>에서 안전하게 녹이세요.
+        </p>
+        <p>
+          이어서 보면 좋은 도구 — 굽거나 데울 때는 <a href="airfryer-guide.html">에어프라이어 온도·시간 변환기</a>,
+          라면·파스타 삶는 시간은 <a href="timer.html">조리 타이머</a>, 편의점 조합은 <a href="cvs.html">편의점 꿀조합</a>,
+          양념 계량은 <a href="unitconv.html">요리 계량 단위 변환기</a>, 냉장고 기한은 <a href="expiry.html">소비기한 관리</a>,
+          보관법은 <a href="foodguide.html">재료 대체·보관 사전</a>에서 이어서 확인해 보세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 6. 공식 출처 — USDA FSIS·FDA·식약처·제조사 ===================== -->
+    <section class="section" id="sources" aria-labelledby="sources-title">
+      <div class="card prose">
+        <h2 id="sources-title">공식 출처 — USDA FSIS·FDA·식약처·제조사</h2>
+        <p>
+          이 페이지의 환산 공식·안전 기준·포장 예시는 아래 공식 자료에서 확인했어요. 환산 시간은 같은 열량을 기준으로 한 어림값이라
+          실제 음식의 양·두께·처음 온도·기기 효율에 따라 달라질 수 있어요. 제품 포장의 조리 안내가 있으면 그 방법을 먼저 따라요.
+        </p>
+        <ul>
+          <li><a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/cooking-microwave-ovens" target="_blank" rel="noopener noreferrer">USDA FSIS — Cooking with Microwave Ovens</a> (덮고 섞고 뒤집기, 뜸 들이기 3분, 기기마다 출력·효율이 달라 조리 시간이 달라짐, 포장 지시와 가장 짧은 시간부터)</li>
+          <li><a href="https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/safe-temperature-chart" target="_blank" rel="noopener noreferrer">USDA FSIS — Safe Minimum Internal Temperature Chart</a> (남은 음식 165°F·가금 165°F·생선 145°F)</li>
+          <li><a href="https://www.fda.gov/radiation-emitting-products/resources-you-radiation-emitting-products/microwave-ovens" target="_blank" rel="noopener noreferrer">FDA — Microwave Ovens</a> (전자레인지용 용기, 금속·알루미늄 호일은 마이크로파를 반사해 불균일 가열·손상, 일부 플라스틱은 녹음, 용기 안전 시험)</li>
+          <li><a href="https://www.fda.gov/food/buy-store-serve-safe-food/safe-food-handling" target="_blank" rel="noopener noreferrer">FDA — Safe Food Handling (COOK)</a> (덮기·섞기·회전, 뜸 들이기, 남은 음식 165°F, 국물은 끓어오르게)</li>
+          <li><a href="https://www.yna.co.kr/view/RPR20190529011400353" target="_blank" rel="noopener noreferrer">식약처 보도자료(2019-05-29) — 전자레인지로 음식 데울 때는 전용 용기에</a> (유리·도자기·내열 종이·PP, PET·멜라민 부적합, 금속·호일 화재 위험, 밀봉 용기 구멍, 제품 표시 출력(700W·1000W)·가열시간 준수, 꺼낼 때 장갑)</li>
+          <li><a href="https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do?bbs_no=bbs231&amp;menu_grp=MENU_NEW01&amp;menu_no=2694&amp;ntctxt_no=1082132" target="_blank" rel="noopener noreferrer">식품안전나라 — 전자레인지 전용 식품용기, 바로 알고 사용해요!(2020-12-08)</a> (PP는 환경호르몬 걱정 없음, 계란·밤 칼집, 밀봉 용기 뚜껑 열기, 플라스틱 장시간 가열 화재 주의)</li>
+          <li><a href="https://www.foodsafetykorea.go.kr/portal/board/boardDetail.do?bbs_no=bbs001&amp;menu_grp=MENU_NEW01&amp;menu_no=3120&amp;ntctxt_no=21750" target="_blank" rel="noopener noreferrer">식품안전나라 — 합성수지제 밀폐용기 등 주방기구 안전 사용 가이드</a> (뚜껑·잠금장치 열기, 기름기 많은 식품 변형 주의, 멜라민·요소·페놀수지·스티로폼 주의)</li>
+          <li><a href="https://gscs-b2c.lge.com/open/downloadFile?fileId=uTblKnUavHksC4PsafxKeQ" target="_blank" rel="noopener noreferrer">LG전자 전자레인지 사용설명서(MWJ23PI·MWJ25PI)</a> (랩 느슨하게·구멍, 금속·호일 불꽃, 도중 섞기·180도 회전, 액체 가열 후 30초 후 꺼내기, 삶은 달걀 금지)</li>
+          <li><a href="https://www.cj.co.kr/kr/support/faq/2080" target="_blank" rel="noopener noreferrer">CJ제일제당 FAQ — 햇반 솥반 조리법</a> (700W 2분·1000W 1분 30초)</li>
+          <li><a href="https://www.cjthemarket.com/the/product/product-main?prdCd=40119193" target="_blank" rel="noopener noreferrer">CJ제일제당 — 햇반 100%국내산 현미밥 130g</a> (700W 1개 1분 30초·2개 2분 30초)</li>
+          <li><a href="https://www.cj.co.kr/kr/support/faq/1940" target="_blank" rel="noopener noreferrer">CJ제일제당 FAQ — 햇반 개수마다 조리시간이 다른 이유</a> (2개라고 1개 시간의 2배가 되지 않음)</li>
+          <li><a href="https://price.enuri.com/catalog/13215092" target="_blank" rel="noopener noreferrer">삼성전자 MS23K3513AK 사양(에누리)</a> (고주파 출력 700W·소비전력 1,100W)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== 7. 복사·저장·쿠팡 추천 ===================== -->
+    <section class="section" id="save" aria-labelledby="save-title">
+      <div class="card prose">
+        <h2 id="save-title">복사·저장·쿠팡 추천</h2>
+        <p>
+          ‘📋 결과 복사’를 누르면 ‘⏱ 오늘수저 전자레인지 와트 변환 — 700W 2분 30초 → 1000W 1분 45초’처럼 현재 조건으로 시작해
+          환산 시간·시간 배율·차이·같은 열량·주의·안전 체크리스트 5단계·팁을 담아요.
+          맨 끝에는 https://today-food-pick.github.io/microwave-watt.html 주소가 들어가요.
+        </p>
+        <p>
+          기준 출력·내 출력·분·초·반올림은 이 브라우저(localStorage, menuPicker.mwatt.v1)에만 저장돼요. 서버로 보내지 않고 새로고침해도 그대로 남아요.
+          ‘↺ 기본값으로’를 누르면 700W 2분 30초 → 1000W·5초 단위로 돌아가요.
+        </p>
+        <p>
+          결과 아래 쿠팡 추천 상자는 프리셋 갈래에 따라 도시락·밥(전자레인지용 용기·덮개·즉석밥), 냉동식품(냉동만두·냉동 브리또·전자레인지 찜기),
+          데우기(전자레인지 덮개·용기·랩)로 바뀌고(<strong>subId=foodpick_mwatt</strong> — _meal · _frozen · _reheat + 출력 방향 _down · _up · _same),
+          아래 쿠팡 배너는 <strong>foodpick_mwatt</strong>로 구분돼요.
+        </p>
+        <p class="picks__note">
+          데울 때 함께 쓰는 용품을 쿠팡에서 찾아본다면 —
+          <a href="https://www.coupang.com/np/search?q=%EC%A0%84%EC%9E%90%EB%A0%88%EC%9D%B8%EC%A7%80%EC%9A%A9%20%EC%9A%A9%EA%B8%B0" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘전자레인지용 용기’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EC%A0%84%EC%9E%90%EB%A0%88%EC%9D%B8%EC%A7%80%20%EB%8D%AE%EA%B0%9C" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘전자레인지 덮개’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EC%A0%84%EC%9E%90%EB%A0%88%EC%9D%B8%EC%A7%80%20%EB%9E%A9" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘전자레인지 랩’ 검색 ↗</a>.
+          프리셋·출력 방향을 바꾸면 위 추천 상자(쿠팡 배너)도 그 조건에 맞춰 바뀌고, 가격·배송은 쿠팡에서 확인하세요.
+          이 페이지의 쿠팡 배너·추천은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- oneulsujeo-result-bottom -->
+    <aside class="ad-unit" aria-label="광고">
+      <p class="ad-unit__label">광고</p>
+      <div class="ad-unit__box">
+        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-2802554156227715" data-ad-slot="4725131767" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      </div>
+    </aside>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>전자레인지 700W 포장 시간을 1000W로 바꾸면 몇 분인가요?</summary>
+          <p class="faq-a">같은 열량(J = W×초) 기준으로 내 시간 = 포장 시간 × 700 ÷ 1000이에요. 700W 2분 30초(150초)는 150 × 700 ÷ 1000 = 105초로 5초 단위 반올림이면 1분 45초, 10초 단위면 1분 50초예요. 700W 2분은 1분 25초, 700W 3분은 2분 5초, 700W 5분은 3분 30초예요. 포장에 1000W 줄이 따로 있으면 그 줄을 따르세요 — 햇반 솥반은 포장에 700W 2분·1000W 1분 30초로 적혀 있어 계산값(1분 25초)보다 5초 길어요.</p>
+        </details>
+        <details>
+          <summary>환산 공식이 정확한가요? 왜 포장 시간과 다른가요?</summary>
+          <p class="faq-a">이 계산기는 출력(W)과 시간(초)이 반비례한다고 보고 계산해요. 실제 음식은 양·두께·처음 온도·기기 효율에 따라 열이 흡수되는 정도가 달라서 USDA FSIS도 기기마다 출력과 효율이 달라 조리 시간이 달라질 수 있다고 안내해요. 그래서 출력이 높은 기기에서는 환산값의 10~20% 덜 돌린 뒤 10~20초씩 더하고, 낮은 기기에서는 중간에 섞고 끝난 뒤 중심까지 뜨거운지 확인하세요. 포장에 내 출력과 같은 줄이 있으면 그 안내가 항상 우선이고, 냉동식품처럼 반드시 익혀 먹는 식품은 포장의 조리 조건을 임의로 줄이지 마세요.</p>
+        </details>
+        <details>
+          <summary>내 전자레인지 출력(W)은 어디서 확인하나요?</summary>
+          <p class="faq-a">문 안쪽·뒷면·옆면 명판이나 사용설명서의 ‘정격 고주파 출력’(MWO 출력)을 확인하세요. 소비전력은 콘센트에서 끌어 쓰는 전력이라 출력보다 커요 — 예를 들어 삼성 MS23K3513AK는 소비전력 1,100W·고주파 출력 700W예요. 소비전력을 출력으로 넣으면 시간이 짧게 나와 덜 데워져요. 판매 페이지에 소비전력만 있으면 모델명으로 제조사 사양의 ‘고주파 출력’을 찾아보고, 출력 조절 버튼이 있으면 ‘강’이 최대 출력이에요.</p>
+        </details>
+        <details>
+          <summary>출력이 높은 전자레인지에서 포장 시간을 그대로 돌리면 어떻게 되나요?</summary>
+          <p class="faq-a">1000W 이상 고출력에서 700W 기준 시간을 그대로 돌리면 가장자리부터 과열되거나 국물이 튈 수 있어요. USDA FSIS는 포장에 시간 범위가 있으면 가장 짧은 시간부터 시작하고 부족하면 더하라고 안내해요. 출력이 높을수록 환산 시간의 10~20% 덜 돌려 상태를 보고 10~20초씩 추가하고, 중간에 섞거나 뒤집어요. 껍질 있는 달걀·밤, 밀봉한 병·용기는 그대로 돌리면 터질 수 있어요(식약처).</p>
+        </details>
+        <details>
+          <summary>전자레인지 용기와 랩은 어떻게 써야 하나요?</summary>
+          <p class="faq-a">‘전자레인지용’ 표시가 있는 유리·도자기·내열 종이·폴리프로필렌(PP) 용기를 쓰세요. 금속·알루미늄 포일·금박 접시는 불꽃과 화재 위험이 있고, 멜라민수지·PET·스티로폼 용기는 부적합해요(식약처·FDA). 기름기 많은 음식은 전자레인지용 유리 용기가 좋아요. 랩은 음식에 닿지 않게 느슨하게 덮거나 구멍을 뚫고, 밀봉 용기·병은 뚜껑을 열거나 구멍을 내요. 액체는 가열 후 30초 지나서 꺼내 화상을 피하세요(LG전자).</p>
+        </details>
+        <details>
+          <summary>데운 뒤 바로 먹어도 되나요? 뜸은 얼마나 들이나요?</summary>
+          <p class="faq-a">전자레인지는 고르게 데워지지 않아 차가운 부분이 남기 쉬워요. 시간이 끝나면 30초~1분(고기·큰 덩어리는 3분) 뜸을 들여 열이 퍼지게 한 뒤, 중심까지 뜨거운지 확인하세요(USDA FSIS). 남은 음식·조리식품은 김이 날 정도로 충분히 뜨겁게 데워야 하고, USDA·FDA는 165°F(74°C), 식약처는 육류 중심 75°C 이상으로 안내해요. 특히 얼려서 익혀 먹는 냉동식품은 따뜻해지는 것과 충분히 조리되는 것이 다르니 포장의 출력·시간·뜸 안내를 지키세요.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 55가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="reheat.html">전자레인지·에어프라이어 재가열 시간 계산기</a></h3>
+          <p>남은 전·갈비찜·떡국·만두·치킨 등 24종을 전자레인지 700W·1000W, 에어프라이어, 팬으로 데우는 시간을 냉장·냉동·실온에 맞춰 알려 줍니다.</p>
+          <p class="pick__menu">음식 24종 · 기기 4종 · 냉장·냉동·실온</p>
+        </article>
+        <article class="pick">
+          <h3><a href="defrost-guide.html">냉동 고기·해산물·밥·빵 안전 해동 시간 가이드</a></h3>
+          <p>냉동 고기·닭·해산물·밥·떡·빵 12종을 중량(100g~2kg)과 냉장·찬물·전자레인지 방법에 맞춰 예상 해동 시간·안전 체크리스트·재냉동 주의까지 계산합니다.</p>
+          <p class="pick__menu">닭가슴살 500g 냉장 12시간~1일 · 삼겹살 500g 찬물 35분~1시간 · 냉동밥 200g 전자레인지 3분 40초~4분 20초</p>
+        </article>
+        <article class="pick">
+          <h3><a href="airfryer-guide.html">에어프라이어 온도·시간 변환기 — 냉동식품 24종·오븐 레시피</a></h3>
+          <p>냉동 감자튀김·군만두·삼겹살·고구마·연어 등 24종의 에어프라이어 권장 온도·시간과 예열·뒤집기 시점을 인분·두께에 맞춰 계산하고, 오븐 레시피는 온도 −20°C·시간 −20%로 환산합니다.</p>
+          <p class="pick__menu">음식 24종 · 오븐 200°C 20분 → 180°C 16분 · 인분 1~4 · 두께 3단계</p>
+        </article>
+        <article class="pick">
+          <h3><a href="timer.html">라면·파스타·계란 조리 타이머</a></h3>
+          <p>라면 5종·파스타 면 굵기 4종·계란 5종 프리셋에 익힘 정도와 가스·인덕션 열원을 반영해 조리 시간과 완성 예상 시간을 알려 주고 알림음으로 끝나는 순간을 알려 줍니다.</p>
+          <p class="pick__menu">프리셋 14종 · 익힘 3단계 · 가스·인덕션</p>
+        </article>
+        <article class="pick">
+          <h3><a href="cvs.html">편의점 꿀조합·1만 원 한 끼 조합기</a></h3>
+          <p>브랜드·목적·예산으로 60가지 조합 중 하나를 뽑아 구성·총액·칼로리·단백질·남는 돈까지 보여 줍니다.</p>
+          <p class="pick__menu">5천 원 이하 · 단백질 25g · 1만 원 조합</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 55가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 55가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+      <p class="picks__note picks__note--cross">
+        한 달 배달·편의점 식비가 실수령 월급에서 차지하는 비중은 <a href="https://moneylab-kr.github.io/salary.html">세후지갑 연봉 실수령액 계산기</a>로, 남은 음식을 데우는 시간은 <a href="reheat.html">재가열 시간 계산기</a>에서 이어서 확인해 보세요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_mwatt&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">오늘수저 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="unitconv.html">요리 계량 단위 변환기</a>
+      <a href="timer.html">라면·파스타·계란 타이머</a>
+      <a href="seollal.html">설 명절 상차림 장보기</a>
+      <a href="meatcut.html">고기·회 부위별 가이드</a>
+      <a href="waste.html">음식물·배달 분리배출 가이드</a>
+      <a href="protein.html">단백질 1g당 가성비</a>
+      <a href="holiday-kcal.html">설 명절 음식 칼로리</a>
+      <a href="reheat.html">남은 음식 재가열 시간</a>
+      <a href="giftset.html">설 선물세트 가성비</a>
+      <a href="sober.html">한 달 금주·절주 절약</a>
+      <a href="charye.html">설 차례상 진설·배치</a>
+      <a href="holiday-leftover.html">남은 명절 음식 레시피</a>
+      <a href="soup-pot.html">겨울 국물·전골 인원별 추천</a>
+      <a href="ramen-lab.html">라면 꿀조합·칼로리·나트륨</a>
+      <a href="seasoning-ratio.html">한식 양념 비율·계량</a>
+      <a href="airfryer-guide.html">에어프라이어 온도·시간</a>
+      <a href="unit-price.html">마트 단가 비교</a>
+      <a href="rice-ratio.html">쌀·잡곡 밥물 계량</a>
+      <a href="broth-ratio.html">국·찌개 육수 비율</a>
+      <a href="defrost-guide.html">냉동 해동 가이드</a>
+      <a href="microwave-watt.html">전자레인지 와트 변환</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__sites">
+      같이 쓰는 계산기:
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">세후지갑</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">이륙보드</a> (공항 운항·여행 경비 도구 52종)</span>
+    </p>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026–2027 오늘수저 · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=24" defer></script>
+<script src="assets/mwatt-data.js?v=1" defer></script>
+<script src="assets/data-manifest.js?v=31" defer></script>
+<script src="assets/picker-core.js?v=68" defer></script>
+<script src="assets/share-card.js?v=4" defer></script>
+<script src="assets/compare-box.js?v=3" defer></script>
+<script src="assets/qr-share.js?v=4" defer></script>
+<script src="assets/print-report.js?v=2" defer></script>
+<script src="assets/theme.js?v=1" defer></script>
+<script src="assets/app.js?v=81" defer></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>
