@@ -6,8 +6,8 @@
 <style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
 <script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
-<title>카페인·당류 섭취량 체크 — 남은 하루 대체 음료 | 오늘수저</title>
-<meta name="description" content="오늘 마신 커피·차·에너지드링크의 카페인과 당류를 합산해 권장량 대비 남은 양을 알려 주고, 남은 하루에 마실 대체 음료를 추천합니다.">
+<title>카페인·당류 체크 — 커피 카페인 계산·대체 음료 | 오늘수저</title>
+<meta name="description" content="오늘 마신 커피·차·에너지드링크의 카페인과 당류를 합산해 권장량 대비 남은 양을 알려 주고 대체 음료를 추천합니다. 홈카페 카페인은 커피 비율 계산기에서.">
 <link rel="canonical" href="https://today-food-pick.github.io/caffeine.html">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="theme-color" content="#FF6B8B">
@@ -35,10 +35,10 @@
 <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=82">
+<link rel="stylesheet" href="assets/style.css?v=83">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
-<link rel="preload" as="script" href="assets/picker-core.js?v=68">
-<link rel="preload" as="script" href="assets/app.js?v=81">
+<link rel="preload" as="script" href="assets/picker-core.js?v=69">
+<link rel="preload" as="script" href="assets/app.js?v=82">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -249,6 +249,7 @@
           아메리카노 1잔(355ml)은 카페인 150mg·당류 0g, 콜드브루 1잔은 200mg·0g, 바닐라라떼는 130mg·25g,
           버블티 1잔(500ml)은 100mg·50g, 에너지음료 1캔은 160mg·40g이에요.
           간식도 케이크 1조각 30g, 쿠키 2장 15g, 도넛 1개 20g처럼 당류가 쌓입니다.
+          집에서 내린 핸드드립·콜드브루의 예상 카페인은 <a href="coffee-brew.html">커피 원두·물 비율 계산기</a>에서 원두 양으로 먼저 계산해 두면 여기에 담기 쉬워요.
         </p>
       </div>
     </section>
@@ -292,6 +293,7 @@
           커피를 무가당으로 바꾸고 간식을 하나 줄이는 편이 더 빨리 당류를 낮출 수 있어요.
           ‘제로콜라’도 카페인 35mg은 들어 있으니 늦은 밤에는 보리차·탄산수 같은 0mg 음료를 고르고,
           남은 여유 안에서 추천된 대체 음료는 1잔 기준이니 두 잔 이상 마실 때는 다시 눌러 담아 확인하세요.
+          홈카페에서 내린 커피의 카페인은 <a href="coffee-brew.html">커피 원두·물 비율 계산기</a>에서 원두(g)·물(ml)로 먼저 확인할 수 있어요.
         </p>
       </div>
     </section>
@@ -389,9 +391,14 @@
       <div class="section-head">
         <p class="section-kicker">전용 계산기</p>
         <h2 id="more-title">다른 상황이면 이 계산기</h2>
-        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 55가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 56가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
       </div>
       <div class="picks">
+        <article class="pick">
+          <h3><a href="coffee-brew.html">커피 원두·물 비율 계산기 — 핸드드립·콜드브루·프렌치프레스</a></h3>
+          <p>핸드드립·아이스 급랭·콜드브루·프렌치프레스·에어로프레스·모카포트 6종을 잔 수·원두 g·완성량 ml로 계산해 원두·물·얼음 양, 분쇄도·물 온도·붓기 순서·예상 카페인까지 알려 줍니다.</p>
+          <p class="pick__menu">핸드드립 1잔 15.5g·물 250ml · 콜드브루 1L 원두 125g · 카페인 109mg</p>
+        </article>
         <article class="pick">
           <h3><a href="spike.html">혈당·나트륨 스파이크 체크</a></h3>
           <p>메뉴 하나를 고르면 탄수·당류·나트륨을 초록·노랑·빨강으로 보고 같은 분류의 저당·저염 대체 메뉴 3개를 추천합니다.</p>
@@ -408,19 +415,14 @@
           <p class="pick__menu">1끼 2,400~4,300원 · 5일 식단</p>
         </article>
         <article class="pick">
-          <h3><a href="workout.html">칼로리 운동시간 환산기</a></h3>
-          <p>먹은 야식·간식 20종의 칼로리를 체중에 맞춰 걷기·조깅·자전거·줄넘기·계단·수영 시간으로 바꿔 줍니다.</p>
-          <p class="pick__menu">MET 공식 · 운동 6종 · 간식 20종</p>
-        </article>
-        <article class="pick">
           <h3><a href="alcohol.html">술 깨는 시간·혈중알코올농도 계산기</a></h3>
           <p>성별·체중·경과 시간과 마신 술 12종의 잔 수로 예상 혈중알코올농도와 0.00%까지 남은 시간을 계산합니다.</p>
           <p class="pick__menu">Widmark · 0.03%·0.08% 기준 · 12종</p>
         </article>
         <article class="pick">
           <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
-          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 55가지 도구를 한 화면에서 써 보세요.</p>
-          <p class="pick__menu">메뉴 273종 · 55가지 도구 · 랜덤 뽑기 · 월드컵</p>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 56가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 56가지 도구 · 랜덤 뽑기 · 월드컵</p>
         </article>
       </div>
       <p class="picks__note">
@@ -499,6 +501,7 @@
       <a href="broth-ratio.html">국·찌개 육수 비율</a>
       <a href="defrost-guide.html">냉동 해동 가이드</a>
       <a href="microwave-watt.html">전자레인지 와트 변환</a>
+      <a href="coffee-brew.html">커피 원두·물 비율</a>
       <a href="guide.html">메뉴 가이드</a>
       <a href="about.html">사이트 소개</a>
       <a href="privacy.html">개인정보처리방침</a>
@@ -521,14 +524,14 @@
 
 <script src="assets/menu-data.js?v=24" defer></script>
 <script src="assets/caffeine-data.js?v=2" defer></script>
-<script src="assets/data-manifest.js?v=31" defer></script>
-<script src="assets/picker-core.js?v=68" defer></script>
+<script src="assets/data-manifest.js?v=32" defer></script>
+<script src="assets/picker-core.js?v=69" defer></script>
 <script src="assets/share-card.js?v=4" defer></script>
 <script src="assets/compare-box.js?v=3" defer></script>
 <script src="assets/qr-share.js?v=4" defer></script>
 <script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=81" defer></script>
+<script src="assets/app.js?v=82" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

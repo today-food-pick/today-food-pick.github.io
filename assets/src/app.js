@@ -101,6 +101,7 @@
     else if (mode === "broth") brLoad();
     else if (mode === "defrost") dfLoad();
     else if (mode === "mwatt") mwLoad();
+    else if (mode === "coffeebrew") cbLoad();
   }
   var SITE_URL = "https://today-food-pick.github.io/";
   /* 전용 페이지가 있는 최신 모드 9종의 결과 공유·복사 문구 끝 링크는 홈이 아니라 자기 전용 페이지로 보냅니다. */
@@ -128,7 +129,8 @@
     rice: SITE_URL + "rice-ratio.html",
     broth: SITE_URL + "broth-ratio.html",
     defrost: SITE_URL + "defrost-guide.html",
-    mwatt: SITE_URL + "microwave-watt.html"
+    mwatt: SITE_URL + "microwave-watt.html",
+    coffeebrew: SITE_URL + "coffee-brew.html"
   };
   var LS_HISTORY = "menuPicker.history.v1";
   var LS_PREFS = "menuPicker.prefs.v1";
@@ -163,6 +165,7 @@
   var LS_BROTH = "menuPicker.broth.v1";
   var LS_DEFROST = "menuPicker.defrost.v1";
   var LS_MWATT = "menuPicker.mwatt.v1";
+  var LS_COFFEEBREW = "menuPicker.coffeebrew.v1";
   var LS_RECENT_TOOLS = "menuPicker.recentTools.v1";   /* 최근 쓴 도구(모드) id — 가장 최근이 앞, 최대 5 */
   var LS_RESUME = "menuPicker.resume.v1";                /* 도구별 마지막 상태(?s= 링크용) — 최근 도구만, 최대 5 */
   var LS_FAV_TOOLS = "menuPicker.favTools.v1";           /* 즐겨찾기한 도구(모드) id — 최대 12 */
@@ -384,6 +387,8 @@
     dfText: "",
     mw: Core.mwattNormalize(null),   /* 전자레인지 와트 변환: 기준 출력·내 출력·분·초·반올림 */
     mwText: "",
+    cb: Core.cbNormalize(null),      /* 커피 원두·물 비율: 추출 방식·진하기·입력 기준·잔 수·원두 g·완성량 ml */
+    cbText: "",
     diet: {
       sex: "female", age: "30", height: "165", weight: "60",
       activity: "light", goal: "lose", filter: "all", pickId: null
@@ -666,6 +671,7 @@
       if (mode === "broth") { var brc = Core.brothCalc(state.br); return brc.isEmpty ? "" : brc.brothEmoji + " " + brc.brothName + " · " + brc.servings + "인분 · 물 " + Core.comma(brc.waterMl) + "ml"; }
       if (mode === "defrost") { var dfc = Core.defrostCalc(state.df); return dfc.isEmpty ? "" : dfc.foodEmoji + " " + dfc.foodName + " · " + dfc.weightText + " · " + dfc.timeText; }
       if (mode === "mwatt") { var mwc = Core.mwattCalc(state.mw); return mwc.isEmpty ? "" : mwc.fromLabel + " " + mwc.inText + " → " + mwc.toLabel + " " + mwc.outText; }
+      if (mode === "coffeebrew") { var cbc = Core.cbCalc(state.cb); return cbc.isEmpty ? "" : cbc.methodEmoji + " " + cbc.methodShort + " · 원두 " + cbc.beansText + " · 물 " + cbc.waterText; }
       return "";
     } catch (e) { return ""; }
   }
@@ -9951,6 +9957,7 @@
     var isBroth = state.appMode === "broth";
     var isDefrost = state.appMode === "defrost";
     var isMwatt = state.appMode === "mwatt";
+    var isCoffeebrew = state.appMode === "coffeebrew";
     show($("menu-pane"), isMenu);
     show($("brand-pane"), isBrand);
     show($("fridge-pane"), isFridge);
@@ -10006,6 +10013,7 @@
     show($("broth-pane"), isBroth);
     show($("defrost-pane"), isDefrost);
     show($("mwatt-pane"), isMwatt);
+    show($("coffeebrew-pane"), isCoffeebrew);
     /* 식단·알레르기 필터 바는 후보를 뽑는 4개 모드에서만 보입니다 */
     show($("diet-filter-bar"), isMenu || isWeekly || isNutrition || isSituation);
     var btns = [
@@ -10064,6 +10072,7 @@
       { el: $("app-switch-broth"), on: isBroth },
       { el: $("app-switch-defrost"), on: isDefrost },
       { el: $("app-switch-mwatt"), on: isMwatt },
+      { el: $("app-switch-coffeebrew"), on: isCoffeebrew },
       { el: $("quick-menu"), on: isMenu },
       { el: $("quick-brand"), on: isBrand },
       { el: $("quick-fridge"), on: isFridge },
@@ -10118,7 +10127,8 @@
       { el: $("quick-rice"), on: isRice },
       { el: $("quick-broth"), on: isBroth },
       { el: $("quick-defrost"), on: isDefrost },
-      { el: $("quick-mwatt"), on: isMwatt }
+      { el: $("quick-mwatt"), on: isMwatt },
+      { el: $("quick-coffeebrew"), on: isCoffeebrew }
     ];
     btns.forEach(function (b) {
       if (!b.el) return;
@@ -10204,7 +10214,8 @@
     rice: "rice-pane",
     broth: "broth-pane",
     defrost: "defrost-pane",
-    mwatt: "mwatt-pane"
+    mwatt: "mwatt-pane",
+    coffeebrew: "coffeebrew-pane"
   };
 
   function validAppMode(mode) {
@@ -10270,7 +10281,8 @@
     rice: function () { return true; },
     broth: function () { return true; },
     defrost: function () { return true; },
-    mwatt: function () { return true; }
+    mwatt: function () { return true; },
+    coffeebrew: function () { return true; }
   };
 
   /* 술 깨는 시간 — 마신 술 종류에 맞춰 쿠팡 추천을 바꿉니다(비어 있으면 기본 추천). */
@@ -10430,6 +10442,7 @@
       if (mode === "broth") { var brg = Core.brothById(state.br && state.br.broth); return { group: brg ? brg.group : "" }; }
       if (mode === "defrost") { var dfg = Core.defrostFoodById(state.df && state.df.food); return { group: dfg ? dfg.group : "", tier: state.df && state.df.method }; }
       if (mode === "mwatt") { var mwc2 = Core.mwattCalc(state.mw); return { group: mwc2.groupId || "", tier: mwc2.direction || "" }; }
+      if (mode === "coffeebrew") { var cbc2 = Core.cbCalc(state.cb); return { group: cbc2.methodId || "", tier: cbc2.strengthId || "" }; }
       if (mode === "foodguide") return { group: state.fg && state.fg.tab === "storage" ? "storage" : "" };
       if (mode === "timer") return { group: state.tm && state.tm.group };
       if (mode === "meatcut") return { group: state.mc && state.mc.group !== "all" ? state.mc.group : "" };
@@ -10658,6 +10671,8 @@
       renderDefrost();
     } else if (state.appMode === "mwatt") {
       renderMwatt();
+    } else if (state.appMode === "coffeebrew") {
+      renderCoffeebrew();
     }
   }
 
@@ -11721,6 +11736,7 @@
     renderDefrost();
     renderMwatt();
     renderRecentBar();
+    renderCoffeebrew();
     renderLadder();
     renderRoulette();
     renderCourse();
@@ -13990,6 +14006,236 @@
     return true;
   }
 
+  /* ---------- 홈카페 원두·물 비율 (coffeebrew 모드 · 37차) ----------
+     COFFEEBREW_DATA의 추출 방식 6종 × 진하기 3종 × 입력 기준 3종(잔 수·원두 g·완성량 ml)으로
+     원두(g)·물(ml)·얼음(g)·분쇄도·물 온도·시간·블루밍·카페인을 계산합니다.
+     입력은 menuPicker.coffeebrew.v1 에 저장. */
+  function cbLoad() {
+    var raw = lsGet(LS_COFFEEBREW);
+    if (raw != null) {
+      try { state.cb = Core.cbNormalize(JSON.parse(raw)); return; } catch (e) { /* 무시 */ }
+    }
+    state.cb = Core.cbNormalize(null);
+  }
+  function cbSave() { lsSet(LS_COFFEEBREW, JSON.stringify(state.cb)); }
+  function cbNow() { return Core.cbCalc(state.cb); }
+  function cbPresetsMarkup(calc) {
+    return (calc.presets || []).map(function (p) {
+      return '<button type="button" class="cb-preset' + (p.active ? " is-active" : "") + '" data-act="cb-preset" data-id="' + esc(p.id) + '" aria-pressed="' + (p.active ? "true" : "false") + '" title="' + esc(p.label + " 조건으로 바로 바꾸기") + '">' + esc((p.emoji ? p.emoji + " " : "") + (p.short || p.label)) + '</button>';
+    }).join("");
+  }
+  function cbMethodsMarkup(calc) {
+    return Core.cbMethods().map(function (m) {
+      var on = calc.methodId === m.id;
+      return '<button type="button" class="cb-chip cb-chip--method' + (on ? " is-active" : "") + '" data-act="cb-method" data-value="' + esc(m.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(m.desc) + '"><span aria-hidden="true">' + esc(m.emoji || "") + '</span> ' + esc(m.short || m.name) + '</button>';
+    }).join("");
+  }
+  function cbStrengthsMarkup(calc) {
+    return Core.cbStrengths().map(function (s) {
+      var on = calc.strengthId === s.id;
+      return '<button type="button" class="cb-chip' + (on ? " is-active" : "") + '" data-act="cb-strength" data-value="' + esc(s.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(s.desc) + '"><span aria-hidden="true">' + esc(s.emoji || "") + '</span> ' + esc(s.short || s.label) + '</button>';
+    }).join("");
+  }
+  function cbBasesMarkup(calc) {
+    return Core.cbBases().map(function (b) {
+      var on = calc.basis === b.id;
+      return '<button type="button" class="cb-chip cb-chip--basis' + (on ? " is-active" : "") + '" data-act="cb-basis" data-value="' + esc(b.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(b.short || b.label) + '</button>';
+    }).join("");
+  }
+  function cbQuickMarkup(kind, calc) {
+    var q = Core.cbQuick()[kind] || [];
+    return q.map(function (v) {
+      var on = kind === "servings" ? calc.state.servings === v : (kind === "beans" ? calc.state.beans === v : calc.state.yieldMl === v);
+      var label = kind === "servings" ? (v + "잔") : (kind === "beans" ? v + "g" : Core.comma(v) + "ml");
+      var act = kind === "servings" ? "cb-servings-quick" : (kind === "beans" ? "cb-beans-quick" : "cb-yield-quick");
+      return '<button type="button" class="cb-chip cb-chip--quick' + (on ? " is-active" : "") + '" data-act="' + act + '" data-value="' + v + '" aria-pressed="' + (on ? "true" : "false") + '">' + esc(label) + '</button>';
+    }).join("");
+  }
+  function cbSummaryMarkup(calc) {
+    var kicker = calc.methodEmoji + " " + calc.methodShort + " · " + calc.strengthLabel + " " + calc.ratioText + " · " + calc.servingsText;
+    var mainLine = calc.isIced
+      ? "원두 " + calc.beansText + " · 뜨거운 물 " + calc.hotText + " + 얼음 " + calc.iceText
+      : "원두 " + calc.beansText + " · 물 " + calc.waterText;
+    var sub2 = calc.isIced
+      ? "물 총량 " + calc.waterText + " (" + calc.ratioText + ")"
+      : "물 " + calc.waterText + " (" + calc.ratioText + ") · 원두 1g당 물 " + calc.ratio + "ml";
+    return '<div class="cb-verdict">' +
+      '<p class="cb-verdict__kicker">' + esc(kicker) + '</p>' +
+      '<p class="cb-main-big">' + esc(mainLine) + '</p>' +
+      '<p class="cb-verdict__sub">' + esc(sub2) + '</p>' +
+      '<p class="cb-verdict__sub">' + esc(calc.grindShort + " · " + calc.tempShort + " · " + calc.timeShort) + '</p>' +
+      (calc.bloom ? '<p class="cb-verdict__sub">' + esc("블루밍 " + calc.bloomText + " (원두×2, 30~45초) → 남은 물 " + calc.restText) + '</p>' : '') +
+      '</div>';
+  }
+  function cbFactsMarkup(calc) {
+    var waterSub = calc.isIced
+      ? "뜨거운 물 " + calc.hotText + " + 얼음 " + calc.iceText + " · " + calc.ratioText
+      : calc.ratioText + " · 원두 1g당 물 " + calc.ratio + "ml";
+    var timeSub = calc.bloom ? ("블루밍 " + calc.bloomText + " + 남은 물 " + calc.restText) : (calc.isColdbrew ? "냉장 4°C · 최대 24시간" : "1잔 기준");
+    return '<ul class="cb-fact-list">' +
+      '<li class="cb-fact"><span class="cb-fact__k">☕ 원두</span><b class="cb-fact__v">' + esc(calc.beansText) + '</b><span class="cb-fact__s">' + esc(calc.serveNote) + '</span></li>' +
+      '<li class="cb-fact"><span class="cb-fact__k">💧 물' + (calc.isIced ? "·얼음" : "") + '</span><b class="cb-fact__v">' + esc(calc.waterText) + '</b><span class="cb-fact__s">' + esc(waterSub) + '</span></li>' +
+      '<li class="cb-fact"><span class="cb-fact__k">⚙ 분쇄도·물 온도</span><b class="cb-fact__v">' + esc(calc.grindShort) + '</b><span class="cb-fact__s">' + esc(calc.temp) + '</span></li>' +
+      '<li class="cb-fact"><span class="cb-fact__k">⏱ 추출 시간</span><b class="cb-fact__v">' + esc(calc.timeShort) + '</b><span class="cb-fact__s">' + esc(timeSub) + '</span></li>' +
+      '</ul>';
+  }
+  function cbStepsMarkup(calc) {
+    var title = calc.methodShort + (calc.isColdbrew ? " 우리는 순서" : (calc.methodId === "mokapot" ? " 추출 순서" : (calc.methodId === "frenchpress" || calc.methodId === "aeropress" ? " 추출 순서" : " 붓기 순서")));
+    return '<h4 class="cb-subtitle">' + esc(title) + ' <small>' + calc.steps.length + '단계 · ' + esc(calc.timeShort) + '</small></h4>' +
+      '<ol class="cb-step-list">' + (calc.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join("") + '</ol>';
+  }
+  function cbDilutionMarkup(calc) {
+    if (!calc.dilution || !calc.dilution.length) return "";
+    var rows = calc.dilution.map(function (d) {
+      return '<li class="cb-dil-item"><b class="cb-dil-item__ratio">' + esc(d.ratio) + '</b>' +
+        '<span class="cb-dil-item__amt">원액 ' + calc.serveMl + 'ml + 물·우유 ' + Core.comma(d.otherMl) + 'ml = ' + Core.comma(d.totalMl) + 'ml</span>' +
+        '<span class="cb-dil-item__note">' + esc(d.desc) + '</span></li>';
+    }).join("");
+    return '<h4 class="cb-subtitle">콜드브루 희석 가이드 <small>1잔 원액 ' + calc.serveMl + 'ml 기준 · 원액 : 물·우유</small></h4>' +
+      '<ul class="cb-dil-list">' + rows + '</ul>';
+  }
+  function cbWarnMarkup(calc) {
+    if (!calc.warnings || !calc.warnings.length) return "";
+    return '<h4 class="cb-subtitle">주의 <small>' + esc(calc.methodShort + " · " + calc.strengthLabel) + '</small></h4>' +
+      '<ul class="cb-warn-list">' + calc.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join("") + '</ul>';
+  }
+  function cbTipsMarkup(calc) {
+    return '<h4 class="cb-subtitle">팁 <small>' + esc(calc.methodShort) + ' + 공통</small></h4>' +
+      '<ul class="cb-tip-list">' + (calc.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join("") + '</ul>';
+  }
+  function renderCoffeebrew() {
+    if (!modeDataReady("coffeebrew")) return;
+    if (typeof window.COFFEEBREW_DATA === "undefined") return;
+    if (!$("coffeebrew-pane")) return null;
+    var calc = cbNow();
+    if (calc.isEmpty) return null;
+    if ($("cb-presets")) html($("cb-presets"), cbPresetsMarkup(calc));
+    if ($("cb-methods")) html($("cb-methods"), cbMethodsMarkup(calc));
+    if ($("cb-strengths")) html($("cb-strengths"), cbStrengthsMarkup(calc));
+    if ($("cb-bases")) html($("cb-bases"), cbBasesMarkup(calc));
+    if ($("cb-servings-quick")) html($("cb-servings-quick"), cbQuickMarkup("servings", calc));
+    if ($("cb-beans-quick")) html($("cb-beans-quick"), cbQuickMarkup("beans", calc));
+    if ($("cb-yield-quick")) html($("cb-yield-quick"), cbQuickMarkup("yieldMl", calc));
+    show($("cb-amount-servings"), calc.basis === "servings");
+    show($("cb-amount-beans"), calc.basis === "beans");
+    show($("cb-amount-yield"), calc.basis === "yield");
+    var sEl = $("cb-servings"), bEl = $("cb-beans"), yEl = $("cb-yield");
+    if (sEl && document.activeElement !== sEl && String(sEl.value) !== String(calc.state.servings)) sEl.value = String(calc.state.servings);
+    if (bEl && document.activeElement !== bEl && String(bEl.value) !== String(calc.state.beans)) bEl.value = String(calc.state.beans);
+    if (yEl && document.activeElement !== yEl && String(yEl.value) !== String(calc.state.yieldMl)) yEl.value = String(calc.state.yieldMl);
+    txt($("cb-method-note"), calc.methodEmoji + " " + calc.methodName + " · " + calc.methodDesc);
+    txt($("cb-serv-note"), calc.serveNote + " · 지금 " + calc.servingsText + " (완성 " + calc.waterText + ")");
+    txt($("cb-beans-note"), "원두 " + calc.beansText + " → 물 " + calc.waterText + " (" + calc.ratioText + ") · 5~200g, 0.5g 단위");
+    txt($("cb-yield-note"), "완성량 " + calc.waterText + " → 원두 " + calc.beansText + " (" + calc.ratioText + ") · 50~3,000ml, 5ml 단위");
+    txt($("cb-count"), calc.comboLabel);
+    txt($("cb-hint"), calc.presetId
+      ? "빠른 선택 ‘" + calc.presetShort + "’ 조건이에요. 방식·진하기·기준을 바꾸면 바로 다시 계산해요."
+      : "원두 " + calc.beansText + " = 물 " + calc.waterText + " ÷ " + calc.ratioText + " · 원두는 0.5g, 물은 5ml 단위로 반올림해요.");
+    if ($("cb-summary")) html($("cb-summary"), cbSummaryMarkup(calc));
+    if ($("cb-facts")) html($("cb-facts"), cbFactsMarkup(calc));
+    txt($("cb-caffeine-main"), "예상 카페인 " + calc.caffeineText + " — 성인 하루 400mg의 " + calc.caffeinePct + "% (" + (calc.isColdbrew ? "원액 " : "") + "100ml당 " + calc.caffeinePer100 + "mg) · 원두 기준 " + Math.round(calc.caffeineMg / calc.beansG) + "mg/g");
+    if ($("cb-steps")) html($("cb-steps"), cbStepsMarkup(calc));
+    if ($("cb-dilution")) { html($("cb-dilution"), cbDilutionMarkup(calc)); show($("cb-dilution"), calc.dilution.length > 0); }
+    if ($("cb-warn")) { html($("cb-warn"), cbWarnMarkup(calc)); show($("cb-warn"), (calc.warnings || []).length > 0); }
+    if ($("cb-tips")) html($("cb-tips"), cbTipsMarkup(calc));
+    state.cbText = Core.cbText(calc, MODE_PAGE_URL.coffeebrew);
+    var prev = $("cb-preview");
+    if (prev) { html(prev, state.cbText ? esc(state.cbText) : ""); show(prev, !!state.cbText); }
+    syncCoupangReco();
+    return calc;
+  }
+  function cbSetPreset(id) {
+    var p = Core.cbPresetById(id);
+    if (!p) return false;
+    state.cb = Core.cbApplyPreset(id);
+    cbSave(); renderCoffeebrew(); syncCoupangReco();
+    var c = cbNow();
+    toast("‘" + (p.short || p.label) + "’ 조건으로 바꿨어요 — 원두 " + c.beansText + " · 물 " + c.waterText + (c.isIced ? " (뜨거운 물 " + c.hotMl + "ml + 얼음 " + c.iceG + "g)" : ""));
+    return true;
+  }
+  function cbSetMethod(id) {
+    if (!Core.cbMethodById(id)) return false;
+    if (state.cb.method === id) return false;
+    state.cb = Core.cbNormalize({ method: id, strength: state.cb.strength, basis: state.cb.basis, servings: state.cb.servings, beans: state.cb.beans, yieldMl: state.cb.yieldMl });
+    cbSave(); renderCoffeebrew(); syncCoupangReco(); return true;
+  }
+  function cbSetStrength(id) {
+    if (!Core.cbStrengthById(id)) return false;
+    if (state.cb.strength === id) return false;
+    state.cb = Core.cbNormalize({ method: state.cb.method, strength: id, basis: state.cb.basis, servings: state.cb.servings, beans: state.cb.beans, yieldMl: state.cb.yieldMl });
+    cbSave(); renderCoffeebrew(); syncCoupangReco(); return true;
+  }
+  function cbSetBasis(id) {
+    var bases = Core.cbBases();
+    var ok = false;
+    for (var i = 0; i < bases.length; i++) if (bases[i].id === id) ok = true;
+    if (!ok) return false;
+    if (state.cb.basis === id) return false;
+    state.cb = Core.cbNormalize({ method: state.cb.method, strength: state.cb.strength, basis: id, servings: state.cb.servings, beans: state.cb.beans, yieldMl: state.cb.yieldMl });
+    cbSave(); renderCoffeebrew(); syncCoupangReco(); return true;
+  }
+  function cbSetServings(raw) {
+    var n = Math.round(Number(String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "")));
+    if (!isFinite(n)) return false;
+    var lim = Core.cbLimits();
+    if (n < lim.servingsMin) n = lim.servingsMin;
+    if (n > lim.servingsMax) n = lim.servingsMax;
+    if (n === state.cb.servings) {
+      var el = $("cb-servings");
+      if (el && String(el.value) !== String(n)) el.value = String(n);
+      return false;
+    }
+    state.cb = Core.cbNormalize({ method: state.cb.method, strength: state.cb.strength, basis: state.cb.basis, servings: n, beans: state.cb.beans, yieldMl: state.cb.yieldMl });
+    cbSave(); renderCoffeebrew(); syncCoupangReco(); return true;
+  }
+  function cbStepServings(d) { return cbSetServings(state.cb.servings + Number(d || 0)); }
+  function cbSetBeans(raw) {
+    var str = String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "");
+    if (str === "" || str === "-" || str === ".") return false;
+    var n = Number(str);
+    if (!isFinite(n)) return false;
+    var lim = Core.cbLimits();
+    n = Math.round(n * 2) / 2;
+    if (n < lim.beansMin) n = lim.beansMin;
+    if (n > lim.beansMax) n = lim.beansMax;
+    if (n === state.cb.beans) {
+      var el = $("cb-beans");
+      if (el && String(el.value) !== String(n)) el.value = String(n);
+      return false;
+    }
+    state.cb = Core.cbNormalize({ method: state.cb.method, strength: state.cb.strength, basis: state.cb.basis, servings: state.cb.servings, beans: n, yieldMl: state.cb.yieldMl });
+    cbSave(); renderCoffeebrew(); syncCoupangReco(); return true;
+  }
+  function cbStepBeans(d) { return cbSetBeans(state.cb.beans + Number(d || 0)); }
+  function cbSetYield(raw) {
+    var str = String(raw == null ? "" : raw).replace(/[^0-9.-]/g, "");
+    if (str === "" || str === "-" || str === ".") return false;
+    var n = Number(str);
+    if (!isFinite(n)) return false;
+    var lim = Core.cbLimits();
+    n = Math.round(n / 5) * 5;
+    if (n < lim.yieldMin) n = lim.yieldMin;
+    if (n > lim.yieldMax) n = lim.yieldMax;
+    if (n === state.cb.yieldMl) {
+      var el = $("cb-yield");
+      if (el && String(el.value) !== String(n)) el.value = String(n);
+      return false;
+    }
+    state.cb = Core.cbNormalize({ method: state.cb.method, strength: state.cb.strength, basis: state.cb.basis, servings: state.cb.servings, beans: state.cb.beans, yieldMl: n });
+    cbSave(); renderCoffeebrew(); syncCoupangReco(); return true;
+  }
+  function cbStepYield(d) { return cbSetYield(state.cb.yieldMl + Number(d || 0)); }
+  function cbReset() {
+    state.cb = Core.cbNormalize(null); cbSave(); renderCoffeebrew(); syncCoupangReco(); return true;
+  }
+  function cbCopy() {
+    var text = state.cbText || Core.cbText(cbNow(), MODE_PAGE_URL.coffeebrew);
+    if (!text) { toast("복사할 결과가 없어요"); return false; }
+    copyToClipboard(text, "복사했어요. 단톡방이나 메모장에 붙여넣으면 끝.",
+      "자동 복사가 안 됐어요. 아래 문구를 길게 눌러 복사해 주세요");
+    return true;
+  }
+
   /* ---------- 공유 링크(?s=)로 입력값 복원 (22차) ----------
      · 모드별 ‘의미 있는 입력’ 상태 키를 JSON→base64url로 담아 QR·링크에 붙입니다.
      · 새 브라우저에서 그 URL을 열면 같은 조건으로 다시 계산됩니다.
@@ -14006,7 +14252,7 @@
     expiry: ["exItems", "exCustom"], monthbudget: ["mb", "mbExclude"], seasonal: ["se"], alcohol: ["al"],
     splitbill: ["dp"], foodguide: ["fg"], unitconv: ["uc"], timer: ["tm"], seollal: ["sl"], meatcut: ["mc"],
     waste: ["ws"], protein: ["pt"], holidaykcal: ["hk"], reheat: ["rh"], giftset: ["gs"], sober: ["dr"],
-    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"], rice: ["rc"], broth: ["br"], defrost: ["df"], mwatt: ["mw"]
+    charye: ["cy"], hleft: ["hl"], soup: ["su"], ramen: ["ra"], seasoning: ["sg"], airfryer: ["af"], unitprice: ["up"], rice: ["rc"], broth: ["br"], defrost: ["df"], mwatt: ["mw"], coffeebrew: ["cb"]
   };
   function shareCloneValue(v, depth) {
     depth = depth || 0;
@@ -14131,7 +14377,8 @@
     rice: function () { state.rc = Core.riceNormalize(state.rc); rcSave(); },
     broth: function () { state.br = Core.brothNormalize(state.br); brSave(); },
     defrost: function () { state.df = Core.defrostNormalize(state.df); dfSave(); },
-    mwatt: function () { state.mw = Core.mwattNormalize(state.mw); mwSave(); }
+    mwatt: function () { state.mw = Core.mwattNormalize(state.mw); mwSave(); },
+    coffeebrew: function () { state.cb = Core.cbNormalize(state.cb); cbSave(); }
   };
 
   /* ---------- 비교함 (저장한 결과 최대 20건 · 최대 3개 나란히 비교) ----------
@@ -14157,7 +14404,8 @@
     rice: { preview: "rc-preview" },
     broth: { preview: "br-preview" },
     defrost: { preview: "df-preview" },
-    mwatt: { preview: "mw-preview" }
+    mwatt: { preview: "mw-preview" },
+    coffeebrew: { preview: "cb-preview" }
   };
 
   function compareApi() {
@@ -15200,6 +15448,30 @@
       mwReset();
     } else if (act === "mw-copy") {
       mwCopy();
+    } else if (act === "cb-preset") {
+      cbSetPreset(el.getAttribute("data-id"));
+    } else if (act === "cb-method") {
+      cbSetMethod(el.getAttribute("data-value"));
+    } else if (act === "cb-strength") {
+      cbSetStrength(el.getAttribute("data-value"));
+    } else if (act === "cb-basis") {
+      cbSetBasis(el.getAttribute("data-value"));
+    } else if (act === "cb-servings-step") {
+      cbStepServings(el.getAttribute("data-delta"));
+    } else if (act === "cb-beans-step") {
+      cbStepBeans(el.getAttribute("data-delta"));
+    } else if (act === "cb-yield-step") {
+      cbStepYield(el.getAttribute("data-delta"));
+    } else if (act === "cb-servings-quick") {
+      cbSetServings(el.getAttribute("data-value"));
+    } else if (act === "cb-beans-quick") {
+      cbSetBeans(el.getAttribute("data-value"));
+    } else if (act === "cb-yield-quick") {
+      cbSetYield(el.getAttribute("data-value"));
+    } else if (act === "cb-reset") {
+      cbReset();
+    } else if (act === "cb-copy") {
+      cbCopy();
     } else if (act === "ladder") {
       drawLadder();
     } else if (act === "ladder-size") {
@@ -15369,6 +15641,9 @@
     else if (act === "df-weight") { if (!dfSetWeight(el.value)) el.value = state.df.weight; }
     else if (act === "mw-minutes") { if (!mwSetMinutes(el.value)) el.value = state.mw.minutes; }
     else if (act === "mw-seconds") { if (!mwSetSeconds(el.value)) el.value = state.mw.seconds; }
+    else if (act === "cb-servings") { if (!cbSetServings(el.value)) el.value = state.cb.servings; }
+    else if (act === "cb-beans") { if (!cbSetBeans(el.value)) el.value = state.cb.beans; }
+    else if (act === "cb-yield") { if (!cbSetYield(el.value)) el.value = state.cb.yieldMl; }
     syncCoupangReco();
     syncResumeAfterAction();
   }
@@ -15435,6 +15710,9 @@
     else if (act === "df-weight") dfSetWeight(event.target.value);
     else if (act === "mw-minutes") mwSetMinutes(event.target.value);
     else if (act === "mw-seconds") mwSetSeconds(event.target.value);
+    else if (act === "cb-servings") cbSetServings(event.target.value);
+    else if (act === "cb-beans") cbSetBeans(event.target.value);
+    else if (act === "cb-yield") cbSetYield(event.target.value);
     else if (act === "dp-amount") {
       setDpAmount(el.getAttribute("data-round"), el.getAttribute("data-kind"), event.target.value);
     }
@@ -16472,6 +16750,30 @@
     mwSetTimeQuick: mwSetTimeQuick,
     mwReset: mwReset,
     mwCopy: mwCopy,
+    cbPresetsMarkup: cbPresetsMarkup,
+    cbMethodsMarkup: cbMethodsMarkup,
+    cbStrengthsMarkup: cbStrengthsMarkup,
+    cbBasesMarkup: cbBasesMarkup,
+    cbQuickMarkup: cbQuickMarkup,
+    cbSummaryMarkup: cbSummaryMarkup,
+    cbFactsMarkup: cbFactsMarkup,
+    cbStepsMarkup: cbStepsMarkup,
+    cbDilutionMarkup: cbDilutionMarkup,
+    cbWarnMarkup: cbWarnMarkup,
+    cbTipsMarkup: cbTipsMarkup,
+    renderCoffeebrew: renderCoffeebrew,
+    cbSetPreset: cbSetPreset,
+    cbSetMethod: cbSetMethod,
+    cbSetStrength: cbSetStrength,
+    cbSetBasis: cbSetBasis,
+    cbSetServings: cbSetServings,
+    cbStepServings: cbStepServings,
+    cbSetBeans: cbSetBeans,
+    cbStepBeans: cbStepBeans,
+    cbSetYield: cbSetYield,
+    cbStepYield: cbStepYield,
+    cbReset: cbReset,
+    cbCopy: cbCopy,
     shareQuery: shareQuery,
     applyShareQuery: applyShareQuery,
     SHARE_STATE_KEYS: SHARE_STATE_KEYS,

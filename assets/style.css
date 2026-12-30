@@ -14659,6 +14659,173 @@ html[data-theme="dark"] .brand-tab.is-active .brand-tab__n { color: #fff; }
   .mw-fact__v { font-size: .8rem; }
 }
 
+/* ============================================================
+   ROUND 37 — 홈카페 원두·물 비율 (coffeebrew · coffee-brew.html)
+   ------------------------------------------------------------
+   · 추출 방식 6종 × 진하기 3종 × 입력 기준 3종(잔 수·원두 g·완성량 ml).
+   · mwatt-pane(.mw-*)과 같은 카드 구성을 cb- 접두사로 씁니다.
+   · 색·테두리는 전부 var(--…) 토큰이라 다크 모드에서도 그대로 맞습니다.
+   ============================================================ */
+.coffeebrew-pane { min-width: 0; padding: 2px 0 0; }
+.cb-setup, .cb-result {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 16px 14px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.cb-result { border-color: var(--accent-line); }
+.cb-setup__title { margin: 0 0 10px; color: var(--ink); font-size: 1rem; font-weight: 850; letter-spacing: -.01em; }
+.cb-count { margin: 0 0 8px; color: var(--ink-2); font-size: .82rem; font-weight: 800; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 빠른 선택 5칩 */
+.cb-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; margin: 0 0 10px; }
+.cb-preset {
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--tint-card);
+  color: var(--ink-2);
+  font-size: .76rem;
+  font-weight: 800;
+  line-height: 1.3;
+  cursor: pointer;
+  word-break: keep-all;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+.cb-preset:hover { border-color: var(--accent); }
+.cb-preset.is-active { border-color: var(--accent-strong); background: var(--accent-strong); color: #fff; }
+
+/* 칩 묶음 */
+.cb-opt { min-width: 0; margin-bottom: 10px; }
+.cb-opt__label { display: block; margin: 0 0 6px; color: var(--ink-2); font-size: .78rem; font-weight: 800; word-break: keep-all; }
+.cb-chips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.cb-chip {
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: .78rem;
+  font-weight: 800;
+  line-height: 1.3;
+  cursor: pointer;
+  word-break: keep-all;
+  font-variant-numeric: tabular-nums;
+  transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+.cb-chip:hover { border-color: var(--accent); color: var(--accent-deep); }
+.cb-chip.is-active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-deep); }
+.cb-chip--method { font-weight: 800; }
+.cb-method-note { margin: 6px 0 2px; color: var(--muted); font-size: .74rem; font-weight: 750; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.cb-hint { margin: 8px 0 0; color: var(--muted); font-size: .76rem; font-weight: 750; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.cb-preset:focus-visible, .cb-chip:focus-visible, .cb-step:focus-visible, .cb-num-input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* 입력 기준 블록 · 숫자 스테퍼 */
+.cb-amount { min-width: 0; margin-bottom: 10px; }
+.cb-stepper { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.cb-step {
+  flex: 0 0 auto;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1.08rem;
+  font-weight: 850;
+  line-height: 1;
+  cursor: pointer;
+}
+.cb-step:hover { border-color: var(--accent); }
+.cb-num-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 9.5rem;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1rem;
+  font-weight: 850;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cb-num-input::-webkit-outer-spin-button, .cb-num-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cb-num-unit { flex: 0 0 auto; color: var(--ink-2); font-size: .84rem; font-weight: 800; }
+.cb-chips--quick { margin-top: 6px; }
+.cb-num-note { margin: 6px 0 0; color: var(--muted); font-size: .72rem; font-weight: 750; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 결과 요약 */
+.cb-summary { min-width: 0; margin-bottom: 10px; }
+.cb-verdict {
+  padding: 11px 11px 10px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  text-align: center;
+}
+.cb-verdict__kicker { margin: 0; color: var(--accent-deep); font-size: .74rem; font-weight: 800; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.cb-main-big { margin: 4px 0 2px; color: var(--ink); font-size: 1.34rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.22; font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; }
+.cb-verdict__sub { margin: 0; color: var(--ink-2); font-size: .78rem; font-weight: 750; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 사실 4칸 */
+.cb-facts { min-width: 0; margin-bottom: 10px; }
+.cb-fact-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+.cb-fact { display: grid; gap: 1px; min-width: 0; padding: 9px 8px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--tint-card); }
+.cb-fact__k { color: var(--muted); font-size: .66rem; font-weight: 800; }
+.cb-fact__v { color: var(--ink); font-size: .86rem; font-weight: 850; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cb-fact__s { color: var(--muted); font-size: .64rem; font-weight: 700; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* 카페인 */
+.cb-caff { min-width: 0; margin-bottom: 10px; padding: 11px 11px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--tint-card); }
+.cb-caff__main { margin: 0; color: var(--ink); font-size: .84rem; font-weight: 850; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.cb-caff__note { margin: 5px 0 0; color: var(--muted); font-size: .7rem; font-weight: 700; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.cb-caff__note a { color: var(--accent-deep); font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+
+/* 순서·희석·주의·팁 */
+.cb-steps, .cb-dilution, .cb-warn, .cb-tips { min-width: 0; margin-bottom: 10px; }
+.cb-subtitle { margin: 0 0 6px; color: var(--ink); font-size: .88rem; font-weight: 850; word-break: keep-all; }
+.cb-subtitle small { margin-left: 4px; color: var(--muted); font-size: .68rem; font-weight: 700; }
+.cb-step-list { list-style: none; margin: 0; padding: 0; counter-reset: cbstep; display: grid; gap: 5px; min-width: 0; }
+.cb-step-list li { position: relative; min-width: 0; padding: 8px 9px 8px 30px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--tint-card); color: var(--ink-2); font-size: .76rem; font-weight: 750; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; counter-increment: cbstep; }
+.cb-step-list li::before { content: counter(cbstep); position: absolute; left: 8px; top: 8px; width: 17px; height: 17px; border-radius: 50%; background: var(--accent-strong); color: #fff; font-size: .64rem; font-weight: 850; line-height: 17px; text-align: center; }
+.cb-dil-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; min-width: 0; }
+.cb-dil-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; padding: 8px 9px; border: 1.5px solid var(--accent-line); border-radius: 10px; background: var(--accent-soft); }
+.cb-dil-item__ratio { color: var(--accent-deep); font-size: .84rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.cb-dil-item__amt { color: var(--ink); font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; }
+.cb-dil-item__note { flex: 1 1 100%; color: var(--muted); font-size: .7rem; font-weight: 700; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; }
+.cb-warn-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; min-width: 0; }
+.cb-warn-list li { min-width: 0; padding: 8px 9px; border: 1.5px solid var(--butter-line, #ffe082); border-radius: 10px; background: var(--butter, #fff3c4); color: var(--butter-ink, #7a5a05); font-size: .74rem; font-weight: 800; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.cb-tip-list { margin: 0; padding: 0 0 0 16px; display: grid; gap: 4px; min-width: 0; color: var(--ink-2); font-size: .74rem; font-weight: 700; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+.cb-preview { margin: 10px 0 0; padding: 10px 11px; border: 1.5px dashed var(--line-strong); border-radius: 12px; background: var(--tint-card); color: var(--ink-2); font-family: var(--font); font-size: .74rem; font-weight: 700; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cb-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.cb-actions .btn { flex: 1 1 130px; }
+.cb-foot { margin: 12px 0 0; color: var(--muted); font-size: .72rem; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+
+@media (min-width: 900px) {
+  /* 넓은 화면에서는 입력(왼쪽)과 결과(오른쪽)를 나란히 — 첫 화면에서 결과까지 보이게 */
+  .coffeebrew-pane { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .coffeebrew-pane > .brand-pane__lead, .coffeebrew-pane > .creco, .coffeebrew-pane > .cb-foot { grid-column: 1 / -1; }
+  .cb-setup, .cb-result { margin: 0; }
+}
+@media (max-width: 420px) {
+  .cb-setup, .cb-result { padding: 14px 11px 12px; }
+  .cb-main-big { font-size: 1.12rem; }
+  .cb-preset { min-height: 38px; }
+  .cb-chip { min-height: 38px; }
+  .cb-fact { padding: 8px 7px; }
+  .cb-fact__v { font-size: .8rem; }
+}
+
 /* ---------- 애드센스 수동 반응형 광고 단위 (2026-12-29 · pub-2802554156227715) ----------
    · AdSense에서 만든 반응형 디스플레이 단위 2종:
      oneulsujeo-home-mid(6474373880 · 홈 중간) · oneulsujeo-result-bottom(4725131767 · 본문·결과 하단).

@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html{background:#fff9f5}html[data-theme="dark"]{background:#171219}body{margin:0}</style>
+<script>document.documentElement.className+=" app-boot";window.__appBootTimer=setTimeout(function(){document.documentElement.className=document.documentElement.className.replace(/\bapp-boot\b/g,"")},3500);</script>
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";d.setAttribute("data-theme",t);}catch(e){d.setAttribute("data-theme","light");}try{var f=localStorage.getItem("fontScale");d.setAttribute("data-font",(f==="large"||f==="xlarge")?f:"normal");}catch(e){d.setAttribute("data-font","normal");}})();</script>
+<title>커피 원두·물 비율 계산기 — 핸드드립·콜드브루 비율 | 오늘수저</title>
+<meta name="description" content="핸드드립·아이스 급랭·콜드브루·프렌치프레스·에어로프레스·모카포트 6종의 원두 g·물 ml·얼음 g을 바로 계산합니다. 분쇄도·물 온도·붓기 순서·카페인까지.">
+<link rel="canonical" href="https://today-food-pick.github.io/coffee-brew.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#FF6B8B">
+<meta name="color-scheme" content="light">
+<meta name="naver-site-verification" content="a0288db87aab2b04bf751f7e599cd6b3db679461" />
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘수저">
+<meta property="og:title" content="커피 원두·물 비율 계산기 — 핸드드립·콜드브루·프렌치프레스">
+<meta property="og:description" content="추출 방식 6종과 잔 수·원두 g·완성량을 넣으면 원두·물·얼음 양과 분쇄도·물 온도·붓기 순서·예상 카페인을 바로 계산해요.">
+<meta property="og:url" content="https://today-food-pick.github.io/coffee-brew.html">
+<meta property="og:image" content="https://today-food-pick.github.io/assets/og-coffee-brew.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="커피 원두·물 비율 계산기 — 핸드드립 1잔 원두 15.5g·물 250ml">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="커피 원두·물 비율 계산기 — 핸드드립·콜드브루·프렌치프레스">
+<meta name="twitter:description" content="추출 방식 6종과 잔 수·원두 g·완성량을 넣으면 원두·물·얼음 양과 분쇄도·물 온도·붓기 순서·예상 카페인을 바로 계산해요.">
+<meta name="twitter:image" content="https://today-food-pick.github.io/assets/og-coffee-brew.png">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="%23FF6B8B"/><text x="32" y="46" font-family="system-ui,sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="%23fff">🍚</text></svg>'>
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
+<link rel="stylesheet" href="assets/style.css?v=83">
+<link rel="preload" as="script" href="assets/menu-data.js?v=24">
+<link rel="preload" as="script" href="assets/picker-core.js?v=69">
+<link rel="preload" as="script" href="assets/app.js?v=82">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://today-food-pick.github.io/coffee-brew.html#app",
+      "name": "커피 원두·물 비율 계산기 — 핸드드립·콜드브루·아이스 급랭",
+      "url": "https://today-food-pick.github.io/coffee-brew.html",
+      "applicationCategory": "LifestyleApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "ko-KR",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "isPartOf": {
+        "@type": "WebSite",
+        "name": "오늘수저",
+        "url": "https://today-food-pick.github.io/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "오늘수저",
+        "url": "https://today-food-pick.github.io/about.html"
+      },
+      "description": "커피 원두·물 비율 계산기는 홈카페 추출 방식 6종(핸드드립·푸어오버, 아이스 급랭 드립, 콜드브루 원액, 프렌치프레스, 에어로프레스, 모카포트)과 진하기 3단계(연하게·표준·진하게)를 골라 원두(g) ↔ 물(ml) ↔ 얼음(g) 양을 양방향으로 계산하는 무료 도구입니다. 잔 수(1~6잔) 또는 원두(g, 5~200g)·완성량(ml, 50~3,000ml) 중 하나를 넣으면 나머지를 역산합니다. 비율은 물(ml) ÷ 원두(g)로, 핸드드립 표준 1:16(연하게 1:17·진하게 1:14), 아이스 급랭 1:15(뜨거운 물 60% + 얼음 40%), 콜드브루 1:8, 프렌치프레스 1:15, 에어로프레스 1:12, 모카포트 1:10이에요. 기본값 핸드드립 표준 1:16·1잔(250ml)은 원두 15.5g·물 250ml·블루밍 31ml(원두×2)+남은 물 219ml·예상 카페인 약 109mg이고, 아이스 급랭 1잔(200ml)은 원두 13.5g·뜨거운 물 120ml+얼음 80g, 커플 2잔 서버는 31.5g·500ml, 콜드브루 1L 병은 원두 125g·물 1,000ml, 진한 프렌치프레스는 19g·250ml예요. 추출 방식마다 권장 분쇄도·물 온도·추출 시간(핸드드립 92~96°C 2분 30초~3분 30초, 콜드브루 냉장 4°C 12~18시간, 에어로프레스 85°C 1분+30초, 모카포트 3~5분)을 보여 주고, 핸드드립·아이스 급랭은 단계별 붓기 순서(블루밍→나눠 붓기)를 안내합니다. 콜드브루는 원액:물·우유 1:1~1:3 희석 가이드(원액 150ml 기준 300·450·600ml)를 함께 계산하고, 예상 카페인은 원두 1g당 약 10mg(아라비카 기준)×방식별 추출 효율(드립 70%·침지 75%·콜드브루 80%)로 계산해 성인 하루 400mg 대비 %로 보여 줍니다. 비율·온도는 SCA 골든컵 기준(55g/L±10%, 90~96°C)과 SCA Standard 310-2021, Partners Coffee·Counter Culture·AeroPress·Bialetti 공식 안내, 식약처·FDA·한국소비자원 카페인 자료를 바탕으로 했어요. 빠른 프리셋 5종이 있고, 입력값은 브라우저 저장소(menuPicker.coffeebrew.v1)에만 저장되며, 쿠팡 추천은 추출 방식×진하기에 따라 subId=foodpick_coffeebrew_<방식>_<진하기>로 바뀝니다.",
+      "featureList": [
+        "추출 방식 6종(핸드드립·푸어오버, 아이스 급랭 드립, 콜드브루 원액, 프렌치프레스, 에어로프레스, 모카포트) × 진하기 3단계(연하게·표준·진하게)",
+        "잔 수(1~6잔) · 원두(g, 5~200g) · 완성량(ml, 50~3,000ml) 3가지 기준 양방향 계산 — 원두 0.5g·물 5ml 단위 반올림",
+        "핸드드립 1:16(연하게 1:17·진하게 1:14) · 아이스 급랭 1:15(뜨거운 물 60% + 얼음 40%) · 콜드브루 1:8 · 프렌치프레스 1:15 · 에어로프레스 1:12 · 모카포트 1:10",
+        "방식별 분쇄도·물 온도·추출 시간·블루밍(원두×2, 30~45초)·단계별 붓기 순서 5단계 · 콜드브루 희석 1:1~1:3 가이드",
+        "예상 카페인(원두 1g당 약 10mg × 추출 효율 70~80%)과 성인 하루 400mg 대비 % · 빠른 프리셋 5종(따뜻한 핸드드립 1잔·아이스 급랭 1잔·커플 2잔 서버·콜드브루 1L 병·진한 프렌치프레스)",
+        "방식별 기준표 6줄 · 진하기 배수표 6×3 · 아이스 60/40 표 6줄 · 콜드브루 희석표 3줄 · 카페인 비교표 · 결과 복사·이미지 저장·비교·인쇄·QR · localStorage(menuPicker.coffeebrew.v1) · 쿠팡 subId=foodpick_coffeebrew_<방식>_<진하기>"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://today-food-pick.github.io/coffee-brew.html#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "홈",
+          "item": "https://today-food-pick.github.io/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "커피 원두·물 비율 계산기",
+          "item": "https://today-food-pick.github.io/coffee-brew.html"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://today-food-pick.github.io/coffee-brew.html#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "핸드드립 1잔(250ml)에는 원두가 몇 g 필요한가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "표준 1:16이면 250 ÷ 16 = 15.6g을 0.5g 단위로 반올림해 원두 15.5g, 물 250ml예요. 블루밍(원두×2) 31ml를 먼저 부어 30~45초 두고 남은 물 219ml를 나눠 부어요. 중간-가는 분쇄·92~96°C·총 2분 30초~3분 30초, 예상 카페인은 약 109mg(100ml당 43.6mg)이에요. 연하게(1:17)는 14.5g·블루밍 29ml, 진하게(1:14)는 18g·블루밍 36ml로 바뀌어요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "커피 원두와 물 비율 1:15·1:16·1:18은 무엇이 다른가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "비율은 물(ml) ÷ 원두(g)로, 숫자가 작을수록 진해요. 1:15는 물 15ml에 원두 1g, 1:18은 18ml에 1g이에요. SCA 골든컵 기준(55g/L ±10%, 약 1:15~1:18)이 이 범위예요. 원두 20g이면 1:15는 물 300ml, 1:16은 320ml(약 1.3잔), 1:17은 340ml(약 1.4잔), 1:18은 360ml예요. 카페인은 비율이 아니라 원두 양으로 정해져서 20g이면 셋 다 약 140mg이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "아이스 급랭 드립은 물과 얼음을 얼마나 넣나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "물 총량(뜨거운 물+얼음)의 60%를 뜨거운 물로, 40%를 얼음으로 나눠요. 표준 1:15·1잔(200ml)이면 원두 13.5g, 뜨거운 물 120ml, 얼음 80g이에요. 블루밍은 원두×2인 27ml를 쓰고 남은 뜨거운 물 93ml를 나눠 부어요(뜨거운 물 총 120ml). 완성량 250ml로 바꾸면 원두 16.5g·뜨거운 물 150ml·얼음 100g·블루밍 33ml예요. 뜨거운 물만으로 1:15 드립한 뒤 얼음에 부으면 1:21처럼 묽어지니 얼음을 꼭 물 총량에 포함하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "콜드브루 원액 비율과 희석, 보관은 어떻게 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "표준 1:8로 원두를 굵게 갈아 찬물에 12~18시간(냉장 4°C, 최대 24시간) 우려요 — 1L 병이면 원두 125g·물 1,000ml예요. 원액은 1:1~1:3으로 희석해요. 1잔 원액 150ml 기준 1:1은 물·우유 150ml(총 300ml), 1:2는 300ml(총 450ml), 1:3은 450ml(총 600ml)예요. 1L 병이면 1:2로 희석해 3L가 돼요. 원액은 냉장 밀폐 1~2주, 희석한 커피는 2~3일 안에 마시세요. 카페인은 원액 100ml당 약 100mg, 1:2로 희석하면 100ml당 약 33.8mg이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "프렌치프레스·에어로프레스·모카포트는 비율과 시간이 어떻게 다른가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "표준 1잔 기준으로 프렌치프레스는 1:15·250ml·원두 16.5g, 굵은 분쇄·93~96°C·4분 우린 뒤 20초 누르기예요. 에어로프레스는 1:12·200ml·원두 16.5g, 중간-가는 분쇄·85°C·1분 뜸 들인 뒤 30초 누르기예요(AeroPress 공식 안내는 85°C·16~18g·60초 대기 후 '쉭' 소리 직전까지). 모카포트는 1:10·1잔 50ml·원두 5g, 중간 분쇄·뜨거운 물 90°C 내외로 안전밸브 아래까지 채워 중불에서 3~5분이에요. 모카포트 6잔(300ml)은 원두 30g이에요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "예상 카페인은 정확한가요? 하루에 얼마나 마셔도 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "예상 카페인은 원두 1g당 약 10mg(아라비카 1.0~1.4%, 로부스타는 약 2배)에 방식별 추출 효율(드립 70%·프렌치·에어로프레스 75%·콜드브루 80%)을 곱한 어림값이에요. 핸드드립 1잔(15.5g) 약 109mg은 메이오 클리닉 미국식 커피 237ml 96mg, 한국소비자원 아메리카노 285ml 평균 125mg과 비슷한 범위예요. 식약처·FDA는 성인 하루 400mg 이하, 임산부 300mg 이하, 어린이·청소년은 체중 1kg당 2.5mg 이하를 권고해요 — 핸드드립 1잔 109mg 기준 성인 약 3.7잔, 임산부 약 2.8잔, 체중 60kg 청소년(150mg) 약 1.4잔이에요. 원두 종류·로스팅·추출에 따라 달라지니 하루 섭취량은 카페인·당류 체크에서 이어서 확인하세요."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-initial-app="coffeebrew">
+<a class="skip-link" href="#app">계산기로 건너뛰기</a>
+<noscript><p class="noscript-note">‘커피 원두·물 비율 계산기’ 계산기는 자바스크립트로 동작합니다. 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand__mark" aria-hidden="true">🍚</span>
+      <span class="brand__text">오늘수저<span class="brand__sub">오늘 뭐 먹지</span></span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="coffee-brew.html" aria-current="page">커피 비율</a>
+      <a href="caffeine.html">카페인·당류</a>
+      <a href="unitconv.html">계량 변환</a>
+      <a href="timer.html">조리 타이머</a>
+      <a href="rice-ratio.html">쌀·밥물 계량</a>
+      <a href="seasoning-ratio.html">양념 비율</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">소개</a>
+    </nav>
+    <div class="prefs" role="group" aria-label="화면 설정">
+      <button type="button" class="pref-btn" id="pref-theme" aria-pressed="false" aria-label="다크 모드 켜기 (지금 라이트)" title="다크 모드 켜기"><span class="pref-btn__ico" id="pref-theme-ico" aria-hidden="true">🌙</span></button>
+      <button type="button" class="pref-btn" id="pref-font" data-size="normal" aria-label="글자 크기: 보통 (100%) — 누르면 크게" title="글자 크기 100% · 누르면 크게"><span class="pref-btn__aa" aria-hidden="true">가</span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page">
+  <div class="container">
+    <div class="page-head">
+      <ol class="breadcrumb">
+        <li><a href="index.html">홈</a></li>
+        <li>커피 원두·물 비율 계산기</li>
+      </ol>
+      <h1><span class="nowrap">커피 원두·물</span> <span class="nowrap">비율 계산기</span></h1>
+      <p>추출 방식과 잔 수를 고르면 원두·물·얼음 양과 분쇄도·물 온도·붓기 순서를 바로 알려 드려요.</p>
+    </div>
+
+    <!-- ===================== 커피 원두·물 비율 계산기 — index.html의 coffeebrew 모드 패널과 같은 UI ===================== -->
+    <section class="app" id="app" aria-labelledby="app-title" tabindex="-1">
+      <h2 class="sr-only" id="app-title">커피 원두·물 비율 계산기</h2>
+      <div class="tool-bar">
+        <button type="button" class="tool-star" id="tool-star" data-act="tool-fav-toggle" aria-pressed="false" aria-label="이 도구를 즐겨찾기에 추가" title="자주 쓰는 도구로 즐겨찾기에 추가"><span class="tool-star__icon" id="tool-star-icon" aria-hidden="true">☆</span><span class="tool-star__text">즐겨찾기</span></button>
+      </div>
+<div class="coffeebrew-pane" id="coffeebrew-pane">
+        <p class="brand-pane__lead">추출 방식 <strong>6종</strong>(핸드드립·아이스 급랭·콜드브루·프렌치프레스·에어로프레스·모카포트)과 진하기(<strong>연하게·표준·진하게</strong>), 잔 수(1~6)나 원두 g·완성량 ml를 고르면 <strong>원두·물·얼음 양</strong>과 <strong>분쇄도·물 온도·붓기 순서·예상 카페인</strong>을 바로 알려 드려요.</p>
+
+        <section class="cb-setup" aria-labelledby="cb-setup-title">
+          <h3 class="cb-setup__title" id="cb-setup-title">어떤 방식으로 커피를 내리나요?</h3>
+          <div class="cb-presets" id="cb-presets" role="group" aria-label="빠른 선택"><!-- 빠른 선택 5칩은 app.js가 그립니다 --></div>
+          <div class="cb-opt">
+            <span class="cb-opt__label" id="cb-method-label">추출 방식 (6종)</span>
+            <div class="cb-chips" id="cb-methods" role="group" aria-labelledby="cb-method-label"><!-- 방식 6칩은 app.js가 그립니다 --></div>
+            <p class="cb-method-note" id="cb-method-note"></p>
+          </div>
+          <div class="cb-opt">
+            <span class="cb-opt__label" id="cb-strength-label">진하기</span>
+            <div class="cb-chips" id="cb-strengths" role="group" aria-labelledby="cb-strength-label"><!-- 진하기 3칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="cb-opt">
+            <span class="cb-opt__label" id="cb-basis-label">무엇으로 정할까요? — 잔 수 · 원두(g) · 완성량(ml)</span>
+            <div class="cb-chips" id="cb-bases" role="group" aria-labelledby="cb-basis-label"><!-- 기준 3칩은 app.js가 그립니다 --></div>
+          </div>
+          <div class="cb-amount" id="cb-amount-servings">
+            <span class="cb-opt__label" id="cb-serv-label">잔 수 (1~6잔)</span>
+            <div class="cb-stepper" role="group" aria-labelledby="cb-serv-label">
+              <button type="button" class="cb-step" id="cb-serv-minus" data-act="cb-servings-step" data-delta="-1" aria-label="1잔 줄이기">−</button>
+              <input class="cb-num-input" id="cb-servings" type="number" inputmode="numeric" min="1" max="6" step="1" value="1" data-act="cb-servings" aria-label="잔 수 (1~6)" enterkeyhint="done">
+              <span class="cb-num-unit">잔</span>
+              <button type="button" class="cb-step" id="cb-serv-plus" data-act="cb-servings-step" data-delta="1" aria-label="1잔 늘리기">+</button>
+            </div>
+            <div class="cb-chips cb-chips--quick" id="cb-servings-quick" role="group" aria-label="자주 쓰는 잔 수"><!-- 1·2·4·6잔 칩은 app.js가 그립니다 --></div>
+            <p class="cb-num-note" id="cb-serv-note"></p>
+          </div>
+          <div class="cb-amount" id="cb-amount-beans" hidden>
+            <span class="cb-opt__label" id="cb-beans-label">원두 (5~200g · 0.5g 단위)</span>
+            <div class="cb-stepper" role="group" aria-labelledby="cb-beans-label">
+              <button type="button" class="cb-step" id="cb-beans-minus" data-act="cb-beans-step" data-delta="-1" aria-label="1g 줄이기">−</button>
+              <input class="cb-num-input" id="cb-beans" type="number" inputmode="decimal" min="5" max="200" step="0.5" value="15.5" data-act="cb-beans" aria-label="원두 (g, 5~200)" enterkeyhint="done">
+              <span class="cb-num-unit">g</span>
+              <button type="button" class="cb-step" id="cb-beans-plus" data-act="cb-beans-step" data-delta="1" aria-label="1g 늘리기">+</button>
+            </div>
+            <div class="cb-chips cb-chips--quick" id="cb-beans-quick" role="group" aria-label="자주 쓰는 원두 양"><!-- 10·15·20·30·50g 칩은 app.js가 그립니다 --></div>
+            <p class="cb-num-note" id="cb-beans-note"></p>
+          </div>
+          <div class="cb-amount" id="cb-amount-yield" hidden>
+            <span class="cb-opt__label" id="cb-yield-label">완성량 (50~3,000ml · 5ml 단위)</span>
+            <div class="cb-stepper" role="group" aria-labelledby="cb-yield-label">
+              <button type="button" class="cb-step" id="cb-yield-minus" data-act="cb-yield-step" data-delta="-50" aria-label="50ml 줄이기">−</button>
+              <input class="cb-num-input" id="cb-yield" type="number" inputmode="numeric" min="50" max="3000" step="5" value="250" data-act="cb-yield" aria-label="완성량 (ml, 50~3,000)" enterkeyhint="done">
+              <span class="cb-num-unit">ml</span>
+              <button type="button" class="cb-step" id="cb-yield-plus" data-act="cb-yield-step" data-delta="50" aria-label="50ml 늘리기">+</button>
+            </div>
+            <div class="cb-chips cb-chips--quick" id="cb-yield-quick" role="group" aria-label="자주 쓰는 완성량"><!-- 200·250·500·1,000ml 칩은 app.js가 그립니다 --></div>
+            <p class="cb-num-note" id="cb-yield-note"></p>
+          </div>
+          <p class="cb-hint" id="cb-hint"></p>
+        </section>
+
+        <section class="cb-result" aria-labelledby="cb-count">
+          <h3 class="cb-count" id="cb-count">원두·물 비율 결과</h3>
+          <div class="cb-summary" id="cb-summary" role="status" aria-live="polite"><!-- 결과 요약은 app.js가 그립니다 --></div>
+          <div class="cb-facts" id="cb-facts"><!-- 원두·물·분쇄도·시간 4칸은 app.js가 그립니다 --></div>
+          <div class="cb-caff" id="cb-caffeine">
+            <p class="cb-caff__main" id="cb-caffeine-main"></p>
+            <p class="cb-caff__note">예상 카페인은 원두 1g당 약 10mg(아라비카 기준)·방식별 추출 효율로 계산한 어림값이에요. 성인 하루 400mg 이하·임산부 300mg 이하·어린이·청소년 2.5mg/kg(식약처·FDA)을 참고하고, 마신 커피의 하루 카페인·당류는 <a href="caffeine.html">카페인·당류 체크</a>에서 이어서 확인하세요.</p>
+          </div>
+          <div class="cb-steps" id="cb-steps"><!-- 붓기 순서는 app.js가 그립니다 --></div>
+          <div class="cb-dilution" id="cb-dilution" hidden><!-- 콜드브루 희석 가이드는 app.js가 그립니다 --></div>
+          <div class="cb-warn" id="cb-warn"><!-- 주의사항은 app.js가 그립니다 --></div>
+          <div class="cb-tips" id="cb-tips"><!-- 팁은 app.js가 그립니다 --></div>
+          <pre class="cb-preview" id="cb-preview" aria-label="복사할 문구" hidden></pre>
+          <div class="cb-actions">
+            <button type="button" class="btn btn--primary btn--sm" id="cb-copy" data-act="cb-copy">📋 결과 복사</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--shareimg" id="cb-image" data-act="share-image" data-share-mode="coffeebrew" data-share-preview="cb-preview" title="결과를 1080×1080 이미지 카드(PNG)로 저장">이미지 저장</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--compare" id="cb-compare" data-act="compare-save" title="이 결과를 비교함에 저장해 다른 결과와 나란히 비교">저장·비교</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--print" id="cb-print" data-print-report="1" title="현재 결과를 A4 인쇄·PDF 리포트로 저장">인쇄·PDF</button>
+            <button type="button" class="btn btn--ghost btn--sm btn--qr" id="cb-qr" data-qr-share="1" title="QR 코드와 링크로 이 결과 공유">QR · 공유</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="cb-reset" data-act="cb-reset">↺ 기본값으로</button>
+          </div>
+        </section>
+
+        <div class="creco" id="creco-coffeebrew" data-creco="coffeebrew" aria-label="커피 원두·물 비율에 맞는 쿠팡 추천" hidden></div>
+        <p class="cb-foot">비율은 물(ml) ÷ 원두(g)이고, 물 1ml ≈ 1g으로 봅니다. 아이스 급랭은 뜨거운 물 60% + 얼음 40%의 합계가 물 총량이에요. 원두는 0.5g, 물은 5ml 단위로 반올림해요. 비율·온도·분쇄도는 SCA 골든컵 기준과 제조사 공식 안내를 바탕으로 한 어림값이라 원두·장비에 따라 달라질 수 있어요. 입력값은 이 브라우저에 저장됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 1. 원두·물 비율, 이렇게 계산합니다 ===================== -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="card prose">
+        <h2 id="how-title">원두·물 비율, 이렇게 계산합니다</h2>
+        <p>
+          위에서 <strong>추출 방식</strong>(핸드드립·아이스 급랭·콜드브루·프렌치프레스·에어로프레스·모카포트)과 <strong>진하기</strong>(연하게·표준·진하게),
+          <strong>잔 수</strong>(1~6잔) 또는 <strong>원두(g)·완성량(ml)</strong>를 고르면 원두와 물 양이 바로 나와요.
+          기본값은 <strong>핸드드립 표준 1:16 · 1잔(250ml) → 원두 15.5g · 물 250ml</strong>예요.
+        </p>
+        <p>
+          비율은 <strong>물(ml) ÷ 원두(g)</strong>이고, 물 1ml ≈ 1g이라 같은 숫자로 봐요. 1:16은 원두 1g에 물 16ml를 뜻해요.
+          <strong>원두(g) = 물(ml) ÷ 비율</strong>, <strong>물(ml) = 원두(g) × 비율</strong>로 양방향 계산해요.
+          예를 들어 250ml ÷ 16 = 15.6g → 0.5g 단위로 반올림해 <strong>15.5g</strong>, 원두 20g을 넣으면 20 × 16 = <strong>물 320ml</strong>(약 1.3잔)예요.
+        </p>
+        <p>
+          비율을 정했으면 <strong>블루밍</strong>이에요. 핸드드립과 아이스 급랭은 <strong>원두의 2배</strong>만큼 뜨거운 물을 먼저 부어 30~45초 두었다가
+          나머지 물을 나눠 부어요. 15.5g이면 블루밍 <strong>31ml</strong> + 남은 물 <strong>219ml</strong>예요.
+        </p>
+        <p>
+          <strong>아이스 급랭 드립</strong>은 뜨거운 물과 얼음의 합계가 물 총량이에요. 표준 1:15·1잔 200ml면 원두 13.5g,
+          <strong>뜨거운 물 60%(120ml) + 얼음 40%(80g)</strong>으로 나눠요. <strong>콜드브루 원액</strong>은 1:8(1L에 원두 125g)로 우려 1:1~1:3으로 희석해요.
+        </p>
+        <p>
+          반올림은 원두 0.5g, 물 5ml 단위예요. 잔 수(1~6)로 정하면 그 잔 수의 완성량(1잔 250ml·아이스 200ml·콜드브루 원액 150ml·모카포트 50ml)이 기준이 되고,
+          원두(g)나 완성량(ml)으로 정하면 그 값에서 반대쪽을 역산해요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 2. 기본 예시 — 빠른 프리셋 5종 ===================== -->
+    <section class="section" id="one" aria-labelledby="one-title">
+      <div class="card prose">
+        <h2 id="one-title">기본 예시 — 빠른 프리셋 5종</h2>
+        <p>
+          처음 열면 <strong>따뜻한 핸드드립 1잔</strong>(핸드드립 표준 1:16 · 250ml)이 기본이에요.
+          250 ÷ 16 = 15.6g → <strong>원두 15.5g</strong>, 블루밍 31ml(원두×2) + 남은 물 219ml, 예상 카페인 약 109mg이에요.
+          아래 표는 빠른 프리셋 5종을 그대로 계산한 값이에요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">빠른 프리셋 5종 — 추출 방식·진하기·원두·물(뜨거운 물+얼음)·블루밍·추출 시간·예상 카페인</caption>
+            <thead>
+              <tr><th scope="col">빠른 선택</th><th scope="col">방식 · 진하기</th><th scope="col">원두</th><th scope="col">물 (뜨거운 물+얼음)</th><th scope="col">블루밍 + 남은 물</th><th scope="col">추출 시간</th><th scope="col">예상 카페인</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">☕ 따뜻한 핸드드립 1잔</th><td>핸드드립 · 표준 1:16</td><td>15.5g</td><td>250ml</td><td>31ml + 219ml</td><td>2분 30초~3분 30초</td><td>약 109mg</td></tr>
+              <tr><th scope="row">🧊 아이스 급랭 1잔</th><td>아이스 급랭 · 표준 1:15</td><td>13.5g</td><td>뜨거운 물 120ml + 얼음 80g</td><td>27ml + 93ml</td><td>2분 30초~3분 30초</td><td>약 95mg</td></tr>
+              <tr><th scope="row">🫗 커플 2잔 서버</th><td>핸드드립 · 표준 1:16</td><td>31.5g</td><td>500ml</td><td>63ml + 437ml</td><td>2분 30초~3분 30초</td><td>약 221mg</td></tr>
+              <tr><th scope="row">🫙 콜드브루 1L 병</th><td>콜드브루 · 표준 1:8</td><td>125g</td><td>1,000ml</td><td>— (우리기)</td><td>12~18시간</td><td>약 1,000mg (원액 100ml당 100mg)</td></tr>
+              <tr><th scope="row">🥃 진한 프렌치프레스</th><td>프렌치프레스 · 진하게 1:13</td><td>19g</td><td>250ml</td><td>— (4분 우림)</td><td>4분 + 20초</td><td>약 143mg</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>커플 2잔 서버</strong>는 500ml ÷ 16 = 31.25g → 0.5g 단위 반올림으로 <strong>31.5g</strong>, 블루밍 63ml + 남은 물 437ml예요.
+          <strong>콜드브루 1L 병</strong>은 1,000ml ÷ 8 = <strong>원두 125g</strong>으로 1L 원액을 우려요(카페인 약 1,000mg · 원액 100ml당 100mg).
+          <strong>진한 프렌치프레스</strong>는 1:13으로 250ml ÷ 13 = 19.2g → <strong>19g</strong>, 4분 우린 뒤 20초 천천히 누르고 예상 카페인 약 143mg이에요.
+        </p>
+        <p>
+          프리셋을 누르면 방식·진하기·입력 기준이 함께 바뀌어요. 프리셋과 다른 조건으로 바꾸면 그때부터는 직접 계산한 조건이 유지돼요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 3. 추출 방식 6종 — 표준 비율·분쇄도·물 온도·시간 (1잔 기준) ===================== -->
+    <section class="section" id="table" aria-labelledby="table-title">
+      <div class="card prose">
+        <h2 id="table-title">추출 방식 6종 — 표준 비율·분쇄도·물 온도·시간 (1잔 기준)</h2>
+        <p>
+          표는 <strong>진하기 ‘표준’ · 1잔</strong> 기준이에요. 1잔의 의미는 방식마다 조금 달라요 —
+          핸드드립·프렌치프레스는 완성 250ml, 아이스 급랭은 뜨거운 물+얼음 200ml, 콜드브루는 원액 150ml, 에어로프레스는 200ml, 모카포트는 작은 컵 50ml예요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">추출 방식 6종의 표준 비율·1잔 완성량·원두·분쇄도·물 온도·추출 시간·예상 카페인(1잔 기준)</caption>
+            <thead>
+              <tr><th scope="col">방식</th><th scope="col">표준 비율</th><th scope="col">1잔 기준</th><th scope="col">원두</th><th scope="col">분쇄도</th><th scope="col">물 온도</th><th scope="col">추출 시간</th><th scope="col">예상 카페인</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">🫖 핸드드립·푸어오버</th><td>1:16</td><td>250ml</td><td>15.5g</td><td>중간-가는 분쇄</td><td>92~96°C</td><td>2분 30초~3분 30초</td><td>약 109mg</td></tr>
+              <tr><th scope="row">🧊 아이스 급랭 드립</th><td>1:15</td><td>완성 200ml (뜨거운 물 120ml + 얼음 80g)</td><td>13.5g</td><td>중간-가는 분쇄(핫보다 곱게)</td><td>92~96°C</td><td>2분 30초~3분 30초</td><td>약 95mg</td></tr>
+              <tr><th scope="row">🫙 콜드브루 원액</th><td>1:8</td><td>원액 150ml</td><td>19g</td><td>굵은 분쇄</td><td>냉장 4°C</td><td>12~18시간</td><td>약 152mg</td></tr>
+              <tr><th scope="row">🥃 프렌치프레스</th><td>1:15</td><td>250ml</td><td>16.5g</td><td>굵은 분쇄</td><td>93~96°C</td><td>4분 + 20초</td><td>약 124mg</td></tr>
+              <tr><th scope="row">🧪 에어로프레스</th><td>1:12</td><td>200ml</td><td>16.5g</td><td>중간-가는 분쇄</td><td>85°C</td><td>1분 + 30초</td><td>약 124mg</td></tr>
+              <tr><th scope="row">⚗️ 모카포트</th><td>1:10</td><td>50ml</td><td>5g</td><td>중간 분쇄</td><td>뜨거운 물 90°C 내외</td><td>3~5분</td><td>약 35mg</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>핸드드립</strong>은 250 ÷ 16 = 15.6g → 15.5g, <strong>아이스 급랭</strong>은 200 ÷ 15 = 13.3g → 13.5g,
+          <strong>콜드브루</strong>는 150 ÷ 8 = 18.75g → 19g, <strong>프렌치프레스</strong>는 250 ÷ 15 = 16.7g → 16.5g,
+          <strong>에어로프레스</strong>는 200 ÷ 12 = 16.7g → 16.5g, <strong>모카포트</strong>는 50 ÷ 10 = 5g이에요.
+        </p>
+        <p>
+          잔 수를 늘리면 같은 비율로 양이 배가 돼요. 핸드드립 2잔(500ml)은 원두 31.5g, 4잔(1,000ml)은 62.5g, 6잔(1,500ml)은 94g이에요.
+          모카포트 6잔(300ml)은 원두 30g으로 6컵용 모카포트(약 300ml)에 맞아요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 4. 진하기 3단계 — 연하게·표준·진하게 배수표 ===================== -->
+    <section class="section" id="strength" aria-labelledby="strength-title">
+      <div class="card prose">
+        <h2 id="strength-title">진하기 3단계 — 연하게·표준·진하게 배수표</h2>
+        <p>
+          진하기는 방식별 비율을 <strong>연하게(물 비율 ↑)·표준·진하게(물 비율 ↓)</strong>로 바꾸는 거예요.
+          물이 많아지면 같은 원두로 더 묽고 가볍게, 적어지면 더 진하고 묵직하게 나와요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">추출 방식 6종 × 진하기 3단계(연하게·표준·진하게)의 물 대비 원두 비율</caption>
+            <thead>
+              <tr><th scope="col">방식</th><th scope="col">연하게</th><th scope="col">표준</th><th scope="col">진하게</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">핸드드립</th><td>1:17</td><td>1:16</td><td>1:14</td></tr>
+              <tr><th scope="row">아이스 급랭</th><td>1:16</td><td>1:15</td><td>1:13</td></tr>
+              <tr><th scope="row">콜드브루</th><td>1:10</td><td>1:8</td><td>1:6</td></tr>
+              <tr><th scope="row">프렌치프레스</th><td>1:16</td><td>1:15</td><td>1:13</td></tr>
+              <tr><th scope="row">에어로프레스</th><td>1:14</td><td>1:12</td><td>1:10</td></tr>
+              <tr><th scope="row">모카포트</th><td>1:11</td><td>1:10</td><td>1:8</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>핸드드립 1잔(250ml)</strong>으로 보면 연하게 1:17 → <strong>14.5g</strong>·블루밍 29ml·카페인 약 102mg,
+          표준 1:16 → <strong>15.5g</strong>·블루밍 31ml·약 109mg, 진하게 1:14 → <strong>18g</strong>·블루밍 36ml·약 126mg이에요.
+          <strong>콜드브루 1잔(원액 150ml)</strong>은 연하게 1:10 15g·120mg, 표준 1:8 19g·152mg, 진하게 1:6 25g·200mg이에요.
+        </p>
+        <p>
+          <strong>카페인은 진하기가 아니라 원두 양</strong>으로 정해져요. 원두를 20g으로 고정하면 연하게(340ml)·표준(320ml)·진하게(280ml) 모두 약 140mg이에요.
+          진하기를 바꾸면 원두 양이 달라져 카페인도 함께 달라진다는 점만 기억하세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 5. 아이스 급랭 60/40 분배와 콜드브루 희석 가이드 ===================== -->
+    <section class="section" id="iced" aria-labelledby="iced-title">
+      <div class="card prose">
+        <h2 id="iced-title">아이스 급랭 60/40 분배와 콜드브루 희석 가이드</h2>
+        <p>
+          <strong>아이스 급랭 드립</strong>은 물 총량(뜨거운 물+얼음)을 1:15 같은 비율로 잡고, 그중 <strong>뜨거운 물 60% + 얼음 40%</strong>로 나눠요.
+          얼음을 아래 서버에 먼저 깔고 그 위로 뜨거운 물만 드립하면, 빼앗긴 물만큼 산미와 향이 살아 있는 차가운 커피가 돼요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">아이스 급랭 드립 1~6잔 — 원두·뜨거운 물 60%·얼음 40%·블루밍+남은 뜨거운 물·예상 카페인(표준 1:15)</caption>
+            <thead>
+              <tr><th scope="col">분량</th><th scope="col">원두</th><th scope="col">뜨거운 물 (60%)</th><th scope="col">얼음 (40%)</th><th scope="col">블루밍 + 남은 뜨거운 물</th><th scope="col">예상 카페인</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">1잔 (200ml)</th><td>13.5g</td><td>120ml</td><td>80g</td><td>27ml + 93ml</td><td>약 95mg</td></tr>
+              <tr><th scope="row">2잔 (400ml)</th><td>26.5g</td><td>240ml</td><td>160g</td><td>53ml + 187ml</td><td>약 186mg</td></tr>
+              <tr><th scope="row">3잔 (600ml)</th><td>40g</td><td>360ml</td><td>240g</td><td>80ml + 280ml</td><td>약 280mg</td></tr>
+              <tr><th scope="row">4잔 (800ml)</th><td>53.5g</td><td>480ml</td><td>320g</td><td>107ml + 373ml</td><td>약 375mg</td></tr>
+              <tr><th scope="row">5잔 (1,000ml)</th><td>66.5g</td><td>600ml</td><td>400g</td><td>133ml + 467ml</td><td>약 465mg</td></tr>
+              <tr><th scope="row">6잔 (1,200ml)</th><td>80g</td><td>720ml</td><td>480g</td><td>160ml + 560ml</td><td>약 560mg</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          완성량을 직접 정해도 돼요. 완성량 250ml로 바꾸면 원두 16.5g·뜨거운 물 150ml·얼음 100g·블루밍 33ml·카페인 약 115mg이에요.
+          뜨거운 물 1:15로만 드립해 얼음에 부으면 1:21처럼 묽어지니, 얼음을 꼭 물 총량에 포함해서 계산하세요.
+        </p>
+        <p>
+          <strong>콜드브루 원액</strong>은 1:8로 우린 뒤 물·우유에 희석해요. 1잔 원액 150ml 기준으로 아래 표처럼 희석하면 돼요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">콜드브루 원액 1잔(150ml) 희석 가이드 — 원액:물·우유 1:1·1:2·1:3의 물·우유 양, 총량, 100ml당 카페인</caption>
+            <thead>
+              <tr><th scope="col">원액 : 물·우유</th><th scope="col">원액</th><th scope="col">물·우유</th><th scope="col">총량</th><th scope="col">100ml당 카페인</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">1:1 (진하고 묵직하게)</th><td>150ml</td><td>150ml</td><td>300ml</td><td>약 50.7mg</td></tr>
+              <tr><th scope="row">1:2 (기본 희석)</th><td>150ml</td><td>300ml</td><td>450ml</td><td>약 33.8mg</td></tr>
+              <tr><th scope="row">1:3 (연하고 가볍게)</th><td>150ml</td><td>450ml</td><td>600ml</td><td>약 25.3mg</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          원액 1잔(150ml)의 카페인은 약 152mg이에요. 희석해도 카페인 총량은 그대로라서 1:2로 희석한 450ml 한 잔에도 약 152mg이 들어 있어요.
+          1L 병(원두 125g)은 약 1,000mg으로, 1:1로 희석하면 2L(100ml당 50mg), 1:2면 3L(100ml당 33.3mg), 1:3이면 4L(100ml당 25mg)가 돼요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 6. SCA 골든컵·제조사 기준 (공식 안내) ===================== -->
+    <section class="section" id="standard" aria-labelledby="standard-title">
+      <div class="card prose">
+        <h2 id="standard-title">SCA 골든컵·제조사 기준 (공식 안내)</h2>
+        <p>
+          이 계산기의 표준 비율과 온도·시간은 아래 공식 기준에서 출발했어요. SCA 골든컵 기준은 주로 전기 드립 머신을 재는 기준이라
+          수동 추출(핸드드립·프렌치프레스)에는 그대로 적용되지 않아요 — 그래서 방식마다 제조사·로스터리 공식 가이드를 함께 반영했어요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">커피 비율·물 온도·추출 수율·방식별 기준과 출처</caption>
+            <thead>
+              <tr><th scope="col">항목</th><th scope="col">기준</th><th scope="col">출처</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">표준 비율</th><td>커피 <b>55g/L</b>(물 1L당 원두 55g ≈ 1:18), 허용 ±10%(50~60g/L ≈ 1:15~1:18)</td><td>SCA Standard 310-2021 · SCA Golden Cup</td></tr>
+              <tr><th scope="row">물 온도</th><td>추출 중 <b>90~96°C</b>(2021), 추출 시작 1/3 시점에 90~96°C · 접촉 시 93±3°C(골든컵)</td><td>SCA Standard 310-2021 · Golden Cup</td></tr>
+              <tr><th scope="row">추출 수율·강도</th><td>수율 <b>18~22%</b>, 강도(TDS) 1.15~1.35%(골든컵) · 1.15~1.55%(2021)</td><td>SCA Golden Cup · SCA Standard 310-2021</td></tr>
+              <tr><th scope="row">접촉 시간</th><td>1~4분(가는 분쇄) · 4~6분(드립) · 6~8분(굵은 분쇄)</td><td>SCA Golden Cup</td></tr>
+              <tr><th scope="row">블루밍</th><td>원두 무게의 <b>2배</b> 물을 먼저 부어 <b>30~45초</b> 두기 — CO₂를 빼고 균일하게 추출</td><td>ROAST · Spiritus Coffee 푸어오버 가이드</td></tr>
+              <tr><th scope="row">핸드드립</th><td>1:16(1:15~1:17) · 중간-가는 분쇄 · 92~96°C · 총 2분 30초~3분 30초</td><td>ROAST · Spiritus Coffee</td></tr>
+              <tr><th scope="row">아이스 급랭</th><td>1:15(1:13~1:17) 총량 · 뜨거운 물 60% + 얼음 40% · 중간-가는 분쇄 · 2분 30초~3분 30초</td><td>Partners Coffee Flash Brew(20g+200g+100g)</td></tr>
+              <tr><th scope="row">콜드브루</th><td>1:8(1L에 원두 125g) · 굵은 분쇄 · 냉장 12~18시간(최대 24시간) · 원액:물·우유 1:1~1:3</td><td>Counter Culture Coffee · Boxwood Coffee</td></tr>
+              <tr><th scope="row">프렌치프레스</th><td>1:15 · 굵은 분쇄 · 93~96°C · 4분 우린 뒤 20초 천천히 누르기</td><td>FLUXO · Nairobi Bar School</td></tr>
+              <tr><th scope="row">에어로프레스</th><td>85°C(다크 80°C) · 16~18g · 챔버 4눈금 · 60초 대기 후 30초 누르기 · '쉭' 소리 직전에 정지</td><td>AeroPress 공식 사용 안내</td></tr>
+              <tr><th scope="row">모카포트</th><td>안전밸브 아래까지 물 · 바스켓은 탬핑 없이 평평하게 · 중불에서 3~6분 · 커피가 차면 바로 불 끄기</td><td>Bialetti 공식 안내</td></tr>
+              <tr><th scope="row">카페인 하루 기준</th><td>성인 <b>400mg</b> 이하 · 임산부 300mg 이하 · 어린이·청소년 체중 1kg당 2.5mg 이하</td><td>식약처 · FDA</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          SCA 기준의 범위(1:15~1:18·90~96°C) 안에서 원두·로스팅에 맞춰 조금씩 옮겨 보세요. 기준은 출발점이지 정답이 아니에요 —
+          신맛이 강하면 분쇄를 조금 곱게(또는 추출 시간을 길게), 쓴맛이 강하면 굵게(또는 시간을 짧게) 바꿔요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 7. 예상 카페인 — 원두 1g당 10mg × 추출 효율 ===================== -->
+    <section class="section" id="caffeine" aria-labelledby="caffeine-title">
+      <div class="card prose">
+        <h2 id="caffeine-title">예상 카페인 — 원두 1g당 10mg × 추출 효율</h2>
+        <p>
+          예상 카페인은 <strong>원두 양(g) × 원두 1g당 카페인 약 10mg × 방식별 추출 효율</strong>로 계산해요.
+          아라비카 원두는 1.0~1.4%가 카페인이어서 1g당 약 10mg(로부스타는 약 2배)이에요.
+          추출 효율은 드립 70%, 프렌치프레스·에어로프레스 75%, 콜드브루 80%로 봤어요.
+        </p>
+        <div class="table-scroll">
+          <table class="guide-table">
+            <caption class="sr-only">이 계산기의 추출 방식별 예상 카페인과 메이오 클리닉·한국소비자원 실측값 비교</caption>
+            <thead>
+              <tr><th scope="col">커피</th><th scope="col">한 잔 카페인</th><th scope="col">100ml당</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">이 계산기 · 핸드드립 1잔 (250ml)</th><td>약 109mg</td><td>43.6mg</td></tr>
+              <tr><th scope="row">이 계산기 · 아이스 급랭 1잔 (200ml)</th><td>약 95mg</td><td>47.5mg</td></tr>
+              <tr><th scope="row">이 계산기 · 프렌치프레스 1잔 (250ml)</th><td>약 124mg</td><td>49.6mg</td></tr>
+              <tr><th scope="row">이 계산기 · 에어로프레스 1잔 (200ml)</th><td>약 124mg</td><td>62mg</td></tr>
+              <tr><th scope="row">이 계산기 · 모카포트 1잔 (50ml)</th><td>약 35mg</td><td>70mg</td></tr>
+              <tr><th scope="row">이 계산기 · 콜드브루 원액 100ml</th><td>100mg</td><td>100mg</td></tr>
+              <tr><th scope="row">이 계산기 · 콜드브루 1:2 희석 100ml</th><td>약 33.8mg</td><td>33.8mg</td></tr>
+              <tr><th scope="row">메이오 클리닉 · 미국식 커피 237ml</th><td>96mg</td><td>40.5mg</td></tr>
+              <tr><th scope="row">메이오 클리닉 · 에스프레소 30ml</th><td>63mg</td><td>210mg</td></tr>
+              <tr><th scope="row">한국소비자원(2018) · 아메리카노 285ml 평균</th><td>125mg</td><td>43.9mg</td></tr>
+              <tr><th scope="row">한국소비자원(2018) · 콜드브루 248ml 평균</th><td>212mg</td><td>85.5mg</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          핸드드립 1잔 109mg(100ml당 43.6mg)은 메이오 클리닉 미국식 커피 237ml 96mg(40.5mg)과 한국소비자원 아메리카노 285ml 평균 125mg(43.9mg) 사이에 들어와요.
+          카페인은 추출 시간보다 <strong>원두 양</strong>이 좌우해요 — 같은 원두라면 연하게·진하게보다 원두 g을 줄이는 게 카페인을 줄이는 길이에요.
+        </p>
+        <p>
+          식약처·FDA 기준은 성인 하루 <strong>400mg 이하</strong>, 임산부 300mg 이하, 어린이·청소년 체중 1kg당 2.5mg 이하예요.
+          핸드드립 1잔 109mg 기준으로 성인은 약 <strong>3.7잔</strong>, 임산부는 약 2.8잔, 체중 60kg 청소년(하루 150mg)은 약 1.4잔이에요.
+          한국소비자원은 커피전문점 콜드브루 한 잔(248ml)의 평균이 212mg으로 아메리카노(125mg)보다 높다고 안내했어요 — 콜드브루는 희석해서 마시는 게 좋아요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 8. 자주 하는 실수와 홈카페 팁 ===================== -->
+    <section class="section" id="tips" aria-labelledby="tips-title">
+      <div class="card prose">
+        <h2 id="tips-title">자주 하는 실수와 홈카페 팁</h2>
+        <p>
+          <strong>① 잔 수만 늘리고 원두를 안 늘리는 실수.</strong> 2잔이면 원두와 물을 모두 2배로 잡아요 — 핸드드립 2잔은 31.5g·500ml예요.
+        </p>
+        <p>
+          <strong>② 아이스 급랭에서 얼음을 빼고 생각하는 실수.</strong> 얼음이 물 총량의 40%예요. 1잔 200ml면 뜨거운 물 120ml + 얼음 80g이고,
+          뜨거운 물을 200ml 그대로 쓰고 얼음을 더하면 1:21처럼 묽어져요.
+        </p>
+        <p>
+          <strong>③ 콜드브루 원액을 그대로 마시는 실수.</strong> 1:8 원액은 100ml당 100mg으로 진해요. 물·우유에 1:1~1:3으로 희석하고,
+          거를 때는 짜지 말고 천천히 흘려보내요. 냉장(4°C)에서 12~18시간, 최대 24시간 안에 거르세요.
+        </p>
+        <p>
+          <strong>④ 분쇄도를 한 가지로 쓰는 실수.</strong> 핸드드립·아이스 급랭·에어로프레스는 중간-가는 분쇄, 프렌치프레스·콜드브루는 굵은 분쇄,
+          모카포트는 중간 분쇄예요. 너무 가는 원두는 프렌치프레스·모카포트를 막히게 해요.
+        </p>
+        <p>
+          <strong>⑤ 모카포트를 에스프레소처럼 탬핑하는 실수.</strong> 바스켓은 가득 채우고 평평하게만 해요. 물은 안전밸브 아래까지, 불은 중불에서 시작해 커피가 올라오면 줄여요.
+        </p>
+        <p>
+          <strong>⑥ 원두 1g과 물 1ml를 눈대중으로 넣는 실수.</strong> 주방 저울로 원두와 물을 함께 달면 비율이 흔들리지 않아요.
+          큰술·종이컵으로 계량해야 하면 <a href="unitconv.html">요리 계량 단위 변환기</a>에서 중량을 바꿔 보세요.
+        </p>
+        <p>
+          이어서 보면 좋은 도구 — 하루 카페인·당류는 <a href="caffeine.html">카페인·당류 체크</a>,
+          추출 시간을 재는 타이머는 <a href="timer.html">라면·파스타·계란 조리 타이머</a>,
+          쌀·밥물 계량은 <a href="rice-ratio.html">쌀·잡곡 밥물 비율 계산기</a>,
+          양념 계량은 <a href="seasoning-ratio.html">한식 양념 비율·계량</a>,
+          전자레인지 우유 데우기는 <a href="microwave-watt.html">전자레인지 와트(W) 시간 변환기</a>에서 이어서 확인해 보세요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================== 9. 공식 출처 — SCA·AeroPress·Bialetti·FDA·식약처 ===================== -->
+    <section class="section" id="sources" aria-labelledby="sources-title">
+      <div class="card prose">
+        <h2 id="sources-title">공식 출처 — SCA·AeroPress·Bialetti·FDA·식약처</h2>
+        <p>
+          비율·물 온도·분쇄도·시간·카페인 기준은 아래 공식 자료와 로스터리 가이드에서 확인했어요. 수치는 가정용 홈카페 기준의 출발점이라
+          원두 종류·로스팅·장비에 따라 달라질 수 있어요.
+        </p>
+        <ul>
+          <li><a href="https://coffeegeek.com/wp-content/uploads/2023/10/SCAGoldCupStandard.pdf" target="_blank" rel="noopener noreferrer">SCA Standard 310-2021 — Home Coffee Brewers: Specifications and Test Methods</a> (커피 55g/L, 추출 중 90~96°C, 강도 1.15~1.55%, 수동 추출은 범위 밖)</li>
+          <li><a href="https://www.dongrano.de/wp-content/uploads/2021/01/SCA-Coffee-Standards-compressed.pdf" target="_blank" rel="noopener noreferrer">SCA Coffee Standards(2018) — Golden Cup Standard</a> (55g/L ±10%, 93±3°C, 수율 18~22%, TDS 1.15~1.35%, 접촉 시간 1~8분)</li>
+          <li><a href="https://roast.com/courses/brewing-guides/pour-over/" target="_blank" rel="noopener noreferrer">ROAST Coffee — Pour Over Brewing Guide</a> (1:16, 92~96°C, 블루밍 30~45초, 총 2~4분)</li>
+          <li><a href="https://spirituscoffee.com/blogs/sip-in-the-moment/pour-over-coffee-guide" target="_blank" rel="noopener noreferrer">Spiritus Coffee — Pour Over Coffee, Step by Step</a> (1:16, 블루밍 원두×2·30~45초, 총 2:30~3:30)</li>
+          <li><a href="https://help.partnerscoffee.com/en-US/flash-brew-413883" target="_blank" rel="noopener noreferrer">Partners Coffee — Flash Brew Brew Guide</a> (20g + 뜨거운 물 200g + 얼음 100g = 1:15, 중간-가는 분쇄, 2:40~3:20)</li>
+          <li><a href="https://counterculturecoffee.com/blogs/counter-culture-coffee/guide-to-cold-brew" target="_blank" rel="noopener noreferrer">Counter Culture Coffee — Guide to Cold Brew</a> (1:8, 1L에 125g, 냉장 14시간, 원액:물 2:1~1:1 희석)</li>
+          <li><a href="https://boxwoodcoffee.com/blogs/journal-blog/how-to-make-cold-brew-at-home" target="_blank" rel="noopener noreferrer">Boxwood Coffee — How to Make Cold Brew at Home</a> (1:8 원액 125g/1L, 냉장 12~18시간, 1:1~1:2 희석)</li>
+          <li><a href="https://fluxocoffee.com/en/guides/" target="_blank" rel="noopener noreferrer">FLUXO — Coffee brewing guides: recipes, ratios and grind</a> (푸어오버 1:16 92~94°C 2:30~3:00, 프렌치프레스 1:15 굵은 분쇄 4분, 모카포트 1:10 4~5분, 에어로프레스 1:15 2분)</li>
+          <li><a href="https://aeropress.com/pages/how-to-use" target="_blank" rel="noopener noreferrer">AeroPress — How to Use AeroPress</a> (85°C, 16~18g, 챔버 4눈금, 60초 대기 후 '쉭' 소리까지 천천히 누르기)</li>
+          <li><a href="https://help.aeropress.com/en-US/articles/brewing-33631" target="_blank" rel="noopener noreferrer">AeroPress Help — Brewing</a> (다크 80°C·중·약배전 85°C, 1스쿱 14~15g)</li>
+          <li><a href="https://bialetti-cookware.zendesk.com/hc/en-us/articles/5416235346322-How-to-use-the-Moka-Express" target="_blank" rel="noopener noreferrer">Bialetti — How to use the Moka Express</a> (안전밸브 아래까지 물, 가루 누르지 않기, 중·약불 3~6분)</li>
+          <li><a href="https://bialetti.com/media/manual/caffettiere/MOKA_EXPRESS-manual.pdf" target="_blank" rel="noopener noreferrer">Bialetti — Moka Express 사용 설명서</a> (탬핑 금지, 커피가 차면 바로 불 끄기)</li>
+          <li><a href="https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much" target="_blank" rel="noopener noreferrer">FDA — Spilling the Beans: How Much Caffeine is Too Much?</a> (성인 하루 400mg, 커피 355ml당 113~247mg)</li>
+          <li><a href="https://impfood.mfds.go.kr/CFBBB02F02/getCntntsDetail?cntntsSn=281601" target="_blank" rel="noopener noreferrer">식약처 — 우리나라 카페인 섭취 안전한 수준(2015-06-30)</a> (성인 400mg·임산부 300mg·어린이·청소년 2.5mg/kg, 커피침출액 1회 평균 107.7mg)</li>
+          <li><a href="https://www.kca.go.kr/home/sub.do?menukey=4004&amp;mode=view&amp;no=1002604711" target="_blank" rel="noopener noreferrer">한국소비자원(2018-02-06) — 테이크아웃 원두커피 카페인 함량 조사</a> (아메리카노 285ml 평균 125mg, 콜드브루 248ml 평균 212mg)</li>
+          <li><a href="https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/caffeine/art-20049372" target="_blank" rel="noopener noreferrer">Mayo Clinic — Caffeine content for coffee, tea, soda and more</a> (브루드 커피 237ml 96mg, 에스프레소 30ml 63mg)</li>
+          <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8228209/" target="_blank" rel="noopener noreferrer">Olechno et al.(2021) — Influence of Various Factors on Caffeine Content in Coffee Brews</a> (콜드브루 1.04~1.96 g/L 등 방식별 카페인 농도)</li>
+          <li><a href="https://www.nature.com/articles/s41598-017-18247-4" target="_blank" rel="noopener noreferrer">Fuller &amp; Rao(2017) — The Effect of Time, Roasting Temperature, and Grind Size on Caffeine … in Cold Brew Coffee</a> (콜드브루 카페인은 뜨거운 추출과 같거나 더 높음)</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== 10. 복사·저장·쿠팡 추천 ===================== -->
+    <section class="section" id="save" aria-labelledby="save-title">
+      <div class="card prose">
+        <h2 id="save-title">복사·저장·쿠팡 추천</h2>
+        <p>
+          ‘📋 결과 복사’를 누르면 ‘☕ 오늘수저 커피 원두·물 비율 — 핸드드립 · 표준 1:16’처럼 현재 조건으로 시작해
+          원두·물(뜨거운 물+얼음)·블루밍·분쇄도·물 온도·시간·예상 카페인·순서 5단계·주의·팁을 담아요.
+          맨 끝에는 https://today-food-pick.github.io/coffee-brew.html 주소가 들어가요.
+        </p>
+        <p>
+          방식·진하기·기준·잔 수·원두(g)·완성량(ml)은 이 브라우저(localStorage, menuPicker.coffeebrew.v1)에만 저장돼요. 서버로 보내지 않고 새로고침해도 그대로 남아요.
+          ‘↺ 기본값으로’를 누르면 핸드드립 표준 1:16·1잔(250ml)으로 돌아가요.
+        </p>
+        <p>
+          결과 아래 쿠팡 추천 상자는 추출 방식에 따라 핸드드립(드리퍼·커피 필터·드립 주전자), 아이스 급랭(커피 서버·얼음틀·드리퍼), 콜드브루(콜드브루 병·필터·원두),
+          프렌치프레스·에어로프레스·모카포트 용품으로 바뀌고(<strong>subId=foodpick_coffeebrew</strong> — _handdrip · _icedrip · _coldbrew · _frenchpress · _aeropress · _mokapot + 진하기 _light · _normal · _rich),
+          아래 쿠팡 배너는 <strong>foodpick_coffeebrew</strong>로 구분돼요.
+        </p>
+        <p class="picks__note">
+          홈카페에서 함께 쓰는 용품을 쿠팡에서 찾아본다면 —
+          <a href="https://www.coupang.com/np/search?q=%EC%BB%A4%ED%94%BC%20%EC%9B%90%EB%91%90" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘커피 원두’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%ED%95%B8%EB%93%9C%EB%93%9C%EB%A6%BD%20%EB%93%9C%EB%A6%AC%ED%8D%BC" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘핸드드립 드리퍼’ 검색 ↗</a>,
+          <a href="https://www.coupang.com/np/search?q=%EC%BD%9C%EB%93%9C%EB%B8%8C%EB%A3%A8%20%EB%B3%91" target="_blank" rel="noopener sponsored nofollow" data-coupang="1">‘콜드브루 병’ 검색 ↗</a>.
+          방식을 바꾸면 위 추천 상자(쿠팡 배너)도 그 방식에 맞춰 바뀌고, 가격·배송은 쿠팡에서 확인하세요.
+          이 페이지의 쿠팡 배너·추천은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- oneulsujeo-result-bottom -->
+    <aside class="ad-unit" aria-label="광고">
+      <p class="ad-unit__label">광고</p>
+      <div class="ad-unit__box">
+        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-2802554156227715" data-ad-slot="4725131767" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      </div>
+    </aside>
+
+    <!-- ===================== 자주 묻는 질문 ===================== -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="section-head">
+        <p class="section-kicker">FAQ</p>
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>핸드드립 1잔(250ml)에는 원두가 몇 g 필요한가요?</summary>
+          <p class="faq-a">표준 1:16이면 250 ÷ 16 = 15.6g을 0.5g 단위로 반올림해 원두 15.5g, 물 250ml예요. 블루밍(원두×2) 31ml를 먼저 부어 30~45초 두고 남은 물 219ml를 나눠 부어요. 중간-가는 분쇄·92~96°C·총 2분 30초~3분 30초, 예상 카페인은 약 109mg(100ml당 43.6mg)이에요. 연하게(1:17)는 14.5g·블루밍 29ml, 진하게(1:14)는 18g·블루밍 36ml로 바뀌어요.</p>
+        </details>
+        <details>
+          <summary>커피 원두와 물 비율 1:15·1:16·1:18은 무엇이 다른가요?</summary>
+          <p class="faq-a">비율은 물(ml) ÷ 원두(g)로, 숫자가 작을수록 진해요. 1:15는 물 15ml에 원두 1g, 1:18은 18ml에 1g이에요. SCA 골든컵 기준(55g/L ±10%, 약 1:15~1:18)이 이 범위예요. 원두 20g이면 1:15는 물 300ml, 1:16은 320ml(약 1.3잔), 1:17은 340ml(약 1.4잔), 1:18은 360ml예요. 카페인은 비율이 아니라 원두 양으로 정해져서 20g이면 셋 다 약 140mg이에요.</p>
+        </details>
+        <details>
+          <summary>아이스 급랭 드립은 물과 얼음을 얼마나 넣나요?</summary>
+          <p class="faq-a">물 총량(뜨거운 물+얼음)의 60%를 뜨거운 물로, 40%를 얼음으로 나눠요. 표준 1:15·1잔(200ml)이면 원두 13.5g, 뜨거운 물 120ml, 얼음 80g이에요. 블루밍은 원두×2인 27ml를 쓰고 남은 뜨거운 물 93ml를 나눠 부어요(뜨거운 물 총 120ml). 완성량 250ml로 바꾸면 원두 16.5g·뜨거운 물 150ml·얼음 100g·블루밍 33ml예요. 뜨거운 물만으로 1:15 드립한 뒤 얼음에 부으면 1:21처럼 묽어지니 얼음을 꼭 물 총량에 포함하세요.</p>
+        </details>
+        <details>
+          <summary>콜드브루 원액 비율과 희석, 보관은 어떻게 하나요?</summary>
+          <p class="faq-a">표준 1:8로 원두를 굵게 갈아 찬물에 12~18시간(냉장 4°C, 최대 24시간) 우려요 — 1L 병이면 원두 125g·물 1,000ml예요. 원액은 1:1~1:3으로 희석해요. 1잔 원액 150ml 기준 1:1은 물·우유 150ml(총 300ml), 1:2는 300ml(총 450ml), 1:3은 450ml(총 600ml)예요. 1L 병이면 1:2로 희석해 3L가 돼요. 원액은 냉장 밀폐 1~2주, 희석한 커피는 2~3일 안에 마시세요. 카페인은 원액 100ml당 약 100mg, 1:2로 희석하면 100ml당 약 33.8mg이에요.</p>
+        </details>
+        <details>
+          <summary>프렌치프레스·에어로프레스·모카포트는 비율과 시간이 어떻게 다른가요?</summary>
+          <p class="faq-a">표준 1잔 기준으로 프렌치프레스는 1:15·250ml·원두 16.5g, 굵은 분쇄·93~96°C·4분 우린 뒤 20초 누르기예요. 에어로프레스는 1:12·200ml·원두 16.5g, 중간-가는 분쇄·85°C·1분 뜸 들인 뒤 30초 누르기예요(AeroPress 공식 안내는 85°C·16~18g·60초 대기 후 &#x27;쉭&#x27; 소리 직전까지). 모카포트는 1:10·1잔 50ml·원두 5g, 중간 분쇄·뜨거운 물 90°C 내외로 안전밸브 아래까지 채워 중불에서 3~5분이에요. 모카포트 6잔(300ml)은 원두 30g이에요.</p>
+        </details>
+        <details>
+          <summary>예상 카페인은 정확한가요? 하루에 얼마나 마셔도 되나요?</summary>
+          <p class="faq-a">예상 카페인은 원두 1g당 약 10mg(아라비카 1.0~1.4%, 로부스타는 약 2배)에 방식별 추출 효율(드립 70%·프렌치·에어로프레스 75%·콜드브루 80%)을 곱한 어림값이에요. 핸드드립 1잔(15.5g) 약 109mg은 메이오 클리닉 미국식 커피 237ml 96mg, 한국소비자원 아메리카노 285ml 평균 125mg과 비슷한 범위예요. 식약처·FDA는 성인 하루 400mg 이하, 임산부 300mg 이하, 어린이·청소년은 체중 1kg당 2.5mg 이하를 권고해요 — 핸드드립 1잔 109mg 기준 성인 약 3.7잔, 임산부 약 2.8잔, 체중 60kg 청소년(150mg) 약 1.4잔이에요. 원두 종류·로스팅·추출에 따라 달라지니 하루 섭취량은 카페인·당류 체크에서 이어서 확인하세요.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================== 다른 전용 계산기 ===================== -->
+    <section class="section" id="more" aria-labelledby="more-title">
+      <div class="section-head">
+        <p class="section-kicker">전용 계산기</p>
+        <h2 id="more-title">다른 상황이면 이 계산기</h2>
+        <p>필요한 것만 따로 꺼내 둔 페이지예요. 메인 앱에서는 56가지 도구를 한 화면에서 다 쓸 수 있어요.</p>
+      </div>
+      <div class="picks">
+        <article class="pick">
+          <h3><a href="caffeine.html">카페인·당류 체크 & 대체 음료</a></h3>
+          <p>마신 커피·간식을 눌러 담으면 하루 상한 게이지와 남은 하루 저카페인·저당 대체 음료를 알려 줍니다.</p>
+          <p class="pick__menu">400mg · 50g/25g · 20종</p>
+        </article>
+        <article class="pick">
+          <h3><a href="unitconv.html">요리 계량 단위 변환기</a></h3>
+          <p>큰술·밥숟가락·작은술·종이컵·컵·ml·L·g·kg·oz를 재료 14종 밀도로 서로 바꾸고 기준 인분→만들 인분만큼 자동으로 배수합니다.</p>
+          <p class="pick__menu">단위 10종 · 재료 14종 · 인분 배수</p>
+        </article>
+        <article class="pick">
+          <h3><a href="timer.html">라면·파스타·계란 조리 타이머</a></h3>
+          <p>라면 5종·파스타 면 굵기 4종·계란 5종 프리셋에 익힘 정도와 가스·인덕션 열원을 반영해 조리 시간과 완성 예상 시간을 알려 주고 알림음으로 끝나는 순간을 알려 줍니다.</p>
+          <p class="pick__menu">프리셋 14종 · 익힘 3단계 · 가스·인덕션</p>
+        </article>
+        <article class="pick">
+          <h3><a href="microwave-watt.html">전자레인지 와트(W) 시간 변환기 — 700W·1000W·1200W</a></h3>
+          <p>포장에 적힌 기준 출력(700W 등)과 시간을 내 전자레인지 출력(600~1200W)으로 바꾸고, 출력 방향별 주의와 용기·랩 안전 체크리스트를 알려 줍니다.</p>
+          <p class="pick__menu">700W 2분 30초 → 1000W 1분 45초 · 빠른 프리셋 5종 · 변환표 7줄 · 600~1200W</p>
+        </article>
+        <article class="pick">
+          <h3><a href="rice-ratio.html">쌀·잡곡 밥물 비율·인분 계산기</a></h3>
+          <p>백미·현미·잡곡·찹쌀·콩·오트밀·죽 12종을 인분·조리 도구·불림에 맞춰 쌀·물 양과 불림·취사·뜸 시간, 완성 밥 중량을 계산합니다.</p>
+          <p class="pick__menu">백미 2인분 396ml · 현미 454ml · 잡곡 4인분 842ml · 쌀죽 1,078ml</p>
+        </article>
+        <article class="pick">
+          <h3><a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기 (전체 도구)</a></h3>
+          <p>점심·음료·저녁·야식 273종 메뉴를 조건·랜덤 뽑기·16강 월드컵으로 고르고, 56가지 도구를 한 화면에서 써 보세요.</p>
+          <p class="pick__menu">메뉴 273종 · 56가지 도구 · 랜덤 뽑기 · 월드컵</p>
+        </article>
+      </div>
+      <p class="picks__note">
+        메뉴를 고르는 데까지 한 번에 끝내고 싶다면 <a href="index.html#app">오늘 뭐 먹지? 메뉴 뽑기</a>에서 조건을 좁혀 273종 메뉴 중에서 뽑아 보세요.
+        상황별 팁과 메뉴 기준은 <a href="guide.html">메뉴 선택 가이드</a>에 모아 두었어요.
+      </p>
+      <p class="picks__note picks__note--cross">
+        집에서 내린 커피의 카페인·당류를 더한 하루 섭취량은 <a href="caffeine.html">카페인·당류 체크</a>에서 확인하고, 원두를 큰술·종이컵으로 계량할 때는 <a href="unitconv.html">요리 계량 단위 변환기</a>를 이어서 써 보세요.
+      </p>
+    </section>
+
+    <!-- ===================== 쿠팡 파트너스 배너 ===================== -->
+    <section class="section" id="promo" aria-labelledby="promo-title">
+      <div class="section-head">
+        <p class="section-kicker">추천</p>
+        <h2 id="promo-title">쿠팡 추천 상품</h2>
+        <p>쿠팡에서 지금 많이 찾는 상품을 모아 두었습니다.</p>
+      </div>
+      <div class="card promo-card">
+        <div class="coupang-banner">
+          <iframe class="coupang-banner__frame"
+                  src="https://ads-partners.coupang.com/widgets.html?id=1068092&amp;template=carousel&amp;trackingCode=AF5533407&amp;subId=foodpick_coffeebrew&amp;width=680&amp;height=140&amp;tsource="
+                  width="680" height="140" frameborder="0" scrolling="no"
+                  referrerpolicy="unsafe-url" loading="lazy"
+                  title="쿠팡 추천 상품 배너"></iframe>
+        </div>
+        <p class="promo-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer__brand">오늘수저 · 오늘 뭐 먹지</p>
+      <p class="footer__desc">점심·음료·야식 메뉴 고민을 3초에 끝내는 무료 메뉴 선택기입니다.</p>
+    </div>
+    <nav class="footer__links" aria-label="바닥글 메뉴">
+      <a href="index.html#app">메뉴 뽑기</a>
+      <a href="party.html">모임 주문량 계산기</a>
+      <a href="cvs.html">편의점 꿀조합</a>
+      <a href="delivery.html">배달 vs 포장 비교</a>
+      <a href="mealprep.html">밀프렙 단가 계산</a>
+      <a href="caffeine.html">카페인·당류 체크</a>
+      <a href="homevs.html">집밥 vs 외식 비교</a>
+      <a href="leftover.html">냉장고 파먹기</a>
+      <a href="night.html">야식·해장 추천</a>
+      <a href="spike.html">혈당·나트륨 체크</a>
+      <a href="office.html">직장인 점심 비교</a>
+      <a href="solo.html">혼밥 메뉴 추천</a>
+      <a href="workout.html">칼로리 운동 환산</a>
+      <a href="weekplan.html">7일 식단 플래너</a>
+      <a href="coupon.html">배달 쿠폰 계산</a>
+      <a href="expiry.html">소비기한 관리</a>
+      <a href="monthbudget.html">월 식비 페이스</a>
+      <a href="seasonal.html">제철 식재료</a>
+      <a href="alcohol.html">술 깨는 시간</a>
+      <a href="splitbill.html">회식·술자리 정산</a>
+      <a href="foodguide.html">재료 대체·보관</a>
+      <a href="unitconv.html">요리 계량 단위 변환기</a>
+      <a href="timer.html">라면·파스타·계란 타이머</a>
+      <a href="seollal.html">설 명절 상차림 장보기</a>
+      <a href="meatcut.html">고기·회 부위별 가이드</a>
+      <a href="waste.html">음식물·배달 분리배출 가이드</a>
+      <a href="protein.html">단백질 1g당 가성비</a>
+      <a href="holiday-kcal.html">설 명절 음식 칼로리</a>
+      <a href="reheat.html">남은 음식 재가열 시간</a>
+      <a href="giftset.html">설 선물세트 가성비</a>
+      <a href="sober.html">한 달 금주·절주 절약</a>
+      <a href="charye.html">설 차례상 진설·배치</a>
+      <a href="holiday-leftover.html">남은 명절 음식 레시피</a>
+      <a href="soup-pot.html">겨울 국물·전골 인원별 추천</a>
+      <a href="ramen-lab.html">라면 꿀조합·칼로리·나트륨</a>
+      <a href="seasoning-ratio.html">한식 양념 비율·계량</a>
+      <a href="airfryer-guide.html">에어프라이어 온도·시간</a>
+      <a href="unit-price.html">마트 단가 비교</a>
+      <a href="rice-ratio.html">쌀·잡곡 밥물 계량</a>
+      <a href="broth-ratio.html">국·찌개 육수 비율</a>
+      <a href="defrost-guide.html">냉동 해동 가이드</a>
+      <a href="microwave-watt.html">전자레인지 와트 변환</a>
+      <a href="coffee-brew.html">커피 원두·물 비율</a>
+      <a href="guide.html">메뉴 가이드</a>
+      <a href="about.html">사이트 소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+    </nav>
+    <p class="footer__sites">
+      같이 쓰는 계산기:
+      <span class="footer__sites-item"><a href="https://moneylab-kr.github.io/">세후지갑</a> (연봉·연말정산·세금 52종) <span class="footer__sites-sep" aria-hidden="true">·</span></span>
+      <span class="footer__sites-item"><a href="https://airpick-kr.github.io/">이륙보드</a> (공항 운항·여행 경비 도구 52종)</span>
+    </p>
+    <p class="footer__note">
+      가격은 2026년 서울·수도권 기준 대략적인 범위로, 실제 가격과 다를 수 있습니다.
+      계산 결과는 참고용이며 특정 식당·브랜드와의 제휴나 보증이 아닙니다.
+      입력값과 기록은 이용자 브라우저에만 저장됩니다.
+    </p>
+    <p class="footer__copy">© 2026–2027 오늘수저 · 문의 <a href="mailto:ksakist4@gmail.com">ksakist4@gmail.com</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/menu-data.js?v=24" defer></script>
+<script src="assets/coffeebrew-data.js?v=1" defer></script>
+<script src="assets/data-manifest.js?v=32" defer></script>
+<script src="assets/picker-core.js?v=69" defer></script>
+<script src="assets/share-card.js?v=4" defer></script>
+<script src="assets/compare-box.js?v=3" defer></script>
+<script src="assets/qr-share.js?v=4" defer></script>
+<script src="assets/print-report.js?v=2" defer></script>
+<script src="assets/theme.js?v=1" defer></script>
+<script src="assets/app.js?v=82" defer></script>
+<script>
+(function () {
+  /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */
+  var W = 680, H = 140;
+  function fit() {
+    var boxes = document.querySelectorAll('.coupang-banner');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var frame = box.querySelector('iframe');
+      if (!frame) continue;
+      var avail = box.clientWidth;
+      if (!avail) continue;
+      var s = Math.min(1, avail / W);
+      frame.style.transform = 'scale(' + s + ')';
+      box.style.height = Math.ceil(H * s) + 'px';
+    }
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+</script>
+</body>
+</html>

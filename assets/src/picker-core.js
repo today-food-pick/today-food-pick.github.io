@@ -8840,12 +8840,39 @@
     }
   };
 
+  /* 37차: 홈카페 원두·물 비율 — 추출 방식 6종별 추천 용품 + 진하기별(tier) 안내 */
+  COUPANG_RECO_SETS.coffeebrew = {
+    base: { kicker: "홈카페", title: "커피 원두·드리퍼·주방 저울",
+      lead: "집에서 커피를 내릴 때 함께 쓰는 원두와 드리퍼·주방 저울이에요.",
+      queries: ["커피 원두", "드리퍼", "주방 저울"] },
+    variants: {
+      handdrip: { kicker: "핸드드립", title: "드리퍼·커피 필터·드립 주전자",
+        lead: "핸드드립에 함께 쓰는 드리퍼와 종이필터, 가늘게 조절되는 주전자예요.",
+        queries: ["드리퍼", "커피 필터", "드립 주전자"] },
+      icedrip: { kicker: "아이스 급랭 드립", title: "커피 서버·얼음틀·드리퍼",
+        lead: "얼음 위로 바로 드립할 때 함께 쓰는 서버와 얼음틀, 드리퍼예요.",
+        queries: ["커피 서버", "얼음틀", "드리퍼"] },
+      coldbrew: { kicker: "콜드브루", title: "콜드브루 병·필터·원두",
+        lead: "콜드브루 원액을 우려 거를 때 함께 쓰는 병과 필터, 굵게 간 원두예요.",
+        queries: ["콜드브루 병", "콜드브루 필터", "콜드브루 원두"] },
+      frenchpress: { kicker: "프렌치프레스", title: "프렌치프레스·커피 원두",
+        lead: "프렌치프레스로 진한 커피를 내릴 때 함께 보는 용품이에요.",
+        queries: ["프렌치프레스", "커피 원두", "주방 저울"] },
+      aeropress: { kicker: "에어로프레스", title: "에어로프레스·필터·원두",
+        lead: "에어로프레스로 내릴 때 함께 챙기는 종이필터와 원두예요.",
+        queries: ["에어로프레스", "에어로프레스 필터", "커피 원두"] },
+      mokapot: { kicker: "모카포트", title: "모카포트·모카용 원두",
+        lead: "모카포트와 모카용 원두, 계량컵을 함께 찾아보세요.",
+        queries: ["모카포트", "모카 원두", "계량컵"] }
+    }
+  };
+
   var COUPANG_RECO_MODES = ["menu", "brand", "fridge", "diet", "weekly", "nutrition",
     "situation", "value", "shopping", "saving", "meals", "anju", "cafe", "delivery",
     "cvs", "party", "homevs", "safe", "mealprep", "caffeine", "workout", "solo",
     "leftover", "night", "spike", "office", "weekplan", "coupon", "expiry", "monthbudget",
     "seasonal", "alcohol", "splitbill", "foodguide", "unitconv", "timer", "seollal", "meatcut", "waste", "protein",
-    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice", "broth", "defrost", "mwatt"];
+    "holidaykcal", "reheat", "giftset", "sober", "charye", "hleft", "soup", "ramen", "seasoning", "airfryer", "unitprice", "rice", "broth", "defrost", "mwatt", "coffeebrew"];
 
   /* ---------- 결과값 기반 추천 정밀화 (24차) ----------
      · COUPANG_RECO_TIERS[mode][tier]: 그 모드의 variants/base 위에 kicker·title·lead·queries 를 덮어씁니다.
@@ -9011,6 +9038,11 @@
       down: { kicker: "고출력 전자레인지", lead: "내 전자레인지 출력이 포장 기준보다 세요. 환산 시간에 맞춰 데울 때 함께 쓰는 전용 용기와 덮개예요." },
       up: { kicker: "저출력 전자레인지", lead: "내 전자레인지 출력이 포장 기준보다 약해요. 오래 돌릴 때도 안전한 전자레인지용 용기와 덮개예요." },
       same: { kicker: "같은 출력", lead: "포장 기준과 출력이 같아요. 포장 안내대로 데울 때 함께 쓰는 전용 용기와 덮개예요." }
+    },
+    coffeebrew: {
+      light: { kicker: "연하게", lead: "물 비율을 늘린 연한 조건이에요. 카페인을 줄이고 싶다면 디카페인 원두도 함께 찾아보세요.", extra: ["디카페인 원두"] },
+      normal: { kicker: "표준 비율", lead: "SCA 골든컵 기준(1:15~1:18)에 맞춘 표준 비율이에요. 원두와 드리퍼를 함께 준비해 보세요." },
+      rich: { kicker: "진하게", lead: "물 비율을 줄여 진하게 내는 조건이에요. 진한 맛을 위한 다크 로스팅 원두도 함께 찾아보세요.", extra: ["다크 로스팅 원두"] }
     }
   };
 
@@ -12835,6 +12867,214 @@
     return lines.join("\n");
   }
 
+  /* ---------- 37차 신규 — 홈카페 원두·물 비율 계산기 (coffeebrew) ----------
+     · COFFEEBREW_DATA의 추출 방식 6종 × 진하기 3종 × 입력 기준 3종(잔 수·원두 g·완성량 ml)으로
+       원두(g) ↔ 물(ml) ↔ 얼음(g) 양과 분쇄도·물 온도·시간·블루밍·카페인을 계산합니다.
+     · 비율 = 물(ml) ÷ 원두(g). 아이스 급랭(icedrip)은 뜨거운 물 + 얼음 합계가 물 총량이고
+       뜨거운 물 60% + 얼음 40%로 나눕니다. 원두는 0.5g, 물은 5ml 단위로 반올림합니다.
+     · 입력은 menuPicker.coffeebrew.v1 에 저장합니다. */
+  function cbData() { return (typeof window !== "undefined" && window.COFFEEBREW_DATA) || {}; }
+  function cbMethods() { return cbData().methods || []; }
+  function cbMethodById(id) {
+    var xs = cbMethods();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function cbStrengths() { return cbData().strengths || []; }
+  function cbStrengthById(id) {
+    var xs = cbStrengths();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function cbBases() {
+    var xs = cbData().bases || [];
+    if (xs.length) return xs;
+    return [{ id: "servings", label: "잔 수로", short: "잔 수", unit: "잔" },
+      { id: "beans", label: "원두(g)로", short: "원두 g", unit: "g" },
+      { id: "yield", label: "완성량(ml)으로", short: "완성량 ml", unit: "ml" }];
+  }
+  function cbPresets() { return cbData().presets || []; }
+  function cbPresetById(id) {
+    var xs = cbPresets();
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) return xs[i];
+    return null;
+  }
+  function cbDefaults() { return cbData().defaults || { method: "handdrip", strength: "normal", basis: "servings", servings: 1, beans: 15.5, yieldMl: 250 }; }
+  function cbLimits() {
+    var l = cbData().limits || {};
+    function num(v, fb) { var n = Number(v); return (isFinite(n) && n > 0) ? n : fb; }
+    return {
+      servingsMin: num(l.servingsMin, 1), servingsMax: num(l.servingsMax, 6),
+      beansMin: num(l.beansMin, 5), beansMax: num(l.beansMax, 200),
+      yieldMin: num(l.yieldMin, 50), yieldMax: num(l.yieldMax, 3000)
+    };
+  }
+  function cbNumOf(v, fb) {
+    var str = String(v == null ? "" : v).replace(/[^0-9.-]/g, "");
+    if (str === "" || str === "-" || str === ".") return fb;
+    var n = Number(str);
+    return isFinite(n) ? n : fb;
+  }
+  function cbBeansText(g) {
+    var n = Math.round(Number(g) * 2) / 2;
+    if (Math.abs(n - Math.round(n)) < 1e-9) return comma(Math.round(n)) + "g";
+    return n.toFixed(1) + "g";
+  }
+  function cbRatioOf(m, strengthId) {
+    var r = m && m.ratios ? Number(m.ratios[strengthId]) : 0;
+    return r > 0 ? r : 16;
+  }
+  function cbRatioText(r) {
+    var n = Math.round((Number(r) || 16) * 10) / 10;
+    return "1:" + n;
+  }
+  function cbNormalize(raw) {
+    var d = cbDefaults();
+    var s = raw || {};
+    var lim = cbLimits();
+    var ms = cbMethods();
+    var method = cbMethodById(s.method) ? s.method : (cbMethodById(d.method) ? d.method : (ms[0] ? ms[0].id : "handdrip"));
+    var strength = cbStrengthById(s.strength) ? s.strength : (cbStrengthById(d.strength) ? d.strength : "normal");
+    var bases = cbBases(), basis = s.basis, okBasis = false;
+    for (var i = 0; i < bases.length; i++) if (bases[i].id === basis) okBasis = true;
+    if (!okBasis) basis = (d.basis === "beans" || d.basis === "yield") ? d.basis : "servings";
+    var servings = Math.round(cbNumOf(s.servings, Number(d.servings) || 1));
+    if (servings < lim.servingsMin) servings = lim.servingsMin;
+    if (servings > lim.servingsMax) servings = lim.servingsMax;
+    var beans = Math.round(cbNumOf(s.beans, Number(d.beans) || 15.5) * 2) / 2;
+    if (beans < lim.beansMin) beans = lim.beansMin;
+    if (beans > lim.beansMax) beans = lim.beansMax;
+    var yieldMl = Math.round(cbNumOf(s.yieldMl, Number(d.yieldMl) || 250) / 5) * 5;
+    if (yieldMl < lim.yieldMin) yieldMl = lim.yieldMin;
+    if (yieldMl > lim.yieldMax) yieldMl = lim.yieldMax;
+    return { method: method, strength: strength, basis: basis, servings: servings, beans: beans, yieldMl: yieldMl };
+  }
+  function cbKeyOf(o) {
+    if (!o) return "";
+    var b = o.basis;
+    return [o.method, o.strength, b, b === "beans" ? o.beans : (b === "yield" ? o.yieldMl : o.servings)].join("|");
+  }
+  function cbPresetOf(st) {
+    if (!st) return "";
+    var n = cbNormalize(st);
+    var key = cbKeyOf(n);
+    var ps = cbPresets();
+    for (var i = 0; i < ps.length; i++) {
+      var pn = cbNormalize(ps[i]);
+      if (cbKeyOf(pn) === key) return ps[i].id;
+    }
+    return "";
+  }
+  function cbApplyPreset(id) {
+    var p = cbPresetById(id);
+    if (!p) return null;
+    return cbNormalize(p);
+  }
+  function cbCalc(raw) {
+    var st = cbNormalize(raw);
+    var data = cbData();
+    var m = cbMethodById(st.method);
+    if (!m) return { state: st, isEmpty: true, steps: [], tips: [], warnings: [], presets: [], dilution: [] };
+    var stg = cbStrengthById(st.strength) || { id: st.strength, label: st.strength, emoji: "" };
+    var ratio = cbRatioOf(m, st.strength);
+    var serveMl = Number(m.serveMl) > 0 ? Number(m.serveMl) : 250;
+    var totalExact, beansExact;
+    if (st.basis === "beans") { beansExact = st.beans; totalExact = beansExact * ratio; }
+    else if (st.basis === "yield") { totalExact = st.yieldMl; beansExact = totalExact / ratio; }
+    else { totalExact = st.servings * serveMl; beansExact = totalExact / ratio; }
+    var beansG = Math.round(beansExact * 2) / 2;
+    if (beansG < 0.5) beansG = 0.5;
+    var waterMl = (st.basis === "beans") ? Math.max(5, Math.round(totalExact / 5) * 5) : Math.round(totalExact);
+    var isIced = !!m.iced;
+    var hotPct = Number(data.hotPct) > 0 ? Number(data.hotPct) : 0.6;
+    var hotMl = isIced ? Math.round(waterMl * hotPct) : 0;
+    var iceG = isIced ? (waterMl - hotMl) : 0;
+    var bloomMl = m.bloom ? Math.round(beansG * 2) : 0;
+    var brewHot = isIced ? hotMl : waterMl;
+    var restMl = bloomMl > 0 ? Math.max(0, brewHot - bloomMl) : 0;
+    var mgPerG = Number(data.mgPerGram) > 0 ? Number(data.mgPerGram) : 10;
+    var rate = Number(m.caffeineRate) > 0 ? Number(m.caffeineRate) : 0.7;
+    var caffeineMg = Math.round(beansG * mgPerG * rate);
+    var limit = Number(data.dailyLimitMg) > 0 ? Number(data.dailyLimitMg) : 400;
+    var caffeinePct = Math.round(caffeineMg / limit * 100);
+    var caffeinePer100 = waterMl > 0 ? Math.round(caffeineMg / waterMl * 1000) / 10 : 0;
+    var servingsApprox = Math.round(waterMl / serveMl * 10) / 10;
+    var sRound = Math.round(servingsApprox);
+    var servingsText = Math.abs(servingsApprox - sRound) < 0.05 ? (sRound + "잔") : ("약 " + servingsApprox.toFixed(1) + "잔");
+    var dilution = [];
+    if (m.coldbrew) {
+      var ds = data.dilution || [{ ratio: 1, label: "1:1" }, { ratio: 2, label: "1:2" }, { ratio: 3, label: "1:3" }];
+      dilution = ds.map(function (x) {
+        var k = Number(x.ratio) || 1;
+        return { ratio: x.label || ("1:" + k), k: k, concMl: serveMl, otherMl: serveMl * k, totalMl: serveMl * (1 + k), desc: x.desc || "" };
+      });
+    }
+    var fill = function (tpl) {
+      return String(tpl == null ? "" : tpl)
+        .replace(/\{beans\}/g, cbBeansText(beansG).replace(/g$/, ""))
+        .replace(/\{water\}/g, comma(waterMl))
+        .replace(/\{hot\}/g, comma(hotMl))
+        .replace(/\{ice\}/g, comma(iceG))
+        .replace(/\{bloom\}/g, comma(bloomMl))
+        .replace(/\{rest\}/g, comma(restMl))
+        .replace(/\{temp\}/g, m.tempShort || m.temp || "")
+        .replace(/\{ratio\}/g, cbRatioText(ratio))
+        .replace(/\{cups\}/g, String(st.servings));
+    };
+    var warnings = [];
+    if (m.caution) warnings.push(fill(m.caution));
+    if (caffeineMg >= limit) {
+      warnings.push("이 한 번에 카페인 약 " + comma(caffeineMg) + "mg — 성인 하루 최대 권고량(" + comma(limit) + "mg)을 넘어요. 나눠 마시고 임산부·청소년은 더 적게 드세요.");
+    }
+    var steps = (m.steps || []).map(fill);
+    var tips = (m.tips || []).concat(data.commonTips || []);
+    var presetId = cbPresetOf(st);
+    var presets = cbPresets().map(function (p) {
+      return { id: p.id, emoji: p.emoji || "", label: p.label, short: p.short || p.label, active: p.id === presetId };
+    });
+    var pobj = presetId ? cbPresetById(presetId) : null;
+    return {
+      state: st, isEmpty: false,
+      methodId: m.id, methodName: m.name, methodShort: m.short || m.name, methodEmoji: m.emoji || "", methodDesc: m.desc || "",
+      strengthId: stg.id, strengthLabel: stg.label, strengthShort: stg.short || stg.label, strengthEmoji: stg.emoji || "", strengthDesc: stg.desc || "",
+      basis: st.basis,
+      ratio: ratio, ratioText: cbRatioText(ratio),
+      serveMl: serveMl, serveNote: m.serveNote || "",
+      servings: st.servings, servingsApprox: servingsApprox, servingsText: servingsText,
+      beansG: beansG, beansText: cbBeansText(beansG), beansInput: st.beans,
+      waterMl: waterMl, waterText: comma(waterMl) + "ml",
+      isIced: isIced, hotMl: hotMl, iceG: iceG, hotText: comma(hotMl) + "ml", iceText: comma(iceG) + "g",
+      bloom: !!m.bloom, bloomMl: bloomMl, bloomText: bloomMl ? comma(bloomMl) + "ml" : "", restMl: restMl, restText: bloomMl ? comma(restMl) + "ml" : "",
+      grind: m.grind || "", grindShort: m.grindShort || "", temp: m.temp || "", tempShort: m.tempShort || "",
+      time: m.time || "", timeShort: m.timeShort || "",
+      caffeineMg: caffeineMg, caffeinePct: caffeinePct, caffeinePer100: caffeinePer100,
+      caffeineText: "약 " + comma(caffeineMg) + "mg",
+      isColdbrew: !!m.coldbrew, dilution: dilution,
+      presetId: presetId, presetLabel: pobj ? pobj.label : "", presetShort: pobj ? (pobj.short || pobj.label) : "", presets: presets,
+      steps: steps, tips: tips, warnings: warnings,
+      yieldInput: st.yieldMl,
+      comboLabel: m.emoji + " " + (m.short || m.name) + " " + servingsText + " · " + stg.label + " " + cbRatioText(ratio) + " · 원두 " + cbBeansText(beansG) + " · 물 " + comma(waterMl) + "ml"
+    };
+  }
+  function cbText(result, url) {
+    if (!result || result.isEmpty) return "";
+    var lines = ["☕ 오늘수저 커피 원두·물 비율 — " + result.methodShort + " · " + result.strengthLabel + " " + result.ratioText];
+    lines.push("• 원두 " + result.beansText + " · 물 " + result.waterText + " (" + result.ratioText + ")" +
+      (result.isIced ? " — 뜨거운 물 " + result.hotText + " + 얼음 " + result.iceText : "") +
+      (result.bloom ? " · 블루밍 " + result.bloomText + " + 남은 물 " + result.restText : ""));
+    lines.push("• 분쇄도 " + result.grind + " · 물 온도 " + result.temp + " · 시간 " + result.time);
+    lines.push("• 예상 카페인 " + result.caffeineText + " (1일 " + comma(cbData().dailyLimitMg || 400) + "mg의 " + result.caffeinePct + "% · 100ml당 " + result.caffeinePer100 + "mg)");
+    if (result.isColdbrew && result.dilution.length) {
+      lines.push("• 희석(1잔 원액 " + result.serveMl + "ml): " + result.dilution.map(function (d) { return d.ratio + " → 물·우유 " + comma(d.otherMl) + "ml(총 " + comma(d.totalMl) + "ml)"; }).join(" · "));
+    }
+    lines.push("• 순서:");
+    (result.steps || []).forEach(function (s, i) { lines.push("  " + (i + 1) + ") " + s); });
+    if (result.warnings && result.warnings.length) lines.push("• 주의: " + result.warnings[0]);
+    lines.push("• 팁: " + (result.tips || []).slice(0, 2).join(" "));
+    lines.push("👉 " + (url || "https://today-food-pick.github.io/coffee-brew.html"));
+    return lines.join("\n");
+  }
+
   /* ---------- 공유 링크 입력값 복원용 상태 인코딩 (22차) ----------
      · JSON → UTF-8 바이트 → base64url(패딩 없음). URL의 ?s= 값으로 쓰고
        새 브라우저에서 열어도 같은 조건으로 계산되게 합니다.
@@ -12987,6 +13227,7 @@
     { kind: "mode", ref: "broth", app: "broth", group: "calc", title: "국·찌개 육수 비율", desc: "멸치·다시마·사골·채소·우동·칼국수 12종 육수의 인분별 물·재료·시간·보관", keywords: ["육수", "육수 비율", "육수 황금 비율", "멸치", "다시마", "사골", "멸치 육수", "다시마 육수", "채소 육수", "우동 육수", "칼국수 육수", "가쓰오", "닭 육수", "바지락", "국물", "찌개", "인분", "멸치 마리"] },
     { kind: "mode", ref: "defrost", app: "defrost", group: "keep", title: "냉동 해동 시간", desc: "냉동 고기·해산물·밥·빵 12종의 냉장·찬물·전자레인지 해동 시간과 안전 체크", keywords: ["해동", "냉동", "해동 시간", "냉장 해동", "찬물 해동", "전자레인지 해동", "고기", "닭가슴살", "삼겹살", "생선", "새우", "냉동밥", "떡", "식빵", "재냉동", "위험 온도대"] },
     { kind: "mode", ref: "mwatt", app: "mwatt", group: "keep", title: "전자레인지 와트 변환", desc: "포장에 적힌 700W·1000W 조리 시간을 내 전자레인지 출력(600~1200W)으로 환산", keywords: ["전자레인지", "와트", "W", "700W", "1000W", "1200W", "출력", "조리시간", "환산", "변환", "도시락", "즉석밥", "냉동만두", "냉동피자", "데우기"] },
+    { kind: "mode", ref: "coffeebrew", app: "coffeebrew", group: "keep", title: "커피 원두·물 비율", desc: "핸드드립·아이스 급랭·콜드브루·프렌치프레스·에어로프레스·모카포트의 원두(g)·물(ml)·얼음(g) 비율", keywords: ["커피", "원두", "물 비율", "커피 비율", "홈카페", "핸드드립", "푸어오버", "아이스커피", "급랭", "콜드브루", "더치커피", "프렌치프레스", "에어로프레스", "모카포트", "원두 물", "물 온도", "분쇄도", "블루밍", "카페인"] },
     { kind: "page", ref: "party.html", app: "party", group: "calc", title: "모임·홈파티 주문량 계산기", desc: "치킨·피자·고기·회 적정 주문 수량과 1인당 N빵, 예산", keywords: ["모임", "홈파티", "주문", "수량", "회식", "더치페이", "N빵", "고기", "치킨", "피자"] },
     { kind: "page", ref: "cvs.html", app: "cvs", group: "pick", title: "편의점 꿀조합·1만 원 한 끼 조합기", desc: "편의점 60가지 조합의 구성·총액·칼로리·단백질", keywords: ["편의점", "꿀조합", "1만 원", "한 끼", "조합", "GS25", "CU"] },
     { kind: "page", ref: "delivery.html", app: "delivery", group: "calc", title: "배달 vs 포장 실결제 비교기", desc: "배달팁·쿠폰·최소주문·포장 할인을 반영한 최종 결제액", keywords: ["배달", "포장", "배달팁", "쿠폰", "비교", "절약", "최소주문"] },
@@ -13028,6 +13269,7 @@
     { kind: "page", ref: "broth-ratio.html", app: "broth", group: "calc", title: "국·찌개 육수 황금 비율·인분 계산기", desc: "멸치·다시마·사골·채소·우동·칼국수 12종 육수의 인분별 물·재료·우리 시간·보관", keywords: ["육수", "육수 비율", "멸치 육수", "다시마 육수", "사골 육수", "채소 육수", "우동 육수", "칼국수 육수", "가쓰오", "닭 육수", "바지락", "국물", "찌개"] },
     { kind: "page", ref: "defrost-guide.html", app: "defrost", group: "keep", title: "냉동 해동 시간 가이드 — 고기·해산물·밥·빵", desc: "냉동 고기·닭·해산물·냉동밥·떡·빵 12종을 중량과 냉장·찬물·전자레인지 방법에 맞춰 해동 시간·안전 체크·재냉동 주의까지 계산", keywords: ["해동", "냉동", "해동 시간", "냉장 해동", "찬물 해동", "전자레인지 해동", "고기 해동", "닭가슴살 해동", "삼겹살 해동", "생선 해동", "새우 해동", "냉동밥", "떡 해동", "식빵 해동", "재냉동", "위험 온도대"] },
     { kind: "page", ref: "microwave-watt.html", app: "mwatt", group: "keep", title: "전자레인지 와트(W) 시간 변환기 — 700W·1000W·1200W", desc: "포장의 700W 기준 조리 시간을 내 전자레인지 출력(600~1200W)으로 바꾸고 안전 체크까지", keywords: ["전자레인지", "와트", "W", "700W", "1000W", "1200W", "출력", "조리시간", "환산", "변환", "도시락", "즉석밥", "냉동만두", "냉동피자", "데우기"] },
+    { kind: "page", ref: "coffee-brew.html", app: "coffeebrew", group: "keep", title: "커피 원두·물 비율 계산기 — 핸드드립·콜드브루·프렌치프레스", desc: "추출 방식 6종과 잔 수·원두 g·완성량으로 물 ml·얼음 g·분쇄도·물 온도·붓기 순서·카페인까지 계산", keywords: ["커피", "원두", "물 비율", "커피 비율", "홈카페", "핸드드립", "푸어오버", "아이스커피", "급랭", "콜드브루", "더치커피", "프렌치프레스", "에어로프레스", "모카포트", "원두 물", "물 온도", "분쇄도", "블루밍", "카페인"] },
   ];
 
   var CHOSUNG_LIST = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
@@ -13697,6 +13939,24 @@
     mwattApplyPreset: mwattApplyPreset,
     mwattCalc: mwattCalc,
     mwattText: mwattText,
+    cbMethods: cbMethods,
+    cbMethodById: cbMethodById,
+    cbStrengths: cbStrengths,
+    cbStrengthById: cbStrengthById,
+    cbBases: cbBases,
+    cbQuick: function () { return cbData().quick || {}; },
+    cbPresets: cbPresets,
+    cbPresetById: cbPresetById,
+    cbDefaults: cbDefaults,
+    cbLimits: cbLimits,
+    cbBeansText: cbBeansText,
+    cbRatioOf: cbRatioOf,
+    cbRatioText: cbRatioText,
+    cbNormalize: cbNormalize,
+    cbPresetOf: cbPresetOf,
+    cbApplyPreset: cbApplyPreset,
+    cbCalc: cbCalc,
+    cbText: cbText,
     shareStateEncode: shareStateEncode,
     shareStateDecode: shareStateDecode,
     shareUtf8Bytes: shareUtf8Bytes,
