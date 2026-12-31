@@ -12012,7 +12012,7 @@ html.qr-open { overflow: hidden; }
   .ladder-slot, .roulette-slot, .vote-slot, .course-slot, .vote-link-slot, .settle-slot,
   #category-panel, .filter-head, .filters, .filter-foot, .cat-desc,
   .creco, .promo-card, .coupang-banner, iframe, ins.adsbygoogle, .adsbygoogle, .ad-unit,
-  #promo, #more, #faq, .guide-toc,
+  #promo, #more, #faq, .guide-toc, .tools, /* 폴리시4: 홈 모임 도구 안내 문구는 결과가 아니라 인쇄에서 제외 */
   .qr-overlay, .qr-modal, #qr-modal, #toast, .toast,
   .compare-box__head, .compare-box__hint, .compare-box__note, .compare-list, .compare-box__need,
   .tool-actions, .print-hide,
@@ -15222,3 +15222,19 @@ html[data-theme="dark"] .brand-tab.is-active .brand-tab__n { color: #fff; }
   .season-hub.is-open .season-hub__row { flex: 1 1 0; }
   .season-hub__extra { margin-top: 2px; padding-top: 4px; }
 }
+
+/* =========================================================
+   폴리시4 — 다크 모드 키보드 포커스 링 가시성 보강
+   ---------------------------------------------------------
+   · 다크 토큰 --accent-strong(#c82d52)은 어두운 면(#241c2b·#3d2431 등) 위에서
+     대비가 3:1 안팎이라 포커스 링이 묻힙니다 → 다크에서는 밝은 --accent(#ff93ac)로.
+   · 잉크(#3B282C)·딥핑크(#c82d52) 바탕의 활성 칩은 안쪽 링(outline-offset:-3px)이
+     바탕과 같은 색이 되므로 흰 링(#fff)으로 바꿉니다(라이트 14.7:1 · 다크 5.3:1).
+   ========================================================= */
+html[data-theme="dark"] :focus-visible { outline-color: var(--accent) !important; }
+.quick-chip.is-active:focus-visible,
+.app-switch__btn.is-active:focus-visible,
+.finder__chip.is-active:focus-visible { outline-color: #fff !important; }
+html[data-theme="dark"] .quick-chip.is-active:focus-visible,
+html[data-theme="dark"] .app-switch__btn.is-active:focus-visible,
+html[data-theme="dark"] .finder__chip.is-active:focus-visible { outline-color: #fff !important; }

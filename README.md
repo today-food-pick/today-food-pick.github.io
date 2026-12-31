@@ -44,7 +44,7 @@
 스크롤 없이 모드를 바꾸거나 모임 도구로 이동합니다. 카테고리 탭과 뽑기 버튼도 첫 화면 안에 들어오고, 조건 필터는 뽑기 아래에 이어집니다.
 
 - 배포 주소(예정): <https://today-food-pick.github.io/>
-- 운영: 푸드픽(FoodPick) · 문의: ksakist4@gmail.com
+- 운영: 오늘수저 · 문의: ksakist4@gmail.com
 - 빌드 없음: HTML/CSS/JS만으로 동작하며 GitHub Pages에 그대로 올릴 수 있습니다.
 
 ## 파일 구조
@@ -83,19 +83,19 @@ menu-picker-site/
 ├── giftset.html               # 검색용 전용(22차): 설 선물세트 실속(100g당) 비교 계산기 — 선물세트 26종 참고가(giftset 모드)
 ├── sober.html                 # 검색용 전용(22차): 한 달 금주·절주 절약 계산기 — 술값·칼로리·표준잔(sober 모드)
 ├── guide.html                 # 오늘 뭐 먹지? 상황·예산별 메뉴 선택 가이드(결정 기준·상황별 추천·카페 페어링·5일 순환표·냉장고 재료·모임 회식 2차·3차 풀코스·정산·투표 링크)
-├── about.html                 # 사이트 소개·푸드픽 운영·수익 구조·데이터 기준·운영자
+├── about.html                 # 사이트 소개·오늘수저 운영·수익 구조·데이터 기준·운영자
 ├── privacy.html               # 개인정보처리방침(localStorage·AdSense 맞춤형 광고·쿠팡 파트너스)
 ├── 404.html                   # 오류 페이지(noindex)
 ├── ads.txt                    # Google AdSense 게시자 확인 파일(pub-2802554156227715)
 ├── robots.txt                 # 사이트맵·llms.txt 안내(전체 허용·차단 규칙 0)
-├── llms.txt                   # AI 검색·요약용 안내(23차 · llmstxt.org 규격 · 전용 30종 URL+한 줄 설명 · tools/build_llms.py 생성)
-├── sitemap.xml                # 배포 URL 기준 34개 페이지(홈·전용 30종·가이드·소개·방침)
-├── manifest.webmanifest       # PWA 매니페스트(name 푸드픽·standalone·start_url ./·아이콘 192/512/maskable 512·바로가기 giftset/sober)
+├── llms.txt                   # AI 검색·요약용 안내(23차 · llmstxt.org 규격 · 전용 45종 URL+한 줄 설명 · tools/build_llms.py 생성)
+├── sitemap.xml                # 배포 URL 기준 49개 페이지(홈·전용 45종·가이드·소개·방침)
+├── manifest.webmanifest       # PWA 매니페스트(name 오늘수저·standalone·start_url ./·아이콘 192/512/maskable 512·바로가기 giftset/sober)
 ├── site.webmanifest           # 옛 매니페스트 경로 호환용(같은 아이콘)
 ├── sw.js                      # 서비스워커(22차): HTML network-first → 캐시 → offline.html · 같은 출처 정적 SWR · 외부 광고·쿠팡 캐시 0 · CACHE_VERSION
 ├── offline.html               # 오프라인 안내(noindex, 외부 요청 0)
 ├── assets/
-│   ├── style.css              # 전체 스타일(파스텔 테마 고정, 다크 모드 미지원, 모바일 우선)
+│   ├── style.css              # 전체 스타일(라이트 파스텔 기본 + html[data-theme="dark"] 다크 모드, 모바일 우선)
 │   ├── data-manifest.js       # 데이터 지연 로드 매니페스트 — 파일별 ?v= 버전·전역 이름(FOODPICK_DATA_MANIFEST)·모드별 필요 데이터 목록
 │   ├── src/                   # JS 원본 소스(주석·들여쓰기 그대로, 사람이 고치는 곳) — tools/minify.py 가 assets/*.js 로 경량화 빌드
 │   ├── menu-data.js           # 메뉴 273개 데이터(점심 92·음료 64·저녁 79·야식·술안주 38) + 제외 재료·칼로리·식사 형태
@@ -132,23 +132,23 @@ menu-picker-site/
 │   ├── picker-core.js         # 필터(포함·제외·식단/알레르기)·랜덤·토너먼트·기록·최근 3일/7일/5회 제외·찜·페어링·투표 문구·5일 식단·주간 식단·사다리·룰렛·브랜드·냉장고 재료·코스 뽑기·정산 도우미·투표 링크(?vote=)·다이어트 칼로리 계산·칼로리 사전 검색·당류/카페인/나트륨 뱃지·상황별 추천·1인분 가성비 계산·장보기 재료 합산·식비 절약 시뮬레이터·식사 달력/통계·안주 궁합·카페 간식 궁합 뽑기·배달 vs 포장 실결제 비교·편의점 꿀조합 뽑기·모임 주문량 계산·집밥 vs 외식 손익 계산·안심 외식 추천·밀프렙 3·5일 단가 계산·카페인·당류 권장량 계산·운동 환산(MET) 계산·혼밥 추천 뽑기·냉장고 파먹기 재료 조합 매칭·야식·해장 추천·7일 식단 플래너(주간 예산·스타일·점심+저녁)·배달 쿠폰 실결제 역산기(정액/정률·최대 한도·최소주문 채우기·포장 비교)·소비기한 D-day·장보기 주기·바로 되는 레시피 추천·월 식비 페이스/예산 소진율·하루 한도 메뉴 추천·제철 식재료·술 깨는 시간(Widmark)·회식·술자리 차등 정산(차수별 음식·술 나누기·1원 배분)·재료 대체·보관 사전 검색·요리 계량 단위 변환(재료 14종 밀도·인분 배수)·라면·파스타·계란 조리 타이머(프리셋·익힘·열원)·기록 백업/공유 링크(meals·shopping) 순수 로직
 │   ├── compare-box.js         # (경량화 산출물) 비교함 — 저장한 결과 최대 20건(foodpick_saved_results_v1)·최대 3개 A vs B 비교표 HTML
 │   ├── qr-share.js            # (경량화 산출물) 순수 JS QR 인코더(Reed–Solomon·버전 1~20·오류정정 M·quiet zone 4모듈) + QR·링크 공유 모달(SVG/Canvas PNG·링크 복사·Web Share)
-│   ├── print-report.js        # (경량화 산출물) 인쇄 리포트 헤더(푸드픽·페이지명·출력 날짜·현재 URL)·하단 출처/안내 생성 + beforeprint·window.print 연결
+│   ├── print-report.js        # (경량화 산출물) 인쇄 리포트 헤더(오늘수저·페이지명·출력 날짜·현재 URL)·하단 출처/안내 생성 + beforeprint·window.print 연결
 │   ├── app.js                 # (경량화 산출물) 화면 렌더링·이벤트·localStorage·기록 백업/공유 링크 연결 + 모드 데이터 지연 로더
 │   ├── og.png                 # 공유 이미지 1200×630(홈·소개·방침·404)
-│   ├── og-party.png 외 30장   # 전용 페이지 30종·가이드 공유 이미지 1200×630(make_images.py가 생성)
+│   ├── og-party.png 외 45장   # 전용 페이지 45종·가이드 공유 이미지 1200×630(make_images.py가 생성)
 │   ├── icon-180.png           # iOS 홈 화면 아이콘
 │   ├── icon-192.png           # PWA 아이콘 192×192(any)
 │   ├── icon-512.png           # PWA 아이콘 512×512(any)
 │   └── icon-maskable-512.png  # PWA 마스커블 아이콘 512×512(꽉 찬 배경)
 ├── tests/
 │   ├── verify_site.py         # 전체 검증(HTTP·HTML·CSS·JS·DOM 통합)
-│   ├── picker.test.js         # 로직 단위 테스트 378건
+│   ├── picker.test.js         # 로직 단위 테스트 432건
 │   ├── smoke.js               # 실제 app.js DOM 스모크 시나리오
 │   ├── smoke_backup.js        # 기록 백업·공유 링크(?app=…&backup=…) DOM 스모크 시나리오
 │   └── dom-stub.js            # quickjs용 최소 DOM 스텁
 └── tools/
     ├── minify.py              # assets/src/*.js → assets/*.js 경량화 빌드(rjsmin 공백·주석 제거, 원본 배너 부착)
-    ├── build_seo_pages.py     # 검색용 전용 페이지 30종 생성기(index.html 패널 + data-manifest.js의 모드별 데이터 스크립트만 동기화)
+    ├── build_seo_pages.py     # 검색용 전용 페이지 45종 생성기(index.html 패널 + data-manifest.js의 모드별 데이터 스크립트만 동기화)
     ├── sync_faq_jsonld.py     # index·guide·about의 화면 FAQ와 FAQPage JSON-LD(질문·답변) 동기화
     ├── make_images.py         # og.png·전용 페이지 OG 이미지·아이콘 재생성
     ├── fill_menu_meta.py      # menu_meta.tsv → 메뉴별 제외 재료·칼로리·식사 형태 채우기
@@ -166,10 +166,10 @@ python3 -m http.server 8000
 
 `index.html`을 파일로 직접 열어도 동작하지만, 지도 링크·클립보드 등은 HTTP 환경에서 더 자연스럽습니다.
 
-검색 유입용 전용 페이지 30종(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`,
-`leftover.html`·`night.html`·`spike.html`·`office.html`·`solo.html`·`workout.html`, `weekplan.html`·`coupon.html`, `expiry.html`·`monthbudget.html`, `seasonal.html`·`alcohol.html`, `splitbill.html`·`foodguide.html`, `unitconv.html`·`timer.html`, `seollal.html`·`meatcut.html`, `waste.html`·`protein.html`, `holiday-kcal.html`·`reheat.html`)은
+검색 유입용 전용 페이지 45종(`party.html`·`cvs.html`·`delivery.html`·`mealprep.html`·`caffeine.html`·`homevs.html`,
+`leftover.html`·`night.html`·`spike.html`·`office.html`·`solo.html`·`workout.html`, `weekplan.html`·`coupon.html`, `expiry.html`·`monthbudget.html`, `seasonal.html`·`alcohol.html`, `splitbill.html`·`foodguide.html`, `unitconv.html`·`timer.html`, `seollal.html`·`meatcut.html`, `waste.html`·`protein.html`, `holiday-kcal.html`·`reheat.html`, `giftset.html`·`sober.html`, `charye.html`·`holiday-leftover.html`, `soup-pot.html`, `ramen-lab.html`, `seasoning-ratio.html`, `airfryer-guide.html`, `unit-price.html`, `rice-ratio.html`, `broth-ratio.html`, `defrost-guide.html`, `microwave-watt.html`, `coffee-brew.html`, `pasta-guide.html`, `pickle-brine.html`, `baking-pan.html`)은
 `index.html`의 해당 모드 패널과 같은 스크립트·스타일을 그대로 쓰며, `<body data-initial-app="모드">`로 그 모드만 첫 화면에 바로 띄웁니다.
-상단 한 줄 바로가기 바는 1차 6종·2차 6종·3차 2종·4차 2종·5차 2종·6차 2종·7차 2종·8차 2종·9차 2종·17차 2종이 각각 9개 링크 줄을 쓰고, 모든 전용 페이지의 바닥글·본문 카드는 28종 전체와 연결됩니다.
+모든 전용 페이지의 바닥글·본문 카드는 전용 페이지 45종 전체와 연결됩니다.
 `index.html`의 패널을 고쳤다면 `python3 tools/build_seo_pages.py`를 다시 실행해 전용 페이지를 동기화하세요(`verify_site.py`가 패널 불일치를 잡아냅니다).
 JS를 고칠 때는 **`assets/src/*.js` 원본을 고치고 `python3 tools/minify.py`로 경량화 빌드**한 뒤, `assets/data-manifest.js`의 해당 파일 `versions` 숫자를 올리고 `python3 tools/build_seo_pages.py`로 전용 페이지 스크립트 목록을 갱신하세요(`verify_site.py`가 빌드 불일치·버전 불일치를 잡아냅니다). 사이트가 실제로 싣는 `assets/*.js`는 산출물이니 직접 고치지 마세요.
 `index.html`·`guide.html`·`about.html`의 화면 FAQ를 고쳤다면 `python3 tools/sync_faq_jsonld.py`로 FAQPage JSON-LD(질문·답변)를 함께 맞춰 주세요.
@@ -185,9 +185,9 @@ python3 tests/verify_site.py
 
 1. 모든 페이지·자산 HTTP 200, 없는 경로 404
 2. HTML 구조, 중복 id, 메타·canonical·OG, 내부 링크, JSON-LD, AdSense 스크립트·빈 광고 자리표시 없음, title·description 표시 폭(60/150)
-3. CSS 중괄호·변수·다크 모드 분기 없음(항상 라이트 파스텔)·모션 최소화, 루트 절대 경로 금지
+3. CSS 중괄호·변수·다크 모드 분기(html[data-theme="dark"])·모션 최소화, 루트 절대 경로 금지
 4. 데이터 무결성(카테고리 수량, 고유 id, 가격·태그, 273종 제외 재료·칼로리·식사 형태 완결성)
-5. 로직 단위 테스트 297건 — 필터 OR/AND, 상황·기분 태그, 온도, 예산 구간, **제외 필터(AND·칩 개수·메타 정합성)**,
+5. 로직 단위 테스트 432건 — 필터 OR/AND, 상황·기분 태그, 온도, 예산 구간, **제외 필터(AND·칩 개수·메타 정합성)**,
    최근 제외, 랜덤, 토너먼트 16→8→4→2→1, 되돌리기, 기록, **찜 토글·카테고리별 모아보기**, 공유 문구, 내 근처 지도 URL,
    음료·디저트 페어링 추천, 야식·술안주 곁들일 한 잔, 후보 3종 뽑기·투표 문구, 월~금 5일 식단(중복 없음·요일별 다시 뽑기·복사 문구),
    **사다리 발판 생성(이웃 겹침 없음)·출발↔도착 일대일 매핑·경로/좌표·복사 문구**, **복불복 룰렛 회전각↔당첨자 일치·조각 각도·결과 문구**,
@@ -478,11 +478,9 @@ python3 tools/make_images.py   # og.png·전용 페이지 OG 이미지·아이�
 큐트 파스텔 테마입니다. 색을 바꿀 때는 `assets/style.css`의 `:root` 변수만 고치면
 페이지·아이콘·공유 이미지까지 같은 팔레트를 유지할 수 있습니다.
 
-기기(아이폰·맥)가 다크 모드여도 이 사이트는 **항상 밝은 파스텔 테마**로 보입니다.
-`prefers-color-scheme` 분기를 두지 않고, `:root`에 `color-scheme: light`,
-모든 HTML에 `<meta name="color-scheme" content="light">`를 둡니다.
-따라서 스타일을 바꾸면 5개 HTML의 `assets/style.css?v=N` 쿼리 숫자를 함께 올려
-Safari 캐시를 갱신하세요.
+기본은 라이트 파스텔 테마이고, 헤더 오른쪽 🌙/☀️ 버튼(`#pref-theme`)으로 딥 플럼/차콜 다크 모드(`html[data-theme="dark"]`)로 바꿀 수 있습니다.
+저장값(`localStorage["theme"]`)이 없으면 기기의 `prefers-color-scheme`을 따르고, `:root`에 `color-scheme: light`·모든 HTML에 `<meta name="color-scheme" content="light">`를 둡니다.
+스타일을 바꾸면 모든 HTML의 `assets/style.css?v=N` 쿼리 숫자를 함께 올려 Safari 캐시를 갱신하세요.
 
 | 역할 | 값 |
 | --- | --- |
@@ -502,7 +500,7 @@ Safari 캐시를 갱신하세요.
 - 모든 HTML `<head>`에 AdSense 스크립트(`adsbygoogle.js?client=ca-pub-2802554156227715`)를 `async`로 두고, 루트 `ads.txt`에 게시자 라인을 유지합니다.
 - **수동 반응형 디스플레이 광고 단위 2종(2026-12-29 적용 · 자동 광고 OFF 유지)**:
   - `oneulsujeo-home-mid` (`data-ad-slot="6474373880"`) — 홈 `index.html`의 상황별 가이드(`#picks`) 아래
-  - `oneulsujeo-result-bottom` (`data-ad-slot="4725131767"`) — 홈은 FAQ(`#faq`) 위, SEO 전용 39종은 본문 섹션과 FAQ 사이에 1개씩
+  - `oneulsujeo-result-bottom` (`data-ad-slot="4725131767"`) — 홈은 FAQ(`#faq`) 위, SEO 전용 45종은 본문 섹션과 FAQ 사이에 1개씩
   - 단위 코드는 `<aside class="ad-unit" aria-label="광고">` → 작은 회색 "광고" 라벨(`.ad-unit__label`) → `.ad-unit__box` 안에 `<ins class="adsbygoogle">` + `(adsbygoogle = window.adsbygoogle || []).push({})`. 로더 스크립트는 `<head>`의 1개만 쓰고 단위 코드에 다시 넣지 않습니다.
   - `.ad-unit__box`는 `min-height`(≤499px 100vw — 390px 화면이면 390px · ≥500px 280px)로 광고 자리를 미리 비워 두어 CLS를 막고, `@media print`에서 `.ad-unit`을 숨깁니다. 광고를 숨기거나 위장하지 않습니다.
 - 빈 광고 자리표시(`.ad-slot`, `AD/광고` 점선 상자)는 두지 않습니다(실제 단위 코드만 `ad-unit` 클래스로).
@@ -510,14 +508,14 @@ Safari 캐시를 갱신하세요.
 
 ## SEO·속도 규칙
 
-- 색인 대상 28개 URL은 title·description·h1·canonical을 고유하게 두고, 표시 폭은 title·og:title·h1 60 이하, description 150 이하로 유지합니다(한글 2, 영문·공백 1).
+- 색인 대상 49개 URL은 title·description·h1·canonical을 고유하게 두고, 표시 폭은 title·og:title·h1 60 이하, description 150 이하로 유지합니다(한글 2, 영문·공백 1).
 - 웹폰트(Pretendard CDN)는 `preload` + `onload` 비차단 로드, 로컬 스크립트는 모두 `defer`입니다.
-- **데이터 지연 로딩**: 홈은 `modes.menu`(메뉴·영양·장보기·코스) 4개 데이터만 정적으로 싣고, 나머지 모드 데이터는 모드를 처음 열 때 `app.js`가 `<script>`로 부릅니다. 전용 페이지 28종은 `menu-data.js` + 그 모드에 필요한 데이터만 정적으로 싣습니다. 모드별 데이터 목록·파일 버전은 `assets/data-manifest.js`가 단일 기준입니다.
+- **데이터 지연 로딩**: 홈은 `modes.menu`(메뉴·영양·장보기·코스) 4개 데이터만 정적으로 싣고, 나머지 모드 데이터는 모드를 처음 열 때 `app.js`가 `<script>`로 부릅니다. 전용 페이지 45종은 `menu-data.js` + 그 모드에 필요한 데이터만 정적으로 싣습니다. 모드별 데이터 목록·파일 버전은 `assets/data-manifest.js`가 단일 기준입니다.
 - JS는 `assets/src/*.js` 원본을 `python3 tools/minify.py`로 경량화한 `assets/*.js`를 싣습니다(둘이 다르면 `verify_site.py` 실패).
 - CSS·JS를 고치면 `assets/data-manifest.js`의 `versions`를 올리고, 그 숫자가 모든 HTML의 `?v=`와 같아야 합니다(`verify_site.py`가 불일치를 잡습니다).
 
 ## 주의
 
-- 운영자 표기는 `푸드픽(FoodPick)`, 문의는 `ksakist4@gmail.com`만 사용합니다. 개인 실명을 넣지 마세요.
+- 운영자 표기는 `오늘수저`, 문의는 `ksakist4@gmail.com`만 사용합니다. 개인 실명을 넣지 마세요.
 - 메뉴 기록은 브라우저 `localStorage`에만 저장됩니다. 서버 전송 코드를 추가하지 마세요.
 - 가격은 참고용 범위이며 실제 가격과 다를 수 있습니다. 문구를 바꿀 때 이 점을 유지하세요.
