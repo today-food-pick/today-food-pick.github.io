@@ -334,43 +334,7 @@ button { font: inherit; color: inherit; }
   text-align: center;
 }
 
-/* 떠 있는 스티커 */
-.hero__deco {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.hero__sticker {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: 44px; height: 44px;
-  border-radius: 50%;
-  font-size: 1.3rem;
-  box-shadow: var(--shadow-sm);
-  animation: floaty 5s ease-in-out infinite;
-}
-
-.hero__sticker--a { top: -14px; left: 6%; background: var(--accent-soft); transform: rotate(-10deg); }
-.hero__sticker--b { top: 16%; right: -6px; background: var(--butter); animation-delay: -1.4s; }
-.hero__sticker--c { bottom: 8%; left: -8px; background: var(--mint-soft); animation-delay: -2.6s; }
-.hero__sticker--d { bottom: -14px; right: 12%; background: var(--lav-soft); animation-delay: -3.8s; }
-
-@media (max-width: 700px) {
-  .hero__sticker { width: 34px; height: 34px; font-size: 1rem; }
-  .hero__sticker--a { top: -12px; left: 5%; }
-  .hero__sticker--b { top: 14%; right: -3px; }
-  .hero__sticker--c { bottom: 6%; left: -3px; }
-  .hero__sticker--d { bottom: -12px; right: 10%; }
-}
-
-@keyframes floaty {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -7px; }
-}
-
+/* 2026-12-31 첫 화면 다이어트: 히어로 테두리에 반쯤 잘려 있던 과일 스티커(.hero__deco/.hero__sticker)를 제거했습니다. */
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -3512,7 +3476,7 @@ button { font: inherit; color: inherit; }
     scroll-behavior: auto !important;
   }
   .slot.is-rolling .slot__name { filter: none; }
-  .hero__sticker, .result-card__emoji, .cup-intro__emoji,
+  .result-card__emoji, .cup-intro__emoji,
   .notfound__emoji, .btn--draw .btn__emoji { animation: none !important; }
   .result-card::before, .cup-champ::before { display: none; }
 }
@@ -3520,7 +3484,7 @@ button { font: inherit; color: inherit; }
 /* ---------- 인쇄 ---------- */
 @media print {
   .site-header, .site-footer, .mode-switch, .cat-tabs, .filters,
-  .filter-foot, .history__note, .toast, .hero__deco,
+  .filter-foot, .history__note, .toast,
   .vote-bar, .vote-slot, .week-bar, .week-slot,
   .game-bar, .ladder-slot, .roulette-slot { display: none !important; }
   body { background: #fff; background-image: none; }
@@ -4798,25 +4762,27 @@ button { font: inherit; color: inherit; }
 .quick-bar {
   min-width: 0;
   margin: 2px 0 3px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-pill);
+  background: var(--tint-card);
 }
 
+/* 2026-12-31: 테두리·배경은 바깥 .quick-bar 로 옮기고, 가로 스크롤 행에는 칩만 담깁니다.
+   (오른쪽 페이드 마스크가 테두리까지 지우지 않도록 — 페이드는 .fade-x 가 넘칠 때만 겁니다.) */
 .quick-bar__row {
+  --fade-w: 26px;
   display: flex;
   align-items: center;
   gap: 5px;
   padding: 3px 12px 3px 3px;
-  border: 1.5px solid var(--accent-line);
-  border-radius: var(--radius-pill);
-  background: var(--tint-card);
+  border-radius: inherit;
+  background: transparent;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  /* 오른쪽 끝에 다음 칩이 더 있다는 것을 은은하게 보여 줍니다. */
-  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%);
-  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%);
 }
 
 .quick-bar__row::-webkit-scrollbar { display: none; }
@@ -4888,8 +4854,6 @@ button { font: inherit; color: inherit; }
   /* 좁은 화면에서는 오른쪽에 더 있다는 것만 은은하게 보여 줍니다(페이지 넓이는 그대로). */
   .quick-bar__row {
     padding-right: 10px;
-    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
-    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), transparent 100%);
   }
 }
 
@@ -10883,6 +10847,7 @@ button { font: inherit; color: inherit; }
 .recent-bar { min-width: 0; margin: 4px 0 0; }
 .recent-bar[hidden] { display: none; }
 .recent-bar__row {
+  --fade-w: 20px;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -10892,8 +10857,6 @@ button { font: inherit; color: inherit; }
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%);
-  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), transparent 100%);
 }
 .recent-bar__row::-webkit-scrollbar { display: none; }
 .recent-bar__label {
@@ -11209,6 +11172,7 @@ button { font: inherit; color: inherit; }
   .season-hub__lead { font-size: .7rem; }
   .season-hub__date { display: none; }
   .season-hub__row {
+    --fade-w: 20px;
     flex-wrap: nowrap;
     gap: 4px;
     overflow-x: auto;
@@ -11217,8 +11181,6 @@ button { font: inherit; color: inherit; }
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
     padding: 0;
-    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 16px), transparent 100%);
-    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 16px), transparent 100%);
   }
   .season-hub__row::-webkit-scrollbar { display: none; }
   .season-hub__item { min-height: 25px; padding: 0 .5rem; font-size: .7rem; }
@@ -12044,7 +12006,6 @@ html.qr-open { overflow: hidden; }
   /* 1) 인쇄에서 숨김 — 내비·빠른 바로가기·배너·푸터·검색/필터·모달·드로어 */
   .skip-link, .site-header, .nav, .site-footer,
   .quick-bar, .season-hub, .recent-bar, .vote-entry, .hero,
-  .hero__deco,
   .app-switch-bar, .app-switch, .app-switch-more, .tool-bar, .tool-star, .dfilter,
   .cat-tabs, .mode-switch, .stage, .themes, .week-bar, .week-slot,
   .finder, .mypanel, .game-bar, .ladder-bar, .roulette-bar, .vote-bar, .course-bar, .settle-bar, .vote-link-bar,
@@ -15139,4 +15100,124 @@ html[data-theme="dark"] .brand-tab.is-active .brand-tab__n { color: #fff; }
 }
 @media (min-width: 900px) {
   .ad-unit { margin-top: 48px; }                  /* 데스크톱 섹션 여백(48px)과 맞춤 */
+}
+
+/* ============================================================
+   ROUND 47 — 홈 첫 화면 다이어트 (2026-12-31)
+   ------------------------------------------------------------
+   · 데스크톱 1280×800 첫 화면 안에 '뽑기 시작' 버튼이 다 보이도록
+     히어로를 앱 카드와 같은 폭(892px)으로 맞추고 상하 여백을 줄였습니다.
+   · 연말·신년·설 모임 허브(#season-hub)는 대표 6개만 한 줄로 보이고
+     나머지 11개는 '더보기' 버튼(aria-expanded)으로 펼칩니다(기본 접힘, 링크 17개 모두 유지).
+   · 모드 탭 3개가 접힌 상태에서는 데스크톱 4열 그리드의 빈 4번째 칸을 없애
+     3열로 꽉 채웁니다(펼치면 다시 4열).
+   · 가로 스크롤 행(.fade-x)은 실제로 더 넘어갈 내용이 있을 때만 양 끝을
+     은은한 페이드 마스크로 가립니다(색을 쓰지 않는 마스크라 다크 모드에서도 그대로 동작).
+   · 식단·알레르기 필터: 제목 아이콘을 선명한 SVG 배지로, 칩 이모지는 또렷한 원형 배지로,
+     칩 글자·점선 테두리 대비를 올렸습니다.
+   ============================================================ */
+
+/* ---------- 1) 가로 스크롤 페이드 마스크 (넘칠 때만) ---------- */
+.fade-x.is-fade-left,
+.fade-x.is-fade-right {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-l, 0px), #000 calc(100% - var(--fade-r, 0px)), transparent 100%);
+}
+.fade-x.is-fade-left { --fade-l: 16px; }
+.fade-x.is-fade-right { --fade-r: var(--fade-w, 22px); }
+.dfilter__chips { --fade-w: 24px; }
+
+/* ---------- 2) 연말·신년·설 허브: 대표 6개 + 더보기 토글 ---------- */
+.season-hub__toggle {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 28px;
+  padding: 0 .62rem;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--accent-deep);
+  font-family: var(--font);
+  font-size: .72rem;
+  font-weight: 850;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.season-hub__toggle:hover { border-color: var(--accent); background: var(--accent-soft); }
+.season-hub__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.season-hub__toggle.is-open { border-color: var(--accent); background: var(--accent-soft); }
+.season-hub__caret { display: inline-block; font-size: .68em; line-height: 1; transition: transform .16s ease; }
+.season-hub__toggle.is-open .season-hub__caret { transform: rotate(180deg); }
+.season-hub__extra {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--accent-line);
+}
+.season-hub__extra[hidden] { display: none; }
+
+/* ---------- 3) 식단·알레르기 필터: 아이콘·라벨 대비 보강 ---------- */
+.dfilter__title { display: inline-flex; align-items: center; gap: 6px; }
+.dfilter__title-ico {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 1.55em;
+  height: 1.55em;
+  border: 1px solid var(--mint-line);
+  border-radius: 50%;
+  background: var(--mint-soft);
+  color: var(--mint-ink);
+}
+.dfilter__title-ico svg { display: block; width: .92em; height: .92em; }
+.dfilter-chip {
+  border-color: color-mix(in srgb, var(--mint) 72%, var(--mint-line));
+  color: var(--ink);
+}
+.dfilter-chip__emoji {
+  display: inline-grid;
+  place-items: center;
+  width: 1.62em;
+  height: 1.62em;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mint) 42%, var(--surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mint) 60%, transparent);
+  font-size: .96rem;
+  line-height: 1;
+  filter: saturate(1.35) contrast(1.18);
+}
+
+/* ---------- 4) 데스크톱: 히어로 폭 맞춤 · 탭 3열 균형 · 여백 다이어트 ---------- */
+@media (min-width: 561px) {
+  .hero { max-width: 892px; padding: 5px 14px 6px; }
+  body.has-season-hub .app { padding-top: 8px; }
+  .app-switch-bar { margin-bottom: 6px; }
+  .app-switch__btn, .app-switch-more { min-height: 38px; }
+  body.has-season-hub .tool-star { min-height: 38px; }
+  .dfilter { margin: 4px 0 6px; padding: 8px 12px; }
+  .dfilter__head { align-items: center; }
+  .dfilter__titles { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  .dfilter__lead { margin: 0; }
+  .dfilter__chips { margin-top: 6px; }
+}
+
+/* 접힌 모드 탭(3개)이 데스크톱 4열 그리드의 빈 칸을 남기지 않게 3열로 꽉 채웁니다. */
+.app-switch-bar .app-switch:not(.is-open) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* 모바일: 허브 토글 34px 터치 타깃 · 펼치면 아래 줄에 나머지 칩 */
+@media (max-width: 560px) {
+  .season-hub__toggle { min-height: 34px; padding: 0 .5rem; font-size: .7rem; }
+  .season-hub.is-open { flex-wrap: wrap; }
+  .season-hub.is-open .season-hub__row { flex: 1 1 0; }
+  .season-hub__extra { margin-top: 2px; padding-top: 4px; }
 }

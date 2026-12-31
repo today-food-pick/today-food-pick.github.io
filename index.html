@@ -35,10 +35,10 @@
 <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=86">
+<link rel="stylesheet" href="assets/style.css?v=87">
 <link rel="preload" as="script" href="assets/menu-data.js?v=24">
 <link rel="preload" as="script" href="assets/picker-core.js?v=72">
-<link rel="preload" as="script" href="assets/app.js?v=85">
+<link rel="preload" as="script" href="assets/app.js?v=86">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -670,19 +670,13 @@
     <section class="vote-entry" id="vote-entry" aria-label="단톡방 투표" hidden></section>
 
     <section class="hero">
-      <div class="hero__deco" aria-hidden="true">
-        <span class="hero__sticker hero__sticker--a">🍓</span>
-        <span class="hero__sticker hero__sticker--b">🍋</span>
-        <span class="hero__sticker hero__sticker--c">🍃</span>
-        <span class="hero__sticker hero__sticker--d">🍰</span>
-      </div>
       <p class="eyebrow">회원가입 없이 · 무료 · 3초 결정</p>
       <h1>오늘 뭐 먹지?</h1>
       <p class="lede">점심·야식 메뉴, 조건만 고르면 3초에 정해 드려요.</p>
 
       <!-- 첫 화면 빠른 바로가기: 모임 도구 5종을 먼저 보여 주고, 이어서 뽑기 모드 칩(한 줄, 넘치면 가로 스와이프) -->
       <nav class="quick-bar" id="quick-bar" aria-label="모임 도구·모드 빠른 바로가기">
-        <div class="quick-bar__row" role="group" aria-label="모임 도구와 뽑기 모드 바로가기">
+        <div class="quick-bar__row fade-x" role="group" aria-label="모임 도구와 뽑기 모드 바로가기">
           <button type="button" class="quick-chip" id="quick-roulette" data-act="quick-jump" data-target="roulette-bar">룰렛</button>
           <button type="button" class="quick-chip" id="quick-ladder" data-act="quick-jump" data-target="ladder-bar">사다리</button>
           <button type="button" class="quick-chip" id="quick-vote" data-act="quick-jump" data-target="vote-link-bar">단톡방 투표</button>
@@ -753,19 +747,23 @@
 
       <!-- 최근 쓴 도구 · 즐겨찾기 1줄 스트립 — 기록이 있을 때만 app.js가 채워 보여 줍니다(첫 방문 높이 0px) -->
       <nav class="recent-bar" id="recent-bar" aria-label="최근 쓴 도구와 즐겨찾기" hidden>
-        <div class="recent-bar__row" id="recent-bar-row"></div>
+        <div class="recent-bar__row fade-x" id="recent-bar-row"></div>
       </nav>
 
       <!-- 연말·신년·설 모임 허브 (상시 노출 · 크리스마스 장식과 별개라 12/27 원복 뒤에도 남습니다) -->
       <nav class="season-hub" id="season-hub" aria-label="연말·신년·설 모임 도구 바로가기">
         <span class="season-hub__lead"><span aria-hidden="true">🎉</span> 연말·신년·설 모임<span class="season-hub__date">2027 설 2/7(일)</span></span>
-        <div class="season-hub__row">
+        <div class="season-hub__row fade-x">
           <a class="season-hub__item" href="splitbill.html">술자리 정산</a>
           <a class="season-hub__item" href="alcohol.html">술 깨는 시간</a>
           <a class="season-hub__item" href="seollal.html">설 상차림</a>
           <a class="season-hub__item" href="holiday-kcal.html">명절 음식 칼로리</a>
           <a class="season-hub__item" href="reheat.html">재가열 시간</a>
           <a class="season-hub__item" href="seasonal.html">제철 식재료</a>
+        </div>
+        <button type="button" class="season-hub__toggle" id="season-hub-toggle" data-act="hub-toggle" aria-expanded="false" aria-controls="season-hub-extra"><span id="season-hub-toggle-label">더보기</span><span class="season-hub__caret" aria-hidden="true">▾</span></button>
+        <!-- 나머지 11개 허브 링크는 기본 접힘 — '더보기'로 펼칩니다(링크 17개 모두 유지). -->
+        <div class="season-hub__extra" id="season-hub-extra" hidden>
           <a class="season-hub__item" href="unitconv.html">계량 변환</a>
           <a class="season-hub__item" href="timer.html">조리 타이머</a>
           <a class="season-hub__item" href="giftset.html">설 선물세트 비교</a>
@@ -917,12 +915,12 @@
       <section class="dfilter" id="diet-filter-bar" aria-labelledby="diet-filter-title" hidden>
         <div class="dfilter__head">
           <div class="dfilter__titles">
-            <h3 class="dfilter__title" id="diet-filter-title">🍽️ 식단·알레르기 필터</h3>
+            <h3 class="dfilter__title" id="diet-filter-title"><span class="dfilter__title-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path fill="currentColor" d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg></span>식단·알레르기 필터</h3>
             <p class="dfilter__lead">켜 두면 메뉴 뽑기·월드컵·주간 식단·상황별 추천·칼로리 사전 후보에 함께 적용돼요.</p>
           </div>
           <button type="button" class="linkbtn" id="diet-filter-reset" data-act="dfilter-reset">초기화</button>
         </div>
-        <div class="dfilter__chips" id="diet-filter-chips" role="group" aria-label="식단 제한·알레르기 필터"><!-- 필터 칩은 app.js가 그립니다 --></div>
+        <div class="dfilter__chips fade-x" id="diet-filter-chips" role="group" aria-label="식단 제한·알레르기 필터"><!-- 필터 칩은 app.js가 그립니다 --></div>
         <p class="dfilter__note" id="diet-filter-note" role="status" aria-live="polite"></p>
       </section>
 
@@ -5137,14 +5135,14 @@
 <script src="assets/nutrition-data.js?v=3" defer></script>
 <script src="assets/shopping-data.js?v=2" defer></script>
 <script src="assets/course-data.js?v=3" defer></script>
-<script src="assets/data-manifest.js?v=35" defer></script>
+<script src="assets/data-manifest.js?v=36" defer></script>
 <script src="assets/picker-core.js?v=72" defer></script>
 <script src="assets/share-card.js?v=7" defer></script>
 <script src="assets/compare-box.js?v=6" defer></script>
 <script src="assets/qr-share.js?v=4" defer></script>
 <script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
-<script src="assets/app.js?v=85" defer></script>
+<script src="assets/app.js?v=86" defer></script>
 <script>
 (function () {
   /* 하단 배너와 결과 카드 아래 추천 상자(.creco)의 배너를 모두 상자 너비에 맞춰 줄입니다. */

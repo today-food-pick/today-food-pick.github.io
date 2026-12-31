@@ -65,8 +65,8 @@ window.FOODPICK_DATA_MANIFEST = {
     "qr-share.js": 4,
     "print-report.js": 2,
     "theme.js": 1,
-    "app.js": 85,
-    "data-manifest.js": 35
+    "app.js": 86,
+    "data-manifest.js": 36
   },
   "globals": {
     "menu-data.js": "MENU_DATA",

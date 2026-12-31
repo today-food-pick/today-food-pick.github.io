@@ -834,6 +834,7 @@
     if (!has) {
       html(row, "");
       show(bar, false);
+      syncAllScrollFades();
       return;
     }
     var parts = [];
@@ -848,6 +849,7 @@
     }
     html(row, parts.join(""));
     show(bar, true);
+    syncAllScrollFades();
   }
 
   function loadPrefs() {
@@ -10205,6 +10207,53 @@
     renderAppMode();
   }
 
+  /* ---------- 2026-12-31 첫 화면 다이어트: 허브 더보기 토글 + 가로 스크롤 끝 페이드 ---------- */
+  function toggleSeasonHub() {
+    var box = $("season-hub");
+    var btn = $("season-hub-toggle");
+    var extra = $("season-hub-extra");
+    if (!box || !btn || !extra) return;
+    var open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    extra.hidden = !open;
+    toggleClass(box, "is-open", open);
+    toggleClass(btn, "is-open", open);
+    var label = $("season-hub-toggle-label");
+    if (label) label.textContent = open ? "접기" : "더보기";
+    syncAllScrollFades();
+  }
+
+  /* 가로 스크롤 행이 실제로 넘칠 때만 좌/우 끝 페이드 마스크(.fade-x)를 켭니다. */
+  function syncScrollFadeRow(row) {
+    if (!row || !row.classList) return;
+    var max = (row.scrollWidth || 0) - (row.clientWidth || 0);
+    toggleClass(row, "is-fade-left", max > 1 && (row.scrollLeft || 0) > 6);
+    toggleClass(row, "is-fade-right", max > 1 && (row.scrollLeft || 0) < max - 1);
+  }
+
+  function syncAllScrollFades() {
+    if (typeof document === "undefined" || !document.querySelectorAll) return;
+    var rows = document.querySelectorAll(".fade-x");
+    for (var i = 0; i < rows.length; i++) syncScrollFadeRow(rows[i]);
+  }
+
+  function initScrollFades() {
+    /* 테스트용 최소 DOM 스텁에는 querySelectorAll이 없어 건너뜁니다. */
+    if (typeof document === "undefined" || !document.querySelectorAll) return;
+    var rows = document.querySelectorAll(".fade-x");
+    for (var i = 0; i < rows.length; i++) {
+      (function (row) {
+        if (row.addEventListener) row.addEventListener("scroll", function () { syncScrollFadeRow(row); }, { passive: true });
+      })(rows[i]);
+    }
+    syncAllScrollFades();
+    if (typeof window !== "undefined" && window.addEventListener) {
+      window.addEventListener("resize", syncAllScrollFades);
+      window.addEventListener("load", syncAllScrollFades);
+    }
+    if (hasTimeout()) window.setTimeout(syncAllScrollFades, 500);
+  }
+
   /* 첫 화면 빠른 바로가기에서 섹션으로 부드럽게 이동 */
   function jumpToSection(id) {
     var target = id ? $(id) : null;
@@ -15520,6 +15569,8 @@
       }
     } else if (act === "app-more") {
       toggleAppSwitchMore();
+    } else if (act === "hub-toggle") {
+      toggleSeasonHub();
     } else if (act === "quick-mode") {
       setAppMode(el.getAttribute("data-app"));
       revealAppSwitch();
@@ -16810,6 +16861,7 @@
         fitCoupangRecoBanners($("creco-" + state.appMode));
       });
     }
+    initScrollFades();
     var tabs = $("category-tabs");
     if (tabs && tabs.addEventListener) tabs.addEventListener("keydown", onTabsKeydown);
     var toggle = $("exclude-recent");
