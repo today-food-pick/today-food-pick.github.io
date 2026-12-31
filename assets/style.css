@@ -12626,6 +12626,7 @@ html[data-theme="dark"] .cp-opt-row__best,
 html[data-theme="dark"] .ex-reco__badge,
 html[data-theme="dark"] .mb-verdict__badge { background: var(--mint-soft); color: var(--mint-ink); }
 html[data-theme="dark"] .fg-tab.is-active .fg-tab__n { background: rgba(0, 0, 0, .3); color: #fff; }
+html[data-theme="dark"] .hl-preset.is-active .hl-preset__n { background: rgba(0, 0, 0, .3); color: #fff; }
 html[data-theme="dark"] .brand-tab.is-active .brand-tab__n { color: #fff; }
 
 /* ---------- 4) 인쇄·PDF: 다크 상태여도 항상 흰 바탕·흑백 고대비 A4 ---------- */
