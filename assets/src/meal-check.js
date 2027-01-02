@@ -7,6 +7,9 @@
            + 원클릭 프리셋 6종. 입력은 브라우저(localStorage menuPicker.mealCheck.v1)에만 저장합니다.
    · 출력: 조건에 맞는 추천 메뉴·조합 3가지, 1인 원가와 선택 인원 총원가,
            외식 기준가 대비 절약액(한 끼·월 30끼·연 365끼 — 하루 1끼 기준), 관련 오늘수저 도구 링크.
+   · 사진: 추천 3가지마다 assets/photos/{photo}.webp 실제 음식 사진(사이트 보유 273장 재사용, 외부 요청 0)을
+          16:10 카드(.mc-reco__media · width/height 명시로 CLS 0 · onerror 시 SVG 플레이스홀더)로 보여 주고,
+          첫 화면에는 지금 조건의 추천 3가지를 작은 사진 카드(#mc-peek)로 미리 보여 줍니다.
    · 공유 링크: ?p=1인|2인|p4&b=예산&t=도구,도구&s=상황 — 주소만 복사해도 같은 조건이 복원됩니다.
 
    데이터 기준 (모두 2026년 서울·수도권 대략값 · 원 단위 반올림)
@@ -72,90 +75,97 @@ window.MEALCHECK_DATA = {
   /* 추천 메뉴 35종
      sit: 상황 태그 · tools: 필요한 조리도구(none=무조리) · min: 조리·데우기 분
      cost: 1인 재료 원가(원) · out: 같은 메뉴 외식·배달 1인 기준(원, outOwn=true면 HOME_DATA 실측)
-     kcal · protein: 1인분 대략값(null이면 표시하지 않음) */
+     kcal · protein: 1인분 대략값(null이면 표시하지 않음)
+     photo: assets/photos/{photo} 실제 음식 사진 파일명(640×420 WebP, 사이트 보유 273장 재사용 · 외부 이미지 0)
+       · 같은 메뉴 사진이 있으면 그 사진 그대로(김치찌개·된장찌개·제육볶음·파스타·카레라이스·비빔밥·삼겹살·떡볶이·
+         부대찌개·오므라이스·스테이크덮밥·닭가슴살 샐러드·우동).
+       · 조합·변형 메뉴는 주 재료에 가장 가까운 실제 메뉴 사진으로 대표 매핑(예: 편의점 도시락 → convenience-lunchbox,
+         참치마요 김밥 → gimbap, 냉동 군만두 → gun-mandu, 두부간장밥 → mapo-deopbap, 버섯 버터밥 → risotto).
+       · 사진 파일이 없거나 로드에 실패하면 화면은 SVG 접시 플레이스홀더로 대체합니다. */
   meals: [
     /* ---------- 집밥 (HOME_DATA 14종) ---------- */
-    { id: "kimchi-jjigae", name: "김치찌개", emoji: "🍲", sit: ["home", "leftover"], tools: ["stove"], min: 40, cost: 4200, out: 10000, outOwn: true, kcal: 525, protein: 32,
+    { id: "kimchi-jjigae", name: "김치찌개", emoji: "🍲", photo: "kimchi-jjigae.webp", sit: ["home", "leftover"], tools: ["stove"], min: 40, cost: 4200, out: 10000, outOwn: true, kcal: 525, protein: 32,
       desc: "잘 익은 김치와 돼지고기·두부를 넣고 끓이는 국물 한 냄비. 밥 두 공기가 사라져요.", tip: "김치 국물을 한 국자 넣으면 간이 따로 필요 없어요.", link: "broth-ratio.html" },
-    { id: "doenjang-jjigae", name: "된장찌개", emoji: "🍲", sit: ["home"], tools: ["stove"], min: 35, cost: 3500, out: 9000, outOwn: true, kcal: 450, protein: 20,
+    { id: "doenjang-jjigae", name: "된장찌개", emoji: "🍲", photo: "doenjang-jjigae.webp", sit: ["home"], tools: ["stove"], min: 35, cost: 3500, out: 9000, outOwn: true, kcal: 450, protein: 20,
       desc: "된장·두부·애호박만 있으면 35분에 끓는 집밥 기본 찌개.", tip: "된장은 국물 500ml에 크게 한 숟갈이 기준이에요.", link: "broth-ratio.html" },
-    { id: "jeyuk-bokkeum", name: "제육볶음", emoji: "🍖", sit: ["home"], tools: ["stove"], min: 45, cost: 5200, out: 11000, outOwn: true, kcal: 725, protein: 32,
+    { id: "jeyuk-bokkeum", name: "제육볶음", emoji: "🍖", photo: "jeyuk-bokkeum.webp", sit: ["home"], tools: ["stove"], min: 45, cost: 5200, out: 11000, outOwn: true, kcal: 725, protein: 32,
       desc: "고추장 양념에 돼지고기·양파를 볶아 밥 위에 올리는 든든한 한 끼.", tip: "고춧가루 2 : 간장 2 : 설탕 1 비율이면 양념이 실패하지 않아요.", link: "seasoning-ratio.html" },
-    { id: "pasta", name: "파스타", emoji: "🍝", sit: ["home"], tools: ["stove"], min: 30, cost: 5800, out: 15000, outOwn: true, kcal: 750, protein: 22,
+    { id: "pasta", name: "파스타", emoji: "🍝", photo: "pasta.webp", sit: ["home"], tools: ["stove"], min: 30, cost: 5800, out: 15000, outOwn: true, kcal: 750, protein: 22,
       desc: "마트 파스타면과 소스로 30분에 끝내는 집 파스타 — 같은 메뉴 외식은 15,000원.", tip: "면 삶는 물 1L에 소금 10g, 삶는 시간은 포장 시간보다 1분 짧게요.", link: "pasta-guide.html" },
-    { id: "curry", name: "카레라이스", emoji: "🍛", sit: ["home", "leftover"], tools: ["stove"], min: 35, cost: 3800, out: 10000, outOwn: true, kcal: 725, protein: 18,
+    { id: "curry", name: "카레라이스", emoji: "🍛", photo: "curry.webp", sit: ["home", "leftover"], tools: ["stove"], min: 35, cost: 3800, out: 10000, outOwn: true, kcal: 725, protein: 18,
       desc: "카레 가루 한 봉지로 3~4끼를 해결하는 가성비 집밥. 남은 밥에도 잘 어울려요.", tip: "감자·당근은 작게 썰수록 빨리 익어요.", link: "rice-ratio.html" },
-    { id: "bibimbap", name: "비빔밥", emoji: "🥗", sit: ["home", "leftover"], tools: ["stove"], min: 30, cost: 4200, out: 10000, outOwn: true, kcal: 650, protein: 22,
+    { id: "bibimbap", name: "비빔밥", emoji: "🥗", photo: "bibimbap.webp", sit: ["home", "leftover"], tools: ["stove"], min: 30, cost: 4200, out: 10000, outOwn: true, kcal: 650, protein: 22,
       desc: "남은 나물·고기·달걀을 밥에 올리고 비비면 냉장고 정리도 되는 한 그릇.", tip: "고추장 1큰술에 참기름 1작은술이 기본 양념이에요.", link: "leftover.html" },
-    { id: "samgyeopsal", name: "삼겹살", emoji: "🥓", sit: ["home"], tools: ["stove", "airfryer"], min: 35, cost: 9000, out: 18000, outOwn: true, kcal: 900, protein: 42,
+    { id: "samgyeopsal", name: "삼겹살", emoji: "🥓", photo: "samgyeopsal.webp", sit: ["home"], tools: ["stove", "airfryer"], min: 35, cost: 9000, out: 18000, outOwn: true, kcal: 900, protein: 42,
       desc: "팬에 구워도, 에어프라이어 180°C 20분으로 구워도 되는 고기 한 끼.", tip: "에어프라이어에선 소금·후추를 뿌리고 중간에 한 번만 뒤집어요.", link: "airfryer-guide.html" },
-    { id: "salad", name: "샐러드", emoji: "🥗", sit: ["home", "speed", "protein"], tools: ["none"], min: 15, cost: 5000, out: 9500, outOwn: true, kcal: 350, protein: 20,
+    { id: "salad", name: "샐러드", emoji: "🥗", photo: "salad.webp", sit: ["home", "speed", "protein"], tools: ["none"], min: 15, cost: 5000, out: 9500, outOwn: true, kcal: 350, protein: 20,
       desc: "씻어서 담으면 끝 — 칼 없이도 15분이면 되는 가벼운 한 끼.", tip: "닭가슴살·삶은 계란·두부 중 하나만 더하면 단백질이 채워져요.", link: "protein.html" },
-    { id: "tteokbokki", name: "떡볶이", emoji: "🌶️", sit: ["home"], tools: ["stove"], min: 25, cost: 3200, out: 7000, outOwn: true, kcal: 525, protein: 11,
+    { id: "tteokbokki", name: "떡볶이", emoji: "🌶️", photo: "tteokbokki.webp", sit: ["home"], tools: ["stove"], min: 25, cost: 3200, out: 7000, outOwn: true, kcal: 525, protein: 11,
       desc: "떡·어묵·양념으로 25분 — 분식집 7,000원을 3,200원에.", tip: "물 400ml에 고추장 2큰술·고춧가루 1큰술·설탕 1큰술이 기본 비율이에요.", link: "seasoning-ratio.html" },
-    { id: "budae-jjigae", name: "부대찌개", emoji: "🍲", sit: ["home", "leftover"], tools: ["stove"], min: 45, cost: 6200, out: 14000, outOwn: true, kcal: 750, protein: 32,
+    { id: "budae-jjigae", name: "부대찌개", emoji: "🍲", photo: "budae-jjigae.webp", sit: ["home", "leftover"], tools: ["stove"], min: 45, cost: 6200, out: 14000, outOwn: true, kcal: 750, protein: 32,
       desc: "남은 햄·소시지·김치를 한 냄비에 넣고 끓이는 냉장고 정리 찌개.", tip: "라면 사리를 넣으면 한 냄비로 두 끼가 돼요.", link: "broth-ratio.html" },
-    { id: "omurice", name: "오므라이스", emoji: "🍳", sit: ["home", "leftover"], tools: ["stove"], min: 30, cost: 3500, out: 11000, outOwn: true, kcal: 825, protein: 24,
+    { id: "omurice", name: "오므라이스", emoji: "🍳", photo: "omurice.webp", sit: ["home", "leftover"], tools: ["stove"], min: 30, cost: 3500, out: 11000, outOwn: true, kcal: 825, protein: 24,
       desc: "남은 밥을 케첩에 볶아 달걀로 감싸는 30분 한 그릇.", tip: "달걀은 약불에서 반쯤 익었을 때 밥을 올려야 부서지지 않아요.", link: "leftover.html" },
-    { id: "steak-deopbap", name: "스테이크덮밥", emoji: "🥩", sit: ["home", "protein"], tools: ["stove"], min: 40, cost: 7500, out: 15000, outOwn: true, kcal: 825, protein: 43,
+    { id: "steak-deopbap", name: "스테이크덮밥", emoji: "🥩", photo: "steak-deopbap.webp", sit: ["home", "protein"], tools: ["stove"], min: 40, cost: 7500, out: 15000, outOwn: true, kcal: 825, protein: 43,
       desc: "고기 한 근이면 2~3끼 — 밥 위에 올리면 단백질 43g의 든든한 한 끼.", tip: "고기는 굽고 나서 3~5분 쉬었다가 썰어야 육즙이 빠지지 않아요.", link: "protein.html" },
-    { id: "chicken-breast-salad", name: "닭가슴살 샐러드", emoji: "🥗", sit: ["protein", "speed"], tools: ["none"], min: 20, cost: 6000, out: 11000, outOwn: true, kcal: 400, protein: 38,
+    { id: "chicken-breast-salad", name: "닭가슴살 샐러드", emoji: "🥗", photo: "chicken-breast-salad.webp", sit: ["protein", "speed"], tools: ["none"], min: 20, cost: 6000, out: 11000, outOwn: true, kcal: 400, protein: 38,
       desc: "닭가슴살과 채소를 한 그릇에 — 단백질 38g에 400kcal.", tip: "닭가슴살은 삶거나 에어프라이어 180°C 16분이면 촉촉해요.", link: "airfryer-guide.html" },
-    { id: "udon", name: "우동", emoji: "🍜", sit: ["home"], tools: ["stove"], min: 25, cost: 3600, out: 9500, outOwn: true, kcal: 550, protein: 14,
+    { id: "udon", name: "우동", emoji: "🍜", photo: "udon.webp", sit: ["home"], tools: ["stove"], min: 25, cost: 3600, out: 9500, outOwn: true, kcal: 550, protein: 14,
       desc: "냉동·건면 우동에 국물을 부으면 25분 — 외식 9,500원을 3,600원에.", tip: "국물은 육수 1 : 간장 1 : 맛술 1 비율이 기본이에요.", link: "broth-ratio.html" },
 
     /* ---------- 편의점·전자레인지 (CVS_DATA 가격·kcal·단백질 합산) ---------- */
-    { id: "cvs-gimbap-eomuk", name: "참치마요 김밥 + 어묵 2꼬치", emoji: "🍙", sit: ["speed"], tools: ["none"], min: 2, cost: 4800, out: 10000, outOwn: false, kcal: 600, protein: 22,
+    { id: "cvs-gimbap-eomuk", name: "참치마요 김밥 + 어묵 2꼬치", emoji: "🍙", photo: "gimbap.webp", sit: ["speed"], tools: ["none"], min: 2, cost: 4800, out: 10000, outOwn: false, kcal: 600, protein: 22,
       desc: "편의점에서 집어 나오면 끝 — 참치마요 김밥과 어묵 2꼬치로 5천 원 이하.", tip: "어묵 국물은 컵에 담아 오면 밥알이 부드러워져요.", link: "cvs.html" },
-    { id: "cvs-chicken-egg", name: "닭가슴살 스테이크 + 삶은 계란", emoji: "🍗", sit: ["speed", "protein"], tools: ["none"], min: 2, cost: 4700, out: 10000, outOwn: false, kcal: 210, protein: 31,
+    { id: "cvs-chicken-egg", name: "닭가슴살 스테이크 + 삶은 계란", emoji: "🍗", photo: "chicken-breast-salad.webp", sit: ["speed", "protein"], tools: ["none"], min: 2, cost: 4700, out: 10000, outOwn: false, kcal: 210, protein: 31,
       desc: "닭가슴살 스테이크와 삶은 계란 — 4,700원에 단백질 31g.", tip: "전자레인지에 30초만 데우면 따뜻하게 먹을 수 있어요.", link: "protein.html" },
-    { id: "cvs-tri-ramen-kimchi", name: "삼각김밥 2개 + 김치 컵라면", emoji: "🍙", sit: ["speed"], tools: ["microwave"], min: 3, cost: 4100, out: 10000, outOwn: false, kcal: 850, protein: 22,
+    { id: "cvs-tri-ramen-kimchi", name: "삼각김밥 2개 + 김치 컵라면", emoji: "🍙", photo: "triangle-gimbap.webp", sit: ["speed"], tools: ["microwave"], min: 3, cost: 4100, out: 10000, outOwn: false, kcal: 850, protein: 22,
       desc: "참치마요·불고기 삼각김밥 2개와 김치 컵라면 — 4,100원으로 배를 든든히.", tip: "컵라면 물은 선 안쪽까지, 3분 두는 동안 김밥을 먼저 먹으면 불지 않아요.", link: "cvs.html" },
-    { id: "cvs-salad-egg", name: "닭가슴살 샐러드 + 삶은 계란 + 생수", emoji: "🥗", sit: ["speed", "protein"], tools: ["none"], min: 1, cost: 6600, out: 10000, outOwn: false, kcal: 390, protein: 36,
+    { id: "cvs-salad-egg", name: "닭가슴살 샐러드 + 삶은 계란 + 생수", emoji: "🥗", photo: "chicken-breast-salad.webp", sit: ["speed", "protein"], tools: ["none"], min: 1, cost: 6600, out: 10000, outOwn: false, kcal: 390, protein: 36,
       desc: "닭가슴살 샐러드에 삶은 계란 — 무조리로 단백질 36g.", tip: "드레싱은 반만 넣으면 칼로리를 절반으로 줄일 수 있어요.", link: "protein.html" },
-    { id: "cvs-protein-set", name: "닭가슴살 스테이크 + 그릭요거트 + 제로콜라", emoji: "🍗", sit: ["protein"], tools: ["none"], min: 1, cost: 7900, out: 10000, outOwn: false, kcal: 300, protein: 37,
+    { id: "cvs-protein-set", name: "닭가슴살 스테이크 + 그릭요거트 + 제로콜라", emoji: "🍗", photo: "yogurt-smoothie.webp", sit: ["protein"], tools: ["none"], min: 1, cost: 7900, out: 10000, outOwn: false, kcal: 300, protein: 37,
       desc: "닭가슴살 스테이크·그릭요거트·제로콜라 — 7,900원에 단백질 37g.", tip: "운동 직후엔 단백질 음료보다 이 조합이 배도 덜 비워요.", link: "protein.html" },
-    { id: "cvs-sandwich-milk", name: "햄치즈 샌드위치 + 바나나맛 우유", emoji: "🥪", sit: ["speed"], tools: ["none"], min: 2, cost: 4900, out: 10000, outOwn: false, kcal: 550, protein: 21,
+    { id: "cvs-sandwich-milk", name: "햄치즈 샌드위치 + 바나나맛 우유", emoji: "🥪", photo: "sandwich.webp", sit: ["speed"], tools: ["none"], min: 2, cost: 4900, out: 10000, outOwn: false, kcal: 550, protein: 21,
       desc: "햄치즈 샌드위치와 바나나맛 우유 — 4,900원으로 가볍게 한 끼.", tip: "샌드위치는 바로 먹을 때가 가장 부드러워요.", link: "cvs.html" },
-    { id: "mw-dosirak-ramen", name: "편의점 도시락(김치제육) + 김치 컵라면", emoji: "🍱", sit: ["speed"], tools: ["microwave"], min: 6, cost: 6400, out: 10000, outOwn: false, kcal: 1110, protein: 35,
+    { id: "mw-dosirak-ramen", name: "편의점 도시락(김치제육) + 김치 컵라면", emoji: "🍱", photo: "convenience-lunchbox.webp", sit: ["speed"], tools: ["microwave"], min: 6, cost: 6400, out: 10000, outOwn: false, kcal: 1110, protein: 35,
       desc: "편의점 도시락에 김치 컵라면 — 도시락 700W 2분 30초, 라면 3분.", tip: "도시락은 포장된 채로 데우지 말고 뚜껑을 살짝 열어요.", link: "microwave-watt.html" },
 
     /* ---------- 에어프라이어 (AIRFRYER_DATA 시간 · PROTEIN_DATA/CVS_DATA 단가) ---------- */
-    { id: "af-gunmandu-ramen", name: "냉동 군만두 + 김치 컵라면", emoji: "🥟", sit: ["speed"], tools: ["airfryer"], min: 10, cost: 4200, out: 10000, outOwn: false, kcal: 730, protein: 19,
+    { id: "af-gunmandu-ramen", name: "냉동 군만두 + 김치 컵라면", emoji: "🥟", photo: "gun-mandu.webp", sit: ["speed"], tools: ["airfryer"], min: 10, cost: 4200, out: 10000, outOwn: false, kcal: 730, protein: 19,
       desc: "냉동 군만두 190°C 8분에 김치 컵라면 3분 — 10분에 끝나는 분식 한 상.", tip: "만두는 겹치지 않게 펼쳐 담고, 70% 시점에 먼저 확인해요.", link: "airfryer-guide.html" },
-    { id: "af-chicken-breast-goguma", name: "에어프라이어 닭가슴살 + 군고구마", emoji: "🍗", sit: ["protein", "home"], tools: ["airfryer"], min: 28, cost: 3635, out: 10000, outOwn: false, kcal: 365, protein: 36,
+    { id: "af-chicken-breast-goguma", name: "에어프라이어 닭가슴살 + 군고구마", emoji: "🍗", photo: "chicken-breast-salad.webp", sit: ["protein", "home"], tools: ["airfryer"], min: 28, cost: 3635, out: 10000, outOwn: false, kcal: 365, protein: 36,
       desc: "닭가슴살 180°C 16분과 군고구마 200°C 28분 — 단백질 36g의 헬스 한 끼.", tip: "고구마를 12분쯤 먼저 넣고 닭가슴살을 뒤에 넣으면 함께 끝나요.", link: "airfryer-guide.html" },
-    { id: "af-chicken-leg-egg", name: "닭다리살 구이 + 삶은 계란", emoji: "🍗", sit: ["protein", "home"], tools: ["airfryer"], min: 24, cost: 2010, out: 10000, outOwn: false, kcal: 392, protein: 41,
+    { id: "af-chicken-leg-egg", name: "닭다리살 구이 + 삶은 계란", emoji: "🍗", photo: "dak-nalgae.webp", sit: ["protein", "home"], tools: ["airfryer"], min: 24, cost: 2010, out: 10000, outOwn: false, kcal: 392, protein: 41,
       desc: "닭다리살 구이 180°C 24분에 삶은 계란 — 단백질 41g에 392kcal.", tip: "껍질 쪽을 위로 시작해 절반 시점에 뒤집으면 노릇하게 구워져요.", link: "airfryer-guide.html" },
-    { id: "af-salmon", name: "연어 에어프라이어 구이", emoji: "🐟", sit: ["protein"], tools: ["airfryer"], min: 10, cost: 4950, out: 10000, outOwn: false, kcal: 200, protein: 20,
+    { id: "af-salmon", name: "연어 에어프라이어 구이", emoji: "🐟", photo: "salmon-don.webp", sit: ["protein"], tools: ["airfryer"], min: 10, cost: 4950, out: 10000, outOwn: false, kcal: 200, protein: 20,
       desc: "연어 토막 100g을 180°C 10분 — 단백질 20g에 200kcal로 가볍게.", tip: "키친타월로 물기를 닦고 소금·후추만 뿌리면 비린내가 적어요.", link: "airfryer-guide.html" },
-    { id: "af-tofu", name: "두부 에어프라이어 구이", emoji: "🍢", sit: ["protein", "home"], tools: ["airfryer"], min: 10, cost: 1700, out: 10000, outOwn: false, kcal: 135, protein: 14,
+    { id: "af-tofu", name: "두부 에어프라이어 구이", emoji: "🍢", photo: "tofu-salad.webp", sit: ["protein", "home"], tools: ["airfryer"], min: 10, cost: 1700, out: 10000, outOwn: false, kcal: 135, protein: 14,
       desc: "두부 반 모를 190°C 10분 — 단백질 14g, 135kcal로 가벼운 한 끼.", tip: "물기를 꼭 짜고 기름을 살짝 발라야 겉이 바삭해져요.", link: "protein.html" },
 
     /* ---------- 냉털 (LEFTOVER_DATA 레시피 6종 · time·kcal) ---------- */
-    { id: "lf-kimchi-fried-rice", name: "김치볶음밥", emoji: "🍚", sit: ["leftover", "speed"], tools: ["stove"], min: 15, cost: 1300, out: 10000, outOwn: false, kcal: 520, protein: null,
+    { id: "lf-kimchi-fried-rice", name: "김치볶음밥", emoji: "🍚", photo: "haemul-bokkeumbap.webp", sit: ["leftover", "speed"], tools: ["stove"], min: 15, cost: 1300, out: 10000, outOwn: false, kcal: 520, protein: null,
       desc: "남은 밥과 김치, 달걀 하나면 15분에 끝나는 기본 볶음밥.", tip: "김치 국물 2큰술을 넣으면 간이 따로 필요 없어요.", link: "leftover.html" },
-    { id: "lf-egg-fried-rice", name: "달걀볶음밥", emoji: "🍚", sit: ["leftover", "speed"], tools: ["stove"], min: 12, cost: 1350, out: 10000, outOwn: false, kcal: 480, protein: null,
+    { id: "lf-egg-fried-rice", name: "달걀볶음밥", emoji: "🍚", photo: "nasi-goreng.webp", sit: ["leftover", "speed"], tools: ["stove"], min: 12, cost: 1350, out: 10000, outOwn: false, kcal: 480, protein: null,
       desc: "남은 밥과 달걀 2개, 대파로 12분 — 가장 빠른 냉털 볶음밥.", tip: "차가운 밥이면 물 1큰술을 뿌리면 뭉치지 않아요.", link: "leftover.html" },
-    { id: "lf-tuna-kimchi-rice", name: "참치 김치 덮밥", emoji: "🍚", sit: ["leftover", "speed"], tools: ["stove"], min: 10, cost: 3800, out: 10000, outOwn: false, kcal: 540, protein: null,
+    { id: "lf-tuna-kimchi-rice", name: "참치 김치 덮밥", emoji: "🍚", photo: "cupbap.webp", sit: ["leftover", "speed"], tools: ["stove"], min: 10, cost: 3800, out: 10000, outOwn: false, kcal: 540, protein: null,
       desc: "참치 캔 하나와 남은 김치로 10분 — 팬 하나면 끝나요.", tip: "참치 기름을 빼면 잡내가 적고 담백해요.", link: "leftover.html" },
-    { id: "lf-tofu-soy-rice", name: "두부간장밥", emoji: "🍚", sit: ["leftover", "speed"], tools: ["stove"], min: 12, cost: 2200, out: 10000, outOwn: false, kcal: 430, protein: null,
+    { id: "lf-tofu-soy-rice", name: "두부간장밥", emoji: "🍚", photo: "mapo-deopbap.webp", sit: ["leftover", "speed"], tools: ["stove"], min: 12, cost: 2200, out: 10000, outOwn: false, kcal: 430, protein: null,
       desc: "남은 두부 반 모와 간장으로 12분 — 2,200원으로 끝나는 냉털 밥.", tip: "두부는 물기를 꼭 짜야 밥이 질어지지 않아요.", link: "leftover.html" },
-    { id: "lf-tomato-egg-rice", name: "토마토 달걀덮밥", emoji: "🍚", sit: ["leftover", "speed"], tools: ["stove"], min: 15, cost: 2900, out: 10000, outOwn: false, kcal: 510, protein: null,
+    { id: "lf-tomato-egg-rice", name: "토마토 달걀덮밥", emoji: "🍚", photo: "oyakodon.webp", sit: ["leftover", "speed"], tools: ["stove"], min: 15, cost: 2900, out: 10000, outOwn: false, kcal: 510, protein: null,
       desc: "남은 토마토와 달걀 2개로 15분 — 새콤한 토마토 달걀덮밥.", tip: "달걀은 마지막에 넣어야 부드러워요.", link: "leftover.html" },
-    { id: "lf-mushroom-butter-rice", name: "버섯 버터밥", emoji: "🍚", sit: ["leftover"], tools: ["stove"], min: 15, cost: 2400, out: 10000, outOwn: false, kcal: 490, protein: null,
+    { id: "lf-mushroom-butter-rice", name: "버섯 버터밥", emoji: "🍚", photo: "risotto.webp", sit: ["leftover"], tools: ["stove"], min: 15, cost: 2400, out: 10000, outOwn: false, kcal: 490, protein: null,
       desc: "남은 버섯과 버터로 15분 — 볶아 올리면 끝나는 버터밥.", tip: "버섯은 마른 팬에 먼저 수분을 날려야 물이 안 생겨요.", link: "leftover.html" },
 
     /* ---------- 밀프렙 (MEALPREP_DATA 테마 costPerMeal/끼) ---------- */
-    { id: "mp-highprotein", name: "밀프렙 닭가슴살 간장덮밥", emoji: "🍱", sit: ["protein", "home"], tools: ["microwave"], min: 3, cost: 3600, out: 10000, outOwn: false, kcal: null, protein: null,
+    { id: "mp-highprotein", name: "밀프렙 닭가슴살 간장덮밥", emoji: "🍱", photo: "chicken-breast-salad.webp", sit: ["protein", "home"], tools: ["microwave"], min: 3, cost: 3600, out: 10000, outOwn: false, kcal: null, protein: null,
       desc: "닭가슴살·현미밥·채소를 5일 치로 미리 만들어 두고 꺼내 먹는 도시락 — 1끼 3,600원.", tip: "한 번에 5일 치를 만들어 3일 안에 먹고 남은 건 냉동해요.", link: "mealprep.html" },
-    { id: "mp-lowcarb", name: "밀프렙 저탄수 닭가슴살 시저 샐러드", emoji: "🥗", sit: ["protein", "home"], tools: ["none"], min: 1, cost: 4300, out: 10000, outOwn: false, kcal: null, protein: null,
+    { id: "mp-lowcarb", name: "밀프렙 저탄수 닭가슴살 시저 샐러드", emoji: "🥗", photo: "chicken-breast-salad.webp", sit: ["protein", "home"], tools: ["none"], min: 1, cost: 4300, out: 10000, outOwn: false, kcal: null, protein: null,
       desc: "미리 만들어 둔 저탄수 도시락 — 1끼 4,300원, 데우지 않아도 돼요.", tip: "드레싱은 먹기 직전에 따로 담아야 채소가 아삭해요.", link: "mealprep.html" },
-    { id: "mp-budget", name: "밀프렙 가성비 한식 두부 김치찌개 도시락", emoji: "🍱", sit: ["home"], tools: ["microwave"], min: 3, cost: 2400, out: 10000, outOwn: false, kcal: null, protein: null,
+    { id: "mp-budget", name: "밀프렙 가성비 한식 두부 김치찌개 도시락", emoji: "🍱", photo: "convenience-lunchbox.webp", sit: ["home"], tools: ["microwave"], min: 3, cost: 2400, out: 10000, outOwn: false, kcal: null, protein: null,
       desc: "두부 김치찌개·계란말이 도시락 등 가성비 한식 반찬 — 1끼 2,400원.", tip: "반찬은 국물과 건더기를 나눠 담으면 밥이 불지 않아요.", link: "mealprep.html" }
   ],
 
-  /* 결과 아래 ‘이어서 쓰는 도구’ 후보 — 모두 오늘수저에 실제로 있는 페이지 */
+  /* 결과 아래 ‘이어서 쓰는 도구’ 후보 — 모두 오늘수저에 실제로 있는 페이지 (사진 경로는 photo 파일명만 저장 → 화면에서 photoBase + 파일명) */
+  photoBase: "assets/photos/",
   links: {
     "unit-price.html": { title: "마트 100g당·1개당 단가 비교기", desc: "같은 재료도 단가를 비교하면 1끼 원가가 더 내려가요." },
     "monthbudget.html": { title: "월 식비 페이스·예산 소진율 계산기", desc: "이 진단의 절약액을 월 식비 목표에 넣고 남은 날 한도를 확인해요." },
@@ -487,6 +497,46 @@ window.MEALCHECK_DATA = {
     return '<li class="pc-fact"><span class="pc-fact__k">' + esc(k) + '</span><span class="pc-fact__v">' + esc(v) + '</span><span class="pc-fact__s">' + esc(s) + "</span></li>";
   }
 
+  /* 음식 사진 플레이스홀더 — 사진이 없거나 로드(onerror)에 실패하면 깨진 아이콘 대신 접시·커트러리 SVG를 보여 줍니다. */
+  var PH_SVG = '<svg viewBox="0 0 64 64" width="48" height="48" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="21" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="32" cy="32" r="12" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M8 17v14a5 5 0 0 0 10 0V17M13 17v11M56 17c-4 2-7 6-7 11 0 4 2 7 7 7v12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function photoSrc(m) {
+    if (!m || !m.photo) return "";
+    return (MCD.photoBase || "assets/photos/") + m.photo;
+  }
+
+  /* 추천 카드 사진 — 640×420(16:10과 거의 같은 32:21) 원본을 16/10 상자에 cover로 채워 CLS 0 */
+  function mediaMarkup(m, i, badge) {
+    var src = photoSrc(m);
+    var img = src
+      ? '<img class="mc-reco__photo" src="' + esc(src) + '" alt="' + esc(m.name) + ' 음식 사진" width="640" height="420" loading="' + (i === 0 ? "eager" : "lazy") + '" decoding="async" onerror="this.remove()">'
+      : "";
+    return '<figure class="mc-reco__media' + (src ? "" : " is-fallback") + '">' +
+      '<span class="mc-ph" aria-hidden="true">' + PH_SVG + "</span>" + img + (badge || "") + "</figure>";
+  }
+
+  /* 첫 화면 콤팩트 미리보기 — 지금 조건의 추천 3가지를 작은 사진 카드로 (누르면 결과로 이동) */
+  function peekName(m) {
+    /* 조합 메뉴는 첫 메뉴만 · 괄호 설명은 빼서 작은 카드에서도 이름이 잘리지 않게 */
+    return String((m && m.name) || "").split(" + ")[0].replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "") || String((m && m.name) || "");
+  }
+  function peekMarkup(r) {
+    if (!r || !r.rows || !r.rows.length) return "";
+    var st = r.state;
+    return '<p class="mc-peek__title"><b>오늘의 추천 ' + r.rows.length + '가지</b><span>' + esc(SIT_LABEL[st.situation] + " · " + r.people.label + " · 예산 " + won(st.budget)) + '</span><a class="mc-peek__go" href="#mc-result">결과 보기 ↓</a></p>' +
+      '<div class="mc-peek__row">' + r.rows.map(function (m, i) {
+        var src = photoSrc(m);
+        var img = src
+          ? '<img src="' + esc(src) + '" alt="" width="160" height="100" loading="eager" decoding="async" onerror="this.remove()">'
+          : "";
+        return '<a class="mc-peek__card' + (i === 0 ? " mc-peek__card--top" : "") + '" href="#mc-result" data-meal="' + esc(m.id) + '" title="' + esc(m.name + " — 결과로 이동") + '" aria-label="' + esc((i + 1) + " " + m.name + " — 결과로 이동") + '">' +
+          '<span class="mc-peek__thumb' + (src ? "" : " is-fallback") + '"><span class="mc-ph" aria-hidden="true">' + PH_SVG + "</span>" + img + "</span>" +
+          '<span class="mc-peek__name"><i>' + (i + 1) + "</i>" + esc(peekName(m)) + "</span>" +
+          '<span class="mc-peek__meta">' + won(m.cost) + " · " + m.min + "분</span>" +
+          "</a>";
+      }).join("") + "</div>";
+  }
+
   function recoMarkup(m, i, r) {
     var tags = [];
     tags.push("<span class=\"mc-tag\">" + esc(toolNames(m.tools)) + "</span>");
@@ -496,17 +546,20 @@ window.MEALCHECK_DATA = {
     if (m.cost > r.state.budget) tags.push("<span class=\"mc-tag mc-tag--over\">예산 +" + comma(m.cost - r.state.budget) + "원</span>");
     var out = Number(m.out) || r.outAvg;
     var save = Math.max(0, out - m.cost);
+    var badge = save > 0 ? '<span class="mc-reco__badge">한 끼 ' + won(save) + " 절약</span>" : "";
     var why = i === 0
       ? "이 조건에서 가장 먼저 고른 메뉴예요 (" + esc(r.sortLabel) + ")."
       : (m.cost <= r.state.budget ? "예산 안에서 " + esc(r.sortLabel) + " 다음 순서예요." : "예산을 넘지만 조건에 맞는 메뉴예요.");
     return '<article class="mc-reco' + (i === 0 ? " mc-reco--top" : "") + '" data-meal="' + esc(m.id) + '">' +
+      mediaMarkup(m, i, badge) +
+      '<div class="mc-reco__body">' +
       '<div class="mc-reco__head"><span class="mc-reco__rank">' + (i === 0 ? "추천 1" : "대안 " + (i + 1)) + '</span><h4 class="mc-reco__name"><span aria-hidden="true">' + esc(m.emoji || "🍽️") + "</span> " + esc(m.name) + "</h4></div>" +
       '<p class="mc-reco__desc">' + esc(m.desc) + "</p>" +
       '<div class="mc-reco__tags">' + tags.join("") + "</div>" +
       '<p class="mc-reco__cost"><b>' + won(m.cost) + "</b><span>1인 원가 · 외식 " + won(out) + " 대비 " + won(save) + " 절약</span></p>" +
       '<p class="mc-reco__why">' + why + "</p>" +
       '<p class="mc-reco__tip"><b>팁</b> ' + esc(m.tip) + "</p>" +
-      "</article>";
+      "</div></article>";
   }
 
   function render() {
@@ -529,9 +582,11 @@ window.MEALCHECK_DATA = {
     if (!r.top) {
       html($("mc-verdict"), '<p class="pc-verdict__kicker">조건에 맞는 메뉴가 없어요</p><p class="pc-main-big">조리도구나 상황을 바꿔 보세요</p>');
       html($("mc-facts"), ""); html($("mc-recos"), ""); html($("mc-budget-line"), ""); html($("mc-save"), ""); html($("mc-links"), "");
+      html($("mc-peek"), "");
       txt($("mc-count"), "추천 메뉴 0가지");
       return;
     }
+    html($("mc-peek"), peekMarkup(r));
     var t = r.top;
     var budgetWord = r.over > 0 ? "예산보다 1인 " + won(r.over) + " 초과" : (r.inBudgetCount + "가지가 예산 안");
     html($("mc-verdict"),

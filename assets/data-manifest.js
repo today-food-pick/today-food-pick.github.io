@@ -59,7 +59,7 @@ window.FOODPICK_DATA_MANIFEST = {
     "pasta-data.js": 1,
     "pickle-data.js": 1,
     "baking-data.js": 1,
-    "meal-check.js": 1,
+    "meal-check.js": 2,
     "picker-core.js": 73,
     "share-card.js": 7,
     "compare-box.js": 6,

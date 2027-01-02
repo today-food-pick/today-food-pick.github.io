@@ -1,5 +1,5 @@
 /* =========================================================
-   오늘수저 — 서비스워커 (22차 PWA · 42차 v27)
+   오늘수저 — 서비스워커 (22차 PWA · 43차 v28)
    ---------------------------------------------------------
    · HTML(문서 요청): network-first — 배포 즉시 새 화면을 받고,
      오프라인이면 마지막으로 본 화면(캐시) → 없으면 offline.html 안내.
@@ -8,7 +8,7 @@
      가로채지도, 캐시하지도 않습니다(return; → 브라우저 기본 처리).
    · CACHE_VERSION을 올리면 activate에서 이전 foodpick-* 캐시를 삭제합니다.
    ========================================================= */
-var CACHE_VERSION = "foodpick-pwa-v27-2027-01-02";
+var CACHE_VERSION = "foodpick-pwa-v28-2027-01-02";
 var CACHE_PREFIX = "foodpick-";
 var OFFLINE_URL = "offline.html";
 var PRECACHE = [

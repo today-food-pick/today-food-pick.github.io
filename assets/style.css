@@ -15427,3 +15427,56 @@ html[data-theme="dark"] .finder__chip.is-active:focus-visible { outline-color: #
 @media print {
   .mc-backlink, .mc-summary__links { display: none !important; }
 }
+
+/* ============================================================
+   ROUND 43 — 오늘수저 1분 진단기 음식 사진 시각화 (meal-check.html · 2027-01-02)
+   ------------------------------------------------------------
+   · 첫 화면 콤팩트 미리보기(.mc-peek): 지금 조건의 추천 3가지를 작은 실제 음식 사진으로.
+     카드를 누르면 #mc-result로 이동합니다. 390px 첫 화면 안에 들어오도록 높이를 줄였어요.
+   · 추천 카드(.mc-reco): 16:10 음식 사진(.mc-reco__media · object-fit: cover) + 1줄 절약 배지.
+     사진 상자는 aspect-ratio로 고정하고 img에 width/height를 명시해 CLS가 0입니다.
+   · 사진이 없거나 로드 실패(onerror → img 제거)하면 .mc-ph 접시 SVG 플레이스홀더가 그대로 보입니다.
+   · 색·테두리는 var(--…) 토큰이라 다크 모드에서도 그대로 맞습니다.
+   ============================================================ */
+.mc-peek { min-width: 0; margin: 0 0 12px; padding: 9px 10px 10px; border: 1.5px solid var(--accent-line); border-radius: var(--radius-sm); background: var(--tint-card); box-shadow: var(--shadow-sm); }
+.mc-peek:empty { display: none; }
+.mc-peek__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 7px; font-size: .78rem; line-height: 1.35; word-break: keep-all; }
+.mc-peek__title b { color: var(--ink); font-size: .85rem; font-weight: 850; }
+.mc-peek__title span { color: var(--muted); font-size: .7rem; font-weight: 750; }
+.mc-peek__go { margin-left: auto; color: var(--accent-deep); font-size: .72rem; font-weight: 850; text-decoration: none; white-space: nowrap; }
+.mc-peek__go:hover { text-decoration: underline; text-underline-offset: 2px; }
+.mc-peek__row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.mc-peek__card { display: grid; gap: 3px; align-content: start; min-width: 0; padding: 5px 6px 6px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--tint-neutral); color: inherit; text-decoration: none; }
+.mc-peek__card--top { border-color: var(--accent-line); background: var(--tint-pink); }
+.mc-peek__card:hover { border-color: var(--accent); }
+.mc-peek__card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mc-peek__thumb { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 8px; background: var(--tint-pink); }
+.mc-peek__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.mc-peek__name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--ink); font-size: .74rem; font-weight: 850; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+.mc-peek__name i { display: inline-grid; place-items: center; width: .9375rem; height: .9375rem; margin-right: 3px; border-radius: 999px; background: var(--accent-strong); color: #fff; font-size: .62rem; font-style: normal; font-weight: 900; line-height: 1; vertical-align: 2px; }
+.mc-peek__meta { color: var(--muted); font-size: .68rem; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-reco { padding: 0; overflow: hidden; }
+.mc-reco__media { position: relative; margin: 0; aspect-ratio: 16 / 10; overflow: hidden; background: var(--tint-pink); border-bottom: 1.5px solid var(--line); }
+.mc-reco--top .mc-reco__media { border-bottom-color: var(--accent-line); }
+.mc-reco__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+.mc-ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--accent-line); background: linear-gradient(135deg, var(--tint-pink) 0%, var(--tint-card) 100%); }
+.mc-ph svg { width: 2.75rem; height: 2.75rem; }
+.mc-peek__thumb .mc-ph svg { width: 1.625rem; height: 1.625rem; }
+.mc-reco__badge { position: absolute; top: 8px; left: 8px; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 93%, transparent); color: var(--accent-deep); font-size: .72rem; font-weight: 850; line-height: 1.3; box-shadow: 0 1px 4px rgba(0, 0, 0, .14); white-space: nowrap; }
+.mc-reco__body { padding: 10px 12px 12px; }
+@media (min-width: 860px) {
+  .meal-check-pane > .mc-peek { grid-column: 1 / -1; }
+  .mc-peek__card { grid-template-columns: 84px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 9px; padding: 6px 8px 6px 6px; }
+  .mc-peek__thumb { grid-row: 1 / 3; width: 5.25rem; }
+  .mc-peek__name { -webkit-line-clamp: 1; }
+}
+@media (max-width: 560px) {
+  .mc-reco { padding: 0; }
+  .mc-reco__body { padding: 9px 10px 10px; }
+  .mc-reco__badge { top: 7px; left: 7px; font-size: .7rem; padding: 2px 8px; }
+  .mc-peek { padding: 8px 8px 9px; }
+  .mc-peek__row { gap: 6px; }
+  .mc-peek__card { padding: 4px 5px 5px; border-radius: 10px; }
+  .mc-peek__name { font-size: .7rem; }
+  .mc-peek__meta { font-size: .64rem; }
+}

@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
 <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css"></noscript>
-<link rel="stylesheet" href="assets/style.css?v=91">
+<link rel="stylesheet" href="assets/style.css?v=92">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2802554156227715" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
@@ -195,6 +195,9 @@
       <h2 class="sr-only" id="app-title">오늘 뭐 먹지·식비 절약 1분 진단기</h2>
       <div class="meal-check-pane" id="meal-check-pane">
         <p class="brand-pane__lead">고르는 데 1분, 계산은 바로 — 조건에 맞는 <strong>한 끼 추천 3가지</strong>와 <strong>1인 원가</strong>, 외식과 비교한 <strong>한 달·1년 절약액</strong>을 보여 드려요.</p>
+
+        <!-- 첫 화면 콤팩트 음식 사진 미리보기 — 지금 조건의 추천 3가지를 실제 음식 사진으로 보여 주고, 누르면 결과로 이동합니다. -->
+        <div class="mc-peek" id="mc-peek" role="region" aria-label="오늘의 추천 미리보기"><!-- 추천 미리보기 사진 카드는 meal-check.js가 그립니다 --></div>
 
         <section class="pc-setup" aria-labelledby="mc-setup-title">
           <div class="mc-form" id="mc-form">
@@ -589,7 +592,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/meal-check.js?v=1" defer></script>
+<script src="assets/meal-check.js?v=2" defer></script>
 <script src="assets/print-report.js?v=2" defer></script>
 <script src="assets/theme.js?v=1" defer></script>
 <script>
