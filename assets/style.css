@@ -15302,3 +15302,128 @@ html[data-theme="dark"] .finder__chip.is-active:focus-visible { outline-color: #
 @media print {
   .mc-jump-line, .mc-actions, .pc-presets, .mc-links { display: none !important; }
 }
+
+/* ============================================================
+   ROUND 42 — 홈 1분 진단기 진입 배너 · 진단기 역링크 · 설 3초 요약 (2027-01-02)
+   ------------------------------------------------------------
+   · 홈 히어로(.mc-entry): 모바일 첫 화면에서 1분 식비 절약 진단기로 바로 가는 배너.
+   · 도구 10종 역링크(.mc-backlink): 계산기 결과 바로 아래에서 진단기로 돌아가기 + 짝 도구.
+   · 설 3종 3초 요약(.mc-summary): 원문 수치와 같은 3줄 요약 + 3종 상호·진단기 링크.
+   · 색·테두리는 var(--…) 토큰이라 다크 모드도 그대로 맞고, 390px에서 flex-wrap으로 줄바꿈.
+   ============================================================ */
+.mc-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 7px;
+  max-width: 470px;
+  margin: 6px auto 2px;
+  padding: 6px 8px 6px 11px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: 16px;
+  background: linear-gradient(100deg, var(--accent-soft) 0%, var(--tint-card) 78%);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  font-family: var(--font);
+  text-align: left;
+  text-decoration: none;
+  transition: border-color .16s ease, transform .16s ease;
+}
+.mc-entry:hover { border-color: var(--accent); transform: translateY(-1px); }
+.mc-entry:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mc-entry__main { display: inline-flex; align-items: center; gap: 5px; min-width: 0; color: var(--ink); font-size: .84rem; font-weight: 800; line-height: 1.3; word-break: keep-all; }
+.mc-entry__main b { color: var(--accent-deep); font-weight: 900; }
+.mc-entry__ico { font-size: .9rem; line-height: 1; }
+.mc-entry__sub { flex: 1 1 auto; min-width: 0; color: var(--muted); font-size: .74rem; font-weight: 750; line-height: 1.35; word-break: keep-all; }
+.mc-entry__go { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 1.6em; height: 1.6em; margin-left: auto; border-radius: 999px; background: var(--accent-strong); color: #fff; font-size: .82rem; font-weight: 900; line-height: 1; }
+
+.mc-backlink {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  min-width: 0;
+  margin: 12px 2px 0;
+}
+.mc-backlink__main {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: .3rem .75rem;
+  border: 1.5px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-size: .78rem;
+  font-weight: 850;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mc-backlink__main:hover { border-color: var(--accent); }
+.mc-backlink__label { color: var(--muted); font-size: .7rem; font-weight: 800; }
+.mc-backlink__chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: .22rem .62rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--tint-card);
+  color: var(--ink-2);
+  font-size: .74rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mc-backlink__chip:hover { border-color: var(--accent); color: var(--accent-deep); }
+.mc-backlink a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.mc-summary {
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 10px 12px 11px;
+  border: 1.5px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  background: var(--tint-butter);
+}
+.mc-summary__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; margin: 0 0 5px; color: var(--ink); font-size: .86rem; font-weight: 850; line-height: 1.4; word-break: keep-all; }
+.mc-summary__badge { display: inline-flex; align-items: center; padding: .1rem .5rem; border-radius: 999px; background: var(--accent-strong); color: #fff; font-size: .7rem; font-weight: 850; line-height: 1.5; }
+.mc-summary__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.mc-summary__list li { position: relative; padding-left: 10px; color: var(--ink-2); font-size: .78rem; font-weight: 700; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.mc-summary__list li::before { content: ""; position: absolute; left: 2px; top: .6em; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+.mc-summary__list b { color: var(--ink); font-weight: 850; }
+.mc-summary__links { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0; }
+.mc-linkchip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: .22rem .62rem;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--tint-card);
+  color: var(--ink-2);
+  font-size: .74rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.mc-linkchip:hover { border-color: var(--accent); color: var(--accent-deep); }
+.mc-linkchip--main { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-deep); }
+.mc-linkchip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 42차: 1분 진단기 4칸 요약 라벨 띄어쓰기 — 작은 글자에서도 '1인 원가 · 1인 총원가 · 한 끼 절약'이 또렷하게 */
+.meal-check-pane .pc-fact__k { font-size: .7rem; letter-spacing: .01em; word-spacing: .12em; line-height: 1.35; }
+
+@media (max-width: 560px) {
+  .mc-entry { margin: 5px auto 2px; padding: 5px 7px 5px 9px; }
+  .mc-entry__main { font-size: .8rem; }
+  .mc-entry__sub { font-size: .71rem; }
+  .mc-summary { padding: 9px 10px 10px; }
+  .mc-summary__list li { font-size: .76rem; }
+}
+@media print {
+  .mc-backlink, .mc-summary__links { display: none !important; }
+}
