@@ -15029,7 +15029,7 @@
     if ($("bp-to-hint")) txt($("bp-to-hint"), "면적 " + Core.bpNumStr(calc.toArea) + "cm² · 부피 " + Core.bpNumStr(calc.toVol) + "ml · 높이 " + Core.bpNumStr(calc.toHeight) + "cm");
     if ($("bp-hint")) txt($("bp-hint"), calc.presetId
       ? "빠른 선택 ‘" + calc.presetShort + "’ 조건이에요. 틀 모양·치수·높이 보정을 바꾸면 바로 다시 계산해요."
-      : "배율 ×" + Core.bpNumStr(calc.factor) + " · " + (st.heightMode === "area" ? "면적 기준" : "부피 기준(높이 보정)") + " · " + calc.advice);
+      : "배율 ×" + Core.bpFactorStr(calc.factor) + " · " + (st.heightMode === "area" ? "면적 기준" : "부피 기준(높이 보정)") + " · " + calc.advice);
     txt($("bp-count"), calc.comboLabel);
     if ($("bp-summary")) html($("bp-summary"), bpSummaryMarkup(calc));
     if ($("bp-facts")) html($("bp-facts"), bpFactsMarkup(calc));

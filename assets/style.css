@@ -15238,3 +15238,67 @@ html[data-theme="dark"] :focus-visible { outline-color: var(--accent) !important
 html[data-theme="dark"] .quick-chip.is-active:focus-visible,
 html[data-theme="dark"] .app-switch__btn.is-active:focus-visible,
 html[data-theme="dark"] .finder__chip.is-active:focus-visible { outline-color: #fff !important; }
+
+/* ============================================================
+   ROUND 41 — 오늘 뭐 먹지·식비 절약 1분 진단기 (meal-check.html · 2027-01-02)
+   ------------------------------------------------------------
+   · 입력(프리셋 6·인원·예산·조리도구·상황) → 추천 3가지·원가·절약액(월/연).
+   · 폼·결과 카드 틀은 기존 pc- 접두사 클래스를 그대로 쓰고, 이 진단기만의
+     추천 카드(.mc-reco)·예산 배지(.mc-budget)·절약 목록(.mc-save-list)·도구 링크(.mc-links)만 더합니다.
+   · 색·테두리는 전부 var(--…) 토큰이라 다크 모드에서도 그대로 맞습니다.
+   ============================================================ */
+.meal-check-pane { min-width: 0; padding: 2px 0 0; }
+.pc-opt__label small { margin-left: 2px; color: var(--muted); font-size: .7rem; font-weight: 700; }
+.mc-jump-line { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+.mc-jump, .mc-back { display: inline-flex; align-items: center; min-height: 36px; padding: .3rem .72rem; border: 1.5px solid var(--accent-line); border-radius: 999px; background: var(--tint-card); color: var(--accent-deep); font-size: .78rem; font-weight: 850; text-decoration: none; }
+.mc-jump:hover, .mc-back:hover { border-color: var(--accent); }
+.mc-result-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin: 0 0 2px; }
+.mc-budget { margin: 4px 0 10px; padding: 9px 11px; border: 1.5px solid var(--ok-line); border-radius: 10px; background: var(--tint-mint); color: var(--ink-2); font-size: .78rem; font-weight: 750; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.mc-budget b { color: var(--green-ink); }
+.mc-budget--over { border-color: var(--butter-line, #ffe082); background: var(--tint-butter); color: var(--ink-2); }
+.mc-budget--over b { color: var(--warn-ink); }
+.mc-recos { min-width: 0; margin-bottom: 10px; }
+.mc-reco { min-width: 0; margin: 0 0 8px; padding: 11px 12px; border: 1.5px solid var(--line); border-radius: var(--radius-sm); background: var(--tint-card); }
+.mc-reco--top { border-color: var(--accent-line); background: var(--tint-pink); }
+.mc-reco__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; min-width: 0; }
+.mc-reco__rank { color: var(--accent-deep); font-size: .7rem; font-weight: 850; letter-spacing: .02em; }
+.mc-reco__name { margin: 0; color: var(--ink); font-size: 1rem; font-weight: 850; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+.mc-reco__desc { margin: 4px 0 6px; color: var(--ink-2); font-size: .82rem; font-weight: 700; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.mc-reco__tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 6px; }
+.mc-tag { padding: 2px 8px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--tint-card); color: var(--ink-2); font-size: .7rem; font-weight: 800; white-space: nowrap; }
+.mc-tag--protein { border-color: var(--mint-line); background: var(--mint-soft); color: var(--mint-ink); }
+.mc-tag--over { border-color: var(--butter-line, #ffe082); background: var(--butter); color: var(--butter-ink); }
+.mc-reco__cost { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0 0 4px; }
+.mc-reco__cost b { color: var(--ink); font-size: 1.05rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+.mc-reco__cost span { color: var(--muted); font-size: .72rem; font-weight: 750; }
+.mc-reco__why { margin: 0 0 4px; color: var(--muted); font-size: .72rem; font-weight: 750; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.mc-reco__tip { margin: 0; color: var(--ink-2); font-size: .76rem; font-weight: 700; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.mc-reco__tip b { margin-right: 3px; color: var(--accent-deep); font-size: .7rem; }
+.mc-save { min-width: 0; margin-bottom: 10px; }
+.mc-save-list { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 5px; }
+.mc-save-list li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--tint-card); font-size: .78rem; font-weight: 750; }
+.mc-save-list span { color: var(--muted); }
+.mc-save-list b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.mc-links { min-width: 0; margin-bottom: 10px; }
+.mc-links ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.mc-links li { display: grid; gap: 1px; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--tint-card); }
+.mc-links a { color: var(--accent-deep); font-size: .82rem; font-weight: 850; text-decoration: underline; text-underline-offset: 2px; }
+.mc-links span { color: var(--muted); font-size: .72rem; font-weight: 700; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.mc-people-note { margin: 6px 0 0; }
+.mc-budget-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mc-budget-row .pc-chips { flex: 1 1 auto; }
+.mc-hint-inline { margin: 6px 0 0; color: var(--muted); font-size: .74rem; font-weight: 750; line-height: 1.5; }
+.pc-preset:focus-visible, .pc-chip:focus-visible, .mc-jump:focus-visible, .mc-back:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (min-width: 860px) {
+  .meal-check-pane { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .meal-check-pane > .brand-pane__lead, .meal-check-pane > .mc-guide, .meal-check-pane > .mc-foot { grid-column: 1 / -1; }
+  .meal-check-pane > .pc-setup, .meal-check-pane > .pc-result { margin: 0; }
+}
+@media (max-width: 560px) {
+  .mc-reco { padding: 10px 10px 9px; }
+  .mc-reco__name { font-size: .96rem; }
+  .mc-budget-row .pc-chips { flex-basis: 100%; }
+}
+@media print {
+  .mc-jump-line, .mc-actions, .pc-presets, .mc-links { display: none !important; }
+}
